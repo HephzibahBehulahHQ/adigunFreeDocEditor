@@ -15,6 +15,7 @@
   const markupCompatibility = "http://schemas.openxmlformats.org/markup-compatibility/2006";
   const slideWidth = 12192000;
   const slideHeight = 6858000;
+  const slideSizes = { wide: { width: slideWidth, height: slideHeight, type: "screen16x9" }, standard: { width: 9144000, height: slideHeight, type: "screen4x3" } };
   const objectKinds = ["text", "rectangle", "ellipse", "image", "table", "chart"];
   const tableLimit = 8;
   const tableCellLimit = 200;
@@ -88,7 +89,7 @@
       return normalized;
     });
   }
-  function groupXml(members, id) {
+  function groupXml(members, id, { width: slideWidth, height: slideHeight }) {
     const left = Math.min(...members.map(({ object }) => object.x));
     const top = Math.min(...members.map(({ object }) => object.y));
     const right = Math.max(...members.map(({ object }) => object.x + object.width));
@@ -99,29 +100,30 @@
       <p:grpSpPr><a:xfrm><a:off ${origin}/><a:ext ${extent}/><a:chOff ${origin}/><a:chExt ${extent}/></a:xfrm></p:grpSpPr>
       ${members.map(({ markup }) => markup).join("")}</p:grpSp>`;
   }
-  function objectTransform(object) {
+  function objectTransform(object, { width: slideWidth, height: slideHeight }) {
     const unitX = (value) => Math.round(slideWidth * value / 100);
     const unitY = (value) => Math.round(slideHeight * value / 100);
     return `<a:xfrm rot="${Math.round(object.rotation * 60000)}"><a:off x="${unitX(object.x)}" y="${unitY(object.y)}"/><a:ext cx="${unitX(object.width)}" cy="${unitY(object.height)}"/></a:xfrm>`;
   }
-  function objectXml(object, index, theme, link) {
+  function objectXml(object, index, theme, link, size) {
     const kind = object.kind === "ellipse" ? "ellipse" : "rect";
     const fill = object.kind === "text" ? "<a:noFill/>" : `<a:solidFill><a:srgbClr val="${object.fill}"/></a:solidFill>`;
     const textColor = object.kind === "text" ? (themes[theme] || themes.paper).text : themes.paper.text;
     const text = object.text.split(/\r?\n/).map((line) =>
       `<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="1400"><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill></a:rPr><a:t xml:space="preserve">${xmlText(line)}</a:t></a:r></a:p>`).join("");
     return `<p:sp><p:nvSpPr><p:cNvPr id="${index + 4}" name="Adigun ${object.kind} ${index + 1}">${link}</p:cNvPr><p:cNvSpPr${object.kind === "text" ? ' txBox="1"' : ""}/><p:nvPr/></p:nvSpPr>
-      <p:spPr>${objectTransform(object)}
+      <p:spPr>${objectTransform(object, size)}
       <a:prstGeom prst="${kind}"><a:avLst/></a:prstGeom>${fill}<a:ln><a:noFill/></a:ln></p:spPr>
       <p:txBody><a:bodyPr anchor="ctr" wrap="square"/><a:lstStyle/>${text}</p:txBody></p:sp>`;
   }
 
-  function imageXml(object, index, relationshipId, link) {
+  function imageXml(object, index, relationshipId, link, size) {
     const description = xmlText(object.text).replace(/"/g, "&quot;");
-    return `<p:pic><p:nvPicPr><p:cNvPr id="${index + 4}" name="Adigun image ${index + 1}" descr="${description}">${link}</p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${relationshipId}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${objectTransform(object)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+    return `<p:pic><p:nvPicPr><p:cNvPr id="${index + 4}" name="Adigun image ${index + 1}" descr="${description}">${link}</p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${relationshipId}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${objectTransform(object, size)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
   }
 
-  function tableXml(object, index, link) {
+  function tableXml(object, index, link, size) {
+    const { width: slideWidth, height: slideHeight } = size;
     const width = Math.round(slideWidth * object.width / 100);
     const height = Math.round(slideHeight * object.height / 100);
     const grid = (count, size) => Array.from({ length: count }, (_, position) =>
@@ -139,10 +141,10 @@
       }).join("");
       return `<a:tr h="${heights[rowIndex]}">${cells}</a:tr>`;
     }).join("");
-    return graphicFrameXml(object, index, link, tableUri, `<a:tbl><a:tblPr/><a:tblGrid>${columns}</a:tblGrid>${rows}</a:tbl>`);
+    return graphicFrameXml(object, index, link, tableUri, `<a:tbl><a:tblPr/><a:tblGrid>${columns}</a:tblGrid>${rows}</a:tbl>`, size);
   }
 
-  function graphicFrameXml(object, index, link, uri, contents) {
+  function graphicFrameXml(object, index, link, uri, contents, { width: slideWidth, height: slideHeight }) {
     return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${index + 4}" name="Adigun ${object.kind} ${index + 1}">${link}</p:cNvPr><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${Math.round(slideWidth * object.x / 100)}" y="${Math.round(slideHeight * object.y / 100)}"/><a:ext cx="${Math.round(slideWidth * object.width / 100)}" cy="${Math.round(slideHeight * object.height / 100)}"/></p:xfrm><a:graphic><a:graphicData uri="${uri}">${contents}</a:graphicData></a:graphic></p:graphicFrame>`;
   }
 
@@ -301,7 +303,9 @@
     return result.slice(0, 16);
   }
 
-  function createParts(slides) {
+  function createParts(slides, slideSize = "wide") {
+    const size = Object.hasOwn(slideSizes, slideSize) ? slideSizes[slideSize] : slideSizes.wide;
+    const scaleX = (value) => Math.round(size.width * value / slideWidth);
     if (slides.length > 80) throw new Error("PowerPoint output is limited to 80 slides.");
     const pns = "http://schemas.openxmlformats.org/presentationml/2006/main";
     const ans = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -312,11 +316,11 @@
       const background = '<p:bg><p:bgPr><a:solidFill><a:srgbClr val="' + palette.background + '"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>';
       const title = xmlText(slideTitle);
       const paragraphs = (lines.length ? lines : [""]).map((line) => "<a:p><a:pPr algn=\"l\"/><a:r><a:rPr lang=\"en-US\" sz=\"1800\">" + textFill + "</a:rPr><a:t xml:space=\"preserve\">" + xmlText(line) + "</a:t></a:r></a:p>").join("");
-      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:a="' + ans + '" xmlns:r="' + rns + '" xmlns:p="' + pns + '"><p:cSld>' + background + '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id="2" name="Title"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="800000" y="350000"/><a:ext cx="10500000" cy="900000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="2800" b="1">' + textFill + '</a:rPr><a:t xml:space="preserve">' + title + '</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id="3" name="Content"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="900000" y="1450000"/><a:ext cx="10300000" cy="5000000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/>' + paragraphs + '</p:txBody></p:sp></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:a="' + ans + '" xmlns:r="' + rns + '" xmlns:p="' + pns + '"><p:cSld>' + background + '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id="2" name="Title"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="' + scaleX(800000) + '" y="350000"/><a:ext cx="' + scaleX(10500000) + '" cy="900000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="2800" b="1">' + textFill + '</a:rPr><a:t xml:space="preserve">' + title + '</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id="3" name="Content"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="' + scaleX(900000) + '" y="1450000"/><a:ext cx="' + scaleX(10300000) + '" cy="5000000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/>' + paragraphs + '</p:txBody></p:sp></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
     };
     const files = Object.create(null);
     files["_rels/.rels"] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>';
-    files["ppt/presentation.xml"] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation xmlns:a="' + ans + '" xmlns:r="' + rns + '" xmlns:p="' + pns + '"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId' + (slides.length + 1) + '"/></p:sldMasterIdLst><p:sldIdLst>' + slides.map((_, i) => '<p:sldId id="' + (256 + i) + '" r:id="rId' + (i + 1) + '"/>').join("") + '</p:sldIdLst><p:sldSz cx="12192000" cy="6858000" type="screen16x9"/></p:presentation>';
+    files["ppt/presentation.xml"] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation xmlns:a="' + ans + '" xmlns:r="' + rns + '" xmlns:p="' + pns + '"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId' + (slides.length + 1) + '"/></p:sldMasterIdLst><p:sldIdLst>' + slides.map((_, i) => '<p:sldId id="' + (256 + i) + '" r:id="rId' + (i + 1) + '"/>').join("") + '</p:sldIdLst><p:sldSz cx="' + size.width + '" cy="' + size.height + '" type="' + size.type + '"/></p:presentation>';
     files["ppt/_rels/presentation.xml.rels"] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + slides.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' + (i + 1) + '.xml"/>').join("") + '<Relationship Id="rId' + (slides.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/></Relationships>';
     files["ppt/slideMasters/slideMaster1.xml"] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldMaster xmlns:a="' + ans + '" xmlns:r="' + rns + '" xmlns:p="' + pns + '"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMap accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" bg1="lt1" bg2="lt2" hlink="hlink" tx1="dk1" tx2="dk2" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>';
     files["ppt/_rels/slideMasters/slideMaster1.xml.rels"] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>';
@@ -348,10 +352,10 @@
           chartParts.push(`<Override PartName="/${chartPath}" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`,
             `<Override PartName="/${bookPath}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>`);
           objectRelationships.push(`<Relationship Id="${id}" Type="${rns}/chart" Target="../charts/${name}.xml"/>`);
-          return graphicFrameXml(object, index, link, chartUri, `<c:chart xmlns:c="${chartUri}" r:id="${id}"/>`);
+          return graphicFrameXml(object, index, link, chartUri, `<c:chart xmlns:c="${chartUri}" r:id="${id}"/>`, size);
         }
-        if (object.kind === "table") return tableXml(object, index, link);
-        if (object.kind !== "image") return objectXml(object, index, slides[i].theme, link);
+        if (object.kind === "table") return tableXml(object, index, link, size);
+        if (object.kind !== "image") return objectXml(object, index, slides[i].theme, link, size);
         const image = imageData(object.src);
         if (!image) throw new Error("A slide image is damaged or unsupported.");
         const id = "rIdImage" + (index + 1);
@@ -359,7 +363,7 @@
         media.add(image.extension);
         files["ppt/media/" + name] = image.bytes;
         objectRelationships.push(`<Relationship Id="${id}" Type="${rns}/image" Target="../media/${name}"/>`);
-        return imageXml(object, index, id, link);
+        return imageXml(object, index, id, link, size);
       }
       const groups = new Map();
       for (const entry of entries) {
@@ -371,7 +375,7 @@
       const objects = entries.map((entry) => {
         const members = groups.get(entry.object.group);
         if (!members || members.length < 2) return entry.markup;
-        return members.at(-1) === entry ? groupXml(members, 29 + entry.object.group) : "";
+        return members.at(-1) === entry ? groupXml(members, 29 + entry.object.group, size) : "";
       }).join("");
       const timing = animationTimingXml(slides[i].animations, entries);
       const markup = slideXml(slides[i]).replace("</p:spTree>", objects + "</p:spTree>")
@@ -427,10 +431,10 @@
     return Object.fromEntries(Object.entries(files).map(([name, value]) => [name, typeof value === "string" ? window.fflate.strToU8(value) : value]));
   }
 
-  function createBlob(slides) {
+  function createBlob(slides, slideSize) {
     return new Promise((resolve, reject) => {
       if (typeof window.fflate?.zip !== "function") return reject(new Error("The local PowerPoint package tool did not load."));
-      window.fflate.zip(createParts(slides), { level: 6 }, (error, bytes) => error ? reject(error) : resolve(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" })));
+      window.fflate.zip(createParts(slides, slideSize), { level: 6 }, (error, bytes) => error ? reject(error) : resolve(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" })));
     });
   }
 
@@ -563,7 +567,7 @@
         shape.getElementsByTagNameNS("*", "ph")[0]?.getAttribute("type") === "body").map(paragraphs).join("\n");
     }
     if (!definitions.length || definitions.length > 40) throw new Error("Open a presentation with 1–40 slides.");
-    return definitions.map((definition) => {
+    const slides = definitions.map((definition) => {
       const id = definition.getAttributeNS(officeNs, "id") ||
         [...definition.attributes].find((attribute) => attribute.namespaceURI && attribute.localName === "id")?.value;
       const target = relationships.get(id) || "";
@@ -651,6 +655,9 @@
       }
       return result;
     });
+    const standardRatio = slideSizes.standard.width / slideSizes.standard.height;
+    Object.defineProperty(slides, "slideSize", { value: Math.abs(inputWidth / inputHeight - standardRatio) < 0.01 ? "standard" : "wide" });
+    return slides;
   }
 
   window.AdigunPresentation = { createParts, createBlob, importTextSlides, themes, normalizeTransition, transitionFrames, normalizeObjects, normalizeObjectLink, tableLimit, tableCellLimit, imageLimit, imageData };

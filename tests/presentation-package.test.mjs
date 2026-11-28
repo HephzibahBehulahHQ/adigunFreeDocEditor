@@ -41,6 +41,15 @@ try {
   assert.deepEqual(Array.from(reopened.objects, ({ text, x, group }) => [text, x, group]),
     [["Outside", 45, undefined], ["First", 15, 1], ["Second", 52, 1]]);
   assert.equal(reopened.objects[1].link, grouped[0].link);
+  const standardParts = window.AdigunPresentation.createParts([
+    { title: "Standard deck", lines: [], objects: grouped },
+  ], "standard");
+  const standardPresentation = window.fflate.strFromU8(standardParts["ppt/presentation.xml"]);
+  assert.match(standardPresentation, /<p:sldSz cx="9144000" cy="6858000" type="screen4x3"\/>/);
+  const standardDeck = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(standardParts), dom.window.DOMParser);
+  assert.equal(standardDeck.slideSize, "standard");
+  assert.equal(slides.slideSize, "wide");
+  assert.deepEqual(JSON.parse(JSON.stringify(standardDeck[0].objects)), JSON.parse(JSON.stringify(reopened.objects)));
   for (const unsafe of ["javascript:alert(1)", "file:///secret", "https://user:secret@example.com"]) {
     assert.equal(window.AdigunPresentation.normalizeObjectLink(unsafe), "");
   }
@@ -101,13 +110,15 @@ try {
   assert.equal(tableSlide.objects[0].fill, "D9D1FC");
   const chartCells = [["North & West", "12"], ["South", "-4"], ["East", ""]];
   const chartParts = window.AdigunPresentation.createParts([{ title: "Chart", lines: [], objects: [
-    { kind: "chart", cells: chartCells },
-  ] }]);
+    { kind: "chart", x: 10, y: 30, width: 65, height: 50, cells: chartCells },
+  ] }], "standard");
   const chart = window.fflate.strFromU8(chartParts["ppt/charts/slide1-chart1.xml"]);
   assert.match(chart, /<c:barDir val="col"\/>/);
   assert.match(chart, /<c:externalData r:id="rId1">/);
   assert.ok(chartParts["ppt/embeddings/slide1-chart1.xlsx"]);
   const [chartSlide] = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(chartParts), dom.window.DOMParser);
+  const { x, y, width, height } = chartSlide.objects[0];
+  assert.deepEqual([x, y, width, height], [10, 30, 65, 50]);
   assert.deepEqual(JSON.parse(JSON.stringify(chartSlide.objects[0].cells)), chartCells);
 } finally {
   dom.window.close();

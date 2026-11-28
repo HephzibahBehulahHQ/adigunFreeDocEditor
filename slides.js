@@ -2,8 +2,9 @@
   const $ = (id) => document.getElementById(id);
   const storageKey = "adigun-slides-v1";
   const maxSlides = 40;
+  const defaultDeckName = "Untitled presentation";
   const blank = () => ({ title: "", content: "" });
-  const newDeck = () => ({ name: "Untitled presentation", active: 0, slides: [blank()] });
+  const newDeck = () => ({ name: defaultDeckName, size: "wide", active: 0, slides: [blank()] });
   const slideShow = $("slide-show");
   const animationDialog = $("slide-animation-dialog");
   const animationForm = animationDialog.querySelector("form");
@@ -116,7 +117,8 @@
         objects: normalizeObjects(slide?.objects),
       }));
       const active = Number.isInteger(stored.active) ? Math.max(0, Math.min(stored.active, slides.length - 1)) : 0;
-      deck = { name: typeof stored.name === "string" ? stored.name.slice(0, 100) : deck.name, active, slides };
+      deck = { name: typeof stored.name === "string" ? stored.name.slice(0, 100) : deck.name,
+        size: stored.size === "standard" ? "standard" : "wide", active, slides };
     }
   } catch { status("The saved presentation could not be read."); }
 
@@ -126,7 +128,7 @@
   let lastTyping;
 
   function snapshot() {
-    const content = JSON.stringify({ name: deck.name, slides: deck.slides },
+    const content = JSON.stringify({ name: deck.name, size: deck.size, slides: deck.slides },
       (key, value) => key === "animations" && Array.isArray(value) && !value.length ? undefined : value);
     return { content, active: deck.active };
   }
@@ -252,6 +254,8 @@
   }
 
   function render() {
+    document.body.dataset.slideSize = deck.size;
+    $("slide-size").value = deck.size;
     selectedObject = null;
     selectedObjects.clear();
     const slide = deck.slides[deck.active];
@@ -1213,12 +1217,23 @@
     commentInput.focus();
   });
   commentsDialog.querySelector("[data-close]").addEventListener("click", () => commentsDialog.close());
+  $("slide-size").addEventListener("change", (event) => {
+    deck.size = event.currentTarget.value;
+    save();
+    render();
+  });
+  function isBlankDeck() {
+    if (deck.name !== defaultDeckName || deck.size !== "wide" || deck.slides.length !== 1) return false;
+    const [slide] = deck.slides;
+    const transition = normalizeTransition(slide.transition);
+    return !(slide.title || slide.content || slide.notes || slide.comments?.length || slide.objects?.length ||
+      slide.animations?.length || slide.hidden || (slide.theme && slide.theme !== "paper") ||
+      transition.effect !== "none" || transition.advance);
+  }
   $("slide-import").addEventListener("click", () => $("slide-file").click());
   $("slide-save-deck").addEventListener("click", () => save());
   $("slide-new-deck").addEventListener("click", () => {
-    const hasContent = deck.name !== "Untitled presentation" || deck.slides.length > 1 ||
-      deck.slides.some((slide) => slide.title || slide.content || slide.notes || slide.objects?.length);
-    if (hasContent && !window.confirm("Start a new presentation? Download a PowerPoint copy first if you want to keep this one.")) return;
+    if (!isBlankDeck() && !window.confirm("Start a new presentation? Download a PowerPoint copy first if you want to keep this one.")) return;
     deck = newDeck();
     save();
     render();
@@ -1250,13 +1265,16 @@
     if (file.size > 8 * 1024 * 1024) { status("Choose a PPTX file under 8 MB."); return; }
     try {
       const slides = window.AdigunPresentation.importTextSlides(new Uint8Array(await file.arrayBuffer()));
-      const empty = deck.slides.length === 1 && !deck.slides[0].title && !deck.slides[0].content && !deck.slides[0].notes && !deck.slides[0].objects?.length;
+      const empty = isBlankDeck();
       const existing = empty ? [] : deck.slides;
       if (existing.length + slides.length > maxSlides) { status("This import would exceed the 40-slide limit."); return; }
-      deck = { name: empty ? file.name.replace(/\.pptx$/i, "").slice(0, 100) : deck.name, active: existing.length, slides: [...existing, ...slides] };
+      deck = { name: empty ? file.name.replace(/\.pptx$/i, "").slice(0, 100) : deck.name,
+        size: empty ? slides.slideSize : deck.size, active: existing.length, slides: [...existing, ...slides] };
       save();
       render();
-      status("Slide text, supported pictures and speaker notes imported. Advanced formatting may differ.");
+      status(!empty && slides.slideSize !== deck.size
+        ? "Slides imported using the current deck size."
+        : "Slide text, supported pictures and speaker notes imported. Advanced formatting may differ.");
     } catch (error) {
       status(error.message || "This PowerPoint file could not be opened.");
     }
@@ -1268,7 +1286,7 @@
     try {
       const hasComments = deck.slides.some((slide) => slide.comments?.length);
       const slides = deck.slides.map((slide) => ({ title: slide.title, lines: slide.content.split("\n"), theme: slide.theme, hidden: slide.hidden, notes: slide.notes, transition: slide.transition, objects: slide.objects, animations: slide.animations }));
-      const blob = await window.AdigunPresentation.createBlob(slides);
+      const blob = await window.AdigunPresentation.createBlob(slides, deck.size);
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;

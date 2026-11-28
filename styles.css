@@ -594,11 +594,14 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 @media(max-width:900px){.slide-work-area:has(.slide-object-panel:not([hidden])){grid-template-columns:minmax(0,1fr)}}
 .slide-print-layout{display:none}
 @page adigun-slide{size:13.333in 7.5in;margin:0}
+@page adigun-slide-standard{size:10in 7.5in;margin:0}
+.slides-page[data-slide-size="standard"] :is(.slides-paper,.slide-thumbnail){aspect-ratio:4/3}
 @media print{
   .slides-page>:not(.slide-print-layout){display:none!important}
   .slides-page .slide-print-layout{display:block}
   .slide-print-layout .slides-paper{page:adigun-slide;display:block;width:13.32in;height:7.49in;min-height:0;margin:0;padding:.6in;border:0;border-radius:0;box-shadow:none;break-inside:avoid;print-color-adjust:exact}
   .slide-print-layout .slides-paper+.slides-paper{break-before:page}
+  .slides-page[data-slide-size="standard"] .slide-print-layout .slides-paper{page:adigun-slide-standard;width:9.99in}
   .slide-print-layout .slides-paper h2{font-size:28pt;margin:0 0 .3in}
   .slide-print-content{white-space:pre-wrap;font-size:18pt;overflow-wrap:anywhere}
 }
