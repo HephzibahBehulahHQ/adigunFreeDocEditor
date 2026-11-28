@@ -21,10 +21,29 @@ const sanitizerStart = source.indexOf("  function sanitizeDocxHtml(");
 const sanitizerEnd = source.indexOf("\n  async function openSaved(", sanitizerStart);
 assert.ok(ordinalStart >= 0 && ordinalEnd > ordinalStart && sanitizerStart >= 0 && sanitizerEnd > sanitizerStart, "list parser and DOCX HTML sanitizer are present");
 const importDom = new JSDOM("");
-const sanitizerSource = source.slice(ordinalStart, ordinalEnd) + "\n" + source.slice(sanitizerStart, sanitizerEnd) + "\nreturn sanitizeDocxHtml;";
+const fontStart = source.indexOf("  const supportedFontFamilies =");
+const fontEnd = source.indexOf("  const toolsets =", fontStart);
+const sanitizerSource = source.slice(fontStart, fontEnd) + source.slice(ordinalStart, ordinalEnd) + "\n" + source.slice(sanitizerStart, sanitizerEnd) + "\nreturn sanitizeDocxHtml;";
 const sanitizeDocxHtml = new Function("DOMParser", "document", "Node", sanitizerSource)(importDom.window.DOMParser, importDom.window.document, importDom.window.Node);
 const sanitizedList = sanitizeDocxHtml('<ol start="0"><li value="0">Zero</li><li value="-2">Negative</li><li value="2147483648">Out of range</li></ol>');
 assert.equal(sanitizedList.html, '<ol start="0"><li value="0">Zero</li><li value="-2">Negative</li><li>Out of range</li></ol>', "DOCX import keeps supported signed list ordinals and strips out-of-range values");
+const recoveryStart = source.indexOf("  function recoverWordStructures(");
+const recoveryEnd = source.indexOf("  function recoverWordNotes(", recoveryStart);
+const recoverStructures = new Function("DOMParser", "NodeFilter", source.slice(recoveryStart, recoveryEnd) +
+  "\nreturn recoverWordStructures;")(importDom.window.DOMParser, importDom.window.NodeFilter);
+const runToken = "ADIGUNSTRUCT" + "a".repeat(32) + "Z0END";
+const recoveredRun = recoverStructures("<h2><strong><em><u>" + runToken + "</u></em></strong></h2>", new Map([
+  [runToken, { kind: "text-style", text: "Review <draft> & notes", fontFamily: "Georgia", fontSize: "14pt", textColor: "#C00000", highlightColor: "#FFFF00" }],
+]));
+const formattedRun = new importDom.window.DOMParser()
+  .parseFromString(sanitizeDocxHtml(recoveredRun).html, "text/html").querySelector("h2 strong em u span");
+assert.equal(formattedRun.textContent, "Review <draft> & notes");
+assert.equal(formattedRun.style.fontFamily, "Georgia");
+assert.equal(formattedRun.style.fontSize, "14pt");
+assert.equal(formattedRun.dataset.textColor, "#C00000");
+assert.equal(formattedRun.dataset.highlightColor, "#FFFF00");
+assert.equal(sanitizeDocxHtml('<p><span data-font-family="Unknown" data-font-size="99pt" data-highlight-color="transparent">Text</span></p>').html,
+  "<p>Text</p>", "unsupported formatting is removed while the underlying text is kept");
 
 const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/S2sAAAAASUVORK5CYII=";
 const src = `data:image/png;base64,${png}`;

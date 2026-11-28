@@ -1,7 +1,7 @@
 import { parsePages } from "./pdf-pages.js";
 import { openPdfRaster, renderPdfPage } from "./pdf-render.js";
 
-export function bindPdfOcr(sources) {
+export function bindPdfOcr(sources, currentSourcePreview) {
   const dialog = document.querySelector("#pdf-ocr-dialog");
   const form = dialog.querySelector("form");
   const { source, pages, result } = form.elements;
@@ -10,8 +10,10 @@ export function bindPdfOcr(sources) {
   const progress = dialog.querySelector("[role=status]");
   const download = dialog.querySelector("[data-download]");
   document.querySelector("#pdf-ocr").addEventListener("click", () => {
+    const preview = currentSourcePreview();
     source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
-    pages.value = sources[0].selection;
+    source.selectedIndex = preview.index;
+    pages.value = sources[preview.index].selection || preview.page || "";
     result.value = "";
     download.disabled = true;
     progress.textContent = "";

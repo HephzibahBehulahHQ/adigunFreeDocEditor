@@ -355,5 +355,9 @@ export function bindPdfNavigation(sources, preview) {
       if (session === view) status.textContent = error.message || "PDF text search failed.";
     } finally { if (session === view) run.disabled = false; }
   });
-  return close;
+  function currentPage() {
+    if (!reader.hidden && session?.document) return { file: session.item.file, page: session.index + 1 };
+    return null;
+  }
+  return { close, currentPage };
 }

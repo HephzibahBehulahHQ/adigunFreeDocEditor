@@ -10,10 +10,10 @@ import { bindPdfCrop } from "./pdf-crop.js";
 
 const $ = (id) => document.getElementById(id);
 const sources = [];
-bindPdfOcr(sources);
-bindPdfRedaction(sources);
+bindPdfOcr(sources, currentSourcePreview);
+bindPdfRedaction(sources, currentSourcePreview);
 bindPdfForms(sources, showPreview);
-const closeNavigation = bindPdfNavigation(sources, showPreview);
+const { close: closeNavigation, currentPage: currentNavigationPage } = bindPdfNavigation(sources, showPreview);
 bindPdfComments(sources, showPreview);
 bindPdfOrganizer(sources, () => { render(); status("Page arrangement applied to the output."); });
 bindPdfText(sources, showPreview);
@@ -23,6 +23,8 @@ bindPdfCrop(sources, (file, page) => {
 });
 const preview = $("pdf-preview");
 let previewUrl;
+let previewFile;
+let previewPage;
 let busy = false;
 const status = (message) => { $("pdf-status").textContent = message; };
 
@@ -31,10 +33,19 @@ function clearPreview() {
   preview.removeAttribute("src");
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = undefined;
+  previewFile = previewPage = undefined;
+}
+
+function currentSourcePreview() {
+  const active = currentNavigationPage() ?? { file: previewFile, page: previewPage };
+  const index = sources.findIndex(({ file }) => file === active.file);
+  return index >= 0 ? { index, page: active.page } : { index: 0 };
 }
 
 function showPreview(file, page) {
   clearPreview();
+  previewFile = file;
+  previewPage = page;
   previewUrl = URL.createObjectURL(file);
   preview.title = "PDF preview: " + file.name;
   preview.src = page ? previewUrl + "#page=" + page : previewUrl;

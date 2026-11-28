@@ -16,12 +16,39 @@
 .product-account button { margin: .25rem .25rem .25rem 0; }
 .product-account [role="status"] { min-height: 1.5em; }
 .product-account-actions a:not([hidden]) { display: inline-block; padding: .65rem .35rem; color: #9beaff; }
-.powerlab-account-launch { position: fixed; inset: auto max(1rem, env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom, 0px)) auto; z-index: 10019; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .35rem .75rem; background: #13283a; color: #e9f4fb; border: 1px solid #55cade; border-radius: .65rem; font: inherit; white-space: nowrap; cursor: pointer; }
+.powerlab-account-launch {
+  position: fixed;
+  inset: calc(.25rem + env(safe-area-inset-top, 0px)) max(.5rem, env(safe-area-inset-right)) auto auto;
+  z-index: 10019;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #203952;
+  color: #e9f4fb;
+  border: 1px solid #55799b;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.powerlab-account-launch [data-account-label] { display: none; }
+.powerlab-account-launch:hover { background: #2c4a68; }
 .powerlab-account-launch:focus-visible { outline: 2px solid #55cade; outline-offset: 2px; }
 .product-account-indicator { position: absolute; inset: .25rem .25rem auto auto; width: .5rem; height: .5rem; border-radius: 50%; background: #94a3b8; }
 .powerlab-account-launch[data-online="true"] .product-account-indicator { background: #22c55e; }
-body:has(.powerlab-account-launch) .fd-bot-panel {
-  bottom: calc(144px + env(safe-area-inset-bottom, 0px));
-  max-height: min(620px, calc(100dvh - 156px - env(safe-area-inset-bottom, 0px)));
-  overflow: auto;
+@media screen {
+  body:has(.powerlab-account-launch) :is(.overview-nav,.sheets-header),
+  body.studio-route:has(.powerlab-account-launch) .editing-document .studio-docs-masthead {
+    padding-inline-end: calc(56px + env(safe-area-inset-right, 0px));
+  }
+  @media (max-width:1050px) {
+    body:has(.powerlab-account-launch) .document-top-strip {
+      padding-inline-end: calc(52px + env(safe-area-inset-right, 0px));
+    }
+  }
+  @media (max-width:450px) {
+    body:has(.powerlab-account-launch) #workspace-nav.mobile-open .brand {
+      padding-inline-end: calc(44px + env(safe-area-inset-right, 0px));
+    }
+  }
 }

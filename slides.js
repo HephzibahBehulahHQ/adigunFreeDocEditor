@@ -791,10 +791,15 @@
       ...(slide.objects || []).map((object, index) => ["object:" + index, `${object.kind} ${index + 1}${object.text ? " · " + object.text.slice(0, 40) : ""}`])];
   }
   function activeEffects() { return deck.slides[deck.active].animations ??= []; }
+  let animationTargetObject;
   function openEffect(index) {
     editingEffect = index;
     const slide = deck.slides[deck.active];
     const animation = normalizeAnimation(activeEffects()[index]);
+    if (index === undefined && animationTargetObject) {
+      const objectIndex = (slide.objects ?? []).indexOf(animationTargetObject);
+      if (objectIndex >= 0) animation.target = "object:" + objectIndex;
+    }
     animationForm.elements.target.replaceChildren(...targetOptions(slide).map(([value, name]) => new Option(name, value)));
     for (const [field, value] of Object.entries(animation)) animationForm.elements[field].value = value;
     if (!animationForm.elements.target.value) animationForm.elements.target.value = "both";
@@ -808,7 +813,8 @@
       const li = document.createElement("li");
       const title = document.createElement("span");
       const label = [...animationForm.elements.effect.options].find((option) => option.value === effect.effect)?.textContent;
-      title.textContent = `${label} · ${names.get(effect.target) || "Object"} · ${effect.start === "auto" ? "Auto" : "Manual"}`;
+      const timing = effect.delay ? `${effect.duration}s with ${effect.delay}s delay` : `${effect.duration}s`;
+      title.textContent = `${label} · ${names.get(effect.target) || "Object"} · ${effect.start === "auto" ? "Auto" : "Manual"} · ${timing}`;
       const commands = document.createElement("div");
       commands.className = "slides-actions";
       function action(text, callback, disabled = false) {
@@ -837,6 +843,7 @@
     }));
   }
   $("slide-animate").addEventListener("click", () => {
+    animationTargetObject = selectedObjects.size === 1 ? deck.slides[deck.active].objects?.[selectedObject] : undefined;
     selectObject(null);
     animationPanel.hidden = false;
     renderEffectList();

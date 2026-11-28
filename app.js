@@ -207,7 +207,7 @@
     references: [
       [{ label: "Document outline", action: "outline", icon: "☷ Outline" }, { label: "Quick overview", action: "quick-overview", icon: "✧ Quick overview" }],
       [{ label: "Insert or refresh table of contents", action: "contents", icon: "Table of contents" }],
-      [{ label: "Insert footnote", action: "footnote", icon: "Footnote" }, { label: "Insert endnote", action: "endnote", icon: "Footnote" }],
+      [{ label: "Insert footnote", action: "footnote", icon: "Footnote" }, { label: "Insert endnote", action: "endnote", icon: "Endnote" }],
     ],
     review: [
       [{ label: "Track changes", action: "track-changes", icon: "▤ Track changes" }, { label: "Add comment", action: "add-comment", icon: "▧ Comment" }, { label: "Review comments", action: "show-comments", icon: "☷ Comments" }],
@@ -1845,6 +1845,7 @@
     const isDocument = mode === "document";
     formatPainter = undefined;
     appShell.classList.toggle("editing-document", isDocument);
+    placeSaveStatus();
     $("#document-command-actions").hidden = !isDocument;
     const isConversion = mode === "conversion";
     const fileToolModes = ["conversion", "merge", "compress", "unzip", "translate"];
@@ -1893,6 +1894,15 @@
       else item.removeAttribute("aria-current");
     });
   }
+
+  const desktopStudio = window.matchMedia("(min-width: 1051px)");
+  function placeSaveStatus() {
+    const container = desktopStudio.matches && appShell.classList.contains("editing-document")
+      ? $(".studio-docs-masthead")
+      : $(".topbar-title");
+    if (saveState.parentElement !== container) container.append(saveState);
+  }
+  desktopStudio.addEventListener("change", placeSaveStatus);
 
   function setMobileMenu(open) {
     const nav = $("#workspace-nav");
@@ -3479,7 +3489,7 @@
   async function prepareWordStructures(arrayBuffer, entry, layouts = []) {
     const original = { arrayBuffer, tokens: new Map(), omittedSections: 0 };
     const text = await readDocxZipPartText(arrayBuffer, entry, "word/document.xml");
-    if (!text || !window.fflate || !/officeDocument\/2006\/math|sectPr/.test(text)) return original;
+    if (!text || !window.fflate || !/officeDocument\/2006\/math|sectPr|rFonts|:(?:sz|color|highlight)\b/.test(text)) return original;
     const xml = new DOMParser().parseFromString(text, "application/xml");
     const math = "http://schemas.openxmlformats.org/officeDocument/2006/math";
     const word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -3493,6 +3503,25 @@
       value.textContent = token;
       run.append(value);
       return run;
+    }
+    for (const run of xml.getElementsByTagNameNS(word, "r")) {
+      const properties = [...run.children].find((child) => child.namespaceURI === word && child.localName === "rPr");
+      if (!properties) continue;
+      const fonts = properties.getElementsByTagNameNS(word, "rFonts")[0];
+      const fontFamily = supportedFontFamily(fonts?.getAttributeNS(word, "ascii") || fonts?.getAttributeNS(word, "hAnsi"));
+      const halfPoints = Number(properties.getElementsByTagNameNS(word, "sz")[0]?.getAttributeNS(word, "val"));
+      const fontSize = [22, 28, 36, 48].includes(halfPoints) ? halfPoints / 2 + "pt" : "";
+      const color = properties.getElementsByTagNameNS(word, "color")[0]?.getAttributeNS(word, "val");
+      const textColor = supportedColor("#" + color);
+      const highlight = properties.getElementsByTagNameNS(word, "highlight")[0]?.getAttributeNS(word, "val");
+      const highlightColor = wordHighlightColors.get(highlight);
+      if (!fontFamily && !fontSize && !textColor && !highlightColor) continue;
+      for (const value of run.children) {
+        if (value.namespaceURI !== word || value.localName !== "t" || !value.textContent) continue;
+        const token = prefix + original.tokens.size + "END";
+        original.tokens.set(token, { kind: "text-style", text: value.textContent, fontFamily, fontSize, textColor, highlightColor });
+        value.textContent = token;
+      }
     }
     const plain = (element) => {
       if (!element?.children.length || [...element.children].some((run) => run.localName !== "r" || run.namespaceURI !== math)) return "";
@@ -3561,12 +3590,20 @@
       const parts = node.data.split(/(ADIGUNSTRUCT[\da-f]{32}Z\d+END)/g);
       if (parts.length === 1) continue;
       node.replaceWith(...parts.map((part) => {
-        const equation = tokens.get(part);
-        if (!equation) return part;
+        const structure = tokens.get(part);
+        if (!structure) return part;
         const marker = parsed.createElement("span");
-        marker.dataset.equationKind = equation.kind;
-        marker.dataset.equationFirst = equation.first;
-        marker.dataset.equationSecond = equation.second;
+        if (structure.kind === "text-style") {
+          if (structure.fontFamily) marker.dataset.fontFamily = structure.fontFamily;
+          if (structure.fontSize) marker.dataset.fontSize = structure.fontSize;
+          if (structure.textColor) marker.dataset.textColor = structure.textColor;
+          if (structure.highlightColor) marker.dataset.highlightColor = structure.highlightColor;
+          marker.textContent = structure.text;
+          return marker;
+        }
+        marker.dataset.equationKind = structure.kind;
+        marker.dataset.equationFirst = structure.first;
+        marker.dataset.equationSecond = structure.second;
         return marker;
       }));
     }
@@ -3632,8 +3669,28 @@
         for (const key of ["equationKind", "equationFirst", "equationSecond"]) equation.dataset[key] = node.dataset[key]?.slice(0, 200) || "";
         return equation;
       }
-      if (!allowedTags.has(tag) && !footnote) { removed++; const fragment = document.createDocumentFragment(); for (const child of [...node.childNodes]) { const safeChild = copy(child); if (safeChild) fragment.append(safeChild); } return fragment; }
+      const fontFamily = tag === "span" && supportedFontFamily(node.dataset.fontFamily);
+      const fontSize = tag === "span" && ["11pt", "14pt", "18pt", "24pt"].includes(node.dataset.fontSize) && node.dataset.fontSize;
+      const textColor = tag === "span" && supportedColor(node.dataset.textColor);
+      const highlightColor = tag === "span" && supportedColor(node.dataset.highlightColor);
+      if (!allowedTags.has(tag) && !footnote && !fontFamily && !fontSize && !textColor && !highlightColor) { removed++; const fragment = document.createDocumentFragment(); for (const child of [...node.childNodes]) { const safeChild = copy(child); if (safeChild) fragment.append(safeChild); } return fragment; }
       const element = document.createElement(tag);
+      if (fontFamily) {
+        element.dataset.fontFamily = fontFamily;
+        element.style.fontFamily = fontFamily;
+      }
+      if (fontSize) {
+        element.dataset.fontSize = fontSize;
+        element.style.fontSize = fontSize;
+      }
+      if (textColor) {
+        element.dataset.textColor = textColor;
+        element.style.color = textColor;
+      }
+      if (highlightColor) {
+        element.dataset.highlightColor = highlightColor;
+        element.style.backgroundColor = highlightColor;
+      }
       if (footnote) {
         element.setAttribute("data-footnote-text", footnote.trim().slice(0, 2000));
         if (node.dataset.footnoteKind === "endnote") element.dataset.footnoteKind = "endnote";
@@ -3823,6 +3880,7 @@
         const structures = await prepareWordStructures(arrayBuffer, archiveEntry, importedPageLayout.layouts);
         const converted = await window.mammoth.convertToHtml({ arrayBuffer: structures.arrayBuffer }, {
           styleMap: [
+            "u => u",
             "br[type='page'] => hr.adigun-imported-page-break:fresh",
             ...Array.from({ length: 9 }, (_, index) => "p.TOC" + (index + 1) + " => ol.adigun-imported-contents > li:fresh"),
           ],
@@ -3949,10 +4007,21 @@
   function renderRibbon() {
     ribbon.replaceChildren();
     ribbon.classList.toggle("home-ribbon", activeTab === "home");
+    const groupLabels = {
+      format: ["Character formatting", "Alignment"],
+      file: ["Document", "Download", "Print"],
+      insert: ["Equation", "Links", "Page content", "Table editing"],
+      layout: ["Section break", "Section setup", "Page setup"],
+      references: ["Outline", "Table of contents", "Notes"],
+      review: ["Changes and comments", "Proofing"],
+      view: ["Zoom", "Workspace tools"],
+    };
     const [type, colors, spacing, emphasis, lists, indents, alignment] = toolsets.home;
+    const [font, textStyle, size] = type;
+    const [bold, italic, underline, ...otherEmphasis] = emphasis;
     const groups = activeTab === "home" ? [
+      { label: "Text", rows: [[textStyle, font, size], [bold, italic, underline, ...colors, ...otherEmphasis]] },
       { label: "Clipboard", rows: [[{ label: "Paste text", action: "clipboard-paste", icon: "▣ Paste", shortcut: "Control+V Meta+V" }, { label: "Format Painter", action: "format-painter", icon: "Format Painter" }], [{ label: "Cut selection", action: "clipboard-cut", icon: "✂ Cut", shortcut: "Control+X Meta+X" }, { label: "Copy selection", action: "clipboard-copy", icon: "▤ Copy", shortcut: "Control+C Meta+C" }]] },
-      { label: "Text", rows: [type.filter((tool) => tool.select !== "block"), [...emphasis, ...colors]] },
       { label: "Paragraph", rows: [[...lists, ...indents], [...alignment, ...spacing]] },
       { label: "Styles", rows: [
         [
@@ -3960,10 +4029,9 @@
           { label: "Heading 1", action: "style-preset", style: "h1", icon: "Heading 1" },
           { label: "Heading 2", action: "style-preset", style: "h2", icon: "Heading 2" },
         ],
-        [type.find((tool) => tool.select === "block")],
       ] },
       { label: "Editing", rows: [[{ label: "Find and replace", action: "find", icon: "⌕ Find & replace" }], [{ label: "Fit to page width", action: "zoom-fit", icon: "↔ Fit width" }]] },
-    ] : toolsets[activeTab].map((group) => ({ rows: [group] }));
+    ] : toolsets[activeTab].map((group, index) => ({ label: groupLabels[activeTab][index], rows: [group] }));
     for (const { label, rows } of groups) {
       const section = document.createElement("div");
       section.className = "tool-group";
@@ -3977,7 +4045,7 @@
         renderRibbonRow(group, row);
         section.append(row);
       }
-      if (label) {
+      if (activeTab === "home") {
         const caption = document.createElement("span");
         caption.className = "tool-group-caption";
         caption.textContent = label;
@@ -3988,8 +4056,8 @@
     }
     const groupPicker = $("#studio-ribbon-groups");
     if (groupPicker) {
-      groupPicker.hidden = activeTab !== "home";
-      groupPicker.replaceChildren(new Option("More…", ""), ...groups.filter(group => group.label).map(group => new Option(group.label)));
+      groupPicker.hidden = false;
+      groupPicker.replaceChildren(new Option("More…", ""), ...groups.map(group => new Option(group.label)));
     }
     updateRibbonSelection();
   }
@@ -5258,6 +5326,9 @@
     return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&apos;");
   }
 
+  const exportableHighlightColors = new Map([["#FFFF00", "yellow"], ["#00FF00", "green"], ["#00FFFF", "cyan"], ["#FF00FF", "magenta"], ["#0000FF", "blue"], ["#FF0000", "red"], ["#000080", "darkBlue"], ["#008080", "darkCyan"], ["#008000", "darkGreen"], ["#800080", "darkMagenta"], ["#800000", "darkRed"], ["#808000", "darkYellow"], ["#808080", "darkGray"], ["#C0C0C0", "lightGray"], ["#000000", "black"], ["#FFFFFF", "white"]]);
+  const wordHighlightColors = new Map([...exportableHighlightColors].map(([color, name]) => [name, color]));
+
   function makeWordPackage(source = editor, pageLayout = null, comments = []) {
     const exportLayout = pageLayout || { paper: $("#editor-card").classList.contains("paper-letter") ? "letter" : "a4", orientation: $("#editor-card").classList.contains("landscape") ? "landscape" : "portrait", margins: $("#editor-card").classList.contains("margin-narrow") ? "narrow" : $("#editor-card").classList.contains("margin-wide") ? "wide" : "normal", pageNumbers: pageNumbersEnabled, header: pageHeaderText, footer: pageFooterText };
     const relationships = [];
@@ -5268,7 +5339,6 @@
     const unsupported = new Set();
     const exportableFontFamilies = new Set(["Arial", "Calibri", "Cambria", "Courier New", "Georgia", "Tahoma", "Times New Roman", "Verdana"]);
     const exportableTextColors = new Set(["#000000", "#404040", "#C00000", "#ED7D31", "#FFC000", "#548235", "#4472C4", "#7030A0", "#00B0F0", "#FFFFFF"]);
-    const exportableHighlightColors = new Map([["#FFFF00", "yellow"], ["#00FF00", "green"], ["#00FFFF", "cyan"], ["#FF00FF", "magenta"], ["#0000FF", "blue"], ["#FF0000", "red"], ["#000080", "darkBlue"], ["#008080", "darkCyan"], ["#008000", "darkGreen"], ["#800080", "darkMagenta"], ["#800000", "darkRed"], ["#808000", "darkYellow"], ["#808080", "darkGray"], ["#C0C0C0", "lightGray"], ["#000000", "black"], ["#FFFFFF", "white"]]);
     function normalizeExportColor(value, palette) {
       const source = String(value || "").trim();
       const match = source.match(/^#?([\da-f]{6})$/i);
@@ -6891,6 +6961,20 @@
     notify(comment.resolved ? "Comment resolved." : "Comment reopened.");
   });
   function handleKeyboardShortcut(event) {
+    const nav = $("#workspace-nav");
+    if (nav.classList.contains("mobile-open") && document.querySelector("dialog[open]")) return;
+    if (event.key === "Tab" && nav.classList.contains("mobile-open")) {
+      const controls = [...nav.querySelectorAll("button:not(:disabled), a[href], summary")]
+        .filter((control) => control.tabIndex >= 0 && control.getClientRects().length);
+      const first = controls[0];
+      const last = controls.at(-1);
+      const active = document.activeElement;
+      if (first && (!controls.includes(active) || active === (event.shiftKey ? first : last))) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+      return;
+    }
     if (event.key === "Escape" && $("#workspace-nav").classList.contains("mobile-open")) {
       setMobileMenu(false);
       $("#mobile-menu").focus();
@@ -6972,7 +7056,8 @@
     const wasStudio = overview.hidden;
     const hash = location.hash;
     const tool = activeFileTool();
-    const studio = Boolean(tool) || ["#studio", "#workspace"].includes(hash);
+    const docs = hash === "#studio/docs";
+    const studio = Boolean(tool) || docs || ["#studio", "#workspace"].includes(hash);
     overview.hidden = studio;
     document.body.classList.toggle("studio-route", studio);
     document.querySelector(".app-shell").hidden = !studio;
@@ -6985,6 +7070,10 @@
     }
     if (tool && workspaceReady) document.querySelector(`.nav-item[data-view="${tool}"]`)?.click();
     if (!tool && studio && workspaceReady && event?.oldURL && activeFileTool(new URL(event.oldURL).hash)) showLanding();
+    if (docs) queueMicrotask(async () => {
+      await workspaceStartup;
+      if (location.hash === "#studio/docs" && activeWorkspaceMode !== "document") await createDocument();
+    });
     if (!studio && (hash === "#overview" || !hash)) {
       if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
       if (hash === "#overview") history.replaceState(history.state, "", location.pathname + location.search);

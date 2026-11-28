@@ -138,6 +138,12 @@ const pivotDialog = $("sheet-pivot-dialog");
 $("sheet-pivot").addEventListener("click", () => {
   if (!canChangeStructure()) return;
   if (workbook.sheets.length >= maxSheets) { status("The workbook already contains 12 sheets."); return; }
+  if (selectedRange && selectedRange.firstRow < selectedRange.lastRow && selectedRange.firstColumn < selectedRange.lastColumn) {
+    const { firstRow, lastRow, firstColumn, lastColumn } = selectedRange;
+    $("pivot-range").value = cellAddress(firstRow, firstColumn) + ":" + cellAddress(lastRow, lastColumn);
+    $("pivot-group").value = cellAddress(0, firstColumn)[0];
+    $("pivot-measure").value = cellAddress(0, lastColumn)[0];
+  }
   $("pivot-status").textContent = "";
   pivotDialog.showModal();
 });

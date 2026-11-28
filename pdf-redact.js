@@ -10,7 +10,7 @@ function paintMarks(canvas, marks) {
   }
 }
 
-export function bindPdfRedaction(sources) {
+export function bindPdfRedaction(sources, currentSourcePreview) {
   const dialog = document.querySelector("#pdf-redact-dialog");
   const { source, page, left, top, width, height } = dialog.querySelector("form").elements;
   const canvas = dialog.querySelector("canvas");
@@ -48,7 +48,7 @@ export function bindPdfRedaction(sources) {
     } finally { setBusy(false); }
   }
 
-  async function loadSource() {
+  async function loadSource(initialPage = 1) {
     setBusy(true);
     canvas.hidden = true;
     status.textContent = "Opening the PDF…";
@@ -60,6 +60,7 @@ export function bindPdfRedaction(sources) {
       pdf = await raster.promise;
       if (pdf.numPages > 30) throw new Error("Redaction supports PDFs with up to 30 pages.");
       page.replaceChildren(...Array.from({ length: pdf.numPages }, (_, index) => new Option(index + 1)));
+      page.selectedIndex = Math.min(pdf.numPages, Math.max(1, initialPage)) - 1;
       await preview();
     } catch (error) {
       status.textContent = error.message || "Could not open the PDF.";
@@ -68,9 +69,11 @@ export function bindPdfRedaction(sources) {
   }
 
   document.querySelector("#pdf-redact").addEventListener("click", () => {
+    const preview = currentSourcePreview();
     source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
+    source.selectedIndex = preview.index;
     dialog.showModal();
-    void loadSource();
+    void loadSource(preview.page);
   });
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => { if (busy) event.preventDefault(); });

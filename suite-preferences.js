@@ -22,6 +22,19 @@ window.addEventListener("storage", event => {
   if (event.key === "adigun-theme") applyTheme(event.newValue);
 });
 
+const ribbon = document.querySelector(".suite-ribbon");
+if (ribbon) {
+  const commandRows = ribbon.querySelectorAll(".command-menu > div");
+  const measureOpenRow = () => {
+    const row = ribbon.querySelector(".command-menu[open] > div");
+    ribbon.style.setProperty("--ribbon-command-height", (row?.offsetHeight ?? 0) + "px");
+  };
+  const ribbonObserver = new ResizeObserver(measureOpenRow);
+  for (const row of commandRows) ribbonObserver.observe(row);
+  ribbon.addEventListener("toggle", measureOpenRow, true);
+  measureOpenRow();
+}
+
 const editorLinks = document.querySelector(".sheets-header .suite-switcher");
 if (editorLinks) {
   document.body.classList.add("suite-has-navigation");
@@ -37,15 +50,21 @@ if (editorLinks) {
   drawer.className = "suite-navigation";
   drawer.setAttribute("aria-labelledby", "suite-navigation-title");
   drawer.innerHTML = `
-    <header><strong id="suite-navigation-title">AdigunFreeDocEditor</strong><form method="dialog"><button type="submit" aria-label="Close workspace menu">×</button></form></header>
+    <header>
+      <div class="suite-drawer-identity">
+        <span class="suite-drawer-mark" aria-hidden="true">▤</span>
+        <div><strong id="suite-navigation-title">AdigunFree<span>DocEditor</span></strong><small>Studio</small></div>
+      </div>
+      <form method="dialog"><button type="submit" aria-label="Close workspace menu" autofocus>×</button></form>
+    </header>
     <a href="./">← Back to Overview</a>
     <details open><summary>Editors</summary><nav aria-label="Editors"></nav></details>
     <details open><summary>File tools</summary><nav aria-label="File tools">
       <div class="suite-file-open" role="group" aria-label="Open a file"></div>
-      <a href="./#studio/convert">Convert File</a>
+      <a href="./#studio/convert">Convert</a>
       <a href="./#studio/merge">Merge</a>
       <a href="./#studio/compress">Compress</a>
-      <a href="./#studio/unzip">Unzip Files</a>
+      <a href="./#studio/unzip">Unzip</a>
       <a href="./#studio/translate">Translate</a>
     </nav></details>`;
   const editorIcons = new Map([["docs", "▤"], ["sheets", "▦"], ["slides", "▣"], ["pdf", "▧"]]);
