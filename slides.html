@@ -62,6 +62,15 @@
         <button id="slide-animate" type="button">Animation settings</button>
       </div></details>
       <details name="slide-commands" class="command-menu"><summary>View</summary><div>
+        <label for="slide-zoom">Zoom</label>
+        <select id="slide-zoom">
+          <option value="fit">Fit slide</option>
+          <option value="0.75">75%</option>
+          <option value="1">100%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+          <option value="2">200%</option>
+        </select>
         <button id="slide-grid" type="button" aria-pressed="false">Grid</button>
         <button id="slide-guides" type="button" aria-pressed="false">Center guides</button>
         <button id="slide-snap-grid" type="button" aria-pressed="false">Snap drag to grid</button>
@@ -76,6 +85,7 @@
       </aside>
       <div class="slide-work-area">
       <div>
+      <div class="slide-edit-viewport" id="slide-edit-viewport" role="region" aria-label="Slide canvas" tabindex="0">
       <section class="slides-paper" id="slide-edit-paper" aria-label="Current slide">
         <label for="slide-title" class="sr-only">Slide title</label>
         <input id="slide-title" maxlength="120" placeholder="Slide title">
@@ -83,6 +93,7 @@
         <textarea id="slide-content" maxlength="1500" placeholder="Add slide text"></textarea>
         <div id="slide-object-layer" class="slide-object-layer"></div>
       </section>
+      </div>
       <details id="slide-notes-panel" class="slide-notes-panel"><summary>Speaker notes</summary>
         <textarea id="slide-notes" aria-label="Speaker notes" maxlength="4000" rows="4"></textarea>
       </details>
