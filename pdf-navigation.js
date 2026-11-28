@@ -24,6 +24,11 @@ export function bindPdfNavigation(sources, preview) {
   let scrollFrame;
   let drag;
 
+  function showReaderStatus() {
+    if (reader.hidden || !session?.document) return;
+    $("pdf-view-status").textContent = `Page ${session.index + 1} of ${session.document.numPages} · ${layout.selectedOptions[0].textContent} · ${zoom.selectedOptions[0].textContent}`;
+  }
+
   hand.addEventListener("click", () => {
     const enabled = scroll.classList.toggle("pdf-reader-hand");
     hand.setAttribute("aria-pressed", String(enabled));
@@ -127,6 +132,7 @@ export function bindPdfNavigation(sources, preview) {
     $("pdf-reader-page").textContent = `${index + 1} of ${session.document.numPages}`;
     $("pdf-reader-prev").disabled = index === 0;
     $("pdf-reader-next").disabled = index + 1 >= session.document.numPages;
+    showReaderStatus();
   }
 
   function buildReader(view) {
@@ -201,6 +207,7 @@ export function bindPdfNavigation(sources, preview) {
     preview(session.item.file, index + 1);
     browserPreview.hidden = true;
     reader.hidden = false;
+    showReaderStatus();
     if (continuousObserver) goToSurface(index);
     else buildReader(session);
   }
@@ -293,6 +300,7 @@ export function bindPdfNavigation(sources, preview) {
       browserPreview.hidden = !browserPreview.hasAttribute("src");
     }
     reader.hidden = true;
+    $("pdf-view-status").textContent = browserPreview.hidden ? "No PDF open" : "Browser preview";
     panel.hidden = true;
     toggle.setAttribute("aria-expanded", "false");
     stop();
@@ -316,7 +324,10 @@ export function bindPdfNavigation(sources, preview) {
     buildReader(session);
   });
   for (const control of [zoom, layout]) {
-    control.addEventListener("change", () => { if (session?.document) buildReader(session); });
+    control.addEventListener("change", () => {
+      if (session?.document) buildReader(session);
+      showReaderStatus();
+    });
   }
   new ResizeObserver(() => {
     if (!reader.hidden && session?.document && ["fit", "width"].includes(zoom.value)) buildReader(session);

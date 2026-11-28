@@ -1,4 +1,4 @@
-import { buildPdf, compressPdf } from "./pdf-pages.js";
+import { buildPdf, compressPdf, sourcePages } from "./pdf-pages.js";
 import { bindPdfOcr } from "./pdf-ocr.js";
 import { bindPdfRedaction } from "./pdf-redact.js";
 import { bindPdfForms } from "./pdf-forms.js";
@@ -34,6 +34,7 @@ function clearPreview() {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = undefined;
   previewFile = previewPage = undefined;
+  $("pdf-view-status").textContent = "No PDF open";
 }
 
 function currentSourcePreview() {
@@ -50,6 +51,17 @@ function showPreview(file, page) {
   preview.title = "PDF preview: " + file.name;
   preview.src = page ? previewUrl + "#page=" + page : previewUrl;
   preview.hidden = false;
+  $("pdf-view-status").textContent = "Browser preview";
+}
+
+function showOutputCount() {
+  const output = $("pdf-output-status");
+  try {
+    const count = sources.reduce((total, source) => total + sourcePages(source).length, 0);
+    output.textContent = `${count} ${count === 1 ? "page" : "pages"} selected for output`;
+  } catch {
+    output.textContent = "Check the output page ranges";
+  }
 }
 
 function button(label, handler, disabled = false) {
@@ -91,7 +103,7 @@ function render() {
     field.placeholder = "All pages";
     field.maxLength = 800;
     field.disabled = busy || Boolean(source.plan);
-    field.addEventListener("input", () => { source.selection = field.value; });
+    field.addEventListener("input", () => { source.selection = field.value; showOutputCount(); });
     pages.append(field);
     const rotations = document.createElement("label");
     rotations.textContent = "Rotation";
@@ -120,6 +132,7 @@ function render() {
     item.append(title, pages, rotations, actions);
     return item;
   }));
+  showOutputCount();
 }
 
 $("pdf-add").addEventListener("click", () => $("pdf-files").click());

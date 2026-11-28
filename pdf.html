@@ -90,6 +90,10 @@
           </header>
           <div id="pdf-reader-scroll" class="pdf-reader-scroll" tabindex="0" aria-label="Page content"></div>
         </section>
+        <footer class="pdf-status-bar" aria-label="PDF view and output">
+          <span id="pdf-view-status">No PDF open</span>
+          <span id="pdf-output-status">0 pages selected for output</span>
+        </footer>
       </div>
     </div>
   </main>
@@ -158,6 +162,7 @@
     <div class="slides-actions">
       <button class="button button-outline" type="button" data-apply>Apply arrangement</button>
       <button class="button button-outline" type="button" data-undo>Undo last change</button>
+      <button class="button button-outline" type="button" data-redo>Redo change</button>
       <button class="button button-outline" type="button" data-extract>Download selected extract</button>
       <button class="button button-outline" type="button" data-close>Cancel</button>
     </div>

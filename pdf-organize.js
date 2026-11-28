@@ -7,17 +7,21 @@ export function bindPdfOrganizer(sources, onSave) {
   const notice = dialog.querySelector("[role=status]");
   const apply = dialog.querySelector("[data-apply]");
   const undo = dialog.querySelector("[data-undo]");
+  const redo = dialog.querySelector("[data-redo]");
   const download = dialog.querySelector("[data-extract]");
   const close = dialog.querySelector("[data-close]");
   const flatten = dialog.querySelector("[data-flatten]");
   let plan = [];
   let history = [];
+  let future = [];
+  let savedPlan = [];
   let activeSource;
   let busy = false;
 
   function change(update, focus) {
     history.push(plan.map((entry) => ({ ...entry })));
     if (history.length > 30) history.shift();
+    future = [];
     update();
     render();
     list.children[focus]?.querySelector("button:not(:disabled)")?.focus();
@@ -26,6 +30,7 @@ export function bindPdfOrganizer(sources, onSave) {
   function updateActions() {
     apply.disabled = busy || !plan.length;
     undo.disabled = busy || !history.length;
+    redo.disabled = busy || !future.length;
     download.disabled = busy || !plan.some((entry) => entry.selected);
     close.disabled = sourcePicker.disabled = busy;
     flatten.disabled = busy;
@@ -74,16 +79,21 @@ export function bindPdfOrganizer(sources, onSave) {
   function load() {
     activeSource = sourcePicker.value;
     history = [];
+    future = [];
+    savedPlan = [];
     plan = [];
     flatten.checked = false;
     try {
       plan = sourcePages(sources[activeSource]).map((entry) => ({ ...entry, selected: false }));
+      savedPlan = plan.map(({ index, rotation }) => ({ index, rotation }));
       notice.textContent = "Arrange the output pages or select pages for a separate extract.";
     } catch (error) { notice.textContent = error.message; }
     render();
   }
 
-  const discard = () => !history.length || window.confirm("Discard the unsaved page arrangement?");
+  const discard = () => (savedPlan.length === plan.length &&
+    plan.every(({ index, rotation }, position) => index === savedPlan[position].index && rotation === savedPlan[position].rotation)) ||
+    window.confirm("Discard the unsaved page arrangement?");
   document.querySelector("#pdf-organize").addEventListener("click", () => {
     sourcePicker.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
     load();
@@ -93,7 +103,23 @@ export function bindPdfOrganizer(sources, onSave) {
     if (discard()) load();
     else sourcePicker.value = activeSource;
   });
-  undo.addEventListener("click", () => { plan = history.pop(); render(); });
+  function restore(from, to, label) {
+    if (busy || !from.length) return;
+    to.push(plan.map((entry) => ({ ...entry })));
+    plan = from.pop();
+    render();
+    if (document.activeElement === document.body) (undo.disabled ? redo : undo).focus();
+    notice.textContent = label;
+  }
+  undo.addEventListener("click", () => restore(history, future, "Page arrangement change undone."));
+  redo.addEventListener("click", () => restore(future, history, "Page arrangement change redone."));
+  dialog.addEventListener("keydown", (event) => {
+    if (event.altKey || !(event.ctrlKey || event.metaKey) || event.target.closest("select")) return;
+    const key = event.key.toLowerCase();
+    if (key !== "z" && key !== "y") return;
+    event.preventDefault();
+    (key === "y" || event.shiftKey ? redo : undo).click();
+  });
   apply.addEventListener("click", () => {
     sources[activeSource].plan = plan.map(({ index, rotation }) => ({ index, rotation }));
     history = [];

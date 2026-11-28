@@ -151,7 +151,16 @@ try {
   const openOrganizer = document.querySelector("#pdf-organize");
   openOrganizer.disabled = false;
   openOrganizer.click();
-  document.querySelector("#pdf-organize-dialog li:nth-child(2) input").click();
+  const arrangement = document.querySelector("#pdf-organize-dialog");
+  const pageOrder = () => [...arrangement.querySelectorAll("li > span")].map((label) => Number(label.textContent.match(/Source (\d+)/)[1]));
+  assert.deepEqual(pageOrder(), [1, 2]);
+  arrangement.querySelector('button[aria-label="Up, output page 2"]').click();
+  assert.deepEqual(pageOrder(), [2, 1]);
+  arrangement.querySelector("[data-undo]").click();
+  assert.deepEqual(pageOrder(), [1, 2]);
+  arrangement.querySelector("[data-redo]").dispatchEvent(new window.KeyboardEvent("keydown", { key: "y", ctrlKey: true, bubbles: true }));
+  assert.deepEqual(pageOrder(), [2, 1]);
+  arrangement.querySelector("li:first-child input").click();
   document.querySelector("#pdf-organize-dialog [data-extract]").click();
   const status = document.querySelector("#pdf-organize-dialog [role=status]");
   for (let attempt = 0; !extract && attempt < 40; attempt++) {
