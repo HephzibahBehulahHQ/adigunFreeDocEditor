@@ -106,3 +106,40 @@ try {
   dom.window.close();
 }
 console.log("Presentation package preserves slide order and text, including blank slides.");
+
+const layout = new JSDOM(fs.readFileSync(new URL("../slides.html", import.meta.url), "utf8"), {
+  url: "https://example.test/", runScripts: "outside-only",
+});
+try {
+  const browser = layout.window;
+  browser.matchMedia = () => ({ matches: false, addEventListener() {} });
+  browser.HTMLElement.prototype.setPointerCapture = () => {};
+  for (const file of ["presentation-package.js", "slides.js"]) {
+    browser.eval(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"));
+  }
+  const query = (selector) => browser.document.querySelector(selector);
+  for (const [id, attribute] of [["slide-grid", "data-grid"], ["slide-guides", "data-guides"], ["slide-snap-grid", "data-snap-grid"]]) {
+    const button = query("#" + id);
+    button.click();
+    assert.equal(button.getAttribute("aria-pressed"), "true");
+    assert.ok(query("#slide-edit-paper").hasAttribute(attribute));
+  }
+
+  query("[data-slide-object=rectangle]").click();
+  const layer = query("#slide-object-layer");
+  layer.getBoundingClientRect = () => ({ width: 1000, height: 600 });
+  const drag = (altKey) => {
+    const target = layer.querySelector(".slide-object");
+    for (const [type, clientX, clientY] of [["pointerdown", 0, 0], ["pointermove", 63, 39], ["pointerup", 63, 39]]) {
+      target.dispatchEvent(new browser.MouseEvent(type, { clientX, clientY, altKey }));
+    }
+    return JSON.parse(browser.localStorage.getItem("adigun-slides-v1")).slides[0].objects[0];
+  };
+  const snapped = drag(false);
+  assert.equal(snapped.x % 5, 0);
+  assert.equal(snapped.y % 5, 0);
+  assert.notEqual(drag(true).x % 5, 0);
+} finally {
+  layout.window.close();
+}
+console.log("Slides layout controls, drag snapping and Alt override passed.");

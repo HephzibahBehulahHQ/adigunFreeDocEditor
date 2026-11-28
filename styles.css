@@ -588,6 +588,9 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 }
 .slides-paper :is(input,textarea){width:100%;min-width:0;border:1px solid transparent;color:var(--ink);background:transparent}
 .slides-paper{background:var(--slide-background,var(--panel));color:var(--slide-text,var(--ink))}
+#slide-edit-paper[data-grid]::before,#slide-edit-paper[data-guides]::after{content:"";position:absolute;inset:0;pointer-events:none}
+#slide-edit-paper[data-grid]::before{background-image:linear-gradient(to right,#60738d55 1px,transparent 1px),linear-gradient(to bottom,#60738d55 1px,transparent 1px);background-size:5% 5%}
+#slide-edit-paper[data-guides]::after{background:linear-gradient(#bf3180,#bf3180) center/1px 100% no-repeat,linear-gradient(#bf3180,#bf3180) center/100% 1px no-repeat;z-index:2}
 .slides-paper :is(input,textarea){color:inherit}
 .slides-paper :is(input,textarea):hover{border-color:var(--line)}
 .slides-paper :is(input,textarea):focus-visible{outline:2px solid var(--blue);outline-offset:2px}

@@ -61,6 +61,11 @@
       <details name="slide-commands" class="command-menu"><summary>Animations</summary><div>
         <button id="slide-animate" type="button">Animation settings</button>
       </div></details>
+      <details name="slide-commands" class="command-menu"><summary>View</summary><div>
+        <button id="slide-grid" type="button" aria-pressed="false">Grid</button>
+        <button id="slide-guides" type="button" aria-pressed="false">Center guides</button>
+        <button id="slide-snap-grid" type="button" aria-pressed="false">Snap drag to grid</button>
+      </div></details>
       <a class="button button-outline" href="./ai.html?kind=slides">Draft with AI</a>
       <input id="slide-file" type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
       <input id="slide-image-file" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
@@ -71,7 +76,7 @@
       </aside>
       <div class="slide-work-area">
       <div>
-      <section class="slides-paper" aria-label="Current slide">
+      <section class="slides-paper" id="slide-edit-paper" aria-label="Current slide">
         <label for="slide-title" class="sr-only">Slide title</label>
         <input id="slide-title" maxlength="120" placeholder="Slide title">
         <label for="slide-content" class="sr-only">Slide text</label>
