@@ -4,6 +4,29 @@ import { test } from "node:test";
 
 const pages = ["index.html", "sheets.html", "slides.html", "pdf.html", "ai.html"];
 
+test("product account exposes an accessible sign-in icon in the page header", async () => {
+  const { JSDOM } = await import("jsdom");
+  const source = await readFile(new URL("../cloudflare/product-account-ui.mjs", import.meta.url), "utf8");
+  const dom = new JSDOM('<header><nav class="suite-switcher"></nav></header><main></main>', {
+    url: "https://example.test/", runScripts: "outside-only",
+  });
+  try {
+    const { window } = dom;
+    window.fetch = async () => ({ ok: true, json: async () => ({ step: "guest", remainingMs: 60000 }) });
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    window.eval(source.replace("export function", "function"));
+    await new Promise(resolve => setImmediate(resolve));
+    const launcher = window.document.querySelector("header .powerlab-account-launch");
+    assert.equal(launcher.getAttribute("aria-label"), "Sign in");
+    assert.equal(launcher.textContent, "Sign in");
+    assert.ok(launcher.querySelector("svg"));
+    launcher.click();
+    assert.equal(window.document.querySelector(".product-account").open, true);
+  } finally {
+    dom.window.close();
+  }
+});
+
 test("Worker staging includes the shared footer loaded by every product page", async () => {
   const staging = await readFile(new URL("../scripts/stage-account-preview.mjs", import.meta.url), "utf8");
   assert.ok(staging.includes('"company-footer.js"'));

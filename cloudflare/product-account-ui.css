@@ -15,6 +15,7 @@
 .product-account input, .product-account select { width: 100%; }
 .product-account button { margin: .25rem .25rem .25rem 0; }
 .product-account [role="status"] { min-height: 1.5em; }
-.powerlab-account-launch { position: fixed; inset: auto 1rem 1rem auto; z-index: 20; padding: .65rem 1rem; background: #13283a; color: #e9f4fb; border: 1px solid #55cade; border-radius: .5rem; }
+.powerlab-account-launch { position: relative; display: inline-flex; align-items: center; gap: .4rem; flex: none; min-height: 36px; margin-inline-start: auto; padding: .35rem .75rem; background: #13283a; color: #e9f4fb; border: 1px solid #55cade; border-radius: .5rem; font: inherit; white-space: nowrap; cursor: pointer; }
+.powerlab-account-launch:focus-visible { outline: 2px solid #55cade; outline-offset: 2px; }
 .product-account-indicator { position: absolute; inset: .25rem .25rem auto auto; width: .5rem; height: .5rem; border-radius: 50%; background: #94a3b8; }
 .powerlab-account-launch[data-online="true"] .product-account-indicator { background: #22c55e; }

@@ -22,8 +22,10 @@ export function mountProductAccount() {
   const accountButton = document.createElement("button");
   accountButton.type = "button";
   accountButton.className = "powerlab-account-launch";
-  accountButton.innerHTML = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span class="product-account-indicator" aria-hidden="true"></span>`;
-  document.body.append(accountButton);
+  accountButton.innerHTML = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span data-account-label>Sign in</span><span class="product-account-indicator" aria-hidden="true"></span>`;
+  accountButton.setAttribute("aria-haspopup", "dialog");
+  const accountBar = document.querySelector(".suite-switcher") || document.querySelector(".sheets-header");
+  (accountBar || document.body).append(accountButton);
 
   const dialog = document.createElement("dialog");
   dialog.className = "product-account";
@@ -71,7 +73,8 @@ export function mountProductAccount() {
     const online = signedIn && navigator.onLine;
     const state = signedIn ? (online ? "Online" : "Offline") : "Signed out";
     accountButton.dataset.online = String(online);
-    accountButton.setAttribute("aria-label", `Account · ${state}`);
+    accountButton.querySelector("[data-account-label]").textContent = signedIn ? "Account" : "Sign in";
+    accountButton.setAttribute("aria-label", signedIn ? `Account · ${state}` : "Sign in");
     accountButton.title = `Account · ${state}`;
   }
   updateAccountIndicator();
