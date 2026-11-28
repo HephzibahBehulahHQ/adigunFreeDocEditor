@@ -2,6 +2,7 @@ import { Extension, Mark, Node, getSchema, mergeAttributes } from "@tiptap/core"
 import { TableKit } from "@tiptap/extension-table";
 import Image from "@tiptap/extension-image";
 import ListItem from "@tiptap/extension-list-item";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import OrderedList from "@tiptap/extension-ordered-list";
 import Link from "@tiptap/extension-link";
 import TextAlign from "@tiptap/extension-text-align";
@@ -10,7 +11,7 @@ import StarterKit from "@tiptap/starter-kit";
 
 const modelFormat = "adigun-document";
 const paragraphTypes = ["paragraph", "heading", "listItem", "tableCell", "tableHeader"];
-const blockTypes = new Set(["paragraph", "heading", "bulletList", "orderedList", "listItem", "blockquote", "codeBlock", "horizontalRule", "table", "tableRow", "tableCell", "tableHeader"]);
+const blockTypes = new Set(["paragraph", "heading", "bulletList", "orderedList", "listItem", "taskList", "taskItem", "blockquote", "codeBlock", "horizontalRule", "table", "tableRow", "tableCell", "tableHeader"]);
 const inlineTypes = new Set(["text", "image", "hardBreak", "footnote", "equation"]);
 
 function parseOrderedListOrdinal(value) {
@@ -92,6 +93,17 @@ const ModelAttributes = Extension.create({
     };
     return [
       { types: paragraphTypes, attributes: paragraphAttributes },
+      {
+        types: ["taskList", "taskItem"],
+        attributes: {
+          pageFlowId: {
+            default: null,
+            keepOnSplit: false,
+            parseHTML: (element) => element.getAttribute("data-page-flow-id"),
+            renderHTML: ({ pageFlowId }) => pageFlowId ? { "data-page-flow-id": pageFlowId } : {},
+          },
+        },
+      },
       {
         types: ["paragraph", "heading"],
         attributes: Object.fromEntries([
@@ -184,7 +196,7 @@ const TrackedDeletion = revisionMark("trackedDeletion", "del");
 const DocumentSheet = Node.create({
   name: "documentSheet",
   group: "block",
-  content: "(paragraph|heading|bulletList|orderedList|blockquote|codeBlock|horizontalRule|table)+",
+  content: "(paragraph|heading|bulletList|orderedList|taskList|blockquote|codeBlock|horizontalRule|table)+",
   defining: true,
   selectable: false,
   priority: 1000,
@@ -329,6 +341,8 @@ export const editorExtensions = [
   StarterKit.configure({ link: false, orderedList: false, listItem: false, heading: { levels: [1, 2, 3, 4, 5, 6] } }),
   ModelOrderedList,
   ModelListItem,
+  TaskList,
+  TaskItem.configure({ HTMLAttributes: { "data-type": "taskItem" } }),
   Footnote,
   Equation,
   TableKit,
@@ -448,13 +462,16 @@ function modelNodeToEditor(node, marks = []) {
   } }];
   if (tag === "p") return [{ type: "paragraph", attrs: modelAttrsToEditor(attrs), content: childrenToEditor(children, marks) }];
   if (/^h[1-6]$/.test(tag)) return [{ type: "heading", attrs: { ...modelAttrsToEditor(attrs), level: Number(tag.slice(1)) }, content: childrenToEditor(children, marks) }];
-  if (tag === "ul") return [{ type: "bulletList", content: ensureEditorBlocks(childrenToEditor(children, marks)) }];
+  if (tag === "ul") return [{ type: attrs["data-type"] === "taskList" ? "taskList" : "bulletList", content: ensureEditorBlocks(childrenToEditor(children, marks)) }];
   if (tag === "ol") return [{
     type: "orderedList",
     attrs: { start: parseOrderedListOrdinal(attrs.start) ?? 1, generatedToc: attrs["data-generated-toc"] === "true" },
     content: ensureEditorBlocks(childrenToEditor(children, marks)),
   }];
-  if (tag === "li") return [{ type: "listItem", attrs: modelAttrsToEditor(attrs), content: ensureEditorBlocks(childrenToEditor(children, marks)) }];
+  if (tag === "li") {
+    const task = attrs["data-type"] === "taskItem";
+    return [{ type: task ? "taskItem" : "listItem", attrs: task ? { checked: attrs["data-checked"] === "true" } : modelAttrsToEditor(attrs), content: ensureEditorBlocks(childrenToEditor(children, marks)) }];
+  }
   if (tag === "blockquote") return [{ type: "blockquote", content: ensureEditorBlocks(childrenToEditor(children, marks)) }];
   if (tag === "pre") return [{ type: "codeBlock", content: [{ type: "text", text: children.map(modelPlainText).join("") }] }];
   if (tag === "table") {
@@ -559,6 +576,8 @@ function editorNodeToModel(node) {
       return { type: "element", tag: "ol", attrs: listAttrs, children };
     }
     case "listItem": return { type: "element", tag: "li", attrs, children };
+    case "taskList": return { type: "element", tag: "ul", attrs: { "data-type": "taskList" }, children };
+    case "taskItem": return { type: "element", tag: "li", attrs: { "data-type": "taskItem", "data-checked": String(Boolean(node.attrs.checked)) }, children };
     case "blockquote": return { type: "element", tag: "blockquote", attrs: {}, children };
     case "codeBlock": return { type: "element", tag: "pre", attrs: {}, children: [{ type: "text", text: (node.content || []).map((child) => child.text || "").join("") }] };
     case "table": {

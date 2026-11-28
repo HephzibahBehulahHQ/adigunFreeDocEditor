@@ -13,6 +13,18 @@ const modelApi = window.AdigunDocumentModel;
 
 const text = (value) => ({ type: "text", text: value });
 const element = (tag, attrs = {}, children = []) => ({ type: "element", tag, attrs, children });
+const checklist = modelApi.normalize({
+  type: "adigun-document",
+  version: 1,
+  content: [element("ul", { "data-type": "taskList" }, [
+    element("li", { "data-type": "taskItem", "data-checked": "true" }, [element("p", {}, [text("Done")])]),
+    element("li", { "data-type": "taskItem", "data-checked": "false" }, [element("p", {}, [text("Pending")])]),
+  ])],
+});
+const checklistEditor = createEditorSchema().nodeFromJSON(documentModelToEditorJSON(checklist));
+checklistEditor.check();
+assert.deepEqual(modelApi.normalize(editorJSONToDocumentModel(checklistEditor.toJSON())), checklist);
+
 const fixture = modelApi.normalize({
   type: "adigun-document",
   version: 1,

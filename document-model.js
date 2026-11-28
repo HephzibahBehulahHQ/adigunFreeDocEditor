@@ -112,7 +112,12 @@
     if (tag === "li") {
       const value = parseOrderedListOrdinal(attributes.value);
       if (value !== null) result.value = value;
+      if (attributes["data-type"] === "taskItem") {
+        result["data-type"] = "taskItem";
+        result["data-checked"] = String(attributes["data-checked"] === "true");
+      }
     }
+    if (tag === "ul" && attributes["data-type"] === "taskList") result["data-type"] = "taskList";
     if (pageFlowTags.has(tag) && typeof attributes["data-page-flow-id"] === "string" && /^[\da-f-]{1,80}$/i.test(attributes["data-page-flow-id"])) result["data-page-flow-id"] = attributes["data-page-flow-id"];
     if (paragraphTags.has(tag)) {
       const indentLevel = Number(attributes["data-indent-level"]);
@@ -172,9 +177,14 @@
     if (node.nodeType === Node.TEXT_NODE) return { type: "text", text: node.nodeValue };
     if (node.nodeType !== Node.ELEMENT_NODE) return null;
     const sourceTag = node.tagName.toLowerCase();
+    if (sourceTag === "label" && node.parentElement?.matches('ul[data-type="taskList"] > li')) return null;
     if (sourceTag === "br" && node.classList?.contains("ProseMirror-trailingBreak")) return null;
     const tag = sourceTag === "font" ? "span" : sourceTag;
     const attrs = {};
+    if (tag === "li" || tag === "ul") {
+      attrs["data-type"] = node.getAttribute("data-type");
+      attrs["data-checked"] = node.getAttribute("data-checked");
+    }
     for (const name of ["href", "src", "alt", "width", "height", "colspan", "rowspan", "start", "value", "data-generated-toc", "data-footnote-text", "data-footnote-kind", "data-page-break", "data-page-flow-id", "data-page-header-copy", "data-font-family", "data-font-size", "data-text-color", "data-highlight-color", "data-line-spacing", "data-paragraph-spacing", "data-indent-level", "data-revision-id", "data-revision-author", "data-revision-created-at"]) {
       const value = node.getAttribute(name);
       if (value !== null) attrs[name] = value;

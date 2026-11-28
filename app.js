@@ -189,7 +189,7 @@
       [{ label: "Text color", select: "text-color", options: [["", "Text color"], ...textColorOptions] }, { label: "Highlight color", select: "highlight-color", options: [["", "Highlight"], ...highlightColorOptions] }],
       [{ label: "Line spacing", select: "line-spacing", options: [["", "Line spacing"], ["1", "Single"], ["1.15", "1.15 lines"], ["1.5", "1.5 lines"], ["2", "Double"]] }, { label: "Paragraph spacing after", select: "paragraph-spacing", options: [["", "After paragraph"], ["0", "0 pt after"], ["6", "6 pt after"], ["12", "12 pt after"]] }],
       [{ label: "Bold", action: "bold", icon: "B", pressed: true }, { label: "Italic", action: "italic", icon: "I", pressed: true }, { label: "Underline", action: "underline", icon: "U", pressed: true }, { label: "Strikethrough", action: "strikeThrough", icon: "S̶ Strike", pressed: true }, { label: "Clear character formatting", action: "removeFormat", icon: "T× Clear" }],
-      [{ label: "Bulleted list", action: "insertUnorderedList", icon: "• List", pressed: true }, { label: "Numbered list", action: "insertOrderedList", icon: "1. List", pressed: true }],
+      [{ label: "Bulleted list", action: "insertUnorderedList", icon: "• List", pressed: true }, { label: "Numbered list", action: "insertOrderedList", icon: "1. List", pressed: true }, { label: "Checklist", action: "taskList", icon: "☑ Checklist", pressed: true }],
       [{ label: "Decrease indent", action: "outdent", icon: "⇤ Outdent" }, { label: "Increase indent", action: "indent", icon: "⇥ Indent" }],
       [{ label: "Align left", action: "justifyLeft", icon: "☰", pressed: true }, { label: "Center", action: "justifyCenter", icon: "≡", pressed: true }, { label: "Align right", action: "justifyRight", icon: "☷", pressed: true }, { label: "Justify", action: "justifyFull", icon: "▤", pressed: true }],
     ],
@@ -654,7 +654,9 @@
     const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
     const nodes = [];
     let node;
-    while ((node = walker.nextNode())) nodes.push(node);
+    while ((node = walker.nextNode())) {
+      if (!node.parentElement?.closest('li[data-type="taskItem"] > label')) nodes.push(node);
+    }
     return nodes;
   }
   function paragraphRange(paragraph, textNodes, start, end) {
@@ -935,8 +937,19 @@
     return true;
   }
 
+  let lastChecklistPagination;
   function paginateEditor() {
     if (editor.contentEditable !== "true" || $("#editor-card").classList.contains("landing")) return;
+    if (editor.querySelector('ul[data-type="taskList"]')) {
+      const geometry = getComputedStyle(editor);
+      const fingerprint = JSON.stringify([
+        editor.clientWidth, geometry.getPropertyValue("--paper-min-height"), zoom,
+        $("#editor-card").className, documentModel.fromDOM(editor),
+      ]);
+      if (!preparingDocumentPrint && lastChecklistPagination?.editor === editor &&
+          lastChecklistPagination.fingerprint === fingerprint && editor.querySelector('ul[data-type="taskList"][data-page-flow-id]')) return;
+      lastChecklistPagination = { editor, fingerprint };
+    } else lastChecklistPagination = undefined;
     const savedSelection = captureEditorSelection();
     const existing = [...editor.children];
     const nodes = mergePageFlowFragments(existing.flatMap((child) => child.classList?.contains("document-sheet") ? [...child.childNodes] : [child]));
@@ -1756,6 +1769,7 @@
       tab.type = "button";
       tab.id = `open-document-tab-${item.id}`;
       tab.dataset.documentTab = item.id;
+      tab.dataset.kind = item.kind;
       tab.setAttribute("aria-pressed", String(item.id === activeId && item.kind === activeDocumentKind));
       tab.tabIndex = item.id === activeId && item.kind === activeDocumentKind ? 0 : -1;
       tab.textContent = item.title;
@@ -1845,7 +1859,7 @@
     const isDocument = mode === "document";
     formatPainter = undefined;
     appShell.classList.toggle("editing-document", isDocument);
-    placeSaveStatus();
+    placeStudioControls();
     $("#document-command-actions").hidden = !isDocument;
     const isConversion = mode === "conversion";
     const fileToolModes = ["conversion", "merge", "compress", "unzip", "translate"];
@@ -1896,13 +1910,18 @@
   }
 
   const desktopStudio = window.matchMedia("(min-width: 1051px)");
-  function placeSaveStatus() {
-    const container = desktopStudio.matches && appShell.classList.contains("editing-document")
-      ? $(".studio-docs-masthead")
-      : $(".topbar-title");
-    if (saveState.parentElement !== container) container.append(saveState);
+  function placeStudioControls() {
+    const wideEditor = desktopStudio.matches && appShell.classList.contains("editing-document");
+    const statusContainer = wideEditor ? $(".studio-docs-masthead") : $(".topbar-title");
+    if (saveState.parentElement !== statusContainer) statusContainer.append(saveState);
+    const groupPicker = $("#studio-ribbon-groups");
+    const pickerContainer = wideEditor ? $("#studio-format-strip") : $("#document-command-actions");
+    if (groupPicker.parentElement !== pickerContainer) {
+      if (wideEditor) pickerContainer.append(groupPicker);
+      else pickerContainer.prepend(groupPicker);
+    }
   }
-  desktopStudio.addEventListener("change", placeSaveStatus);
+  desktopStudio.addEventListener("change", placeStudioControls);
 
   function setMobileMenu(open) {
     const nav = $("#workspace-nav");
@@ -1929,9 +1948,9 @@
     meeting: {
       title: "Meeting notes",
       name: "Meeting notes",
-      content: "<h1>Meeting Notes</h1><p><strong>Date:</strong> [Date]<br><strong>Attendees:</strong> [Names]<br><strong>Topic:</strong> [Meeting topic]</p>" +
-        "<h2>1. Key Takeaways</h2><ul><li>[Main discussion point]</li><li>[Decision and context]</li></ul>" +
-        "<h2>2. Next Steps</h2><ul><li>[Action, owner, and due date]</li><li>[Follow-up item]</li></ul>",
+      content: '<h1>Meeting Notes</h1><hr><p><strong>Date:</strong> [Date]<br><strong>Attendees:</strong> [Names]<br><strong>Topic:</strong> [Meeting topic]</p>' +
+        '<h2><span data-text-color="#4472C4" style="color:#4472C4">1. Key Takeaways</span></h2><ul><li>[Main discussion point]</li><li>[Decision and context]</li></ul>' +
+        '<h2><span data-text-color="#4472C4" style="color:#4472C4">2. Next Steps</span></h2><ul data-type="taskList"><li data-type="taskItem" data-checked="false"><p>[Action, owner, and due date]</p></li><li data-type="taskItem" data-checked="false"><p>[Follow-up item]</p></li></ul>',
     },
     project: {
       title: "Project brief",
@@ -2489,7 +2508,13 @@
       if (/^h[1-6]$/.test(tag)) return "#".repeat(Number(tag[1])) + " " + Array.from(node.childNodes, inline).join("").trim();
       if (tag === "pre") return (node.textContent || "").trim().split("\n").map((line) => "    " + line).join("\n");
       if (tag === "blockquote") return Array.from(node.children).map(render).join("\n\n").split("\n").map((line) => "> " + line).join("\n");
-      if (tag === "ul" || tag === "ol") return Array.from(node.children).filter((item) => item.tagName.toLowerCase() === "li").map((item, index) => (tag === "ol" ? (index + 1) + ". " : "- ") + Array.from(item.childNodes, inline).join("").trim()).join("\n");
+      if (tag === "ul" || tag === "ol") {
+        return [...node.children].filter((item) => item.tagName === "LI").map((item, index) => {
+          const prefix = item.dataset.type === "taskItem" ? (item.dataset.checked === "true" ? "- [x] " : "- [ ] ")
+            : tag === "ol" ? (index + 1) + ". " : "- ";
+          return prefix + [...item.childNodes].map(inline).join("").trim();
+        }).join("\n");
+      }
       if (tag === "hr") return "---";
       if (tag === "table") return Array.from(node.querySelectorAll("tr")).map((row) => "| " + Array.from(row.children).map((cell) => (cell.textContent || "").trim().replace(/\|/g, "\\|")).join(" | ") + " |").join("\n");
       return Array.from(node.childNodes, inline).join("").trim();
@@ -2955,6 +2980,26 @@
     return Object.assign(documentEntry, { commentsEntry, commentsExtendedEntry, partEntries });
   }
 
+  function leadingWordCheckboxes(xml) {
+    const word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+    const word2010 = "http://schemas.microsoft.com/office/word/2010/wordml";
+    const items = [];
+    for (const control of xml.getElementsByTagNameNS(word, "sdt")) {
+      const paragraph = control.parentElement;
+      if (paragraph?.namespaceURI !== word || paragraph.localName !== "p") continue;
+      const first = paragraph.firstElementChild;
+      if ((first?.localName === "pPr" ? first.nextElementSibling : first) !== control) continue;
+      const checkbox = control.getElementsByTagNameNS(word2010, "checkbox")[0];
+      if (!checkbox) continue;
+      const following = control.nextElementSibling;
+      const text = following?.localName === "r" ? following.getElementsByTagNameNS(word, "t")[0] : null;
+      if (text?.textContent.startsWith(" ")) text.textContent = text.textContent.slice(1);
+      const value = checkbox.getElementsByTagNameNS(word2010, "checked")[0]?.getAttributeNS(word2010, "val");
+      items.push({ control, checked: value === "1" || value === "true" });
+    }
+    return items;
+  }
+
   function readWordRevisionParagraphs(parsed) {
     const wordNamespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     const paragraphs = [];
@@ -3147,6 +3192,7 @@
       const commentsXml = parser.parseFromString(commentsText, "application/xml");
       const extendedXml = extendedText ? parser.parseFromString(extendedText, "application/xml") : null;
       if ([documentXml, commentsXml, extendedXml].filter(Boolean).some((xml) => xml.getElementsByTagName("parsererror").length)) return { comments: [], omitted: 0, total: 0, unreadable: true };
+      for (const { control } of leadingWordCheckboxes(documentXml)) control.remove();
       return mapDocxCommentsToReviewComments(documentXml, commentsXml, extendedXml, targetText);
     } catch {
       return { comments: [], omitted: 0, total: 0, unreadable: true };
@@ -3382,6 +3428,7 @@
       if (/<!DOCTYPE/i.test(xmlText)) return null;
       const parsed = new DOMParser().parseFromString(xmlText, "application/xml");
       if (parsed.getElementsByTagName("parsererror").length) return null;
+      for (const { control } of leadingWordCheckboxes(parsed)) control.remove();
       const paragraphs = readWordRevisionParagraphs(parsed);
       const operations = paragraphs.flatMap((paragraph) => paragraph.operations);
       return {
@@ -3489,7 +3536,7 @@
   async function prepareWordStructures(arrayBuffer, entry, layouts = []) {
     const original = { arrayBuffer, tokens: new Map(), omittedSections: 0 };
     const text = await readDocxZipPartText(arrayBuffer, entry, "word/document.xml");
-    if (!text || !window.fflate || !/officeDocument\/2006\/math|sectPr|rFonts|:(?:sz|color|highlight)\b/.test(text)) return original;
+    if (!text || !window.fflate || !/officeDocument\/2006\/math|sectPr|rFonts|:(?:sz|color|highlight|checkbox)\b/.test(text)) return original;
     const xml = new DOMParser().parseFromString(text, "application/xml");
     const math = "http://schemas.openxmlformats.org/officeDocument/2006/math";
     const word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -3503,6 +3550,9 @@
       value.textContent = token;
       run.append(value);
       return run;
+    }
+    for (const { control, checked } of leadingWordCheckboxes(xml)) {
+      control.replaceWith(tokenRun({ kind: "task-item", checked }));
     }
     for (const run of xml.getElementsByTagNameNS(word, "r")) {
       const properties = [...run.children].find((child) => child.namespaceURI === word && child.localName === "rPr");
@@ -3575,6 +3625,24 @@
   function recoverWordStructures(source, tokens) {
     if (!tokens.size) return source;
     const parsed = new DOMParser().parseFromString(source, "text/html");
+    for (const paragraph of [...parsed.querySelectorAll("p")]) {
+      const first = paragraph.firstChild;
+      const token = first?.nodeType === 3 && first.data.match(/^ADIGUNSTRUCT[\da-f]{32}Z\d+END/)?.[0];
+      const task = tokens.get(token);
+      if (task?.kind !== "task-item") continue;
+      first.data = first.data.slice(token.length);
+      let list = paragraph.previousElementSibling;
+      if (list?.dataset.type !== "taskList") {
+        list = parsed.createElement("ul");
+        list.dataset.type = "taskList";
+        paragraph.before(list);
+      }
+      const item = parsed.createElement("li");
+      item.dataset.type = "taskItem";
+      item.dataset.checked = String(task.checked);
+      list.append(item);
+      item.append(paragraph);
+    }
     const walker = parsed.createTreeWalker(parsed.body, NodeFilter.SHOW_TEXT);
     const textNodes = [];
     while (walker.nextNode()) textNodes.push(walker.currentNode);
@@ -3675,6 +3743,11 @@
       const highlightColor = tag === "span" && supportedColor(node.dataset.highlightColor);
       if (!allowedTags.has(tag) && !footnote && !fontFamily && !fontSize && !textColor && !highlightColor) { removed++; const fragment = document.createDocumentFragment(); for (const child of [...node.childNodes]) { const safeChild = copy(child); if (safeChild) fragment.append(safeChild); } return fragment; }
       const element = document.createElement(tag);
+      if (tag === "ul" && node.dataset.type === "taskList") element.dataset.type = "taskList";
+      if (tag === "li" && node.dataset.type === "taskItem" && node.parentElement?.dataset.type === "taskList") {
+        element.dataset.type = "taskItem";
+        element.dataset.checked = String(node.dataset.checked === "true");
+      }
       if (fontFamily) {
         element.dataset.fontFamily = fontFamily;
         element.style.fontFamily = fontFamily;
@@ -4232,9 +4305,8 @@
       const pressed = liveEditor ? liveEditor.isActive(mark) : document.queryCommandState(action);
       if (button) button.setAttribute("aria-pressed", String(pressed));
     }
-    for (const [action, selector] of [["insertUnorderedList", "ul"], ["insertOrderedList", "ol"]]) {
+    for (const [action, selector, list] of [["insertUnorderedList", "ul:not([data-type=taskList])", "bulletList"], ["insertOrderedList", "ol", "orderedList"], ["taskList", "ul[data-type=taskList]", "taskList"]]) {
       const button = ribbon.querySelector('.tool-button[data-action=' + action + ']');
-      const list = action === "insertUnorderedList" ? "bulletList" : "orderedList";
       const pressed = liveEditor ? liveEditor.isActive(list) : Boolean(focusElement?.closest(selector));
       if (button) button.setAttribute("aria-pressed", String(pressed));
     }
@@ -4508,6 +4580,7 @@
       case "underline": return chain.toggleUnderline().run();
       case "strikeThrough": return chain.toggleStrike().run();
       case "insertUnorderedList": return chain.toggleBulletList().run();
+      case "taskList": return chain.toggleTaskList().run();
       case "insertOrderedList": return chain.toggleOrderedList().run();
       case "justifyLeft": return chain.setTextAlign("left").run();
       case "justifyCenter": return chain.setTextAlign("center").run();
@@ -5033,7 +5106,7 @@
       case "table-merge": mergeTableCells(); break;
       case "table-merge-vertical": mergeTableCellsVertically(); break;
       case "table-split": splitTableCell(); break;
-      case "undo": case "redo": case "bold": case "italic": case "underline": case "strikeThrough": case "insertUnorderedList": case "insertOrderedList": case "justifyLeft": case "justifyCenter": case "justifyRight": case "justifyFull": case "removeFormat": case "unlink":
+      case "undo": case "redo": case "bold": case "italic": case "underline": case "strikeThrough": case "insertUnorderedList": case "insertOrderedList": case "taskList": case "justifyLeft": case "justifyCenter": case "justifyRight": case "justifyFull": case "removeFormat": case "unlink":
         runCommand(action); break;
       case "link": {
         const url = window.prompt("Enter a link URL (https://…)");
@@ -5334,6 +5407,7 @@
     const relationships = [];
     const wordNotes = { footnote: [], endnote: [] };
     const hyperlinkIds = new Map();
+    let nextTaskControlId = 1;
     const imageIds = new Map();
     const images = [];
     const unsupported = new Set();
@@ -5604,7 +5678,15 @@
         paragraphProperties.push(`<w:rPr><w:del ${wordRevisionAttributes(element)}/></w:rPr>`);
       }
       const marks = tag === "th" || element.closest("th") ? { bold: true } : {};
-      const runs = [...element.childNodes].map((node) => serializeInline(node, marks)).join("") || "<w:r><w:t></w:t></w:r>";
+      let taskMark = "";
+      if (element.getAttribute?.("data-type") === "taskItem") {
+        const checked = element.getAttribute("data-checked") === "true";
+        const glyph = serializeTextRun(checked ? "☑" : "☐", { fontFamily: "Segoe UI Symbol" });
+        taskMark = '<w:sdt><w:sdtPr><w:id w:val="' + nextTaskControlId++ + '"/><w14:checkbox><w14:checked w14:val="' + Number(checked) +
+          '"/><w14:checkedState w14:val="2611" w14:font="Segoe UI Symbol"/><w14:uncheckedState w14:val="2610" w14:font="Segoe UI Symbol"/>' +
+          '</w14:checkbox></w:sdtPr><w:sdtContent>' + glyph + '</w:sdtContent></w:sdt>' + serializeTextRun(" ", marks);
+      }
+      const runs = taskMark + [...element.childNodes].map((node) => serializeInline(node, marks)).join("") || "<w:r><w:t></w:t></w:r>";
       const bookmark = headingBookmarks.get(element);
       const start = bookmark ? '<w:bookmarkStart w:id="' + bookmark.id + '" w:name="' + bookmark.name + '"/>' : "";
       const end = bookmark ? '<w:bookmarkEnd w:id="' + bookmark.id + '"/>' : "";
@@ -5718,7 +5800,9 @@
           if (itemValue !== null) {
             activeListNumId = createListNumberingInstance("ol", listLevel, itemValue);
           }
-          addParagraph(copy, listKind || "ul", listLevel, output, activeListNumId);
+          if (copy.getAttribute?.("data-type") === "taskItem") {
+            addParagraph(copy, "", listLevel, output);
+          } else addParagraph(copy, listKind || "ul", listLevel, output, activeListNumId);
           for (const nested of inlineChildren) walkBlocks(nested, nested.tagName.toLowerCase(), listLevel + 1, output, listNumberingId(nested, listLevel + 1));
           continue;
         }
@@ -5813,7 +5897,10 @@
       currentSectionLayout = { ...currentSectionLayout, ...nextSections.get(block) };
       return `<w:p><w:pPr>${properties}</w:pPr></w:p>`;
     });
-    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${blocks.join("")}${sectionProperties(currentSectionLayout, nextSections.size ? nextPage : "")}</w:body></w:document>`;
+    const taskNamespaces = nextTaskControlId > 1
+      ? ' xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="w14"'
+      : "";
+    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"${taskNamespaces}><w:body>${blocks.join("")}${sectionProperties(currentSectionLayout, nextSections.size ? nextPage : "")}</w:body></w:document>`;
     const stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:sz w:val="22"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="32"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading4"><w:name w:val="heading 4"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="22"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading5"><w:name w:val="heading 5"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="20"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading6"><w:name w:val="heading 6"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="18"/></w:rPr></w:style></w:styles>';
     const bulletGlyphs = ["•", "○", "▪"];
     const numberingLevels = (format) => Array.from({ length: 9 }, (_, level) => `<w:lvl w:ilvl="${level}"><w:start w:val="1"/><w:numFmt w:val="${format}"/><w:lvlText w:val="${format === "bullet" ? bulletGlyphs[level % bulletGlyphs.length] : `%${level + 1}.`}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="${(level + 1) * 720}" w:hanging="360"/></w:pPr></w:lvl>`).join("");
@@ -5928,6 +6015,16 @@
     if (activePdfFile) { download(activePdfFile, activePdfFile.name); return; }
     const content = document.createElement("div");
     content.innerHTML = documentModel.toHTML(documentModel.fromDOM(editor));
+    for (const task of content.querySelectorAll('li[data-type="taskItem"]')) {
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.disabled = true;
+      checkbox.defaultChecked = task.dataset.checked === "true";
+      checkbox.setAttribute("aria-label", task.textContent.trim());
+      const firstParagraph = task.firstElementChild?.tagName === "P" ? task.firstElementChild : task;
+      firstParagraph.prepend(checkbox, " ");
+      task.style.listStyle = "none";
+    }
     for (const equation of content.querySelectorAll("[data-equation-kind]")) {
       const { equationKind, equationFirst, equationSecond } = equation.dataset;
       equation.textContent = equationKind === "fraction" ? `(${equationFirst}) / (${equationSecond})`
