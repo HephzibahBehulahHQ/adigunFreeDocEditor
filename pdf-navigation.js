@@ -8,7 +8,7 @@ export function bindPdfNavigation(sources, preview) {
   const bookmarks = $("pdf-bookmarks");
   const results = $("pdf-search-results");
   const status = $("pdf-navigation-status");
-  const go = $("pdf-jump");
+  const pageForms = [$("pdf-jump"), $("pdf-reader-jump")];
   const search = $("pdf-search");
   const toggle = $("pdf-navigation-toggle");
   const reader = $("pdf-reader");
@@ -127,9 +127,9 @@ export function bindPdfNavigation(sources, preview) {
   function updatePageIndex(index) {
     thumbnails.children[session.index]?.firstElementChild.removeAttribute("aria-current");
     thumbnails.children[index]?.firstElementChild.setAttribute("aria-current", "page");
-    go.elements.page.value = index + 1;
+    for (const form of pageForms) form.elements.page.value = index + 1;
     session.index = index;
-    $("pdf-reader-page").textContent = `${index + 1} of ${session.document.numPages}`;
+    $("pdf-reader-page").textContent = `of ${session.document.numPages}`;
     $("pdf-reader-prev").disabled = index === 0;
     $("pdf-reader-next").disabled = index + 1 >= session.document.numPages;
     showReaderStatus();
@@ -248,7 +248,7 @@ export function bindPdfNavigation(sources, preview) {
     bookmarks.replaceChildren();
     results.replaceChildren();
     $("pdf-bookmark-section").hidden = true;
-    go.querySelector("button").disabled = true;
+    for (const form of pageForms) form.querySelector("button").disabled = true;
     search.querySelector("button").disabled = true;
     const item = sources[source.value];
     if (!item) { status.textContent = "Open a PDF to navigate its pages."; return; }
@@ -260,8 +260,8 @@ export function bindPdfNavigation(sources, preview) {
       session = view;
       view.document = await view.task.promise;
       if (session !== view) return;
-      go.elements.page.max = view.document.numPages;
-      go.querySelector("button").disabled = false;
+      for (const form of pageForms) form.elements.page.max = view.document.numPages;
+      for (const form of pageForms) form.querySelector("button").disabled = false;
       search.querySelector("button").disabled = false;
       const list = document.createDocumentFragment();
       for (let index = 0; index < view.document.numPages; index++) {
@@ -323,6 +323,30 @@ export function bindPdfNavigation(sources, preview) {
     session.pageSizes.clear();
     buildReader(session);
   });
+  $("pdf-reader-png").addEventListener("click", async (event) => {
+    if (!session?.document) return;
+    const { document: pdf, item, index, rotation } = session;
+    const button = event.currentTarget;
+    const canvas = document.createElement("canvas");
+    button.disabled = true;
+    try {
+      await renderPdfPage(pdf, index, canvas, rotation);
+      const image = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!image) throw new Error("The page image could not be created.");
+      const url = URL.createObjectURL(image);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${item.file.name.replace(/\.pdf$/i, "")}-page-${index + 1}.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = `Page ${index + 1} downloaded as PNG.`;
+    } catch {
+      status.textContent = "The page could not be downloaded as PNG.";
+    } finally {
+      canvas.width = canvas.height = 0;
+      button.disabled = false;
+    }
+  });
   for (const control of [zoom, layout]) {
     control.addEventListener("change", () => {
       if (session?.document) buildReader(session);
@@ -332,10 +356,12 @@ export function bindPdfNavigation(sources, preview) {
   new ResizeObserver(() => {
     if (!reader.hidden && session?.document && ["fit", "width"].includes(zoom.value)) buildReader(session);
   }).observe(scroll);
-  go.addEventListener("submit", (event) => {
-    event.preventDefault();
-    showPage(go.elements.page.valueAsNumber - 1);
-  });
+  for (const form of pageForms) {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      showPage(form.elements.page.valueAsNumber - 1);
+    });
+  }
   search.addEventListener("submit", async (event) => {
     event.preventDefault();
     const view = session;

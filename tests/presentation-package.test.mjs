@@ -83,6 +83,13 @@ try {
   assert.deepEqual(JSON.parse(JSON.stringify(animatedSlide.animations)), [
     animations[0], animations[1], { ...animations[2], target: "object:1" }, animations[3], animations[4], animations[5],
   ]);
+  const slidePart = "ppt/slides/slide1.xml";
+  const malformedTiming = window.fflate.strFromU8(animatedParts[slidePart]).replace('delay="1200"', 'delay="invalid"');
+  const [recoveredSlide] = window.AdigunPresentation.importTextSlides(window.fflate.zipSync({
+    ...animatedParts, [slidePart]: window.fflate.strToU8(malformedTiming),
+  }), dom.window.DOMParser);
+  assert.equal(recoveredSlide.animations[3].delay, 0);
+  assert.equal(recoveredSlide.animations[5].delay, animations[5].delay);
   const tableCells = [["Product", "Units"], ["B & C", "3"], ["D", ""]];
   const tableParts = window.AdigunPresentation.createParts([{ title: "Table", lines: [], objects: [
     { kind: "table", width: 48, height: 30, cells: tableCells },

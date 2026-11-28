@@ -34,7 +34,6 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     for (const control of [source, pages, run, close, result, download]) control.disabled = true;
-    result.value = "";
     let raster;
     let worker;
     const canvas = document.createElement("canvas");

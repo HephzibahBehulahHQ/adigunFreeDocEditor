@@ -180,7 +180,7 @@
       [{ label: "Align left", action: "justifyLeft", icon: "Align left", pressed: true }, { label: "Center", action: "justifyCenter", icon: "Center", pressed: true }, { label: "Align right", action: "justifyRight", icon: "Align right", pressed: true }, { label: "Justify", action: "justifyFull", icon: "Justify", pressed: true }],
     ],
     file: [
-      [{ label: "New document", action: "file-new", icon: "New document" }, { label: "Open a file", action: "file-open", icon: "Open a file" }, { label: "Save now", action: "file-save", icon: "Save now" }],
+      [{ label: "New document", action: "file-new", icon: "New document" }, { label: "Open a file", action: "file-open", icon: "Open a file" }, { label: "Save now", action: "file-save", icon: "Save now" }, { label: "Make a copy", action: "file-copy", icon: "Make a copy" }],
       [{ label: "Download Word", action: "file-docx", icon: "Download Word" }, { label: "Download HTML", action: "file-html", icon: "Download HTML" }],
       [{ label: "Print or save as PDF", action: "file-print", icon: "Print / PDF" }],
     ],
@@ -194,7 +194,10 @@
       [{ label: "Align left", action: "justifyLeft", icon: "☰", pressed: true }, { label: "Center", action: "justifyCenter", icon: "≡", pressed: true }, { label: "Align right", action: "justifyRight", icon: "☷", pressed: true }, { label: "Justify", action: "justifyFull", icon: "▤", pressed: true }],
     ],
     insert: [
-      [{ label: "Insert equation", action: "equation", icon: "∑ Equation" }],
+      [
+        { label: "Insert equation", action: "equation", icon: "∑ Equation" },
+        { label: "Insert symbol", action: "symbol", icon: "Ω Symbol" },
+      ],
       [{ label: "Add link", action: "link", icon: "↗ Link" }, { label: "Remove link", action: "unlink", icon: "↗̸" }],
       [{ label: "Insert today's date", action: "date", icon: "▦ Date" }, { label: "Insert divider", action: "divider", icon: "― Divider" }, { label: "Insert page break", action: "page-break", icon: "↧ Page break", title: "Insert page break (Ctrl+Enter or Command+Enter)", shortcut: "Control+Enter Meta+Enter" }, { label: "Insert table (first row is a header)", action: "table", icon: "▦ Table" }, { label: "Insert image from this device", action: "image", icon: "▧ Image" }, { label: "Edit selected image description and size", action: "image-properties", icon: "▧ Image properties" }],
       [{ label: "Insert row above", action: "table-row-above", icon: "▤ Row ↑" }, { label: "Insert row below", action: "table-row-below", icon: "▤ Row ↓" }, { label: "Insert column left", action: "table-column-left", icon: "▥ Col ←" }, { label: "Insert column right", action: "table-column-right", icon: "▥ Col →" }, { label: "Delete row", action: "table-row-delete", icon: "⌫ Row" }, { label: "Delete column", action: "table-column-delete", icon: "⌫ Col" }, { label: "Delete table", action: "table-delete", icon: "⌫ Table" }, { label: "Merge adjacent cells", action: "table-merge", icon: "▦ Merge" }, { label: "Merge cells vertically", action: "table-merge-vertical", icon: "▤ Merge ↓" }, { label: "Split merged cell", action: "table-split", icon: "▦ Split" }],
@@ -322,7 +325,7 @@
   }
 
   function countWords() {
-    const isEditableDocument = editor.contentEditable === "true";
+    const isEditableDocument = activeWorkspaceMode === "document";
     const plainText = isEditableDocument ? editor.innerText.trim() : "";
     applyPaperCanvasMinimumHeight();
     scheduleEditorPagination();
@@ -451,7 +454,7 @@
   function updateCurrentPageNavigation() {
     const sheets = [...editor.querySelectorAll(".document-sheet")];
     const output = $("#current-page-indicator");
-    output.hidden = !sheets.length || editor.contentEditable !== "true";
+    output.hidden = !sheets.length || activeWorkspaceMode !== "document";
     if (output.hidden) return;
     const viewportCenter = window.innerHeight / 2;
     let currentIndex = 0;
@@ -493,7 +496,7 @@
   }
 
   function canPrintDocument() {
-    return editor.contentEditable === "true" && !$("#editor-card").classList.contains("landing");
+    return activeWorkspaceMode === "document" && !$("#editor-card").classList.contains("landing");
   }
 
   async function printDocument() {
@@ -939,7 +942,7 @@
 
   let lastChecklistPagination;
   function paginateEditor() {
-    if (editor.contentEditable !== "true" || $("#editor-card").classList.contains("landing")) return;
+    if (!canPrintDocument()) return;
     if (editor.querySelector('ul[data-type="taskList"]')) {
       const geometry = getComputedStyle(editor);
       const fingerprint = JSON.stringify([
@@ -1708,6 +1711,34 @@
     element?.scrollIntoView({ block: "center", behavior: "auto" });
   }
 
+  function captureDocumentRecord(id, documentTitle) {
+    return {
+      id,
+      title: documentTitle,
+      content: documentModel.fromDOM(editor),
+      contentFormat: documentModel.format,
+      reviewComments: reviewComments.map((comment) => ({ ...comment })),
+      trackChanges: trackChangesEnabled,
+      layout: { paper: paperSize, orientation: pageOrientation, margins: pageMargins, customMarginsMm: pageCustomMarginsMm, pageNumbers: pageNumbersEnabled, header: pageHeaderText, footer: pageFooterText },
+      kind: "document",
+    };
+  }
+
+  function makeDocumentCopy() {
+    if (activeDocumentKind !== "document" || activeWorkspaceMode !== "document") return;
+    if (!database) { notify("Local storage is unavailable."); return; }
+    const copyTitle = title().slice(0, 90) + " (copy)";
+    try {
+      const copy = captureDocumentRecord(crypto.randomUUID(), copyTitle);
+      const transaction = database.transaction("documents", "readwrite");
+      transaction.oncomplete = () => notify(`Saved “${copyTitle}” in My documents.`);
+      transaction.onabort = () => notify("Could not save a copy on this device.");
+      transaction.objectStore("documents").add({ ...copy, updatedAt: Date.now() });
+    } catch {
+      notify("Could not save a copy on this device.");
+    }
+  }
+
   function saveDocument(force = false, immediate = false) {
     if (activeDocumentKind !== "document" || activeWorkspaceMode !== "document") return false;
     clearTimeout(saveTimer);
@@ -1719,14 +1750,13 @@
     const documentTitle = title();
     const openTab = openDocumentTabs.find((item) => item.id === documentId);
     if (openTab && openTab.title !== documentTitle) { openTab.title = documentTitle; renderOpenDocumentTabs(); }
-    const savedComments = reviewComments.map((comment) => ({ ...comment }));
-    const content = documentModel.fromDOM(editor);
+    const record = captureDocumentRecord(documentId, documentTitle);
     const persist = () => new Promise((resolve) => {
       const updatedAt = Date.now();
       let tx;
       try { tx = database.transaction("documents", "readwrite"); }
       catch { if (activeId === documentId) setSaveStatus("Save failed"); resolve(false); return; }
-      tx.objectStore("documents").put({ id: documentId, title: documentTitle, content, contentFormat: documentModel.format, reviewComments: savedComments, trackChanges: trackChangesEnabled, layout: { paper: paperSize, orientation: pageOrientation, margins: pageMargins, customMarginsMm: pageCustomMarginsMm, pageNumbers: pageNumbersEnabled, header: pageHeaderText, footer: pageFooterText }, updatedAt, kind: "document" });
+      tx.objectStore("documents").put({ ...record, updatedAt });
       tx.oncomplete = () => {
         const savedTab = openDocumentTabs.find((item) => item.id === documentId);
         if (savedTab && savedTab.revision === tabRevision) { savedTab.dirty = false; renderOpenDocumentTabs(); }
@@ -1859,6 +1889,9 @@
     const isDocument = mode === "document";
     formatPainter = undefined;
     appShell.classList.toggle("editing-document", isDocument);
+    appShell.classList.remove("reading-document");
+    $("#toggle-reading-view").setAttribute("aria-pressed", "false");
+    $("#toggle-reading-view").textContent = "Reading view";
     placeStudioControls();
     $("#document-command-actions").hidden = !isDocument;
     const isConversion = mode === "conversion";
@@ -1914,6 +1947,13 @@
     const wideEditor = desktopStudio.matches && appShell.classList.contains("editing-document");
     const statusContainer = wideEditor ? $(".studio-docs-masthead") : $(".topbar-title");
     if (saveState.parentElement !== statusContainer) statusContainer.append(saveState);
+    const help = $("#keyboard-shortcuts");
+    const helpAnchor = wideEditor ? saveState : $(".topbar-actions .action-divider");
+    if (wideEditor) {
+      if (saveState.nextElementSibling !== help) helpAnchor.after(help);
+    } else if (help.nextElementSibling !== helpAnchor) {
+      helpAnchor.before(help);
+    }
     const groupPicker = $("#studio-ribbon-groups");
     const pickerContainer = wideEditor ? $("#studio-format-strip") : $("#document-command-actions");
     if (groupPicker.parentElement !== pickerContainer) {
@@ -1949,8 +1989,8 @@
       title: "Meeting notes",
       name: "Meeting notes",
       content: '<h1>Meeting Notes</h1><hr><p><strong>Date:</strong> [Date]<br><strong>Attendees:</strong> [Names]<br><strong>Topic:</strong> [Meeting topic]</p>' +
-        '<h2><span data-text-color="#4472C4" style="color:#4472C4">1. Key Takeaways</span></h2><ul><li>[Main discussion point]</li><li>[Decision and context]</li></ul>' +
-        '<h2><span data-text-color="#4472C4" style="color:#4472C4">2. Next Steps</span></h2><ul data-type="taskList"><li data-type="taskItem" data-checked="false"><p>[Action, owner, and due date]</p></li><li data-type="taskItem" data-checked="false"><p>[Follow-up item]</p></li></ul>',
+        '<h2><span data-text-color="#4472C4" style="color:#4472C4">1. Key Takeaways</span></h2><ul><li>[Main discussion point]</li><li>[Decision and context]</li><li>[Open question or blocker]</li></ul>' +
+        '<h2><span data-text-color="#4472C4" style="color:#4472C4">2. Next Steps</span></h2><ul data-type="taskList"><li data-type="taskItem" data-checked="false"><p>[Action, owner, and due date]</p></li><li data-type="taskItem" data-checked="false"><p>[Follow-up item]</p></li><li data-type="taskItem" data-checked="false"><p>[Prepare for the next meeting]</p></li></ul>',
     },
     project: {
       title: "Project brief",
@@ -4065,13 +4105,14 @@
   }
 
   function fitToWidth() {
-    if (editor.contentEditable !== "true" || $("#editor-card").classList.contains("landing")) return;
-    const container = editor.parentElement;
+    if (!canPrintDocument()) return;
+    const container = editor.closest(".editor-card");
     if (!container) return;
     const previousZoom = editor.style.zoom;
     editor.style.zoom = "100%";
     const pageWidth = editor.getBoundingClientRect().width;
-    const availableWidth = container.clientWidth;
+    const { paddingLeft, paddingRight } = getComputedStyle(container);
+    const availableWidth = container.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
     editor.style.zoom = previousZoom;
     if (!pageWidth || !availableWidth) return;
     setZoom(Math.round((availableWidth / pageWidth) * 100));
@@ -4658,6 +4699,15 @@
     notify("Table of contents refreshed.");
   }
 
+  const symbolDialog = $("#symbol-dialog");
+  const symbolForm = symbolDialog.querySelector("form");
+  symbolForm.querySelector("[data-close]").addEventListener("click", () => symbolDialog.close());
+  symbolForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    symbolDialog.close();
+    runCommand("insertText", symbolForm.elements.symbol.value);
+  });
+
   const equationDialog = $("#equation-dialog");
   const equationForm = equationDialog.querySelector("form");
   const equationFields = equationForm.elements;
@@ -5067,6 +5117,7 @@
       case "file-new": $("#new-document").click(); break;
       case "file-open": $("#open-document").click(); break;
       case "file-save": $("#save-document").click(); break;
+      case "file-copy": makeDocumentCopy(); break;
       case "file-docx": $("#export-docx").click(); break;
       case "file-html": $("#export-html").click(); break;
       case "file-print": void printDocument(); break;
@@ -5084,6 +5135,7 @@
       case "footnote": openFootnote(); break;
       case "endnote": openFootnote(undefined, "endnote"); break;
       case "equation": openEquation(); break;
+      case "symbol": symbolDialog.showModal(); break;
       case "quick-overview": toggleAssistant(true); buildOverview(); break;
       case "track-changes":
         trackChangesEnabled = !trackChangesEnabled;
@@ -6349,9 +6401,24 @@
     const panel = $("#document-outline");
     showOutlinePanel(!panel.classList.contains("mobile-open"));
   });
+  $("#toggle-reading-view").addEventListener("click", (event) => {
+    if (activeWorkspaceMode !== "document") return;
+    const reading = appShell.classList.toggle("reading-document");
+    if (liveEditor) liveEditor.setEditable(!reading, false);
+    else editor.contentEditable = String(!reading);
+    titleInput.readOnly = reading;
+    event.currentTarget.setAttribute("aria-pressed", String(reading));
+    event.currentTarget.textContent = reading ? "Edit document" : "Reading view";
+    if (reading) {
+      formatPainter = undefined;
+      showReviewPanel(false);
+      toggleAssistant(false);
+    }
+    updateRibbonSelection();
+  });
   $("#break-navigation-list").addEventListener("click", (event) => {
     const button = event.target.closest("[data-page-index]");
-    if (!button || editor.contentEditable !== "true") return;
+    if (!button || activeWorkspaceMode !== "document") return;
     const sheet = editor.querySelectorAll(".document-sheet")[Number(button.dataset.pageIndex)];
     if (!sheet) return;
     const target = sheet.firstElementChild || sheet;
@@ -7083,6 +7150,7 @@
     }
     const mod = event.ctrlKey || event.metaKey;
     if (!mod || event.altKey) return;
+    if ($("#toggle-reading-view").getAttribute?.("aria-pressed") === "true") return;
     const key = event.key.toLowerCase();
     if (key === "enter" && !event.shiftKey) {
       const selection = window.getSelection();

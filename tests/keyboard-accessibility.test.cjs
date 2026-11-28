@@ -22,7 +22,11 @@ assert.match(app, /function openFindDialog\(focusReplacement = false\)/);
 assert.match(app, /if \(!dialog\.open\) dialog\.showModal\(\)/, "shortcut use can refocus an already-open find dialog safely");
 
 const shortcutCalls = [];
-const nodes = { "#workspace-nav": { classList: { contains: () => false } }, "#mobile-menu": { focus() {} } };
+const nodes = {
+  "#workspace-nav": { classList: { contains: () => false } },
+  "#mobile-menu": { focus() {} },
+  "#toggle-reading-view": { getAttribute: () => "false" },
+};
 const shortcutFactory = new Function("$", "setMobileMenu", "saveDocument", "notify", "openFindDialog", `${shortcutSource}; return handleKeyboardShortcut;`);
 const handleShortcut = shortcutFactory((selector) => nodes[selector], () => {}, () => shortcutCalls.push("save"), () => {}, (replace) => shortcutCalls.push(replace ? "replace" : "find"));
 function shortcutEvent(key, { ctrlKey = false, metaKey = false, altKey = false } = {}) {

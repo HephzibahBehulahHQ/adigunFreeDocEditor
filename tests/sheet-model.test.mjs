@@ -32,6 +32,8 @@ assert.equal(buildPivot(pivotSource, { ...pivotConfig, aggregate: "count" }).cel
 assert.throws(() => buildPivot(pivotSource, { ...pivotConfig, group: "C" }), /within/);
 assert.equal(displayCell(0.375, "percent", "en-US"), "37.50%");
 assert.equal(displayCell(1234.5, "decimal", "en-US"), "1234.50");
+assert.equal(displayCell(1234.5, "integer", "en-US"), "1,235");
+assert.equal(displayCell(1234.5, "scientific", "en-US"), "1.23E3");
 assert.equal(displayCell("#ERROR!", "number", "en-US"), "#ERROR!");
 assert.deepEqual(parseCsv('name,value\r\n"one, two","a ""quote"""\r\n"line\nbreak",5'), [
   ["name", "value"], ["one, two", 'a "quote"'], ["line\nbreak", "5"],
@@ -140,6 +142,18 @@ const dom = new JSDOM();
 try {
   const pivotDefinition = { source: 0, range: "A1:B4", group: "A", measure: "B", aggregate: "sum" };
   const pivotCells = { A1: "Region", B1: "Units", A2: "North", B2: "4", A3: "South", B3: "7", A4: "North", B4: "2" };
+  const tableSettings = { name: "RegionalSales", range: "A1:B4" };
+  const tableFilter = { range: "A1:B4", column: "A", value: "North" };
+  const costTable = { name: "CostSummary", range: "D1:E3" };
+  const tableCells = { ...pivotCells, D1: "Category", E1: "Cost", D2: "Travel", E2: "19" };
+  const nativeTable = exportWorkbook([{ name: "Sales", cells: tableCells, tables: [tableSettings, costTable], filter: tableFilter }], zip);
+  const tableFiles = zip.unzipSync(nativeTable);
+  assert.match(zip.strFromU8(tableFiles["xl/tables/table1.xml"]), /displayName="RegionalSales" ref="A1:B4"/);
+  const [reopenedTable] = importWorkbook(nativeTable, zip, dom.window.DOMParser).sheets;
+  assert.deepEqual(reopenedTable.tables.map(({ name, range }) => ({ name, range })), [tableSettings, costTable]);
+  assert.match(zip.strFromU8(tableFiles["xl/worksheets/sheet1.xml"]), /<tableParts count="2">/);
+  assert.equal(reopenedTable.filter.value, "North");
+  assert.throws(() => exportWorkbook([{ name: "Sales", cells: tableCells, tables: [tableSettings, { name: "Overlap", range: "A1:C4" }] }], zip), /table names and ranges/);
   const pivotSheets = [
     { name: "Source", cells: pivotCells },
     { name: "Summary", ...buildPivot(pivotCells, pivotDefinition), pivot: pivotDefinition, chart: parseChartRange("A1:B3") },
@@ -236,14 +250,14 @@ try {
   assert.equal(dateWorkbook.date1904, true);
   assert.equal(dateWorkbook.sheets[0].formats.A1, "date");
   assert.equal(calculateWorkbook(dateWorkbook.sheets, 0, dateWorkbook.date1904)("A1"), 43889);
-  const sheets = [{ name: "Sales & costs", cells: { A1: "10", A2: "20", A3: "=SUM(A1:A2)", B1: "001", B2: "'=literal" }, formats: { A3: "number", C1: "percent" } }, { name: "Notes", cells: { A1: 'Quotes and <symbols> "work"' }, formats: {} }];
+  const sheets = [{ name: "Sales & costs", cells: { A1: "10", A2: "20", A3: "=SUM(A1:A2)", B1: "001", B2: "'=literal" }, formats: { A1: "integer", A2: "scientific", A3: "number", C1: "percent" } }, { name: "Notes", cells: { A1: 'Quotes and <symbols> "work"' }, formats: {} }];
   const validation = { C4: ["Ready", "On hold"], C5: ["Ready", "On hold"] };
   const filter = { range: "A1:B3", column: "A", value: "20" };
   const chart = parseChartRange("A1:B3");
   const conditionalRule = { range: "A1:A3", operator: "greaterThan", threshold: 10, color: "green" };
   const styles = { A3: { bold: true, italic: true, font: "Georgia", size: 14, align: "right", color: "2543A0", fill: "FFE5AA", border: true } };
   const print = { range: "A1:B3", paper: "letter", orientation: "landscape", grid: true, repeat: true };
-  const bytes = exportWorkbook([{ ...sheets[0], freezeFirstRow: true, freezeFirstColumn: true, zoomPercent: 125, validation, filter, chart, conditionalRule, styles, print }, { ...sheets[1], hidden: true }], zip);
+  const bytes = exportWorkbook([{ ...sheets[0], freezeFirstRow: true, freezeFirstColumn: true, zoomPercent: 125, hideHeadings: true, hideGridlines: true, validation, filter, chart, conditionalRule, styles, print }, { ...sheets[1], hidden: true }], zip);
   const { sheets: imported } = importWorkbook(bytes, zip, dom.window.DOMParser);
   assert.deepEqual(imported.map(({ name, cells, formats }) => ({ name, cells, formats })), sheets);
   assert.equal(calculateSheet(imported[0].cells)("A3"), 30);
@@ -251,6 +265,10 @@ try {
   assert.equal(imported[0].freezeFirstColumn, true);
   assert.equal(imported[0].zoomPercent, 125);
   assert.equal(imported[1].zoomPercent, 100);
+  assert.equal(imported[0].hideHeadings, true);
+  assert.equal(imported[0].hideGridlines, true);
+  assert.equal(imported[1].hideHeadings, false);
+  assert.equal(imported[1].hideGridlines, false);
   assert.equal(imported[1].freezeFirstColumn, false);
   assert.match(zip.strFromU8(zip.unzipSync(bytes)["xl/worksheets/sheet1.xml"]), /<pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/);
   assert.equal(imported[1].freezeFirstRow, false);

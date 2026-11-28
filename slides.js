@@ -31,25 +31,43 @@
   let draggedSlide = null;
   let selectedObject = null;
   const selectedObjects = new Set();
+  let objectClipboard;
   const editPaper = $("slide-edit-paper");
   const editViewport = $("slide-edit-viewport");
   const slideLayout = $("slide-layout");
   const sorterToggle = $("slide-sorter-toggle");
+  const statusView = $("slide-status-view");
+  const statusNotes = $("slide-status-notes");
+  const notesPanel = $("slide-notes-panel");
+  const ribbonZoom = $("slide-zoom");
+  const statusZoom = $("slide-status-zoom");
+  statusZoom.replaceChildren(...[...ribbonZoom.options].map((option) => option.cloneNode(true)));
+  statusZoom.value = ribbonZoom.value;
   function showSorter(open) {
     slideLayout.toggleAttribute("data-sorter", open);
     sorterToggle.setAttribute("aria-pressed", String(open));
+    statusView.setAttribute("aria-pressed", String(open));
+    statusView.textContent = open ? "Edit slides" : "Slide sorter";
+    statusNotes.disabled = statusZoom.disabled = ribbonZoom.disabled = open;
     $("slide-sorter-actions").hidden = !open;
     $("slide-work-area").hidden = open;
     renderList();
     if (open) $("slide-list").children[deck.active].firstElementChild.focus();
     else $("slide-title").focus();
   }
-  sorterToggle.addEventListener("click", () => showSorter(!slideLayout.hasAttribute("data-sorter")));
+  for (const toggle of [sorterToggle, statusView]) {
+    toggle.addEventListener("click", () => showSorter(!slideLayout.hasAttribute("data-sorter")));
+  }
+  statusNotes.addEventListener("click", () => {
+    notesPanel.open = !notesPanel.open;
+    if (notesPanel.open) $("slide-notes").focus();
+  });
+  notesPanel.addEventListener("toggle", () => statusNotes.setAttribute("aria-expanded", String(notesPanel.open)));
   $("slide-sorter-edit").addEventListener("click", () => showSorter(false));
   $("slide-sorter-earlier").addEventListener("click", () => $("slide-earlier").click());
   $("slide-sorter-later").addEventListener("click", () => $("slide-later").click());
-  $("slide-zoom").addEventListener("change", event => {
-    const zoom = event.currentTarget.value;
+  function setSlideZoom(zoom) {
+    ribbonZoom.value = statusZoom.value = zoom;
     if (zoom === "fit") {
       editPaper.removeAttribute("data-zoom");
       editPaper.style.removeProperty("--slide-edit-zoom");
@@ -58,7 +76,10 @@
       editPaper.setAttribute("data-zoom", "");
       editPaper.style.setProperty("--slide-edit-zoom", zoom);
     }
-  });
+  }
+  for (const control of [ribbonZoom, statusZoom]) {
+    control.addEventListener("change", (event) => setSlideZoom(event.currentTarget.value));
+  }
   for (const [id, attribute] of [["slide-grid", "data-grid"], ["slide-guides", "data-guides"], ["slide-snap-grid", "data-snap-grid"]]) {
     const button = $(id);
     button.addEventListener("click", () => {
@@ -90,6 +111,7 @@
           .map(normalizeAnimation).filter((effect) => effect.effect !== "none"),
         hidden: slide?.hidden === true,
         notes: typeof slide?.notes === "string" ? slide.notes.slice(0, 4000) : "",
+        comments: Array.isArray(slide?.comments) ? slide.comments.filter((comment) => typeof comment === "string").slice(0, 50).map((comment) => comment.slice(0, 1000)) : [],
         transition: normalizeTransition(slide?.transition),
         objects: normalizeObjects(slide?.objects),
       }));
@@ -159,6 +181,15 @@
     if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey) || document.querySelector("dialog:modal")) return;
     if (event.target.closest?.("input, textarea, select, [contenteditable=true]")) return;
     const key = event.key.toLowerCase();
+    if (!event.shiftKey && !window.getSelection()?.toString() && event.target.closest?.("#slide-edit-viewport")) {
+      const command = { c: "copy", x: "cut", v: "paste" }[key];
+      const button = command && $("slide-" + command + "-objects");
+      if (button && !button.disabled) {
+        event.preventDefault();
+        button.click();
+        return;
+      }
+    }
     if (key !== "z" && key !== "y") return;
     event.preventDefault();
     $(key === "y" || event.shiftKey ? "slide-redo" : "slide-undo").click();
@@ -572,6 +603,8 @@
 
   function renderObjects() {
     const objects = deck.slides[deck.active].objects ?? [];
+    $("slide-copy-objects").disabled = $("slide-cut-objects").disabled = !selectedObjects.size;
+    $("slide-paste-objects").disabled = !objectClipboard;
     const object = objects[selectedObject];
     const multiple = selectedObjects.size > 1;
     objectPanel.hidden = !object;
@@ -845,6 +878,60 @@
       return index < 0 ? [] : [{ ...effect, target: "object:" + index }];
     });
   }
+
+  function copySlideObjects(cut) {
+    const slide = deck.slides[deck.active];
+    const indices = [...selectedObjects].sort((left, right) => left - right);
+    if (!indices.length) return;
+    const mapped = new Map(indices.map((index, offset) => [index, offset]));
+    const effects = (slide.animations ?? []).flatMap((effect) => {
+      if (!effect.target.startsWith("object:")) return [];
+      const offset = mapped.get(Number(effect.target.slice(7)));
+      return offset === undefined ? [] : [{ ...effect, target: "object:" + offset }];
+    });
+    objectClipboard = { objects: structuredClone(indices.map((index) => slide.objects[index])), effects };
+    if (cut) {
+      const before = slide.objects;
+      slide.objects = before.filter((_, index) => !mapped.has(index));
+      remapEffects(slide, before);
+      save();
+      selectObject(null);
+      editViewport.focus();
+    } else $("slide-paste-objects").disabled = false;
+    status(cut ? "Objects cut. Choose a slide and paste them." : "Objects copied. Choose a slide and paste them.");
+  }
+
+  $("slide-copy-objects").addEventListener("click", () => copySlideObjects(false));
+  $("slide-cut-objects").addEventListener("click", () => copySlideObjects(true));
+  $("slide-paste-objects").addEventListener("click", () => {
+    if (!objectClipboard) return;
+    const slide = deck.slides[deck.active];
+    const destination = slide.objects ??= [];
+    const { objects, effects } = objectClipboard;
+    if (destination.length + objects.length > 25) { status("A slide can contain up to 25 objects."); return; }
+    if ((slide.animations?.length ?? 0) + effects.length > 16) { status("A slide can contain up to 16 animation effects."); return; }
+    const used = new Set(destination.map((object) => object.group).filter(Boolean));
+    const groups = new Map();
+    const first = destination.length;
+    const dx = Math.max(0, Math.min(3, ...objects.map((object) => 100 - object.x - object.width)));
+    const dy = Math.max(0, Math.min(3, ...objects.map((object) => 100 - object.y - object.height)));
+    for (const copy of structuredClone(objects)) {
+      copy.x += dx;
+      copy.y += dy;
+      if (copy.group) {
+        if (!groups.has(copy.group)) {
+          const next = Array.from({ length: 25 }, (_, index) => index + 1).find((id) => !used.has(id));
+          groups.set(copy.group, next);
+          used.add(next);
+        }
+        copy.group = groups.get(copy.group);
+      }
+      destination.push(copy);
+    }
+    (slide.animations ??= []).push(...effects.map((effect) => ({ ...effect, target: "object:" + (first + Number(effect.target.slice(7))) })));
+    save();
+    selectObject(first, true);
+  });
   function targetOptions(slide) {
     return [["both", "Title and text"], ["title", "Title"], ["content", "Text"],
       ...(slide.objects || []).map((object, index) => ["object:" + index, `${object.kind} ${index + 1}${object.text ? " · " + object.text.slice(0, 40) : ""}`])];
@@ -974,6 +1061,7 @@
     for (const slide of slides) slide.transition = config;
     save();
     transitionDialog.close();
+    status(transitionForm.elements.all.checked ? "Transition applied to all slides." : "Transition applied to the current slide.");
   });
 
   function stopAnimation() {
@@ -1079,6 +1167,52 @@
     if (event.key === "ArrowRight") $("present-next").click();
   });
 
+  const commentsDialog = $("slide-comments-dialog");
+  const commentsForm = commentsDialog.querySelector("form");
+  const commentInput = commentsForm.elements.comment;
+  const commentSubmit = commentsForm.querySelector("[type=submit]");
+  function renderSlideComments() {
+    const slide = deck.slides[deck.active];
+    const comments = slide.comments ?? [];
+    commentsDialog.querySelector("ol").replaceChildren(...comments.map((comment, index) => {
+      const item = document.createElement("li");
+      const text = document.createElement("p");
+      text.textContent = comment;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "button button-outline";
+      remove.textContent = "Delete comment";
+      remove.setAttribute("aria-label", `Delete comment ${index + 1}`);
+      remove.addEventListener("click", () => {
+        comments.splice(index, 1);
+        save();
+        renderSlideComments();
+        commentInput.focus();
+      });
+      item.append(text, remove);
+      return item;
+    }));
+    commentSubmit.disabled = comments.length >= 50;
+  }
+  $("slide-comments").addEventListener("click", () => {
+    commentsForm.reset();
+    renderSlideComments();
+    commentsDialog.showModal();
+    commentInput.focus();
+  });
+  commentsForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = commentInput.value.trim();
+    const slide = deck.slides[deck.active];
+    const comments = slide.comments ??= [];
+    if (!text || comments.length >= 50) return;
+    comments.push(text);
+    commentInput.value = "";
+    save();
+    renderSlideComments();
+    commentInput.focus();
+  });
+  commentsDialog.querySelector("[data-close]").addEventListener("click", () => commentsDialog.close());
   $("slide-import").addEventListener("click", () => $("slide-file").click());
   $("slide-save-deck").addEventListener("click", () => save());
   $("slide-new-deck").addEventListener("click", () => {
@@ -1132,6 +1266,7 @@
     const button = event.currentTarget;
     button.disabled = true;
     try {
+      const hasComments = deck.slides.some((slide) => slide.comments?.length);
       const slides = deck.slides.map((slide) => ({ title: slide.title, lines: slide.content.split("\n"), theme: slide.theme, hidden: slide.hidden, notes: slide.notes, transition: slide.transition, objects: slide.objects, animations: slide.animations }));
       const blob = await window.AdigunPresentation.createBlob(slides);
       const url = URL.createObjectURL(blob);
@@ -1141,7 +1276,7 @@
       link.download = filename + ".pptx";
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      status("PowerPoint exported");
+      status(hasComments ? "PowerPoint exported. Comments remain on this device." : "PowerPoint exported");
     } catch {
       status("The PowerPoint file could not be exported.");
     } finally { button.disabled = false; }

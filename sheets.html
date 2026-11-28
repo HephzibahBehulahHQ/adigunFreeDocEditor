@@ -47,6 +47,7 @@
         <button id="sheet-add-row" type="button">Add row</button>
         <button id="sheet-add-column" type="button">Add column</button>
         <button id="sheet-pivot" type="button">PivotTable</button>
+        <button id="sheet-table" type="button">Table</button>
         <button id="sheet-cell-link" type="button">Cell link</button>
         <button id="sheet-chart-open" type="button" aria-controls="sheet-chart-panel" aria-expanded="false">Bar chart</button>
       </div></details>
@@ -54,7 +55,9 @@
         <button id="sheet-style-open" type="button">Cell appearance</button>
         <button type="button" data-sheet-format="general">General</button>
         <button type="button" data-sheet-format="number">Number (2 decimals)</button>
+        <button type="button" data-sheet-format="integer">Number (0 decimals)</button>
         <button type="button" data-sheet-format="decimal">Number (no grouping)</button>
+        <button type="button" data-sheet-format="scientific">Scientific (2 decimals)</button>
         <button type="button" data-sheet-format="percent">Percentage</button>
         <button type="button" data-sheet-format="date">Date (YYYY-MM-DD)</button>
         <button id="sheet-rule-open" type="button" aria-controls="sheet-rule-panel" aria-expanded="false">Conditional formatting</button>
@@ -63,12 +66,14 @@
         <button type="button" id="sheet-autosum">Sum cells above</button>
         <button type="button" id="sheet-function-help">Find a function</button>
         <button type="button" id="sheet-named-ranges">Named ranges</button>
+        <button type="button" id="sheet-recalculate">Recalculate workbook</button>
       </div></details>
       <details name="sheet-commands" class="command-menu"><summary>Page Layout</summary><div>
         <button id="sheet-print-settings" type="button">Print setup</button>
       </div></details>
       <details name="sheet-commands" class="command-menu"><summary>View</summary><div>
         <button type="button" id="sheet-gridlines" aria-pressed="true">Show gridlines</button>
+        <button type="button" id="sheet-headings" aria-pressed="true">Show row and column headings</button>
         <button type="button" id="sheet-freeze-row" aria-pressed="false">Freeze first row</button>
         <button type="button" id="sheet-freeze-column" aria-pressed="false">Freeze first column</button>
       </div></details>
@@ -337,6 +342,20 @@
       <p role="status"></p>
       <div class="sheets-actions">
         <button class="button button-outline" type="submit">Apply to selection</button>
+        <button class="button button-outline" type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="sheet-table-dialog" aria-labelledby="sheet-table-title">
+    <form>
+      <h2 id="sheet-table-title">Worksheet table</h2>
+      <label>Table <select name="selectedTable"></select></label>
+      <label>Table name <input name="tableName" maxlength="31" required></label>
+      <label>Range with text headers <input name="range" maxlength="20" required></label>
+      <p role="status"></p>
+      <div class="sheets-actions">
+        <button class="button button-outline" type="submit">Apply table</button>
+        <button class="button button-outline" type="button" data-remove>Remove table</button>
         <button class="button button-outline" type="button" data-close>Cancel</button>
       </div>
     </form>

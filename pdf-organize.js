@@ -9,6 +9,8 @@ export function bindPdfOrganizer(sources, onSave) {
   const undo = dialog.querySelector("[data-undo]");
   const redo = dialog.querySelector("[data-redo]");
   const download = dialog.querySelector("[data-extract]");
+  const split = dialog.querySelector("[data-split]");
+  const splitSize = dialog.querySelector("[data-split-size]");
   const close = dialog.querySelector("[data-close]");
   const flatten = dialog.querySelector("[data-flatten]");
   let plan = [];
@@ -32,6 +34,9 @@ export function bindPdfOrganizer(sources, onSave) {
     undo.disabled = busy || !history.length;
     redo.disabled = busy || !future.length;
     download.disabled = busy || !plan.some((entry) => entry.selected);
+    split.disabled = busy || plan.length < 2;
+    splitSize.disabled = split.disabled;
+    splitSize.max = String(Math.max(1, plan.length - 1));
     close.disabled = sourcePicker.disabled = busy;
     flatten.disabled = busy;
   }
@@ -47,7 +52,8 @@ export function bindPdfOrganizer(sources, onSave) {
       select.setAttribute("aria-label", `Select output page ${index + 1} for extraction`);
       select.addEventListener("change", () => { entry.selected = select.checked; updateActions(); });
       const title = document.createElement("span");
-      title.textContent = `Output ${index + 1} · Source ${entry.index + 1}${entry.rotation ? ` · +${entry.rotation}°` : ""}`;
+      const description = entry.index === null ? "Blank page" : `Source ${entry.index + 1}`;
+      title.textContent = `Output ${index + 1} · ${description}${entry.rotation ? ` · +${entry.rotation}°` : ""}`;
       const actions = document.createElement("div");
       actions.className = "slides-actions";
       function command(label, update, disabled, focus) {
@@ -68,6 +74,7 @@ export function bindPdfOrganizer(sources, onSave) {
         command("Down", () => move(index + 1), index + 1 === plan.length, index + 1),
         command("Rotate +90°", () => { entry.rotation = (entry.rotation + 90) % 360; }, false, index),
         command("Duplicate", () => plan.splice(index + 1, 0, { ...entry, selected: false }), !hasRoom, index + 1),
+        command("Insert blank after", () => plan.splice(index + 1, 0, { index: null, rotation: 0, selected: false }), !hasRoom, index + 1),
         command("Remove", () => plan.splice(index, 1), plan.length === 1, Math.min(index, plan.length - 2)),
       );
       item.append(select, title, actions);
@@ -83,6 +90,7 @@ export function bindPdfOrganizer(sources, onSave) {
     savedPlan = [];
     plan = [];
     flatten.checked = false;
+    splitSize.value = "1";
     try {
       plan = sourcePages(sources[activeSource]).map((entry) => ({ ...entry, selected: false }));
       savedPlan = plan.map(({ index, rotation }) => ({ index, rotation }));
@@ -128,23 +136,41 @@ export function bindPdfOrganizer(sources, onSave) {
   });
   close.addEventListener("click", () => { if (!busy && discard()) dialog.close(); });
   dialog.addEventListener("cancel", (event) => { if (busy || !discard()) event.preventDefault(); });
-  download.addEventListener("click", async () => {
-    if (busy || !plan.some((entry) => entry.selected)) return;
+  async function exportPages(separate) {
+    const selected = separate ? plan : plan.filter((entry) => entry.selected);
+    if (busy || !selected.length || (separate && !splitSize.reportValidity())) return;
+    const groupSize = separate ? splitSize.valueAsNumber : selected.length;
+    if (!Number.isInteger(groupSize) || groupSize < 1 || (separate && groupSize >= selected.length)) return;
     busy = true;
     render();
     try {
       const item = sources[activeSource];
       const lib = window.PDFLib;
       const sourceDocument = flatten.checked ? await flattenPdfForm(item, lib) : item.document;
-      const bytes = await buildPdf([{ ...item, document: sourceDocument, plan: plan.filter((entry) => entry.selected) }], lib);
-      const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+      const copyPages = (group) => buildPdf([{ ...item, document: sourceDocument, plan: group }], lib);
+      let bytes;
+      let count = 0;
+      if (separate) {
+        const files = {};
+        let totalBytes = 0;
+        for (let start = 0; start < selected.length; start += groupSize) {
+          const part = await copyPages(selected.slice(start, start + groupSize));
+          totalBytes += part.length;
+          if (totalBytes > 100 * 1024 * 1024) throw new Error("The split files exceed 100 MB. Split a smaller arrangement.");
+          files[`part-${String(++count).padStart(3, "0")}.pdf`] = part;
+        }
+        bytes = window.fflate.zipSync(files, { level: 0 });
+      } else bytes = await copyPages(selected);
+      const url = URL.createObjectURL(new Blob([bytes], { type: separate ? "application/zip" : "application/pdf" }));
       const link = document.createElement("a");
       link.href = url;
-      link.download = item.file.name.replace(/\.pdf$/i, "") + "-extract.pdf";
+      link.download = item.file.name.replace(/\.pdf$/i, "") + (separate ? "-split.zip" : "-extract.pdf");
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      notice.textContent = "Selected pages downloaded as a separate PDF.";
-    } catch (error) { notice.textContent = error.message || "Could not extract the selected pages."; }
+      notice.textContent = separate ? `Downloaded ${count} PDFs in one ZIP.` : "Selected pages downloaded as a separate PDF.";
+    } catch (error) { notice.textContent = error.message || "Could not export the pages."; }
     finally { busy = false; render(); }
-  });
+  }
+  download.addEventListener("click", () => void exportPages(false));
+  split.addEventListener("click", () => void exportPages(true));
 }

@@ -20,8 +20,8 @@ export function sourcePages({ document, selection, plan }) {
   const count = document.getPageCount();
   if (!plan) return parsePages(selection, count).map((index) => ({ index, rotation: 0 }));
   if (!plan.length || plan.length > 200 || !plan.every(({ index, rotation }) =>
-    Number.isInteger(index) && index >= 0 && index < count && [0, 90, 180, 270].includes(rotation))) {
-    throw new Error("Arrange between 1 and 200 valid source pages.");
+    (index === null || (Number.isInteger(index) && index >= 0 && index < count)) && [0, 90, 180, 270].includes(rotation))) {
+    throw new Error("Arrange between 1 and 200 valid output pages.");
   }
   return plan;
 }
@@ -41,15 +41,18 @@ export async function buildPdf(sources, { PDFDocument, PDFName, PDFSignature, de
     if (fields.length) {
       const plan = sourcePages(first);
       const count = first.document.getPageCount();
-      const fullOrder = plan.length === count && new Set(plan.map((entry) => entry.index)).size === count;
+      const originals = plan.filter(({ index }) => index !== null);
+      const fullOrder = originals.length === count && new Set(originals.map(({ index }) => index)).size === count;
       if (fields.some((field) => field instanceof PDFSignature)) throw new Error("Signed PDF pages require a compatible signing application.");
       if (!fullOrder) {
         throw new Error("Keep each original page exactly once to reorder or rotate this form. Download individual pages from a flattened copy.");
       }
       output = await PDFDocument.load(await first.file.arrayBuffer(), { updateMetadata: false });
       const pages = output.getPages();
+      const { width, height } = pages[0].getSize();
       for (let index = count - 1; index >= 0; index--) output.removePage(index);
       for (const { index, rotation } of plan) {
+        if (index === null) { rotatePage(output.addPage([width, height]), first.rotation ?? 0, rotation); continue; }
         const page = pages[index];
         rotatePage(page, first.rotation ?? 0, rotation);
         output.addPage(page);
@@ -65,10 +68,12 @@ export async function buildPdf(sources, { PDFDocument, PDFName, PDFSignature, de
       }
       const plan = sourcePages(source);
       if (output.getPageCount() + plan.length > 200) throw new Error("Select at most 200 pages in total.");
-      const indices = [...new Set(plan.map((entry) => entry.index))];
+      const indices = [...new Set(plan.map((entry) => entry.index).filter((index) => index !== null))];
       const copied = await output.copyPages(document, indices);
       const available = new Map(indices.map((index, offset) => [index, copied[offset]]));
+      const { width, height } = document.getPage(0).getSize();
       for (const { index, rotation: extra } of plan) {
+        if (index === null) { rotatePage(output.addPage([width, height]), rotation, extra); continue; }
         const page = available.get(index) || (await output.copyPages(document, [index]))[0];
         available.delete(index);
         rotatePage(page, rotation, extra);

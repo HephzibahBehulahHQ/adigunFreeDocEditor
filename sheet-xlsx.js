@@ -2,6 +2,7 @@ import { calculateWorkbook, cellAddress, conditionalColors, hiddenFilterRows, ma
 import { readWorksheetChart, writeWorksheetChart } from "./sheet-chart-xlsx.js";
 import { readWorksheetPivot, writeWorksheetPivot } from "./sheet-pivot-xlsx.js";
 import { readWorksheetNotes, writeWorksheetNotes } from "./sheet-notes-xlsx.js";
+import { normalizeSheetTable, normalizeSheetTables, sheetTableHeaders, sheetTablesOverlap } from "./sheet-model.js";
 
 const mainNs = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const officeNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -70,7 +71,7 @@ function createStyleBook() {
   return { indexFor, markup, hasCellStyles: () => cellFormats.length > 1 };
 }
 
-function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, freezeFirstRow, freezeFirstColumn, zoomPercent, validation = {}, filter, chart: sheetChart, conditionalRule, print, protection }, valueAt, styleBook, links) {
+function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, freezeFirstRow, freezeFirstColumn, zoomPercent, hideHeadings, hideGridlines, validation = {}, filter, chart: sheetChart, conditionalRule, print, protection }, valueAt, styleBook, links, nativeTables) {
   const rows = new Map();
   for (const address of new Set([...Object.keys(cells), ...Object.keys(formats), ...Object.keys(styles), ...Object.keys(unlockedCells)])) {
     const raw = cells[address] ?? "";
@@ -103,7 +104,8 @@ function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, f
   const splits = (freezeFirstColumn ? ' xSplit="1"' : "") + (freezeFirstRow ? ' ySplit="1"' : "");
   const zoom = Number.isInteger(zoomPercent) && zoomPercent >= 50 && zoomPercent <= 200 && zoomPercent !== 100 ? ` zoomScale="${zoomPercent}"` : "";
   const panes = splits ? `<pane${splits} topLeftCell="${firstScrollable}" activePane="${activePane}" state="frozen"/><selection pane="${activePane}" activeCell="${firstScrollable}" sqref="${firstScrollable}"/>` : "";
-  const views = panes || zoom ? `<sheetViews><sheetView workbookViewId="0"${zoom}>${panes}</sheetView></sheetViews>` : "";
+  const visibility = (hideHeadings ? ' showRowColHeaders="0"' : "") + (hideGridlines ? ' showGridLines="0"' : "");
+  const views = panes || zoom || visibility ? `<sheetViews><sheetView workbookViewId="0"${zoom}${visibility}>${panes}</sheetView></sheetViews>` : "";
   const lists = new Map();
   for (const [address, options] of Object.entries(validation)) {
     const list = options.join(",");
@@ -113,14 +115,14 @@ function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, f
   const rules = [...lists].map(([list, addresses]) =>
     `<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${addresses.join(" ")}"><formula1>"${xml(list)}"</formula1></dataValidation>`).join("");
   const validations = rules ? `<dataValidations count="${lists.size}">${rules}</dataValidations>` : "";
-  const filterMarkup = filter
+  const filterMarkup = filter && !nativeTables.some((table) => table.range === filter.range)
     ? `<autoFilter ref="${filter.range}"><filterColumn colId="${filter.column.charCodeAt(0) - filter.range.charCodeAt(0)}"><filters><filter val="${xml(filter.value)}"/></filters></filterColumn></autoFilter>`
     : "";
   const drawing = sheetChart ? '<drawing r:id="rId1"/>' : "";
   const hyperlinks = links.length ? `<hyperlinks>${links.map(([address, url], index) => url.startsWith("#")
     ? `<hyperlink ref="${address}" location="${xml(url.slice(1))}"/>`
     : `<hyperlink ref="${address}" r:id="rIdLink${index + 1}"/>`).join("")}</hyperlinks>` : "";
-  const relationship = sheetChart || links.some(([, url]) => !url.startsWith("#")) ? ` xmlns:r="${officeNs}"` : "";
+  const relationship = nativeTables.length || sheetChart || links.some(([, url]) => !url.startsWith("#")) ? ` xmlns:r="${officeNs}"` : "";
   const condition = normalizeConditionalRule(conditionalRule);
   const conditional = condition
     ? `<conditionalFormatting sqref="${condition.range}"><cfRule type="cellIs" dxfId="${conditionNames.indexOf(condition.color)}" priority="1" operator="${condition.operator}"><formula>${condition.threshold}</formula></cfRule></conditionalFormatting>`
@@ -134,7 +136,8 @@ function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, f
   const protectionMarkup = protectedSheet
     ? `<sheetProtection sheet="1"${protectionAttributes(protectedSheet)}/>`
     : "";
-  return `<worksheet xmlns="${mainNs}"${relationship}>${pageProperties}${views}<sheetData>${data}</sheetData>${protectionMarkup}${filterMarkup}${conditional}${validations}${hyperlinks}${pageOptions}${drawing}</worksheet>`;
+  const tables = nativeTables.length ? `<tableParts count="${nativeTables.length}">${nativeTables.map(({ part }) => `<tablePart r:id="rIdTable${part}"/>`).join("")}</tableParts>` : "";
+  return `<worksheet xmlns="${mainNs}"${relationship}>${pageProperties}${views}<sheetData>${data}</sheetData>${protectionMarkup}${filterMarkup}${conditional}${validations}${hyperlinks}${pageOptions}${drawing}${tables}</worksheet>`;
 }
 
 function readFilter(worksheet) {
@@ -183,6 +186,8 @@ export function exportWorkbook(sheets, zip, date1904 = false, namesInput, onPivo
   const names = new Set();
   const printNames = [];
   const styleBook = createStyleBook();
+  const tableNames = new Set((namesInput ?? []).map(({ name }) => String(name).toUpperCase()));
+  let nextTablePart = 1;
   for (const [index, sheet] of sheets.entries()) {
     const id = index + 1;
     const target = `worksheets/sheet${id}.xml`;
@@ -213,10 +218,25 @@ export function exportWorkbook(sheets, zip, date1904 = false, namesInput, onPivo
     const valueAt = calculateWorkbook(sheets, index, date1904, namesInput);
     const links = Object.entries(sheet.links ?? {}).map(([address, url]) => [address, normalizeCellLink(url)])
       .filter(([address, url]) => /^[A-Z][1-9]\d{0,3}$/.test(address) && Number(address.slice(1)) <= maxRows && url);
-    files["xl/" + target] = makeWorksheet(sheet, valueAt, styleBook, links);
+    const tableInputs = sheet.tables ?? (sheet.table ? [sheet.table] : []);
+    const nativeTables = normalizeSheetTables(tableInputs).map((table) => ({ ...table, part: nextTablePart++ }));
+    if (nativeTables.length !== tableInputs.length) throw new Error(`Check the table names and ranges on ${name} before exporting.`);
+    files["xl/" + target] = makeWorksheet(sheet, valueAt, styleBook, links, nativeTables);
     if (sheet.chart) writeWorksheetChart(files, overrides, id, name, sheet.chart, valueAt, xml);
     const entries = links.flatMap(([, url], index) => url.startsWith("#") ? [] :
       [`<Relationship Id="rIdLink${index + 1}" Type="${officeNs}/hyperlink" Target="${xml(url)}" TargetMode="External"/>`]);
+    for (const table of nativeTables) {
+      const tableHeaders = sheetTableHeaders(table, sheet.cells);
+      if (!tableHeaders || tableNames.has(table.name.toUpperCase())) throw new Error(`Check the table name and text headers on ${name} before exporting.`);
+      tableNames.add(table.name.toUpperCase());
+      const tablePath = `tables/table${table.part}.xml`;
+      const headers = tableHeaders.map((header, column) => `<tableColumn id="${column + 1}" name="${xml(header)}"/>`).join("");
+      const settings = sheet.filter?.range === table.range ? sheet.filter : null;
+      const criteria = settings ? `<filterColumn colId="${settings.column.charCodeAt(0) - table.range.charCodeAt(0)}"><filters><filter val="${xml(settings.value)}"/></filters></filterColumn>` : "";
+      files["xl/" + tablePath] = `<table xmlns="${mainNs}" id="${table.part}" name="${xml(table.name)}" displayName="${xml(table.name)}" ref="${table.range}" totalsRowShown="0"><autoFilter ref="${table.range}">${criteria}</autoFilter><tableColumns count="${tableHeaders.length}">${headers}</tableColumns><tableStyleInfo name="TableStyleMedium2" showRowStripes="1"/></table>`;
+      overrides.push(`<Override PartName="/xl/${tablePath}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>`);
+      entries.push(`<Relationship Id="rIdTable${table.part}" Type="${officeNs}/table" Target="../${tablePath}"/>`);
+    }
     if (entries.length) {
       const relPath = `xl/worksheets/_rels/sheet${id}.xml.rels`;
       const existing = files[relPath] || `<Relationships xmlns="${packageNs}"></Relationships>`;
@@ -241,7 +261,7 @@ export function exportWorkbook(sheets, zip, date1904 = false, namesInput, onPivo
     overrides.push('<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>');
     files["xl/styles.xml"] = styleBook.markup(hasConditions);
   }
-  const workbookViews = sheets.some((sheet) => sheet.freezeFirstRow || sheet.freezeFirstColumn || sheet.hidden || (sheet.zoomPercent && sheet.zoomPercent !== 100))
+  const workbookViews = sheets.some((sheet) => sheet.freezeFirstRow || sheet.freezeFirstColumn || sheet.hidden || sheet.hideHeadings || sheet.hideGridlines || (sheet.zoomPercent && sheet.zoomPercent !== 100))
     ? `<bookViews><workbookView activeTab="${Math.max(0, sheets.findIndex((sheet) => !sheet.hidden))}"/></bookViews>`
     : "";
   const namedRanges = normalizeNamedRanges(namesInput).map(({ name, sheet, range }) => {
@@ -266,7 +286,7 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
   let total = 0;
   const files = zip.unzipSync(bytes, {
     filter({ name, originalSize }) {
-      if (!/^xl\/(?:workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|styles\.xml|comments[\w.-]*\.xml|(?:worksheets|drawings|charts|pivotTables|pivotCache|comments)\/[\w.-]+\.xml|(?:worksheets|drawings)\/_rels\/[\w.-]+\.xml\.rels)$/.test(name)) return false;
+      if (!/^xl\/(?:workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|styles\.xml|comments[\w.-]*\.xml|(?:worksheets|drawings|charts|tables|pivotTables|pivotCache|comments)\/[\w.-]+\.xml|(?:worksheets|drawings)\/_rels\/[\w.-]+\.xml\.rels)$/.test(name)) return false;
       total += originalSize;
       if (total > 12 * 1024 * 1024) throw new Error("Workbook content is too large.");
       return true;
@@ -384,7 +404,7 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
     const name = definition.getAttribute("name") || "";
     const chart = readWorksheetChart(files, parse, worksheet, path, name);
     const validation = readValidation(worksheet);
-    const filter = readFilter(worksheet);
+    let filter = readFilter(worksheet);
     const conditionalRange = worksheet.getElementsByTagNameNS(mainNs, "conditionalFormatting")[0];
     const condition = conditionalRange?.getElementsByTagNameNS(mainNs, "cfRule")[0];
     const threshold = condition?.getElementsByTagNameNS(mainNs, "formula")[0]?.textContent?.trim();
@@ -399,7 +419,10 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
     const frozen = pane?.getAttribute("state") === "frozen";
     const freezeFirstRow = frozen && pane.getAttribute("ySplit") === "1";
     const freezeFirstColumn = frozen && pane.getAttribute("xSplit") === "1";
-    const zoom = Number(worksheet.getElementsByTagNameNS(mainNs, "sheetView")[0]?.getAttribute("zoomScale"));
+    const view = worksheet.getElementsByTagNameNS(mainNs, "sheetView")[0];
+    const hideHeadings = ["0", "false"].includes(view?.getAttribute("showRowColHeaders"));
+    const hideGridlines = ["0", "false"].includes(view?.getAttribute("showGridLines"));
+    const zoom = Number(view?.getAttribute("zoomScale"));
     const zoomPercent = Number.isInteger(zoom) && zoom >= 50 && zoom <= 200 ? zoom : 100;
     for (const node of worksheet.getElementsByTagNameNS("*", "c")) {
       const address = node.getAttribute("r");
@@ -442,13 +465,35 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
       rows = Math.max(rows, chart.last);
       columns = Math.max(columns, chart.values.charCodeAt(0) - 64);
     }
+    const tables = [];
+    for (const part of worksheet.getElementsByTagNameNS(mainNs, "tablePart")) {
+      if (tables.length >= 32) break;
+      const rel = relationshipNodes.find((entry) => entry.getAttribute("Id") === part.getAttributeNS(officeNs, "id") &&
+        entry.getAttribute("Type")?.endsWith("/table") && entry.getAttribute("TargetMode") !== "External");
+      const target = rel?.getAttribute("Target") || "";
+      const tablePath = target.startsWith("/") ? target.slice(1) : target.replace(/^\.\.\//, "xl/");
+      if (!/^xl\/tables\/[\w.-]+\.xml$/.test(tablePath) || !files[tablePath]) continue;
+      try {
+        const tableXml = parse(tablePath);
+        const root = tableXml.documentElement;
+        if (root.namespaceURI !== mainNs || root.localName !== "table" || root.getAttribute("headerRowCount") === "0" ||
+            Number(root.getAttribute("totalsRowCount"))) continue;
+        const candidate = normalizeSheetTable({ name: root.getAttribute("displayName") || root.getAttribute("name"), range: root.getAttribute("ref") });
+        if (!candidate || !sheetTableHeaders(candidate, cells)) continue;
+        if (tables.some((entry) => sheetTablesOverlap(entry, candidate) || entry.name.toUpperCase() === candidate.name.toUpperCase())) continue;
+        tables.push(candidate);
+        rows = Math.max(rows, candidate.lastRow);
+        columns = Math.max(columns, candidate.lastColumn + 1);
+        filter ??= readFilter(tableXml);
+      } catch { /* Retain the worksheet data when an optional table part cannot be imported. */ }
+    }
     const hidden = ["hidden", "veryHidden"].includes(definition.getAttribute("state"));
     const protectionNode = worksheet.getElementsByTagNameNS(mainNs, "sheetProtection")[0];
     const protection = ["1", "true"].includes(protectionNode?.getAttribute("sheet"))
       ? readProtection(protectionNode, protectionCredentials, normalizeSheetProtection)
       : null;
     return { name, rows: Math.min(rows, maxRows), columns: Math.min(columns, maxColumns), cells, formats, styles: cellStyles,
-      unlockedCells, freezeFirstRow, freezeFirstColumn, zoomPercent, validation, filter, chart, hidden, conditionalRule, print, protection, links, notes };
+      unlockedCells, freezeFirstRow, freezeFirstColumn, zoomPercent, hideHeadings, hideGridlines, validation, filter, chart, tables, hidden, conditionalRule, print, protection, links, notes };
   });
   for (const [index, sheet] of sheets.entries()) {
     try {

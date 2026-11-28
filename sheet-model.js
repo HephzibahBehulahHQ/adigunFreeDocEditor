@@ -1,7 +1,7 @@
 export const maxRows = 9999;
 export const maxColumns = 26;
 export const maxCellLength = 4000;
-export const numberFormats = { general: 0, number: 4, percent: 10, decimal: 2, date: 14 };
+export const numberFormats = { general: 0, number: 4, percent: 10, decimal: 2, date: 14, integer: 3, scientific: 11 };
 export const conditionalColors = { yellow: "FFF3B8", green: "D6F3DE", red: "FFDDE3" };
 export const spreadsheetFonts = ["Arial", "Calibri", "Georgia", "Times New Roman", "Courier New"];
 export const protectionCredentials = ["password", "algorithmName", "hashValue", "saltValue", "spinCount"];
@@ -223,6 +223,40 @@ export function splitColumnText(sheet, range, delimiter) {
   return changes;
 }
 
+export function normalizeSheetTable(input) {
+  const name = typeof input?.name === "string" ? input.name.trim() : "";
+  const range = typeof input?.range === "string" ? input.range.trim().toUpperCase() : "";
+  const match = /^([A-Z])([1-9]\d{0,3}):([A-Z])([1-9]\d{0,3})$/.exec(range);
+  if (!/^[A-Za-z_][\w]{0,30}$/.test(name) || /^(?:[A-Z]{1,3}[1-9]\d*|R\d+C\d+|R|C)$/i.test(name) || !match) return null;
+  const [, left, top, right, bottom] = match;
+  if (left > right || Number(top) >= Number(bottom)) return null;
+  return { name, range, firstRow: Number(top), lastRow: Number(bottom), firstColumn: left.charCodeAt(0) - 65, lastColumn: right.charCodeAt(0) - 65 };
+}
+
+export function sheetTableHeaders(table, cells) {
+  const headers = Array.from({ length: table.lastColumn - table.firstColumn + 1 }, (_, index) =>
+    cells[cellAddress(table.firstRow - 1, table.firstColumn + index)]?.trim() ?? "");
+  if (headers.some((name) => !name || name.length > 255 || name.startsWith("=") || /^[+-]?\d+(?:\.\d+)?$/.test(name)) ||
+      new Set(headers.map((name) => name.toUpperCase())).size !== headers.length) return null;
+  return headers;
+}
+
+export function sheetTablesOverlap(left, right) {
+  return left.firstRow <= right.lastRow && right.firstRow <= left.lastRow &&
+    left.firstColumn <= right.lastColumn && right.firstColumn <= left.lastColumn;
+}
+
+export function normalizeSheetTables(source) {
+  const tables = [];
+  for (const entry of (Array.isArray(source) ? source : [source]).slice(0, 32)) {
+    const table = normalizeSheetTable(entry);
+    if (table && !tables.some((other) => sheetTablesOverlap(other, table) || other.name.toUpperCase() === table.name.toUpperCase())) {
+      tables.push(table);
+    }
+  }
+  return tables;
+}
+
 export function parseChartRange(range = "") {
   if (typeof range !== "string") return null;
   const match = /^([A-Z])([1-9]\d{0,3}):([A-Z])([1-9]\d{0,3})$/.exec(range.toUpperCase().trim());
@@ -252,11 +286,13 @@ export function displayCell(value, format, locale, date1904 = false) {
     const parts = serialDateParts(Number(value), date1904);
     return parts ? parts.map((part, index) => String(part).padStart(index === 0 ? 4 : 2, "0")).join("-") : value;
   }
+  const digits = format === "integer" ? 0 : 2;
   return new Intl.NumberFormat(locale, {
     style: format === "percent" ? "percent" : "decimal",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-    useGrouping: format !== "decimal",
+    notation: format === "scientific" ? "scientific" : "standard",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    useGrouping: format !== "decimal" && format !== "scientific",
   }).format(Number(value));
 }
 
@@ -536,6 +572,19 @@ export function calculateWorkbook(sheets, active, date1904 = false, namesInput) 
     return value;
   };
   const calculate = (address) => valueAt(active, address);
+  calculate.recalculateAll = () => {
+    computed.clear();
+    errors.clear();
+    let count = 0;
+    for (const [index, sheet] of sheets.entries()) {
+      for (const [address, raw] of Object.entries(sheet.cells)) {
+        if (!raw.startsWith("=")) continue;
+        valueAt(index, address);
+        count++;
+      }
+    }
+    return count;
+  };
   calculate.isError = (address) => {
     calculate(address);
     return errors.has(`${active}:${address}`);

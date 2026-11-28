@@ -80,7 +80,7 @@ GitHub Pages serves the browser interface. Start and configure the private relay
 
 ## Compatibility gaps
 
-Current compatibility gaps include native spreadsheet tables and pictures, legacy Word `.doc` files, advanced Word page and image layout, and PowerPoint slide masters and embedded audio/video. PDF supports adding text, markup, and visible signatures. Editing existing PDF text or images in place, certificate signing, and password protection are outside the current implementation. Redaction exports a flattened copy.
+Sheets supports up to 32 non-overlapping native tables with unique text headers per worksheet. Structured table formulas, table totals rows, and spreadsheet pictures are outside the current implementation. Other compatibility gaps include legacy Word `.doc` files, advanced Word page and image layout, and PowerPoint slide masters and embedded audio/video. PDF supports adding text, markup, and visible signatures. Editing existing PDF text or images in place, certificate signing, and password protection are outside the current implementation. Redaction exports a flattened copy.
 
 ## Product references
 

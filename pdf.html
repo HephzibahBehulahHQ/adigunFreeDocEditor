@@ -81,11 +81,16 @@
         <section id="pdf-reader" class="pdf-reader" aria-label="PDF page reader" hidden>
           <header>
             <button id="pdf-reader-prev" class="button button-outline" type="button">Previous</button>
-            <span id="pdf-reader-page"></span>
+            <form id="pdf-reader-jump">
+              <label>Page <input name="page" type="number" inputmode="numeric" min="1" step="1" aria-describedby="pdf-reader-page" required></label>
+              <span id="pdf-reader-page"></span>
+              <button class="button button-outline" type="submit">Go</button>
+            </form>
             <button id="pdf-reader-next" class="button button-outline" type="button">Next</button>
             <button id="pdf-reader-hand" class="button button-outline" type="button" aria-pressed="false" title="Switch between selecting text and dragging the page">Hand tool</button>
             <label>Layout <select id="pdf-reader-layout"><option value="single">Single page</option><option value="continuous">Continuous</option></select></label>
             <button id="pdf-reader-rotate" class="button button-outline" type="button" title="Rotate the reader clockwise by 90 degrees">Rotate view</button>
+            <button id="pdf-reader-png" class="button button-outline" type="button">Download page as PNG</button>
             <label>Zoom <select id="pdf-reader-zoom"><option value="fit">Fit page</option><option value="width">Fit width</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
           </header>
           <div id="pdf-reader-scroll" class="pdf-reader-scroll" tabindex="0" aria-label="Page content"></div>
@@ -158,12 +163,14 @@
     <label>Source PDF <select></select></label>
     <p role="status"></p>
     <ol class="pdf-page-arrangement"></ol>
-    <label class="pdf-format-option"><input type="checkbox" data-flatten> Flatten form fields in the extracted copy</label>
+    <label class="pdf-format-option"><input type="checkbox" data-flatten> Flatten form fields in exported copies</label>
+    <label class="pdf-format-option">Pages per split file <input type="number" min="1" max="200" value="1" step="1" required data-split-size></label>
     <div class="slides-actions">
       <button class="button button-outline" type="button" data-apply>Apply arrangement</button>
       <button class="button button-outline" type="button" data-undo>Undo last change</button>
       <button class="button button-outline" type="button" data-redo>Redo change</button>
       <button class="button button-outline" type="button" data-extract>Download selected extract</button>
+      <button class="button button-outline" type="button" data-split>Split arranged pages into ZIP</button>
       <button class="button button-outline" type="button" data-close>Cancel</button>
     </div>
   </dialog>
@@ -264,6 +271,7 @@
     </form>
   </dialog>
   <script src="./assets/vendor/pdf-lib.min.js" defer></script>
+  <script src="./assets/vendor/fflate.min.js" defer></script>
   <script src="./assets/vendor/pdf.min.js" defer></script>
   <script src="./assets/vendor/ocr/tesseract.min.js" defer></script>
   <script type="module" src="./pdf-workspace.js"></script>

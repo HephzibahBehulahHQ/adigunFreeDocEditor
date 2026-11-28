@@ -32,13 +32,16 @@
         <button id="slide-export" type="button">Download PowerPoint</button>
         <button id="slide-print-deck" type="button">Print visible slides / PDF</button>
       </div></details>
-      <details name="slide-commands" class="command-menu" open><summary>Slide</summary><div>
+      <details name="slide-commands" class="command-menu" open><summary>Home</summary><div>
         <button id="slide-add" type="button">New slide</button>
         <button id="slide-duplicate" type="button">Duplicate slide</button>
         <button id="slide-earlier" type="button">Move earlier</button>
         <button id="slide-later" type="button">Move later</button>
         <button id="slide-hide" type="button" aria-pressed="false">Hide slide</button>
         <button id="slide-remove" type="button">Delete slide</button>
+        <button id="slide-copy-objects" type="button" disabled>Copy objects</button>
+        <button id="slide-cut-objects" type="button" disabled>Cut objects</button>
+        <button id="slide-paste-objects" type="button" disabled>Paste objects</button>
       </div></details>
       <details name="slide-commands" class="command-menu"><summary>Insert</summary><div>
         <button type="button" data-slide-object="text">Text box</button>
@@ -62,6 +65,9 @@
       </div></details>
       <details name="slide-commands" class="command-menu"><summary>Animations</summary><div>
         <button id="slide-animate" type="button">Animation settings</button>
+      </div></details>
+      <details name="slide-commands" class="command-menu"><summary>Review</summary><div>
+        <button id="slide-comments" type="button">Slide comments</button>
       </div></details>
       <details name="slide-commands" class="command-menu"><summary>View</summary><div>
         <button id="slide-sorter-toggle" type="button" aria-pressed="false" aria-controls="slide-layout">Slide sorter</button>
@@ -162,7 +168,14 @@
       </aside>
       </div>
     </div>
-    <footer class="sheet-status-bar"><span id="slide-status-index"></span></footer>
+    <footer class="sheet-status-bar" aria-label="Presentation status and view">
+      <span id="slide-status-index"></span>
+      <div class="slides-status-controls">
+        <button id="slide-status-notes" class="button button-outline" type="button" aria-expanded="false" aria-controls="slide-notes-panel">Notes</button>
+        <button id="slide-status-view" class="button button-outline" type="button" aria-pressed="false" aria-controls="slide-layout">Slide sorter</button>
+        <label>Zoom <select id="slide-status-zoom"></select></label>
+      </div>
+    </footer>
   </main>
   <div id="slide-print-layout" class="slide-print-layout"></div>
   <dialog id="slide-transition-dialog" class="pdf-tool-dialog" aria-labelledby="slide-transition-title">
@@ -177,6 +190,18 @@
         <button class="button button-outline" type="button" data-preview>Preview</button>
         <button class="button button-outline" type="submit">Save transition</button>
         <button class="button button-outline" type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="slide-comments-dialog" class="pdf-tool-dialog" aria-labelledby="slide-comments-title">
+    <h2 id="slide-comments-title">Slide comments</h2>
+    <p>Comments stay on this device and are excluded from PowerPoint downloads.</p>
+    <ol></ol>
+    <form>
+      <label>Comment <textarea name="comment" maxlength="1000" rows="3" required></textarea></label>
+      <div class="slides-actions">
+        <button class="button button-outline" type="submit">Add comment</button>
+        <button class="button button-outline" type="button" data-close>Close</button>
       </div>
     </form>
   </dialog>
@@ -196,7 +221,7 @@
       <label>Start <select name="start"><option value="auto">When slide opens</option><option value="manual">When Play effect is pressed</option></select></label>
       <label>Duration (seconds) <input name="duration" type="number" min="0.1" max="5" step="0.1" required></label>
       <label>Delay (seconds) <input name="delay" type="number" min="0" max="10" step="0.1" required></label>
-      <p>PowerPoint keeps these effects. Side to side exports as an out-and-back motion path.</p>
+      <p>These effects are included in the PowerPoint download. Side to side exports as an out-and-back motion path.</p>
       <div class="transition-preview"><div>Preview effect</div></div>
       <div class="slides-actions">
         <button class="button button-outline" type="button" data-preview>Preview</button>

@@ -1,4 +1,4 @@
-import { buildPivot, calculateWorkbook, cellAddress, chartValues, conditionalFill, displayCell, hiddenFilterRows, maxCellLength, maxColumns, maxRows, normalizeCellLink, normalizeCellStyle, normalizeConditionalRule, normalizeNamedRange, normalizeNamedRanges, normalizeSheetProtection, normalizeWorkbookProtection, numberFormats, protectionCredentials, parseChartRange, parseCsv, parseSheetFilter, removeDuplicateRecords, renameSheetReferences, shiftCellFormula, sortSheetRange, splitColumnText, spreadsheetFonts, toCsv, validationOptions, workbookLinkTarget, workbookProtectionCredentials } from "./sheet-model.js";
+import { buildPivot, calculateWorkbook, cellAddress, chartValues, conditionalFill, displayCell, hiddenFilterRows, maxCellLength, maxColumns, maxRows, normalizeCellLink, normalizeCellStyle, normalizeConditionalRule, normalizeNamedRange, normalizeNamedRanges, normalizeSheetProtection, normalizeSheetTable, normalizeSheetTables, normalizeWorkbookProtection, numberFormats, protectionCredentials, parseChartRange, parseCsv, parseSheetFilter, removeDuplicateRecords, renameSheetReferences, sheetTableHeaders, sheetTablesOverlap, shiftCellFormula, sortSheetRange, splitColumnText, spreadsheetFonts, toCsv, validationOptions, workbookLinkTarget, workbookProtectionCredentials } from "./sheet-model.js";
 import { exportWorkbook, importWorkbook, xlsxMime } from "./sheet-xlsx.js";
 import { bindSheetPrinting } from "./sheet-print.js";
 import { normalizeCellNote } from "./sheet-notes-xlsx.js";
@@ -54,10 +54,13 @@ try {
       styles: Object.fromEntries(Object.entries(item?.styles ?? {}).filter(([key]) => validAddress.test(key))
         .map(([address, value]) => [address, normalizeCellStyle(value)])),
       freezeFirstRow: item?.freezeFirstRow === true,
+      hideHeadings: item?.hideHeadings === true,
+      hideGridlines: item?.hideGridlines === true,
       freezeFirstColumn: item?.freezeFirstColumn === true,
       zoomPercent: Number.isInteger(item?.zoomPercent) && item.zoomPercent >= 50 && item.zoomPercent <= 200 ? item.zoomPercent : 100,
       filter: parseSheetFilter(item?.filter),
       chart: parseChartRange(item?.chart?.range),
+      tables: normalizeSheetTables(item?.tables ?? item?.table),
       conditionalRule: normalizeConditionalRule(item?.conditionalRule),
       hidden: item?.hidden === true,
       print: item?.print,
@@ -136,6 +139,88 @@ function canChangeStructure() {
   return false;
 }
 
+const tableDialog = $("sheet-table-dialog");
+const tableForm = tableDialog.querySelector("form");
+const tableMessage = tableDialog.querySelector("[role=status]");
+const removeTable = tableDialog.querySelector("[data-remove]");
+const tablePicker = tableForm.elements.selectedTable;
+const tableNamesOn = (sheets) => sheets.flatMap((sheet) => (sheet.tables ?? []).map(({ name }) => name.toUpperCase()));
+function availableTableName(prefix = "Table") {
+  const used = new Set([...tableNamesOn(workbook.sheets), ...(workbook.namedRanges ?? []).map(({ name }) => name.toUpperCase())]);
+  let suffix = 1;
+  while (used.has((prefix + suffix).toUpperCase())) suffix++;
+  return prefix + suffix;
+}
+function tableContains(table, address) {
+  const column = address.charCodeAt(0) - 65;
+  const row = Number(address.slice(1));
+  return column >= table.firstColumn && column <= table.lastColumn && row >= table.firstRow && row <= table.lastRow;
+}
+function setTableDialogFields() {
+  const table = currentSheet().tables?.find((entry) => entry.name === tablePicker.value);
+  const bounds = selectedRange;
+  const range = bounds ? cellAddress(bounds.firstRow, bounds.firstColumn) + ":" + cellAddress(bounds.lastRow, bounds.lastColumn) : "";
+  tableForm.elements.tableName.value = table?.name ?? availableTableName();
+  tableForm.elements.range.value = table?.range ?? range;
+  removeTable.disabled = !table;
+  tableMessage.textContent = "";
+}
+tablePicker.addEventListener("change", setTableDialogFields);
+$("sheet-table").addEventListener("click", () => {
+  const sheet = currentSheet();
+  if (sheet.protection) return;
+  const tables = sheet.tables ?? [];
+  tablePicker.replaceChildren(new Option("New table", ""), ...tables.map(({ name }) => new Option(name, name)));
+  tablePicker.value = tables.find((table) => tableContains(table, selectedAddress))?.name ?? "";
+  setTableDialogFields();
+  tableDialog.showModal();
+});
+tableDialog.querySelector("[data-close]").addEventListener("click", () => tableDialog.close());
+tableForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const sheet = currentSheet();
+  if (sheet.protection) return;
+  const table = normalizeSheetTable({ name: tableForm.elements.tableName.value, range: tableForm.elements.range.value });
+  if (!table || table.lastRow > sheet.rows || table.lastColumn >= sheet.columns) {
+    tableMessage.textContent = "Enter a valid table name and a range inside the sheet with a header and a data row.";
+    return;
+  }
+  if (!sheetTableHeaders(table, sheet.cells)) {
+    tableMessage.textContent = "Use a unique, nonempty text header in each column.";
+    return;
+  }
+  const name = table.name.toUpperCase();
+  const tables = sheet.tables ?? [];
+  const prior = tables.findIndex((entry) => entry.name === tablePicker.value);
+  if (workbook.sheets.some((other) => (other.tables ?? []).some((entry, index) =>
+    entry.name.toUpperCase() === name && (other !== sheet || index !== prior))) ||
+      (workbook.namedRanges ?? []).some((entry) => entry.name.toUpperCase() === name)) {
+    tableMessage.textContent = "That name already belongs to a table or named range.";
+    return;
+  }
+  if (tables.some((entry, index) => index !== prior && sheetTablesOverlap(entry, table))) {
+    tableMessage.textContent = "Choose a range that does not overlap another table.";
+    return;
+  }
+  if (prior < 0 && tables.length >= 32) { tableMessage.textContent = "This sheet already contains 32 tables."; return; }
+  recordEdit();
+  sheet.tables = [...tables];
+  if (prior < 0) sheet.tables.push(table);
+  else sheet.tables[prior] = table;
+  save();
+  refreshValues();
+  tableDialog.close();
+});
+removeTable.addEventListener("click", () => {
+  const sheet = currentSheet();
+  if (sheet.protection || !tablePicker.value || !sheet.tables) return;
+  recordEdit();
+  sheet.tables = sheet.tables.filter(({ name }) => name !== tablePicker.value);
+  save();
+  refreshValues();
+  tableDialog.close();
+});
+
 const pivotDialog = $("sheet-pivot-dialog");
 $("sheet-pivot").addEventListener("click", () => {
   if (!canChangeStructure()) return;
@@ -196,6 +281,10 @@ function paintRows(valueAt) {
   const fillAt = conditionalFill(sheet.conditionalRule);
   for (const field of grid.querySelectorAll("input")) {
     const address = field.dataset.cell;
+    const row = Number(address.slice(1));
+    const table = sheet.tables?.find((entry) => tableContains(entry, address));
+    field.toggleAttribute("data-table-header", Boolean(table && row === table.firstRow));
+    field.toggleAttribute("data-table-stripe", Boolean(table && (row - table.firstRow) % 2 === 1));
     const note = sheet.notes?.[address];
     field.title = [note && note.author + ": " + note.text, sheet.links?.[address]].filter(Boolean).join("\n");
     field.parentElement.toggleAttribute("data-cell-note", Boolean(note));
@@ -220,11 +309,10 @@ function paintRows(valueAt) {
   }
 }
 
-function refreshValues() {
+function refreshValues(valueAt = workbookValues()) {
   const sheet = currentSheet();
   const scale = (sheet.zoomPercent ?? 100) / 100;
   grid.style.setProperty("--sheet-scale", scale);
-  const valueAt = workbookValues();
   rowValueAt = valueAt;
   const hidden = hiddenFilterRows(sheet.filter, valueAt);
   const focusedRow = Number(document.activeElement?.dataset.cell?.slice(1)) - 1;
@@ -588,6 +676,7 @@ function render() {
     showRulePanel(false);
   }
   $("sheet-pivot-refresh").disabled = protectedSheet || !sheet.pivot;
+  $("sheet-table").disabled = protectedSheet;
   if (Number(selectedAddress.slice(1)) > sheet.rows || selectedAddress.charCodeAt(0) - 64 > sheet.columns) selectedAddress = "A1";
   const header = document.createElement("thead");
   const heading = header.insertRow();
@@ -601,6 +690,7 @@ function render() {
   const body = document.createElement("tbody");
   renderedRows.clear();
   grid.replaceChildren(header, body);
+  applyGridVisibility(sheet);
   grid.style.setProperty("--sheet-heading-height", header.offsetHeight + "px");
   grid.classList.toggle("sheet-freeze-row", Boolean(sheet.freezeFirstRow));
   $("sheet-freeze-row").setAttribute("aria-pressed", String(Boolean(sheet.freezeFirstRow)));
@@ -1302,6 +1392,10 @@ function expandNamedSheet(sheets, entry) {
 }
 function renderNames(selected = "") {
   const ranges = workbook.namedRanges ?? [];
+  if (tableNamesOn(workbook.sheets).includes(entry.name.toUpperCase())) {
+    namesStatus.textContent = "That name already belongs to a worksheet table.";
+    return;
+  }
   namePicker.replaceChildren(new Option("New named range", ""), ...ranges.map((entry) => new Option(entry.name)));
   namePicker.value = selected;
   const entry = ranges.find(({ name }) => name === selected);
@@ -1374,6 +1468,12 @@ $("sheet-autosum").addEventListener("click", () => {
   const column = selectedAddress[0];
   updateCell(selectedAddress, `=SUM(${column}1:${column}${row - 1})`);
 });
+$("sheet-recalculate").addEventListener("click", () => {
+  const valueAt = workbookValues();
+  const count = valueAt.recalculateAll();
+  refreshValues(valueAt);
+  status(`Recalculated ${count} ${count === 1 ? "formula" : "formulas"}.`);
+});
 const functionDialog = $("sheet-function-dialog");
 const functionQuery = $("sheet-function-query");
 function filterFunctions() {
@@ -1395,10 +1495,21 @@ $("sheet-function-help").addEventListener("click", () => {
 functionQuery.addEventListener("input", filterFunctions);
 functionDialog.querySelector("form").addEventListener("submit", (event) => event.preventDefault());
 $("sheet-function-close").addEventListener("click", () => functionDialog.close());
-$("sheet-gridlines").addEventListener("click", (event) => {
-  const hidden = grid.classList.toggle("sheets-no-gridlines");
-  event.currentTarget.setAttribute("aria-pressed", String(!hidden));
-});
+function applyGridVisibility(sheet) {
+  grid.classList.toggle("sheets-no-gridlines", Boolean(sheet.hideGridlines));
+  grid.classList.toggle("sheets-no-headings", Boolean(sheet.hideHeadings));
+  $("sheet-gridlines").setAttribute("aria-pressed", String(!sheet.hideGridlines));
+  $("sheet-headings").setAttribute("aria-pressed", String(!sheet.hideHeadings));
+}
+for (const [id, property] of [["sheet-gridlines", "hideGridlines"], ["sheet-headings", "hideHeadings"]]) {
+  $(id).addEventListener("click", () => {
+    const sheet = currentSheet();
+    sheet[property] = !sheet[property];
+    applyGridVisibility(sheet);
+    grid.style.setProperty("--sheet-heading-height", grid.tHead.offsetHeight + "px");
+    save();
+  });
+}
 for (const [id, property] of [["sheet-freeze-row", "freezeFirstRow"], ["sheet-freeze-column", "freezeFirstColumn"]]) {
   $(id).addEventListener("click", () => {
     recordEdit();
@@ -1617,6 +1728,12 @@ $("workbook-file").addEventListener("change", async (event) => {
       status("The incoming workbook has conflicting or too many named ranges. Open it in a new workbook.");
       return;
     }
+    const tables = tableNamesOn([...existing, ...sheets]);
+    const names = new Set([...defined, ...namedRanges.map(({ name }) => name.toUpperCase())]);
+    if (new Set(tables).size !== tables.length || tables.some((name) => names.has(name))) {
+      status("A table name conflicts with another table or named range. Open the file in a new workbook.");
+      return;
+    }
     const used = new Set(existing.map((_, index) => sheetName(index).toUpperCase()));
     const renamed = new Map();
     for (const [index, sheet] of sheets.entries()) {
@@ -1668,8 +1785,8 @@ $("workbook-export").addEventListener("click", () => {
       (name) => staticPivots.push(name), workbook.protection);
     download(bytes, xlsxMime, name + ".xlsx");
     if (staticPivots.length) status(`Exported. Static pivot summaries: ${staticPivots.join(", ")}. Refresh the summaries and check the source headers before exporting again.`);
-  } catch {
-    status("The Excel workbook could not be exported.");
+  } catch (error) {
+    status(error.message || "The Excel workbook could not be exported.");
   }
 });
 
@@ -1766,7 +1883,9 @@ function sheetMutation(action) {
   const before = [...workbook.sheets];
   for (const [position, item] of before.entries()) item.name ||= `Sheet ${position + 1}`;
   if (action === "duplicate") {
-    workbook.sheets.push({ ...structuredClone(sheet), name: uniqueName(sheet.name + " copy"), hidden: false });
+    const copy = { ...structuredClone(sheet), name: uniqueName(sheet.name + " copy"), hidden: false };
+    workbook.sheets.push(copy);
+    for (const table of copy.tables ?? []) table.name = availableTableName();
     workbook.active = workbook.sheets.length - 1;
     finishManagement(workbook.active);
     return;

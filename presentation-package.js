@@ -250,6 +250,10 @@
     const child = (node, name) => [...(node?.children ?? [])].find((part) => part.localName === name);
     const branches = (node) => [...(child(node, "childTnLst")?.children ?? [])].map((part) => child(part, "cTn")).filter(Boolean);
     const delay = (node) => child(child(node, "stCondLst"), "cond")?.getAttribute("delay");
+    const offsetOf = (step, fallback) => {
+      const value = delay(step);
+      return /^\d+$/.test(value ?? "") && Number.isSafeInteger(Number(value)) ? Number(value) / 1000 : fallback;
+    };
     const timing = slide.getElementsByTagNameNS("*", "timing")[0];
     const main = [...(timing?.getElementsByTagNameNS("*", "cTn") ?? [])].find((node) => node.getAttribute("nodeType") === "mainSeq");
     const result = [];
@@ -275,7 +279,7 @@
         const duration = Number(child(behavior, "cTn")?.getAttribute("dur")) * (pulse ? 2 : 1) / 1000;
         if (!target || duration < 0.1 || duration > 5 || !Number.isFinite(duration)) return [];
         const effect = drift ? "drift" : pulse ? "pulse" : rise ? "rise" : fade.getAttribute("transition") === "out" ? "exit" : "fade";
-        return [{ effect, target, start, duration, delay: startDelay }];
+        return [{ effect, target, start, duration, delay: startDelay >= 0 && startDelay <= 10 ? startDelay : 0 }];
       });
       if (effects.length === 2 && effects[0].target === "title" && effects[1].target === "content" &&
           effects[0].effect === effects[1].effect && effects[0].duration === effects[1].duration) {
@@ -285,11 +289,11 @@
     }
     for (const wrapper of branches(main)) {
       if (delay(wrapper) === "indefinite") {
-        for (const step of branches(wrapper)) readStep(step, "manual", Number(delay(step) ?? 0) / 1000);
+        for (const step of branches(wrapper)) readStep(step, "manual", offsetOf(step, 0));
       } else if (delay(wrapper) === "0") {
         let elapsed = 0;
         for (const step of branches(wrapper)) {
-          const offset = Number(delay(step) ?? 0) / 1000;
+          const offset = offsetOf(step, elapsed);
           elapsed = offset + readStep(step, "auto", Math.max(0, Math.round((offset - elapsed) * 1000) / 1000));
         }
       }

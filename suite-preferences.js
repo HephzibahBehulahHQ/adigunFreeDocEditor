@@ -52,7 +52,7 @@ if (editorLinks) {
   drawer.innerHTML = `
     <header>
       <div class="suite-drawer-identity">
-        <span class="suite-drawer-mark" aria-hidden="true">▤</span>
+        <span class="suite-drawer-mark product-file-icon" aria-hidden="true"></span>
         <div><strong id="suite-navigation-title">AdigunFree<span>DocEditor</span></strong><small>Studio</small></div>
       </div>
       <form method="dialog"><button type="submit" aria-label="Close workspace menu" autofocus>×</button></form>

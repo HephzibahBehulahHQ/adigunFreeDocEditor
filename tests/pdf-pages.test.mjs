@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import * as pdf from "pdf-lib";
 import { resolveObjectURL } from "node:buffer";
 import { readFile } from "node:fs/promises";
+import vm from "node:vm";
 import { JSDOM } from "jsdom";
 import { bindPdfOrganizer } from "../pdf-organize.js";
 import { buildPdf, compressPdf, parsePages } from "../pdf-pages.js";
@@ -133,6 +134,15 @@ const reordered = await pdf.PDFDocument.load(await buildPdf([{
 }], pdf));
 assert.deepEqual(reordered.getPages().map((page) => [page.getWidth(), page.getRotation().angle]), [[400, 90], [300, 0]]);
 assert.equal(reordered.getForm().getTextField("Approval").getText(), "Operations");
+const insertedIntoForm = await pdf.PDFDocument.load(await buildPdf([{
+  document: widgetSource, file, selection: "", rotation: 0,
+  plan: [{ index: 1, rotation: 0 }, { index: null, rotation: 90 }, { index: 0, rotation: 0 }],
+}], pdf));
+assert.deepEqual(insertedIntoForm.getPages().map((page) => [page.getWidth(), page.getRotation().angle]), [[400, 0], [300, 90], [300, 0]]);
+assert.equal(insertedIntoForm.getForm().getTextField("Approval").getText(), "Operations");
+await assert.rejects(buildPdf([{
+  document: first, selection: "", plan: Array.from({ length: 201 }, () => ({ index: null, rotation: 0 })),
+}], pdf), /1 and 200 valid output pages/);
 await assert.rejects(buildPdf([{ document: widgetSource, file, selection: "1", rotation: 0 }], pdf), /each original page exactly once/);
 console.log("PDF page selection, order, relative rotation, and form protection passed.");
 
@@ -160,6 +170,7 @@ try {
   assert.deepEqual(pageOrder(), [1, 2]);
   arrangement.querySelector("[data-redo]").dispatchEvent(new window.KeyboardEvent("keydown", { key: "y", ctrlKey: true, bubbles: true }));
   assert.deepEqual(pageOrder(), [2, 1]);
+  arrangement.querySelector('li:first-child button[aria-label^="Rotate"]').click();
   arrangement.querySelector("li:first-child input").click();
   document.querySelector("#pdf-organize-dialog [data-extract]").click();
   const status = document.querySelector("#pdf-organize-dialog [role=status]");
@@ -170,10 +181,37 @@ try {
   assert.equal(extract.name, "Source-extract.pdf");
   const extracted = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
   assert.deepEqual(extracted.getPages().map(page => page.getWidth()), [300]);
+  assert.equal(extracted.getPage(0).getRotation().angle, (first.getPage(1).getRotation().angle + 90) % 360);
+  const zipContext = { Uint8Array, Uint16Array, Uint32Array, Int32Array, TextEncoder, TextDecoder };
+  vm.runInNewContext(await readFile(new URL("../assets/vendor/fflate.min.js", import.meta.url), "utf8"), zipContext);
+  window.fflate = zipContext.fflate;
+  extract = undefined;
+  arrangement.querySelector("[data-split]").click();
+  for (let attempt = 0; !extract && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.ok(extract, status.textContent);
+  assert.equal(extract.name, "Source-split.zip");
+  const split = window.fflate.unzipSync(new Uint8Array(await extract.blob.arrayBuffer()));
+  assert.deepEqual(Object.keys(split), ["part-001.pdf", "part-002.pdf"]);
+  const splitPages = await Promise.all(Object.values(split).map((bytes) => pdf.PDFDocument.load(bytes)));
+  assert.deepEqual(splitPages.map((part) => part.getPages().map((page) => page.getWidth())), [[300], [200]]);
+  assert.equal(splitPages[0].getPage(0).getRotation().angle, extracted.getPage(0).getRotation().angle);
+  arrangement.querySelector('button[aria-label="Insert blank after, output page 1"]').click();
+  assert.match(arrangement.querySelector("li:nth-child(2) > span").textContent, /Blank page/);
+  arrangement.querySelector("li:nth-child(2) input").click();
+  extract = undefined;
+  arrangement.querySelector("[data-extract]").click();
+  for (let attempt = 0; !extract && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.ok(extract, status.textContent);
+  const withBlank = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
+  assert.deepEqual(withBlank.getPages().map(page => page.getWidth()), [300, 200]);
 } finally {
   delete globalThis.window;
   delete globalThis.document;
   delete globalThis.Option;
   organizer.window.close();
 }
-console.log("PDF organizer downloaded only the selected page.");
+console.log("PDF organizer preserved page order and rotation in extract and split downloads.");
