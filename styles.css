@@ -349,6 +349,8 @@
 .mobile-menu-close{display:none;flex:none;width:30px;height:30px;border:1px solid rgba(255,255,255,.24);border-radius:6px;background:transparent;color:#fff;font-size:20px;line-height:1}
 .mobile-menu-close:hover{background:rgba(255,255,255,.12)}
 .sidebar.mobile-open .mobile-menu-close{display:grid;place-items:center}
+#workspace-nav{overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scroll-padding-block:12px}
+#workspace-nav>*{flex-shrink:0}
 
 .document-list-filter{display:flex;align-items:center;gap:10px;margin:12px clamp(12px,3vw,22px) 8px}
 .document-list-filter input{flex:1;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:12px}
