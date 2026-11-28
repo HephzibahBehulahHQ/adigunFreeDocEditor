@@ -139,6 +139,18 @@ try {
   assert.equal(snapped.x % 5, 0);
   assert.equal(snapped.y % 5, 0);
   assert.notEqual(drag(true).x % 5, 0);
+  query("#slide-add").click();
+  query("#slide-sorter-toggle").click();
+  assert.ok(query("#slide-work-area").hidden);
+  assert.equal(browser.document.querySelectorAll("#slide-list li").length, 2);
+  assert.ok(query("#slide-list .slide-thumbnail .slide-object"));
+  query("#slide-sorter-earlier").click();
+  const reordered = JSON.parse(browser.localStorage.getItem("adigun-slides-v1"));
+  assert.equal(reordered.active, 0);
+  assert.equal(reordered.slides[1].objects.length, 1);
+  query("#slide-sorter-edit").click();
+  assert.equal(query("#slide-work-area").hidden, false);
+  assert.equal(browser.document.activeElement.id, "slide-title");
 } finally {
   layout.window.close();
 }

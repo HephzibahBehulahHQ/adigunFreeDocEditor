@@ -33,6 +33,21 @@
   const selectedObjects = new Set();
   const editPaper = $("slide-edit-paper");
   const editViewport = $("slide-edit-viewport");
+  const slideLayout = $("slide-layout");
+  const sorterToggle = $("slide-sorter-toggle");
+  function showSorter(open) {
+    slideLayout.toggleAttribute("data-sorter", open);
+    sorterToggle.setAttribute("aria-pressed", String(open));
+    $("slide-sorter-actions").hidden = !open;
+    $("slide-work-area").hidden = open;
+    renderList();
+    if (open) $("slide-list").children[deck.active].firstElementChild.focus();
+    else $("slide-title").focus();
+  }
+  sorterToggle.addEventListener("click", () => showSorter(!slideLayout.hasAttribute("data-sorter")));
+  $("slide-sorter-edit").addEventListener("click", () => showSorter(false));
+  $("slide-sorter-earlier").addEventListener("click", () => $("slide-earlier").click());
+  $("slide-sorter-later").addEventListener("click", () => $("slide-later").click());
   $("slide-zoom").addEventListener("change", event => {
     const zoom = event.currentTarget.value;
     if (zoom === "fit") {
@@ -105,6 +120,12 @@
       heading.textContent = slide.title;
       summary.textContent = slide.content;
       thumbnail.append(heading, summary);
+      if (slideLayout.hasAttribute("data-sorter") && slide.objects?.length) {
+        const layer = document.createElement("span");
+        layer.className = "slide-object-layer";
+        drawObjects(layer, slide.objects, false, true);
+        thumbnail.append(layer);
+      }
       applyTheme(thumbnail, slide.theme);
       const caption = document.createElement("span");
       caption.textContent = label;
@@ -157,6 +178,8 @@
     $("slide-remove").disabled = deck.slides.length === 1;
     $("slide-earlier").disabled = deck.active === 0;
     $("slide-later").disabled = deck.active === deck.slides.length - 1;
+    $("slide-sorter-earlier").disabled = $("slide-earlier").disabled;
+    $("slide-sorter-later").disabled = $("slide-later").disabled;
     $("slide-hide").textContent = slide.hidden ? "Show slide" : "Hide slide";
     $("slide-hide").setAttribute("aria-pressed", String(Boolean(slide.hidden)));
     const allHidden = deck.slides.every((item) => item.hidden);
@@ -188,7 +211,8 @@
     deck.slides.splice(++deck.active, 0, slide);
     save();
     render();
-    $("slide-title").focus();
+    if (slideLayout.hasAttribute("data-sorter")) $("slide-list").children[deck.active].firstElementChild.focus();
+    else $("slide-title").focus();
   }
 
   function moveSlideTo(oldIndex, nextIndex) {
@@ -300,9 +324,9 @@
     }
   }
 
-  function drawObjects(layer, objects = [], editable = false) {
+  function drawObjects(layer, objects = [], editable = false, preview = false) {
     layer.replaceChildren(...objects.map((object, index) => {
-      const link = editable ? "" : normalizeObjectLink(object.link);
+      const link = editable || preview ? "" : normalizeObjectLink(object.link);
       const node = document.createElement(editable ? "button" : link ? "a" : "div");
       node.className = `slide-object slide-object-${object.kind}`;
       if (object.kind === "image") {
