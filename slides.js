@@ -98,12 +98,71 @@
     }
   } catch { status("The saved presentation could not be read."); }
 
-  function save() {
+  const undoHistory = [];
+  const redoHistory = [];
+  let lastSnapshot = snapshot();
+  let lastTyping;
+
+  function snapshot() {
+    const content = JSON.stringify({ name: deck.name, slides: deck.slides },
+      (key, value) => key === "animations" && Array.isArray(value) && !value.length ? undefined : value);
+    return { content, active: deck.active };
+  }
+
+  function remember(history, state) {
+    history.push(state);
+    while (history.length > 20 || history.reduce((size, entry) => size + entry.content.length, 0) > 6_000_000) history.shift();
+  }
+
+  function updateHistoryControls() {
+    $("slide-undo").disabled = !undoHistory.length;
+    $("slide-redo").disabled = !redoHistory.length;
+  }
+
+  function persist() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(deck));
       status("Saved on this device");
     } catch { status("Local saving is unavailable. Download a PowerPoint copy."); }
   }
+
+  function save(typingField) {
+    const next = snapshot();
+    if (next.content !== lastSnapshot.content) {
+      const now = performance.now();
+      const consecutive = typingField && lastTyping?.field === typingField && lastTyping.slide === deck.active && now - lastTyping.time < 750;
+      if (!consecutive) remember(undoHistory, lastSnapshot);
+      redoHistory.length = 0;
+      lastTyping = typingField ? { field: typingField, slide: deck.active, time: now } : undefined;
+    } else if (!typingField) lastTyping = undefined;
+    lastSnapshot = next;
+    updateHistoryControls();
+    persist();
+  }
+
+  function restoreHistory(from, to) {
+    const state = from.pop();
+    if (!state) return;
+    remember(to, lastSnapshot);
+    deck = { ...JSON.parse(state.content), active: state.active };
+    lastSnapshot = state;
+    lastTyping = undefined;
+    animationTargetObject = undefined;
+    render();
+    updateHistoryControls();
+    persist();
+  }
+
+  $("slide-undo").addEventListener("click", () => restoreHistory(undoHistory, redoHistory));
+  $("slide-redo").addEventListener("click", () => restoreHistory(redoHistory, undoHistory));
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey) || document.querySelector("dialog:modal")) return;
+    if (event.target.closest?.("input, textarea, select, [contenteditable=true]")) return;
+    const key = event.key.toLowerCase();
+    if (key !== "z" && key !== "y") return;
+    event.preventDefault();
+    $(key === "y" || event.shiftKey ? "slide-redo" : "slide-undo").click();
+  });
 
   function renderList() {
     $("slide-list").replaceChildren(...deck.slides.map((slide, index) => {
@@ -224,10 +283,10 @@
     $("slide-list").children[nextIndex].firstElementChild.focus();
   }
 
-  $("deck-title").addEventListener("input", (event) => { deck.name = event.target.value; save(); });
-  $("slide-title").addEventListener("input", (event) => { deck.slides[deck.active].title = event.target.value; save(); renderList(); });
-  $("slide-content").addEventListener("input", (event) => { deck.slides[deck.active].content = event.target.value; save(); renderList(); });
-  $("slide-notes").addEventListener("input", (event) => { deck.slides[deck.active].notes = event.target.value; save(); });
+  $("deck-title").addEventListener("input", (event) => { deck.name = event.target.value; save("deck-title"); });
+  $("slide-title").addEventListener("input", (event) => { deck.slides[deck.active].title = event.target.value; save("slide-title"); renderList(); });
+  $("slide-content").addEventListener("input", (event) => { deck.slides[deck.active].content = event.target.value; save("slide-content"); renderList(); });
+  $("slide-notes").addEventListener("input", (event) => { deck.slides[deck.active].notes = event.target.value; save("slide-notes"); });
   $("slide-add").addEventListener("click", () => addSlide(blank()));
   $("slide-duplicate").addEventListener("click", () => addSlide(structuredClone(deck.slides[deck.active])));
   $("slide-earlier").addEventListener("click", () => moveSlideTo(deck.active, deck.active - 1));
@@ -1021,7 +1080,7 @@
   });
 
   $("slide-import").addEventListener("click", () => $("slide-file").click());
-  $("slide-save-deck").addEventListener("click", save);
+  $("slide-save-deck").addEventListener("click", () => save());
   $("slide-new-deck").addEventListener("click", () => {
     const hasContent = deck.name !== "Untitled presentation" || deck.slides.length > 1 ||
       deck.slides.some((slide) => slide.title || slide.content || slide.notes || slide.objects?.length);
