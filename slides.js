@@ -32,6 +32,18 @@
   let selectedObject = null;
   const selectedObjects = new Set();
   const editPaper = $("slide-edit-paper");
+  const editViewport = $("slide-edit-viewport");
+  $("slide-zoom").addEventListener("change", event => {
+    const zoom = event.currentTarget.value;
+    if (zoom === "fit") {
+      editPaper.removeAttribute("data-zoom");
+      editPaper.style.removeProperty("--slide-edit-zoom");
+      editViewport.scrollTo({ top: 0, left: 0 });
+    } else {
+      editPaper.setAttribute("data-zoom", "");
+      editPaper.style.setProperty("--slide-edit-zoom", zoom);
+    }
+  });
   for (const [id, attribute] of [["slide-grid", "data-grid"], ["slide-guides", "data-guides"], ["slide-snap-grid", "data-snap-grid"]]) {
     const button = $(id);
     button.addEventListener("click", () => {
