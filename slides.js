@@ -31,6 +31,14 @@
   let draggedSlide = null;
   let selectedObject = null;
   const selectedObjects = new Set();
+  const editPaper = $("slide-edit-paper");
+  for (const [id, attribute] of [["slide-grid", "data-grid"], ["slide-guides", "data-guides"], ["slide-snap-grid", "data-snap-grid"]]) {
+    const button = $(id);
+    button.addEventListener("click", () => {
+      const active = editPaper.toggleAttribute(attribute);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
 
   function normalizeAnimation(animation) {
     const { effect, target, start, duration, delay } = animation || {};
@@ -332,9 +340,13 @@
           node.setPointerCapture(event.pointerId);
           const pointerMove = (position) => {
             if (!bounds.width || !bounds.height) return;
-            moves = moveMembers(objects, members,
-              (position.clientX - clientX) * 100 / bounds.width,
-              (position.clientY - clientY) * 100 / bounds.height);
+            let left = (position.clientX - clientX) * 100 / bounds.width;
+            let top = (position.clientY - clientY) * 100 / bounds.height;
+            if (editPaper.hasAttribute("data-snap-grid") && !position.altKey) {
+              left = Math.round((object.x + left) / 5) * 5 - object.x;
+              top = Math.round((object.y + top) / 5) * 5 - object.y;
+            }
+            moves = moveMembers(objects, members, left, top);
             for (const [member, move] of moves) placeObject(layer.children[member], move);
             if (index === selectedObject && layer.lastElementChild?.classList.contains("slide-resize-frame")) {
               placeObject(layer.lastElementChild, moves.get(index));
