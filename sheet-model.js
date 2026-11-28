@@ -280,7 +280,7 @@ export function chartValues(chart, valueAt) {
 export function displayCell(value, format, locale, date1904 = false) {
   if (typeof value === "boolean") return formulaText(value);
   if (!Object.hasOwn(numberFormats, format) || format === "general") return value;
-  const numeric = typeof value === "number" || (typeof value === "string" && /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value.trim()));
+  const numeric = typeof value === "number" || (typeof value === "string" && numericLiteral.test(value.trim()));
   if (!numeric || !Number.isFinite(Number(value))) return value;
   if (format === "date") {
     const parts = serialDateParts(Number(value), date1904);
@@ -843,7 +843,8 @@ export function toCsv(cells, valueAt = calculateSheet(cells)) {
   const columns = Math.max(...addresses.map((address) => address.charCodeAt(0) - 64));
   return Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_, column) => {
     const value = valueAt(cellAddress(row, column));
-    const text = typeof value === "string" && /^\s*[=+@-]/.test(value) && !/^[+-]?\d+(?:\.\d+)?$/.test(value.trim()) ? "'" + value : formulaText(value);
+    const text = typeof value === "string" && /^\s*[=+@-]/.test(value) && !numericLiteral.test(value.trim())
+      ? "'" + value : formulaText(value);
     return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
   }).join(",")).join("\r\n");
 }

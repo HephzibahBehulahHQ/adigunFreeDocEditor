@@ -1776,6 +1776,7 @@ function download(content, type, filename) {
 
 $("sheet-export").addEventListener("click", () => {
   download(toCsv(currentSheet().cells, workbookValues()), "text/csv;charset=utf-8", "adigun-sheet-" + (workbook.active + 1) + ".csv");
+  status("CSV contains values from the current sheet. Download Excel to keep formulas, formatting, and other sheets.");
 });
 $("workbook-export").addEventListener("click", () => {
   try {

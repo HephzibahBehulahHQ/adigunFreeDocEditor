@@ -34,6 +34,7 @@ assert.equal(displayCell(0.375, "percent", "en-US"), "37.50%");
 assert.equal(displayCell(1234.5, "decimal", "en-US"), "1234.50");
 assert.equal(displayCell(1234.5, "integer", "en-US"), "1,235");
 assert.equal(displayCell(1234.5, "scientific", "en-US"), "1.23E3");
+assert.equal(displayCell("-1.23e3", "integer", "en-US"), "-1,230");
 assert.equal(displayCell("#ERROR!", "number", "en-US"), "#ERROR!");
 assert.deepEqual(parseCsv('name,value\r\n"one, two","a ""quote"""\r\n"line\nbreak",5'), [
   ["name", "value"], ["one, two", 'a "quote"'], ["line\nbreak", "5"],
@@ -133,6 +134,7 @@ assert.deepEqual(["A1", "A2", "A3", "A4"].map(calculateWorkbook(namedSheets, 0, 
   [20, 12, 8, "#VALUE!"]);
 assert.equal(shiftCellFormula("=SUM(A1_Orders)+A1", 1, 1), "=SUM(A1_Orders)+B2");
 assert.deepEqual(parseCsv(toCsv({ A1: "2", B1: "=A1*3", A2: 'a,"b"', B2: "@external" })), [["2", "6"], ['a,"b"', "'@external"]]);
+assert.deepEqual(parseCsv(toCsv({ A1: "-1.23e3", B1: "+.5", C1: "'=literal" })), [["-1.23e3", "+.5", "'=literal"]]);
 console.log("Sheets calculations, CSV quoting, and input limits passed.");
 
 const zipContext = { Uint8Array, Uint16Array, Uint32Array, Int32Array, TextEncoder, TextDecoder };
