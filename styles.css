@@ -351,6 +351,11 @@
 .sidebar.mobile-open .mobile-menu-close{display:grid;place-items:center}
 #workspace-nav{overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scroll-padding-block:12px}
 #workspace-nav>*{flex-shrink:0}
+.workspace-menu-group{margin-bottom:6px}
+.workspace-menu-group>summary{min-height:40px;padding:10px 9px;border-radius:8px;color:#e9edf7;font-weight:700;cursor:pointer}
+.workspace-menu-group>summary:hover,.workspace-menu-group>summary:focus-visible{background:#202b46;color:#fff}
+.workspace-menu-group>.nav-item{padding-inline-start:20px}
+@media(max-width:1050px){#workspace-nav:not(.mobile-open) .workspace-menu-group{display:none}#workspace-nav .workspace-menu-group>summary{min-height:44px}}
 
 .document-list-filter{display:flex;align-items:center;gap:10px;margin:12px clamp(12px,3vw,22px) 8px}
 .document-list-filter input{flex:1;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:12px}
