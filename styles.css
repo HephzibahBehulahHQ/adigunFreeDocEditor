@@ -1055,7 +1055,7 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 }
 .studio-route .editing-document .studio-ribbon-groups:not([hidden]){display:block;max-width:90px;min-height:32px;padding:3px 6px;border:1px solid #4a6080;border-radius:6px;background:#172942;color:#e9f4ff}
 .drawer-studio-label{display:none}
-.product-file-icon{
+.product-file-icon,.suite-has-navigation>.sheets-header h1::before{
   display:inline-block;
   width:24px;
   height:28px;
@@ -1202,7 +1202,9 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 :is(.studio-route .workspace-menu-group,.suite-navigation details)[open]>summary::after{transform:rotate(225deg)}
 @media screen{
   body.suite-has-navigation{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100dvh;overflow:hidden}
-  .suite-has-navigation>.sheets-header{grid-column:1/-1;grid-row:1}
+  .suite-has-navigation>.sheets-header{grid-column:1/-1;grid-row:1;background:#0d1727;color:#eef6ff;border-bottom:1px solid #2d3c54}
+  .suite-has-navigation>.sheets-header h1{display:flex;align-items:center;gap:6px}
+  .suite-has-navigation>.sheets-header h1::before{content:"";color:#37dafa;width:20px;height:24px;margin-inline-end:3px}
   .suite-has-navigation>main{grid-row:2;margin:0 auto;width:100%;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
   .suite-has-navigation>main>.hb-company-footer{margin-block-start:20px}
   .suite-has-navigation>main>.suite-ribbon{background:#142034;border:1px solid #2d3c54;border-radius:8px;color:#edf5ff;color-scheme:dark}
