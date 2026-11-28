@@ -38,6 +38,7 @@
         <button id="sheet-copy" type="button">Copy selection</button>
         <button id="sheet-cut" type="button">Cut selection</button>
         <button id="sheet-paste" type="button">Paste from clipboard</button>
+        <button id="sheet-paste-special" type="button">Paste Special</button>
         <button id="sheet-fill-down" type="button" disabled>Fill down</button>
         <button id="sheet-fill-right" type="button" disabled>Fill right</button>
         <button id="sheet-clear-cells" type="button">Clear contents</button>
@@ -69,6 +70,7 @@
       <details name="sheet-commands" class="command-menu"><summary>View</summary><div>
         <button type="button" id="sheet-gridlines" aria-pressed="true">Show gridlines</button>
         <button type="button" id="sheet-freeze-row" aria-pressed="false">Freeze first row</button>
+        <button type="button" id="sheet-freeze-column" aria-pressed="false">Freeze first column</button>
       </div></details>
       <details name="sheet-commands" class="command-menu"><summary>Data</summary><div>
         <button type="button" id="sheet-validation">Dropdown validation</button>
@@ -143,6 +145,7 @@
     <footer class="sheet-status-bar" aria-label="Selection statistics">
       <span id="sheet-active-name"></span>
       <span id="sheet-selection-statistics"></span>
+      <label>Zoom <select id="sheet-zoom"><option value="75">75%</option><option value="90">90%</option><option value="100" selected>100%</option><option value="110">110%</option><option value="125">125%</option><option value="150">150%</option></select></label>
     </footer>
   </main>
   <div id="sheet-print-layout" class="sheet-print-layout"></div>
@@ -334,6 +337,21 @@
       <p role="status"></p>
       <div class="sheets-actions">
         <button class="button button-outline" type="submit">Apply to selection</button>
+        <button class="button button-outline" type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="sheet-paste-special-dialog" aria-labelledby="sheet-paste-special-title">
+    <form>
+      <h2 id="sheet-paste-special-title">Paste Special</h2>
+      <label>Paste data <textarea name="data" rows="5" required maxlength="1048576"></textarea></label>
+      <label>Paste as <select name="mode"><option value="values">Values only</option><option value="formulas">Values and formulas</option></select></label>
+      <label><input type="checkbox" name="transpose"> Transpose rows and columns</label>
+      <label><input type="checkbox" name="skipBlanks"> Skip blank cells</label>
+      <p>Values only uses calculated results for cells copied from this editor. Formula text from other sources is pasted as text.</p>
+      <p role="status"></p>
+      <div class="sheets-actions">
+        <button class="button button-outline" type="submit">Paste</button>
         <button class="button button-outline" type="button" data-close>Cancel</button>
       </div>
     </form>

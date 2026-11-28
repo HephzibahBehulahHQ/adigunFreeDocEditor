@@ -70,7 +70,7 @@ function createStyleBook() {
   return { indexFor, markup, hasCellStyles: () => cellFormats.length > 1 };
 }
 
-function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, freezeFirstRow, validation = {}, filter, chart: sheetChart, conditionalRule, print, protection }, valueAt, styleBook, links) {
+function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, freezeFirstRow, freezeFirstColumn, zoomPercent, validation = {}, filter, chart: sheetChart, conditionalRule, print, protection }, valueAt, styleBook, links) {
   const rows = new Map();
   for (const address of new Set([...Object.keys(cells), ...Object.keys(formats), ...Object.keys(styles), ...Object.keys(unlockedCells)])) {
     const raw = cells[address] ?? "";
@@ -98,9 +98,12 @@ function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, f
   for (const row of hidden) if (!rows.has(row)) rows.set(row, []);
   const data = [...rows].sort(([a], [b]) => a - b).map(([row, cellsInRow]) =>
     `<row r="${row}"${hidden.has(row) ? ' hidden="1"' : ""}>${cellsInRow.sort((a, b) => a.address.localeCompare(b.address)).map((cell) => cell.markup).join("")}</row>`).join("");
-  const views = freezeFirstRow
-    ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>'
-    : "";
+  const firstScrollable = (freezeFirstColumn ? "B" : "A") + (freezeFirstRow ? "2" : "1");
+  const activePane = freezeFirstRow ? (freezeFirstColumn ? "bottomRight" : "bottomLeft") : "topRight";
+  const splits = (freezeFirstColumn ? ' xSplit="1"' : "") + (freezeFirstRow ? ' ySplit="1"' : "");
+  const zoom = Number.isInteger(zoomPercent) && zoomPercent >= 50 && zoomPercent <= 200 && zoomPercent !== 100 ? ` zoomScale="${zoomPercent}"` : "";
+  const panes = splits ? `<pane${splits} topLeftCell="${firstScrollable}" activePane="${activePane}" state="frozen"/><selection pane="${activePane}" activeCell="${firstScrollable}" sqref="${firstScrollable}"/>` : "";
+  const views = panes || zoom ? `<sheetViews><sheetView workbookViewId="0"${zoom}>${panes}</sheetView></sheetViews>` : "";
   const lists = new Map();
   for (const [address, options] of Object.entries(validation)) {
     const list = options.join(",");
@@ -238,7 +241,7 @@ export function exportWorkbook(sheets, zip, date1904 = false, namesInput, onPivo
     overrides.push('<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>');
     files["xl/styles.xml"] = styleBook.markup(hasConditions);
   }
-  const workbookViews = sheets.some((sheet) => sheet.freezeFirstRow || sheet.hidden)
+  const workbookViews = sheets.some((sheet) => sheet.freezeFirstRow || sheet.freezeFirstColumn || sheet.hidden || (sheet.zoomPercent && sheet.zoomPercent !== 100))
     ? `<bookViews><workbookView activeTab="${Math.max(0, sheets.findIndex((sheet) => !sheet.hidden))}"/></bookViews>`
     : "";
   const namedRanges = normalizeNamedRanges(namesInput).map(({ name, sheet, range }) => {
@@ -393,8 +396,11 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
         color: fills[condition.getAttribute("dxfId")],
       }) : null;
     const pane = worksheet.getElementsByTagNameNS(mainNs, "pane")[0];
-    const freezeFirstRow = pane?.getAttribute("state") === "frozen" && pane.getAttribute("ySplit") === "1" &&
-      !Number(pane.getAttribute("xSplit"));
+    const frozen = pane?.getAttribute("state") === "frozen";
+    const freezeFirstRow = frozen && pane.getAttribute("ySplit") === "1";
+    const freezeFirstColumn = frozen && pane.getAttribute("xSplit") === "1";
+    const zoom = Number(worksheet.getElementsByTagNameNS(mainNs, "sheetView")[0]?.getAttribute("zoomScale"));
+    const zoomPercent = Number.isInteger(zoom) && zoom >= 50 && zoom <= 200 ? zoom : 100;
     for (const node of worksheet.getElementsByTagNameNS("*", "c")) {
       const address = node.getAttribute("r");
       const formula = node.getElementsByTagNameNS("*", "f")[0]?.textContent;
@@ -442,7 +448,7 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
       ? readProtection(protectionNode, protectionCredentials, normalizeSheetProtection)
       : null;
     return { name, rows: Math.min(rows, maxRows), columns: Math.min(columns, maxColumns), cells, formats, styles: cellStyles,
-      unlockedCells, freezeFirstRow, validation, filter, chart, hidden, conditionalRule, print, protection, links, notes };
+      unlockedCells, freezeFirstRow, freezeFirstColumn, zoomPercent, validation, filter, chart, hidden, conditionalRule, print, protection, links, notes };
   });
   for (const [index, sheet] of sheets.entries()) {
     try {

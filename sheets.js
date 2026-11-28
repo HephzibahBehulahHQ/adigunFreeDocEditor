@@ -54,6 +54,8 @@ try {
       styles: Object.fromEntries(Object.entries(item?.styles ?? {}).filter(([key]) => validAddress.test(key))
         .map(([address, value]) => [address, normalizeCellStyle(value)])),
       freezeFirstRow: item?.freezeFirstRow === true,
+      freezeFirstColumn: item?.freezeFirstColumn === true,
+      zoomPercent: Number.isInteger(item?.zoomPercent) && item.zoomPercent >= 50 && item.zoomPercent <= 200 ? item.zoomPercent : 100,
       filter: parseSheetFilter(item?.filter),
       chart: parseChartRange(item?.chart?.range),
       conditionalRule: normalizeConditionalRule(item?.conditionalRule),
@@ -205,7 +207,7 @@ function paintRows(valueAt) {
     else field.style.removeProperty("--conditional-fill");
     const style = sheet.styles?.[address];
     field.style.fontFamily = style?.font || "";
-    field.style.fontSize = style?.size ? style.size + "pt" : "";
+    field.style.fontSize = style?.size ? `calc(${style.size}pt * var(--sheet-scale, 1))` : "";
     field.style.fontWeight = style?.bold ? "700" : "";
     field.style.fontStyle = style?.italic ? "italic" : "";
     field.style.textDecoration = style?.underline ? "underline" : "";
@@ -220,23 +222,29 @@ function paintRows(valueAt) {
 
 function refreshValues() {
   const sheet = currentSheet();
+  const scale = (sheet.zoomPercent ?? 100) / 100;
+  grid.style.setProperty("--sheet-scale", scale);
   const valueAt = workbookValues();
   rowValueAt = valueAt;
   const hidden = hiddenFilterRows(sheet.filter, valueAt);
   const focusedRow = Number(document.activeElement?.dataset.cell?.slice(1)) - 1;
   visibleRows = Array.from({ length: sheet.rows }, (_, index) => index)
     .filter((row) => !hidden.has(row + 1) || row === focusedRow);
-  const standardHeight = matchMedia("(max-width:700px)").matches ? 45 : 31;
+  const standardHeight = Math.round((matchMedia("(max-width:700px)").matches ? 45 : 31) * scale);
   const heights = new Map();
   for (const [address, style] of Object.entries(sheet.styles ?? {})) {
     if (!style.size) continue;
     const row = Number(address.slice(1)) - 1;
-    heights.set(row, Math.max(heights.get(row) ?? standardHeight, Math.ceil(style.size * 1.6) + 9));
+    heights.set(row, Math.max(heights.get(row) ?? standardHeight, Math.ceil((style.size * 1.6 + 9) * scale)));
   }
   rowOffsets = [0];
   for (const row of visibleRows) rowOffsets.push(rowOffsets.at(-1) + (heights.get(row) ?? standardHeight));
   syncRows(true);
   paintRows(valueAt);
+  if (grid.tHead) grid.style.setProperty("--sheet-heading-height", grid.tHead.offsetHeight + "px");
+  if (sheet.freezeFirstColumn && grid.tHead) {
+    grid.style.setProperty("--sheet-row-heading-width", grid.tHead.rows[0].cells[0].offsetWidth + "px");
+  }
   $("sheet-filter-clear").disabled = Boolean(sheet.protection) || !sheet.filter;
   refreshSelection(valueAt);
   refreshChart(valueAt);
@@ -596,6 +604,17 @@ function render() {
   grid.style.setProperty("--sheet-heading-height", header.offsetHeight + "px");
   grid.classList.toggle("sheet-freeze-row", Boolean(sheet.freezeFirstRow));
   $("sheet-freeze-row").setAttribute("aria-pressed", String(Boolean(sheet.freezeFirstRow)));
+  grid.classList.toggle("sheet-freeze-column", Boolean(sheet.freezeFirstColumn));
+  $("sheet-freeze-column").setAttribute("aria-pressed", String(Boolean(sheet.freezeFirstColumn)));
+  const zoom = $("sheet-zoom");
+  zoom.querySelector("[data-custom]")?.remove();
+  const percent = sheet.zoomPercent ?? 100;
+  if (![...zoom.options].some((option) => Number(option.value) === percent)) {
+    const custom = new Option(percent + "%", String(percent));
+    custom.dataset.custom = "";
+    zoom.add(custom);
+  }
+  zoom.value = String(percent);
   refreshValues();
   refreshFormula();
   renderSheetTabs(sheet);
@@ -705,7 +724,19 @@ function revealField(address) {
   if (row !== 0 && top < gridViewport.scrollTop + frozenHeight) gridViewport.scrollTop = top - frozenHeight;
   else if (bottom > gridViewport.scrollTop + usableHeight) gridViewport.scrollTop = bottom - usableHeight;
   if (!gridField(address)) repaintWindow();
-  return gridField(address);
+  const field = gridField(address);
+  const freezeColumn = currentSheet().freezeFirstColumn;
+  if (field && !(freezeColumn && address[0] === "A")) {
+    const [corner, firstColumn] = grid.tHead.rows[0].cells;
+    const viewport = gridViewport.getBoundingClientRect();
+    const pinnedWidth = corner.offsetWidth + (freezeColumn ? firstColumn.offsetWidth : 0);
+    const left = viewport.left + gridViewport.clientLeft + pinnedWidth;
+    const right = viewport.left + gridViewport.clientLeft + gridViewport.clientWidth;
+    const cell = field.getBoundingClientRect();
+    if (cell.left < left || cell.width > right - left) gridViewport.scrollLeft += cell.left - left;
+    else if (cell.right > right) gridViewport.scrollLeft += cell.right - right;
+  }
+  return field;
 }
 
 function renderSheetTabs(sheet) {
@@ -1093,27 +1124,36 @@ function applyCellChanges(entries) {
   save();
 }
 
-function pasteCells(address, text) {
-  if (!text) return;
+let copiedCells;
+function pasteCells(address, text, { transpose = false, skipBlanks = false, valuesOnly = false, onError = status } = {}) {
+  if (!text) return false;
   try {
     if (text.length > 1024 * 1024) throw new Error("Paste up to 1 MB of tabular text.");
-    const rows = /[\t\n\r]/.test(text) ? parseCsv(text, "\t") : [[text]];
+    const normalizedText = text.replace(/\r\n/g, "\n");
+    const copied = valuesOnly && copiedCells?.text === normalizedText;
+    const rows = copied ? copiedCells.rows : /[\t\n\r]/.test(text) ? parseCsv(text, "\t") : [[text]];
     if (rows.some((fields) => fields.some((value) => value.length > maxCellLength))) throw new Error("A pasted cell exceeds the text limit.");
     const row = Number(address.slice(1)) - 1;
     const column = address.charCodeAt(0) - 65;
-    const width = Math.max(...rows.map((fields) => fields.length));
-    if (row + rows.length > maxRows || column + width > maxColumns) throw new Error("The pasted range exceeds the workbook grid.");
-    applyCellChanges(rows.flatMap((fields, offset) => fields.map((value, index) => [cellAddress(row + offset, column + index), value])));
+    const width = rows.reduce((largest, fields) => Math.max(largest, fields.length), 0);
+    if (row + (transpose ? width : rows.length) > maxRows || column + (transpose ? rows.length : width) > maxColumns) {
+      throw new Error("The pasted range exceeds the workbook grid.");
+    }
+    applyCellChanges(rows.flatMap((fields, offset) => fields.flatMap((value, index) => {
+      if (skipBlanks && value === "") return [];
+      const destination = cellAddress(row + (transpose ? index : offset), column + (transpose ? offset : index));
+      return [[destination, valuesOnly && !copied && /^[=']/.test(value) ? "'" + value : value]];
+    })));
     render();
-    revealField(address)?.focus();
-  } catch (error) { status(error.message); }
+    return true;
+  } catch (error) { onError(error.message); return false; }
 }
 grid.addEventListener("paste", (event) => {
   const address = event.target.dataset.cell;
   const text = event.clipboardData?.getData("text/plain");
   if (!address || !text || !/[\t\n\r]/.test(text)) return;
   event.preventDefault();
-  pasteCells(address, text);
+  if (pasteCells(address, text)) revealField(address)?.focus();
 });
 
 async function copySelection(cut) {
@@ -1121,6 +1161,7 @@ async function copySelection(cut) {
   const addresses = selectionAddresses();
   if (cut && addresses.some((address) => cellLocked(sheet, address))) return;
   const values = addresses.map((address) => sheet.cells[address] ?? "");
+  const valueAt = workbookValues();
   const columns = selectedRange ? selectedRange.lastColumn - selectedRange.firstColumn + 1 : 1;
   const rows = [];
   const quote = (value) => /["\t\r\n]/.test(value) ? '"' + value.replaceAll('"', '""') + '"' : value;
@@ -1128,8 +1169,17 @@ async function copySelection(cut) {
     rows.push(values.slice(index, index + columns).map(quote).join("\t"));
   }
   const text = values.length === 1 && !/[\t\r\n]/.test(values[0]) ? values[0] : rows.join("\r\n");
+  const copiedRows = [];
+  for (let index = 0; index < values.length; index += columns) {
+    copiedRows.push(values.slice(index, index + columns).map((value, offset) => {
+      if (!value.startsWith("=")) return value;
+      const calculated = String(valueAt(addresses[index + offset]));
+      return /^[=']/.test(calculated) ? "'" + calculated : calculated;
+    }));
+  }
   try { await navigator.clipboard.writeText(text); }
   catch { status("Clipboard access is unavailable in this browser."); return; }
+  copiedCells = { text: text.replace(/\r\n/g, "\n"), rows: copiedRows };
   if (cut && (sheet !== currentSheet() || addresses.some((address, index) =>
     cellLocked(sheet, address) || (sheet.cells[address] ?? "") !== values[index]))) {
     status("Copied. The selection changed before it could be cut.");
@@ -1145,8 +1195,30 @@ $("sheet-paste").addEventListener("click", async () => {
   const address = selectedAddress;
   try {
     const text = await navigator.clipboard.readText();
-    if (currentSheet() === sheet && selectedAddress === address) pasteCells(address, text);
+    if (currentSheet() === sheet && selectedAddress === address && pasteCells(address, text)) revealField(address)?.focus();
   } catch { status("Select a cell and use your browser’s Paste shortcut."); }
+});
+
+const pasteSpecial = $("sheet-paste-special-dialog");
+const pasteForm = pasteSpecial.querySelector("form");
+const pasteMessage = pasteSpecial.querySelector("[role=status]");
+$("sheet-paste-special").addEventListener("click", () => {
+  pasteForm.reset();
+  pasteMessage.textContent = "";
+  pasteSpecial.showModal();
+  pasteForm.elements.data.focus();
+});
+pasteSpecial.querySelector("[data-close]").addEventListener("click", () => pasteSpecial.close());
+pasteForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const { data, mode, transpose, skipBlanks } = pasteForm.elements;
+  const address = selectedAddress;
+  if (!pasteCells(address, data.value, {
+    transpose: transpose.checked, skipBlanks: skipBlanks.checked, valuesOnly: mode.value === "values",
+    onError: (message) => { pasteMessage.textContent = message; },
+  })) return;
+  pasteSpecial.close();
+  revealField(address)?.focus();
 });
 
 function clearSelection(addresses = selectionAddresses()) {
@@ -1327,12 +1399,25 @@ $("sheet-gridlines").addEventListener("click", (event) => {
   const hidden = grid.classList.toggle("sheets-no-gridlines");
   event.currentTarget.setAttribute("aria-pressed", String(!hidden));
 });
-$("sheet-freeze-row").addEventListener("click", () => {
-  recordEdit();
+for (const [id, property] of [["sheet-freeze-row", "freezeFirstRow"], ["sheet-freeze-column", "freezeFirstColumn"]]) {
+  $(id).addEventListener("click", () => {
+    recordEdit();
+    const sheet = currentSheet();
+    sheet[property] = !sheet[property];
+    save();
+    render();
+  });
+}
+$("sheet-zoom").addEventListener("change", (event) => {
   const sheet = currentSheet();
-  sheet.freezeFirstRow = !sheet.freezeFirstRow;
+  const next = Number(event.target.value);
+  const ratio = next / (sheet.zoomPercent ?? 100);
+  const { scrollTop, scrollLeft } = gridViewport;
+  sheet.zoomPercent = next;
   save();
-  render();
+  refreshValues();
+  gridViewport.scrollTo(scrollLeft * ratio, scrollTop * ratio);
+  repaintWindow();
 });
 const findDialog = $("sheet-find-dialog");
 $("sheet-find").addEventListener("click", () => {

@@ -243,11 +243,16 @@ try {
   const conditionalRule = { range: "A1:A3", operator: "greaterThan", threshold: 10, color: "green" };
   const styles = { A3: { bold: true, italic: true, font: "Georgia", size: 14, align: "right", color: "2543A0", fill: "FFE5AA", border: true } };
   const print = { range: "A1:B3", paper: "letter", orientation: "landscape", grid: true, repeat: true };
-  const bytes = exportWorkbook([{ ...sheets[0], freezeFirstRow: true, validation, filter, chart, conditionalRule, styles, print }, { ...sheets[1], hidden: true }], zip);
+  const bytes = exportWorkbook([{ ...sheets[0], freezeFirstRow: true, freezeFirstColumn: true, zoomPercent: 125, validation, filter, chart, conditionalRule, styles, print }, { ...sheets[1], hidden: true }], zip);
   const { sheets: imported } = importWorkbook(bytes, zip, dom.window.DOMParser);
   assert.deepEqual(imported.map(({ name, cells, formats }) => ({ name, cells, formats })), sheets);
   assert.equal(calculateSheet(imported[0].cells)("A3"), 30);
   assert.equal(imported[0].freezeFirstRow, true);
+  assert.equal(imported[0].freezeFirstColumn, true);
+  assert.equal(imported[0].zoomPercent, 125);
+  assert.equal(imported[1].zoomPercent, 100);
+  assert.equal(imported[1].freezeFirstColumn, false);
+  assert.match(zip.strFromU8(zip.unzipSync(bytes)["xl/worksheets/sheet1.xml"]), /<pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/);
   assert.equal(imported[1].freezeFirstRow, false);
   assert.equal(imported[1].hidden, true);
   assert.deepEqual(imported[0].validation, validation);
