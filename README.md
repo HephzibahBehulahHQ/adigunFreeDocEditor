@@ -11,6 +11,8 @@ The three-panel AdigunFreeDocEditor mockup is the visual target for the public O
 - **Responsive navigation.** Keep the sidebar beside the editor on wide screens. Use an independently scrolling drawer on phones and short screens so the full list remains reachable. Preserve the menus and tools of Docs, Sheets, Slides, and PDF.
 - **Release verification.** Compare all three layouts to the supplied mockup and exercise each editor's menus and real file workflows. Keep the redesign local until the visual and functional checks pass. Then verify the deployed revision.
 
+Docs checklists save checked states in the browser and export them as Word checkbox controls. A supported checkbox at the start of a Word paragraph imports as an editable checklist item.
+
 ## Run locally
 
 Serve the repository root with any static HTTP server. For example:
@@ -38,9 +40,9 @@ Open `http://localhost:4173`. The DOCX converter is vendored locally; the app do
 
 - Open **PDF** to navigate pages and bookmarks, search and select PDF text, add page markup, and arrange or extract pages. Fill supported AcroForm fields, place text or a visible typed signature, and save a new copy. OCR produces editable English text. Permanent redaction produces a separate flattened, image-only PDF. Signed files and XFA forms require a compatible external application.
 
-- Open **Slides** to edit thumbnails, titles, speaker notes, text boxes, basic shapes, and supported PNG or JPEG pictures. Hide, reorder, and duplicate slides. Native PPTX round-trips cover supported slide objects, notes, and transitions. Object animations play in the browser slideshow. Print visible slides to save a PDF.
+- Open **Slides** to edit thumbnails, titles, speaker notes, text boxes, basic shapes, tables, charts, and supported PNG or JPEG pictures. Hide, reorder, and duplicate slides. Undo and redo recent deck edits. PPTX round-trips cover supported slide objects, notes, transitions, and object effects. Print visible slides to save a PDF.
 
-- Open **Sheets** to work with up to 12 sheets, 9,999 rows and 26 columns per sheet. The grid renders the rows near the viewport. Edit ranges, apply styles and validation, calculate cross-sheet references, sort and filter records, freeze headers, refresh PivotTables, and build range-backed bar charts. Supported styles, validation, conditional rules, charts and print settings round-trip through XLSX. Preview CSV columns before importing. CSV exports contain calculated values from one sheet. Supported PivotTables with current results and valid source headers round-trip through XLSX. When a summary cannot be exported as a PivotTable, Sheets keeps its displayed values and reports the affected sheet.
+- Open **Sheets** to work with up to 12 sheets, 9,999 rows and 26 columns per sheet. The grid renders the rows near the viewport. Edit ranges with Paste Special, apply styles and validation, calculate cross-sheet references, sort and filter records, refresh PivotTables, and build range-backed bar charts. Freeze the first row and column independently and set each sheet's zoom. Supported styles, validation, conditional rules, charts, print settings, frozen panes, and zoom round-trip through XLSX. Preview CSV columns before importing. CSV exports contain calculated values from one sheet. Supported PivotTables with current results and valid source headers round-trip through XLSX. When a summary cannot be exported as a PivotTable, Sheets keeps its displayed values and reports the affected sheet.
 
 - Start from six on-device templates for meeting notes, project briefs, formal letters, status reports, research notes, and resumes, or create a blank document. Template content opens in the editable workspace and stays in this browser.
 - Create and edit text with headings, emphasis, lists, alignment, links, tables, local PNG/JPEG/GIF images (up to 8 MB each) and browser spellcheck.
@@ -75,6 +77,10 @@ Set the following environment variables before running `npm run start:ai` on you
 - `ADIGUN_AI_ORIGIN` is the allowed app origin. It defaults to the production site. Set it to your local server origin for local testing.
 
 GitHub Pages serves the browser interface. Start and configure the private relay separately. Open documents and slides are sent only if their text is included in a prompt you approve and submit.
+
+## Compatibility gaps
+
+Current compatibility gaps include native spreadsheet tables and pictures, legacy Word `.doc` files, advanced Word page and image layout, and PowerPoint slide masters and embedded audio/video. PDF supports adding text, markup, and visible signatures. Editing existing PDF text or images in place, certificate signing, and password protection are outside the current implementation. Redaction exports a flattened copy.
 
 ## Product references
 
