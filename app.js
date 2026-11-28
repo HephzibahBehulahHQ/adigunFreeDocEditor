@@ -1822,6 +1822,25 @@
     return (await saveDocument(true, true)) === true;
   }
 
+  let switchingEditor = false;
+  appShell.addEventListener("click", async event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.("#workspace-nav a[data-editor], #workspace-nav a[href='./ai.html'], .suite-switcher a");
+    if (!link || activeDocumentKind !== "document") return;
+    event.preventDefault();
+    if (switchingEditor) return;
+    switchingEditor = true;
+    try {
+      if (!(await flushActiveDocument())) {
+        notify("Save the open document before switching tools.");
+        return;
+      }
+      location.assign(link.href);
+    } finally {
+      switchingEditor = false;
+    }
+  });
+
   function setWorkspaceMode(mode) {
     const isDocument = mode === "document";
     formatPainter = undefined;
@@ -1830,6 +1849,12 @@
     const isConversion = mode === "conversion";
     const fileToolModes = ["conversion", "merge", "compress", "unzip", "translate"];
     const isFileTool = fileToolModes.includes(mode);
+    if (document.body.classList.contains("studio-route")) {
+      const tool = mode === "conversion" ? "convert" : mode;
+      const previousTool = activeFileTool();
+      if (isFileTool && previousTool !== tool) history.pushState(null, "", "#studio/" + tool);
+      else if (!isFileTool && previousTool) history.pushState(null, "", "#studio");
+    }
     if (!isDocument) destroyLiveEditor();
     $("#workspace").classList.toggle("mode-no-document-title", ["landing", "list", "conversion", "merge", "compress", "unzip", "translate"].includes(mode));
     $("#conversion-workspace").hidden = !isConversion;
@@ -1854,6 +1879,7 @@
     $("#export-docx").hidden = !isDocument;
     $("#export-html").lastElementChild.textContent = mode === "pdf" ? "Download PDF" : "Export HTML";
     if (isFileTool) { editor.hidden = true; $(".page-footer").hidden = true; }
+    if (isDocument || mode === "pdf") setActiveNavigationItem($("#workspace-home"));
     activeWorkspaceMode = mode;
     renderOpenDocumentTabs();
     updateParagraphRuler();
@@ -1874,6 +1900,8 @@
     nav.classList.toggle("mobile-open", open);
     button.setAttribute("aria-expanded", String(open));
     button.setAttribute("aria-label", open ? "Close workspace menu" : "Open workspace menu");
+    if (open) $("#close-workspace-menu").focus();
+    $("#workspace").inert = open;
   }
 
   $("#close-workspace-menu").addEventListener("click", () => {
@@ -1891,7 +1919,9 @@
     meeting: {
       title: "Meeting notes",
       name: "Meeting notes",
-      content: "<h1>Meeting notes</h1><p><strong>Date:</strong> [Date] · <strong>Attendees:</strong> [Names]<br><strong>Agenda:</strong> [Topics]<br><strong>Notes:</strong> [Discussion]<br><strong>Decisions:</strong> [Decision]<br><strong>Actions:</strong> [Task — owner — due date]</p>",
+      content: "<h1>Meeting Notes</h1><p><strong>Date:</strong> [Date]<br><strong>Attendees:</strong> [Names]<br><strong>Topic:</strong> [Meeting topic]</p>" +
+        "<h2>1. Key Takeaways</h2><ul><li>[Main discussion point]</li><li>[Decision and context]</li></ul>" +
+        "<h2>2. Next Steps</h2><ul><li>[Action, owner, and due date]</li><li>[Follow-up item]</li></ul>",
     },
     project: {
       title: "Project brief",
@@ -1921,6 +1951,7 @@
   };
 
   async function createDocument(template) {
+    await workspaceStartup;
     if (!(await flushActiveDocument())) { notify("Save the open document before creating another."); return; }
     activePdfFile = undefined;
     if (pdfUrl) { URL.revokeObjectURL(pdfUrl); pdfUrl = undefined; }
@@ -3774,6 +3805,7 @@
   }
 
   async function importFile(file) {
+    await workspaceStartup;
     if (!file) return;
     const extension = file.name.split(".").pop().toLowerCase();
     if (!(["txt", "md", "html", "htm", "pdf", "docx"].includes(extension))) {
@@ -3954,8 +3986,22 @@
       }
       ribbon.append(section);
     }
+    const groupPicker = $("#studio-ribbon-groups");
+    if (groupPicker) {
+      groupPicker.hidden = activeTab !== "home";
+      groupPicker.replaceChildren(new Option("More…", ""), ...groups.filter(group => group.label).map(group => new Option(group.label)));
+    }
     updateRibbonSelection();
   }
+
+  $("#studio-ribbon-groups")?.addEventListener("change", event => {
+    const picker = event.currentTarget;
+    const group = [...ribbon.querySelectorAll("[role=group]")].find(item => item.getAttribute("aria-label") === picker.value);
+    picker.value = "";
+    if (!group) return;
+    group.querySelector("button:not(:disabled),select:not(:disabled),input:not(:disabled)")?.focus({ preventScroll: true });
+    group.scrollIntoView({ inline: "start", block: "nearest" });
+  });
 
   function renderRibbonRow(group, row) {
     for (const tool of group) {
@@ -6174,6 +6220,23 @@
   $("#zoom-out").addEventListener("click", () => setZoom(zoom - 10));
   $("#zoom-in").addEventListener("click", () => setZoom(zoom + 10));
   $("#zoom-fit").addEventListener("click", fitToWidth);
+  const fullscreenButton = $("#studio-fullscreen");
+  if (fullscreenButton && document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+    fullscreenButton.hidden = false;
+    fullscreenButton.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        notify("Fullscreen is unavailable in this browser window.");
+      }
+    });
+    document.addEventListener("fullscreenchange", () => {
+      const active = Boolean(document.fullscreenElement);
+      fullscreenButton.setAttribute("aria-pressed", String(active));
+      fullscreenButton.title = active ? "Exit fullscreen" : "Enter fullscreen";
+    });
+  }
   $("#paragraph-indent-ruler").addEventListener("input", (event) => setParagraphIndent(event.currentTarget.value));
   $("#assist-button").addEventListener("click", () => toggleAssistant());
   $("#assistant-find").addEventListener("click", useAssistantFind);
@@ -6885,15 +6948,63 @@
   document.addEventListener("selectionchange", updateRibbonSelection);
   for (const event of ["click", "keyup", "mouseup", "input", "focusin"]) editor.addEventListener(event, updateRibbonSelection);
   window.addEventListener("resize", () => {
+    if (window.matchMedia("(min-width: 1051px)").matches) setMobileMenu(false);
     if (window.matchMedia("(max-width: 1050px)").matches && (!$("#review-comments").hidden || $("#document-outline").classList.contains("mobile-open"))) toggleAssistant(false);
     scheduleEditorPagination();
   }, { passive: true });
+  const overview = $("#product-overview");
+  const overviewMotion = $("#overview-preview-motion");
+  if (overviewMotion) {
+    overviewMotion.hidden = false;
+    overviewMotion.addEventListener("click", () => {
+      const paused = overview.classList.toggle("motion-paused");
+      overviewMotion.setAttribute("aria-pressed", String(paused));
+    });
+  }
+  const fileToolRoutes = new Set(["convert", "merge", "compress", "unzip", "translate"]);
+  let workspaceReady = false;
+  function activeFileTool(hash = location.hash) {
+    const tool = hash === "#convert" ? "convert" : hash.startsWith("#studio/") ? hash.slice(8) : "";
+    return fileToolRoutes.has(tool) ? tool : "";
+  }
+  function syncProductRoute(event) {
+    if (!overview) return;
+    const wasStudio = overview.hidden;
+    const hash = location.hash;
+    const tool = activeFileTool();
+    const studio = Boolean(tool) || ["#studio", "#workspace"].includes(hash);
+    overview.hidden = studio;
+    document.body.classList.toggle("studio-route", studio);
+    document.querySelector(".app-shell").hidden = !studio;
+    if (!studio) setMobileMenu(false);
+    if (!studio) {
+      for (const link of overview.querySelectorAll(".overview-nav nav a")) {
+        if (link.hash === (hash || "#overview")) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+    if (tool && workspaceReady) document.querySelector(`.nav-item[data-view="${tool}"]`)?.click();
+    if (!tool && studio && workspaceReady && event?.oldURL && activeFileTool(new URL(event.oldURL).hash)) showLanding();
+    if (!studio && (hash === "#overview" || !hash)) {
+      if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+      if (hash === "#overview") history.replaceState(history.state, "", location.pathname + location.search);
+    }
+    if (event && studio !== wasStudio && (studio || !hash || hash === "#overview")) {
+      const focusTarget = studio ? $("#workspace") : $("#overview-heading");
+      requestAnimationFrame(() => {
+        if (overview.hidden === studio && !focusTarget.closest("[inert]")) focusTarget.focus({ preventScroll: true });
+      });
+    }
+  }
+  syncProductRoute();
+  window.addEventListener("hashchange", syncProductRoute);
   renderRibbon(); setupAssistantDrag(); countWords();
   if (window.matchMedia("(max-width: 700px)").matches) toggleAssistant(false);
-  openDatabase().then(() => {
+  const workspaceStartup = openDatabase().then(() => {
     setStorageAvailability(true);
     setSaveStatus("Saved");
-    if (location.hash === "#convert") document.querySelector('.nav-item[data-view="convert"]').click();
+    workspaceReady = true;
+    if (activeFileTool()) syncProductRoute();
     else return restoreOpenDocumentTabs();
   }).catch(() => { setStorageAvailability(false); setSaveStatus("Local save unavailable"); notify("Local saving is unavailable in this browser."); showLanding(); });
 })();

@@ -4,24 +4,47 @@ import { test } from "node:test";
 
 const pages = ["index.html", "sheets.html", "slides.html", "pdf.html", "ai.html"];
 
-test("product account exposes an accessible sign-in icon in the page header", async () => {
+test("public Overview remains accessible and Studio opens the account gate", async () => {
   const { JSDOM } = await import("jsdom");
   const source = await readFile(new URL("../cloudflare/product-account-ui.mjs", import.meta.url), "utf8");
-  const dom = new JSDOM('<header><nav class="suite-switcher"></nav></header><main></main>', {
+  const dom = new JSDOM('<div id="product-overview"></div><main></main>', {
     url: "https://example.test/", runScripts: "outside-only",
   });
   try {
     const { window } = dom;
-    window.fetch = async () => ({ ok: true, json: async () => ({ step: "guest", remainingMs: 60000 }) });
+    window.fetch = async () => ({ ok: true, json: async () => ({ step: "guest", remainingMs: 0 }) });
     window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    window.HTMLDialogElement.prototype.close = function () { this.open = false; };
     window.eval(source.replace("export function", "function"));
     await new Promise(resolve => setImmediate(resolve));
-    const launcher = window.document.querySelector("header .powerlab-account-launch");
+    const launchers = window.document.querySelectorAll("body > .powerlab-account-launch");
+    assert.equal(launchers.length, 1);
+    const [launcher] = launchers;
     assert.equal(launcher.getAttribute("aria-label"), "Sign in");
     assert.equal(launcher.textContent, "Sign in");
     assert.ok(launcher.querySelector("svg"));
+    const styles = await readFile(new URL("../cloudflare/product-account-ui.css", import.meta.url), "utf8");
+    assert.match(styles, /\.powerlab-account-launch\s*\{\s*position:\s*fixed/);
+    const dialog = window.document.querySelector(".product-account");
+    assert.equal(window.document.querySelector("main").inert, true);
+    assert.equal(dialog.open, false);
     launcher.click();
-    assert.equal(window.document.querySelector(".product-account").open, true);
+    assert.equal(dialog.open, true);
+    const close = dialog.querySelector("[data-close]");
+    assert.equal(close.hidden, false);
+    close.click();
+    assert.equal(dialog.open, false);
+    window.document.querySelector("#product-overview").hidden = true;
+    window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+    assert.equal(dialog.open, true);
+    assert.equal(close.hidden, true);
+    const back = dialog.querySelector("[data-overview]");
+    assert.equal(back.hidden, false);
+    assert.equal(back.getAttribute("href"), "#overview");
+    window.document.querySelector("#product-overview").hidden = false;
+    window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+    assert.equal(dialog.open, false);
+    assert.equal(window.document.querySelector("main").inert, true);
   } finally {
     dom.window.close();
   }

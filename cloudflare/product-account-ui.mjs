@@ -24,8 +24,7 @@ export function mountProductAccount() {
   accountButton.className = "powerlab-account-launch";
   accountButton.innerHTML = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span data-account-label>Sign in</span><span class="product-account-indicator" aria-hidden="true"></span>`;
   accountButton.setAttribute("aria-haspopup", "dialog");
-  const accountBar = document.querySelector(".suite-switcher") || document.querySelector(".sheets-header");
-  (accountBar || document.body).append(accountButton);
+  document.body.append(accountButton);
 
   const dialog = document.createElement("dialog");
   dialog.className = "product-account";
@@ -53,6 +52,7 @@ export function mountProductAccount() {
     <div class="product-account-actions">
       <button type="button" data-guest>Start four-minute trial</button>
       <button type="button" data-close hidden>Back to tools</button>
+      <a href="./" data-overview hidden>← Back to Overview</a>
       <button type="button" data-signout hidden>Sign out</button>
     </div>`;
   document.body.append(dialog);
@@ -64,6 +64,7 @@ export function mountProductAccount() {
   const message = find('[role="status"]');
   const guest = find("[data-guest]");
   const close = find("[data-close]");
+  const overviewLink = find("[data-overview]");
   const signout = find("[data-signout]");
   const restart = find("[data-restart]");
   let timer;
@@ -97,13 +98,33 @@ export function mountProductAccount() {
     if (active) code.focus();
   }
 
+  const overview = document.getElementById("product-overview");
+  if (overview) overviewLink.href = "#overview";
+
   function showAccount() {
+    const publicOverview = isPublicOverview();
     form.hidden = signedIn;
     signout.hidden = !signedIn;
     guest.hidden = !trialAvailable || !workspace.inert;
-    close.hidden = workspace.inert;
+    close.hidden = workspace.inert && !publicOverview;
+    close.textContent = publicOverview ? "Back to overview" : "Back to tools";
+    overviewLink.hidden = !workspace.inert || publicOverview;
     if (!dialog.open) dialog.showModal();
   }
+
+  function isPublicOverview() {
+    return Boolean(overview && !overview.hidden);
+  }
+
+  function showRequiredAccount() {
+    if (!isPublicOverview()) showAccount();
+  }
+  window.addEventListener("hashchange", () => {
+    if (!workspace.inert) return;
+    if (isPublicOverview()) {
+      if (dialog.open) dialog.close();
+    } else showRequiredAccount();
+  });
 
   function updateAccess(result) {
     clearTimeout(timer);
@@ -113,7 +134,7 @@ export function mountProductAccount() {
     const remaining = Number(result.remainingMs) || 0;
     workspace.inert = !signedIn && remaining <= 0;
     if (workspace.inert) {
-      showAccount();
+      showRequiredAccount();
       return;
     }
     if (dialog.open) dialog.close();
@@ -146,7 +167,7 @@ export function mountProductAccount() {
   accountButton.addEventListener("click", showAccount);
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => {
-    if (workspace.inert) event.preventDefault();
+    if (workspace.inert && !isPublicOverview()) event.preventDefault();
   });
   restart.addEventListener("click", () => {
     setVerification(false);
@@ -188,7 +209,7 @@ export function mountProductAccount() {
   });
   void accountRequest({ step: "guest" }).then(updateAccess, () => {
     message.textContent = "Account service unavailable. Try again.";
-    showAccount();
+    showRequiredAccount();
   });
 }
 

@@ -4,12 +4,12 @@ Browser based document workspace for the Hephzibah Behulah product family. The c
 
 ## Interface direction
 
-Use the supplied WPS Office home and editor screenshots as workflow references for a visually distinct Adigun workspace.
+The three-panel AdigunFreeDocEditor mockup is the visual target for the public Overview, desktop Studio, and mobile navigation.
 
-- **Home.** Put document search and real New document, Open file, and Templates actions above a recent-documents list. Show saved names and modification times. Keep document navigation and available file tools within reach.
-- **Editor.** Put open document tabs, quick actions, and a compact ribbon above the writing area. Group text, paragraph, layout, and review controls so users can find them by task.
-- **Canvas.** Center the paper on a neutral background. Keep the outline, indent ruler, and Adigun tools available on demand, with the document taking priority.
-- **Verification.** Check Home, document search, opening a recent file, editing, and returning to Home at desktop and mobile widths. Confirm the deployed commit on the public site before marking the interface work complete.
+- **Overview (`/`).** Use an obsidian background with cyan and violet accents, a two-line hero, both Studio entry buttons, the document-and-budget preview, and four editor cards.
+- **Studio (`/#studio`).** Open in the same tab, with **Back to Overview** in the left navigation. Keep the dark toolbar, open document tabs, compact ribbon, bright editable page, and status controls. Group **Editors** and **File tools** in expandable sections and use the same fixed account control across the product.
+- **Responsive navigation.** Keep the sidebar beside the editor on wide screens. Use an independently scrolling drawer on phones and short screens so the full list remains reachable. Preserve the menus and tools of Docs, Sheets, Slides, and PDF.
+- **Release verification.** Compare all three layouts to the supplied mockup and exercise each editor's menus and real file workflows. Keep the redesign local until the visual and functional checks pass. Then verify the deployed revision.
 
 ## Run locally
 

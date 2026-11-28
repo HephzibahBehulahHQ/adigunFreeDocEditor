@@ -9,21 +9,49 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main class="app-shell">
+    <div class="product-overview" id="product-overview">
+      <header class="overview-nav">
+        <a class="overview-brand" href="./"><span aria-hidden="true">▤</span> Adigun<span>FreeDocEditor</span></a>
+        <nav aria-label="Overview navigation"><a href="#overview" aria-current="location">Overview</a><a href="#features">Features</a><a href="#tools">Tools</a><a href="#faq">FAQ</a></nav>
+        <a class="overview-studio-link" href="#studio">Studio →</a>
+      </header>
+      <section class="overview-hero" id="overview">
+        <p class="overview-pill">Free · Online · All-in-one</p>
+        <h1 id="overview-heading" tabindex="-1">One studio for your <span>everyday files</span></h1>
+        <p>Create, edit, convert, merge, compress and translate documents, spreadsheets, slides and PDFs in one browser workspace.</p>
+        <a class="overview-launch" href="#studio">Launch Studio →</a>
+        <figure class="overview-preview" aria-label="Studio preview showing a document and a budget spreadsheet">
+          <figcaption><span class="preview-window-lights" aria-hidden="true"></span> ▤ &nbsp; AdigunFreeDocEditor <span>— Studio</span><button id="overview-preview-motion" type="button" aria-pressed="false" hidden>Pause animation</button></figcaption>
+          <div class="overview-preview-workspace">
+            <div class="preview-menu" aria-hidden="true"><strong>Editors</strong><span>Docs</span><span>Sheets</span><span>Slides</span><span>PDF</span><strong>File tools</strong></div>
+            <div class="preview-pane"><strong>Project Brief.docx</strong><div class="preview-ribbon" aria-hidden="true"><span>Normal</span><span>Arial</span><b>B</b><i>I</i><u>U</u></div><div class="preview-page"><b>Project Brief</b><p>1. Overview</p><small>A short summary of the project, goals and expected outcomes.</small></div></div>
+            <div class="preview-pane"><strong>Budget.xlsx</strong><div class="preview-ribbon" aria-hidden="true"><span>A1</span><i>ƒx</i><span>Budget</span></div><div class="preview-page"><b>Budget</b><table><thead><tr><th>Item</th><th>Qty</th><th>Total</th></tr></thead><tbody><tr><td>Design</td><td>1</td><td>120.00</td></tr><tr><td>Development</td><td>2</td><td>500.00</td></tr><tr><td>Testing</td><td>1</td><td>80.00</td></tr></tbody><tfoot><tr><th colspan="2">Total</th><td>700.00</td></tr></tfoot></table></div></div>
+          </div>
+        </figure>
+      </section>
+      <section class="overview-tools" id="features" aria-label="Editors">
+        <a href="#studio"><span class="overview-editor-icon" aria-hidden="true">▤</span><strong>Docs <span aria-hidden="true">→</span></strong><span>Write and format editable documents.</span></a>
+        <a href="./sheets.html"><span class="overview-editor-icon" aria-hidden="true">▦</span><strong>Sheets <span aria-hidden="true">→</span></strong><span>Work with formulas, charts and tables.</span></a>
+        <a href="./slides.html"><span class="overview-editor-icon" aria-hidden="true">▣</span><strong>Slides <span aria-hidden="true">→</span></strong><span>Build presentations with editable objects.</span></a>
+        <a href="./pdf.html"><span class="overview-editor-icon" aria-hidden="true">▧</span><strong>PDF <span aria-hidden="true">→</span></strong><span>Read, annotate and organize PDF pages.</span></a>
+      </section>
+      <section class="overview-info" id="tools"><h2>Work with the files you already have</h2><p>Expand File tools in Studio to open, convert, merge, compress, unzip or translate a file.</p><a href="#studio">Open Studio →</a></section>
+      <section class="overview-info" id="faq"><h2>Where are my documents saved?</h2><p>Studio keeps editable work in this browser. Download copies to keep them outside the browser or move them to another device.</p></section>
+    </div>
+    <main class="app-shell" hidden>
       <a class="skip-link" href="#workspace">Skip to editor workspace</a>
       <aside class="sidebar" id="workspace-nav" aria-label="Workspace navigation">
         <div class="brand"><img src="./assets/hb-official.jpg" alt="Hephzibah Behulah corporate identity" /><button class="mobile-menu-close" id="close-workspace-menu" type="button" aria-label="Close workspace menu" title="Close workspace menu">×</button></div>
         <div class="product-name"><span class="product-mark" aria-hidden="true">✦</span><span>adigun<span class="product-accent">FreeDocEditor</span></span></div>
+        <a class="nav-item studio-back" href="#overview">← Back to Overview</a>
         <details class="workspace-menu-group" open>
         <summary>Editors</summary>
-        <button class="nav-item" id="workspace-home" type="button"><span class="nav-icon" aria-hidden="true">⌂</span>Home</button>
-        <a class="nav-item" href="./sheets.html"><span class="nav-icon" aria-hidden="true">▦</span>Sheets</a>
-        <a class="nav-item" href="./slides.html"><span class="nav-icon" aria-hidden="true">▣</span>Slides</a>
-        <a class="nav-item" href="./pdf.html"><span class="nav-icon" aria-hidden="true">▧</span>PDF</a>
-        <a class="nav-item" href="./ai.html"><span class="nav-icon" aria-hidden="true">✧</span>AI drafts</a>
+        <button class="nav-item studio-docs-link" data-editor="docs" id="workspace-home" type="button"><span class="nav-icon" aria-hidden="true">▤</span>Docs</button>
+        <a class="nav-item" data-editor="sheets" href="./sheets.html"><span class="nav-icon" aria-hidden="true">▦</span>Sheets</a>
+        <a class="nav-item" data-editor="slides" href="./slides.html"><span class="nav-icon" aria-hidden="true">▣</span>Slides</a>
+        <a class="nav-item" data-editor="pdf" href="./pdf.html"><span class="nav-icon" aria-hidden="true">▧</span>PDF</a>
         </details>
-        <button class="nav-item primary-nav" id="new-document" type="button"><span class="nav-icon" aria-hidden="true">＋</span>New document</button>
-        <details class="workspace-menu-group">
+        <details class="workspace-menu-group" open>
         <summary>File tools</summary>
         <button class="nav-item" id="open-document" type="button"><span class="nav-icon" aria-hidden="true">↥</span>Open a file</button>
         <button class="nav-item" data-view="convert" type="button"><span class="nav-icon" aria-hidden="true">⇄</span>Convert File</button>
@@ -34,10 +62,12 @@
         </details>
         <details class="workspace-menu-group" open>
         <summary>Library</summary>
+        <button class="nav-item primary-nav" id="new-document" type="button"><span class="nav-icon" aria-hidden="true">＋</span>New document</button>
         <button class="nav-item active" data-view="recent" aria-current="page" type="button"><span class="nav-icon" aria-hidden="true">◷</span>Recent</button>
         <button class="nav-item" data-view="documents" type="button"><span class="nav-icon" aria-hidden="true">▤</span>My documents</button>
         <button class="nav-item" data-view="templates" type="button"><span class="nav-icon" aria-hidden="true">▧</span>Templates</button>
         <button class="nav-item" data-view="trash" type="button"><span class="nav-icon" aria-hidden="true">⌫</span>Trash</button>
+        <a class="nav-item" href="./ai.html"><span class="nav-icon" aria-hidden="true">✧</span>AI drafts</a>
         </details>
         <div class="sidebar-divider"></div>
         <button class="nav-item" data-view="settings" type="button"><span class="nav-icon" aria-hidden="true">⚙</span>Settings</button>
@@ -46,7 +76,9 @@
       </aside>
 
       <section class="workspace" id="workspace" tabindex="-1">
+        <div class="studio-document-chrome">
         <div class="document-top-strip">
+        <div class="studio-docs-masthead"><span class="studio-docs-mark" aria-hidden="true">▤</span><strong>Adigun<span>FreeDocEditor</span></strong><span class="studio-docs-mode">Studio</span></div>
         <div class="open-document-tabs" id="open-document-tabs" hidden>
           <div class="open-document-tab-list" id="open-document-tab-list" role="toolbar" aria-label="Open documents"></div>
           <button class="new-document-tab" id="new-document-tab" type="button" aria-label="Create a new document">＋</button>
@@ -89,11 +121,13 @@
           <button class="ribbon-tab" id="ribbon-tab-format" role="tab" aria-selected="false" aria-controls="ribbon-tools" tabindex="-1" data-tab="format" type="button">Format</button>
         </nav>
         <div class="stage-actions" id="document-command-actions" hidden>
+          <select class="studio-ribbon-groups" id="studio-ribbon-groups" aria-label="More ribbon groups" hidden><option value="">More…</option></select>
           <button class="text-button outline-toggle" id="toggle-outline" type="button" aria-controls="document-outline" aria-expanded="false" hidden>☷ Outline</button>
           <button class="text-button" id="assist-button" type="button" aria-controls="adigun-window" aria-expanded="false" aria-label="Toggle document tools"><span aria-hidden="true">✧</span> Document tools</button>
         </div>
         </div>
         <div class="ribbon-tools" id="ribbon-tools" role="tabpanel" aria-labelledby="ribbon-tab-home" tabindex="0" aria-label="Formatting tools"></div>
+        </div>
 
         <div class="document-stage" id="document-stage">
           <div class="stage-heading">
@@ -121,7 +155,7 @@
               <article class="document-page" id="document" contenteditable="true" role="textbox" aria-label="Document content" aria-multiline="true" spellcheck="true"><p><br /></p></article>
               <section id="print-footnotes" class="print-footnotes" aria-labelledby="print-footnote-title" hidden><h2 id="print-footnote-title">Footnotes</h2><ol></ol></section>
               <section id="print-endnotes" class="print-footnotes" aria-labelledby="print-endnote-title" hidden><h2 id="print-endnote-title">Endnotes</h2><ol type="i"></ol></section>
-              <footer class="page-footer"><span class="document-stats" aria-label="Document statistics"><span id="current-page-indicator" hidden></span><span id="word-count">0 words</span><span id="selection-word-count" title="Selected words" hidden></span><span id="character-count">0 characters</span></span><span class="page-footer-right"><button class="language-indicator" id="spellcheck-language-indicator" type="button" title="Spellcheck language: English" aria-label="Spellcheck language: English. Open settings.">English</button><span class="footer-divider"></span><button class="zoom-button zoom-fit" id="zoom-fit" type="button" aria-label="Fit document to width" title="Fit document to width">Fit</button><button class="zoom-button" id="zoom-out" type="button" aria-label="Zoom out">−</button><output id="zoom-value" aria-live="polite" aria-atomic="true">100%</output><button class="zoom-button" id="zoom-in" type="button" aria-label="Zoom in">＋</button></span></footer>
+              <footer class="page-footer"><span class="document-stats" aria-label="Document statistics"><span id="current-page-indicator" hidden></span><span id="word-count">0 words</span><span id="selection-word-count" title="Selected words" hidden></span><span id="character-count">0 characters</span></span><span class="page-footer-right"><button class="language-indicator" id="spellcheck-language-indicator" type="button" title="Spellcheck language: English" aria-label="Spellcheck language: English. Open settings.">English</button><span class="footer-divider"></span><button class="zoom-button zoom-fit" id="zoom-fit" type="button" aria-label="Fit document to width" title="Fit document to width">Fit</button><button class="zoom-button" id="zoom-out" type="button" aria-label="Zoom out">−</button><output id="zoom-value" aria-live="polite" aria-atomic="true">100%</output><button class="zoom-button" id="zoom-in" type="button" aria-label="Zoom in">＋</button><button class="zoom-button" id="studio-fullscreen" type="button" aria-label="Fullscreen" aria-pressed="false" title="Enter fullscreen" hidden>⛶</button></span></footer>
               <section class="conversion-workspace" id="conversion-workspace" aria-labelledby="conversion-title" hidden>
                 <header class="conversion-heading"><span class="eyebrow">FILE TOOLS</span><h2 id="conversion-title">Convert File</h2><p>Select a source document and choose a compatible output format. Unsupported formats remain disabled until their converters are ready.</p></header>
                 <div class="conversion-grid">

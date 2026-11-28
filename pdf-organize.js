@@ -109,8 +109,8 @@ export function bindPdfOrganizer(sources, onSave) {
     try {
       const item = sources[activeSource];
       const lib = window.PDFLib;
-      const document = flatten.checked ? await flattenPdfForm(item, lib) : item.document;
-      const bytes = await buildPdf([{ ...item, document, plan: plan.filter((entry) => entry.selected) }], lib);
+      const sourceDocument = flatten.checked ? await flattenPdfForm(item, lib) : item.document;
+      const bytes = await buildPdf([{ ...item, document: sourceDocument, plan: plan.filter((entry) => entry.selected) }], lib);
       const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
       const link = document.createElement("a");
       link.href = url;

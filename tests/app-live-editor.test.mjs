@@ -66,13 +66,29 @@ window.AdigunEditorRuntime.createLiveEditor = (options) => {
 };
 window.eval(fs.readFileSync(path.join(root, "app.js"), "utf8"));
 
+const onHashChange = () => new Promise(resolve => window.addEventListener("hashchange", resolve, { once: true }));
+async function navigateHash(hash) {
+  const changed = onHashChange();
+  window.location.hash = hash;
+  await changed;
+}
+
 try {
+  const overview = window.document.querySelector("#product-overview");
+  const shell = window.document.querySelector(".app-shell");
+  assert.equal(overview.hidden, false);
+  assert.equal(overview.querySelector(".overview-nav [aria-current]").hash, "#overview");
+  assert.equal(shell.hidden, true);
+  await navigateHash("#studio");
+  assert.equal(overview.hidden, true);
+  assert.equal(shell.hidden, false);
   await new Promise((resolve) => setTimeout(resolve, 10));
   window.document.querySelector("#landing-create").click();
   await new Promise((resolve) => setTimeout(resolve, 20));
 
   const host = window.document.querySelector("#document");
   const liveRoot = host.querySelector(":scope > .ProseMirror");
+  assert.equal(window.document.querySelector("#workspace-home").getAttribute("aria-current"), "page");
   assert.ok(liveRoot, "Create blank document mounts the live editing root in the document host");
   assert.equal(liveRoot.contentEditable, "true", "the ProseMirror root owns document editing");
   assert.equal(host.contentEditable, "false", "the persistent document host is not an editable ancestor");
@@ -194,7 +210,9 @@ try {
   paragraphSpacing.dispatchEvent(new window.Event("change", { bubbles: true }));
   assert.equal(window.__testEditor.getJSON().content[0].attrs.paragraphSpacing, "12", "Paragraph spacing updates the structured paragraph attributes");
   assert.match(window.__testEditor.getHTML(), /margin-bottom:\s*12pt/, "paragraph spacing remains visible on the live editor surface");
-  await new Promise((resolve) => setTimeout(resolve, 1200));
+  for (let attempt = 0; !window.__savedDocuments.length && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
   const saved = window.__savedDocuments.at(-1);
   assert.ok(saved, `the edited document is written to browser-local storage (status: ${window.document.querySelector("#save-label").textContent}, records: ${window.__savedDocuments.length})`);
   assert.equal(saved.content.content[0].attrs["data-indent-level"], "2", "saved documents retain the paragraph ruler indent");
@@ -516,6 +534,22 @@ try {
   assert.equal(host.querySelector(".ProseMirror").textContent, "Keep this document.", "the recent file retains its saved content");
   assert.equal(host.childElementCount, 1, "mounting a saved file leaves only the editable root in the document host");
   assert.equal(host.textContent, "Keep this document.", "the saved content is displayed once");
+  await navigateHash("#overview");
+  assert.equal(window.location.hash, "", "Overview restores the public root");
+  assert.equal(shell.hidden, true);
+  await navigateHash("#studio");
+  assert.equal(host.querySelector(".ProseMirror").textContent, "Keep this document.", "returning to Studio preserves the open document");
+
+  window.document.querySelector('[data-view="merge"]').click();
+  assert.equal(window.location.hash, "#studio/merge");
+  window.document.querySelector('[data-view="translate"]').click();
+  assert.equal(window.location.hash, "#studio/translate");
+  const back = onHashChange();
+  window.history.back();
+  await back;
+  assert.equal(window.location.hash, "#studio/merge");
+  assert.equal(window.document.querySelector("#merge-workspace").hidden, false, "Back restores the previous file tool");
+  assert.equal(window.document.querySelector("#translate-workspace").hidden, true);
 } finally {
   dom.window.close();
 }

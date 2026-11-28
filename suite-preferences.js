@@ -21,3 +21,84 @@ themeButton?.addEventListener("click", () => {
 window.addEventListener("storage", event => {
   if (event.key === "adigun-theme") applyTheme(event.newValue);
 });
+
+const editorLinks = document.querySelector(".sheets-header .suite-switcher");
+if (editorLinks) {
+  document.body.classList.add("suite-has-navigation");
+  const launcher = document.createElement("button");
+  launcher.className = "suite-menu-toggle";
+  launcher.type = "button";
+  launcher.textContent = "☰ Menu";
+  launcher.setAttribute("aria-haspopup", "dialog");
+  launcher.setAttribute("aria-controls", "suite-navigation");
+
+  const drawer = document.createElement("dialog");
+  drawer.id = "suite-navigation";
+  drawer.className = "suite-navigation";
+  drawer.setAttribute("aria-labelledby", "suite-navigation-title");
+  drawer.innerHTML = `
+    <header><strong id="suite-navigation-title">AdigunFreeDocEditor</strong><form method="dialog"><button type="submit" aria-label="Close workspace menu">×</button></form></header>
+    <a href="./">← Back to Overview</a>
+    <details open><summary>Editors</summary><nav aria-label="Editors"></nav></details>
+    <details open><summary>File tools</summary><nav aria-label="File tools">
+      <div class="suite-file-open" role="group" aria-label="Open a file"></div>
+      <a href="./#studio/convert">Convert File</a>
+      <a href="./#studio/merge">Merge</a>
+      <a href="./#studio/compress">Compress</a>
+      <a href="./#studio/unzip">Unzip Files</a>
+      <a href="./#studio/translate">Translate</a>
+    </nav></details>`;
+  const editorIcons = new Map([["docs", "▤"], ["sheets", "▦"], ["slides", "▣"], ["pdf", "▧"]]);
+  for (const link of editorLinks.children) {
+    const item = link.cloneNode(true);
+    const editor = item.textContent.trim().toLowerCase();
+    const glyph = editorIcons.get(editor);
+    if (glyph) {
+      const icon = document.createElement("span");
+      icon.className = "nav-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = glyph;
+      item.dataset.editor = editor;
+      item.prepend(icon);
+    }
+    drawer.querySelector("nav").append(item);
+  }
+  editorLinks.before(launcher);
+  editorLinks.hidden = true;
+  document.body.append(drawer);
+  const wideScreen = window.matchMedia("(min-width: 1051px)");
+  const openActions = [...document.querySelectorAll("[data-suite-open]")].map(command => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = command.textContent;
+    button.addEventListener("click", () => {
+      if (command.disabled) return;
+      if (!wideScreen.matches) drawer.close();
+      command.click();
+    });
+    return { button, command };
+  });
+  drawer.querySelector(".suite-file-open").append(...openActions.map(({ button }) => button));
+  function syncPickerAvailability() {
+    for (const { button, command } of openActions) button.disabled = command.disabled;
+  }
+  const observer = new MutationObserver(syncPickerAvailability);
+  for (const { command } of openActions) observer.observe(command, { attributes: true, attributeFilter: ["disabled"] });
+  syncPickerAvailability();
+
+  function syncNavigationLayout() {
+    if (drawer.open) drawer.close();
+    document.body.classList.toggle("suite-nav-docked", wideScreen.matches);
+    launcher.hidden = wideScreen.matches;
+    drawer.querySelector("header form").hidden = wideScreen.matches;
+    if (wideScreen.matches) drawer.show();
+  }
+  wideScreen.addEventListener("change", syncNavigationLayout);
+  syncNavigationLayout();
+  launcher.addEventListener("click", () => {
+    drawer.showModal();
+  });
+  drawer.addEventListener("close", () => {
+    if (!drawer.open && !launcher.hidden) launcher.focus();
+  });
+}

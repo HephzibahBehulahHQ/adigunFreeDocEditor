@@ -48,4 +48,6 @@ copyright.className = "hb-company-footer-copy";
 copyright.textContent = `© ${new Date().getFullYear()} HEPHZIBAH BEHULAH`;
 
 footer.append(identity, nav, copyright);
-document.body.append(footer);
+const editorWorkspace = document.querySelector(".suite-page:has(.sheets-header .suite-switcher) > main");
+const overview = document.getElementById("product-overview");
+(overview || editorWorkspace || document.body).append(footer);

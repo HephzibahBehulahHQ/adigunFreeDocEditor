@@ -6,7 +6,7 @@ const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 const source = fs.readFileSync(path.join(root, "app.js"), "utf8");
-const appStart = html.indexOf('<main class="app-shell">');
+const appStart = html.search(/<main class="app-shell"(?:\s[^>]*)?>/);
 const appEnd = html.indexOf("</main>", appStart);
 assert.ok(appStart >= 0 && appEnd > appStart, "application shell is present");
 assert.match(html.slice(appStart, appEnd), /<section class="adigun-window hidden" id="adigun-window"/);

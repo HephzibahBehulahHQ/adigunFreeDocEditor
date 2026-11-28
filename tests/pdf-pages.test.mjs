@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import * as pdf from "pdf-lib";
+import { resolveObjectURL } from "node:buffer";
+import { readFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
+import { bindPdfOrganizer } from "../pdf-organize.js";
 import { buildPdf, compressPdf, parsePages } from "../pdf-pages.js";
 import { cropBoxFromMargins } from "../pdf-crop.js";
 import { addPdfComments, readPdfComments } from "../pdf-comments.js";
@@ -131,3 +135,36 @@ assert.deepEqual(reordered.getPages().map((page) => [page.getWidth(), page.getRo
 assert.equal(reordered.getForm().getTextField("Approval").getText(), "Operations");
 await assert.rejects(buildPdf([{ document: widgetSource, file, selection: "1", rotation: 0 }], pdf), /each original page exactly once/);
 console.log("PDF page selection, order, relative rotation, and form protection passed.");
+
+const organizer = new JSDOM(await readFile(new URL("../pdf.html", import.meta.url), "utf8"));
+try {
+  const { window } = organizer;
+  const { document } = window;
+  Object.assign(globalThis, { window, document, Option: window.Option });
+  window.PDFLib = pdf;
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  let extract;
+  window.HTMLAnchorElement.prototype.click = function () {
+    extract = { name: this.download, blob: resolveObjectURL(this.href) };
+  };
+  bindPdfOrganizer([{ document: first, file: { name: "Source.pdf" }, selection: "", rotation: 0 }], () => {});
+  const openOrganizer = document.querySelector("#pdf-organize");
+  openOrganizer.disabled = false;
+  openOrganizer.click();
+  document.querySelector("#pdf-organize-dialog li:nth-child(2) input").click();
+  document.querySelector("#pdf-organize-dialog [data-extract]").click();
+  const status = document.querySelector("#pdf-organize-dialog [role=status]");
+  for (let attempt = 0; !extract && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.ok(extract, status.textContent);
+  assert.equal(extract.name, "Source-extract.pdf");
+  const extracted = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
+  assert.deepEqual(extracted.getPages().map(page => page.getWidth()), [300]);
+} finally {
+  delete globalThis.window;
+  delete globalThis.document;
+  delete globalThis.Option;
+  organizer.window.close();
+}
+console.log("PDF organizer downloaded only the selected page.");
