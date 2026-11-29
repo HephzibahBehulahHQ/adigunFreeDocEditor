@@ -73,6 +73,10 @@
           <form id="pdf-jump"><label>Page <input name="page" type="number" min="1" step="1" required></label><button class="button button-outline">Go</button></form>
           <form id="pdf-search"><label>Find text <input name="query" type="search" maxlength="120" required></label><button class="button button-outline">Find</button></form>
           <p id="pdf-navigation-status" role="status"></p>
+          <div class="slides-actions">
+            <button id="pdf-search-prev" class="button button-outline" type="button" disabled>Previous match page</button>
+            <button id="pdf-search-next" class="button button-outline" type="button" disabled>Next match page</button>
+          </div>
           <ol id="pdf-search-results" aria-label="Search results"></ol>
           <details id="pdf-bookmark-section" hidden><summary>Bookmarks</summary><ol id="pdf-bookmarks"></ol></details>
           <ol id="pdf-thumbnails" aria-label="Page thumbnails"></ol>

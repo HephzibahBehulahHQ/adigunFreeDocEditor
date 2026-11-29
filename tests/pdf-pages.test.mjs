@@ -292,6 +292,7 @@ try {
           getViewport: ({ scale }) => ({ width: 200 * scale, height: 300 * scale, scale }),
           render: () => ({ promise: Promise.resolve(), cancel() {} }),
           streamTextContent: () => page,
+          getTextContent: async () => ({ items: [{ str: "Quarterly report " + page }] }),
         }),
       }),
     }),
@@ -318,6 +319,20 @@ try {
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(readerScroll.querySelector(".pdf-reader-text")?.textContent, "Rendered page " + expected);
   }
+  const searchForm = document.querySelector("#pdf-search");
+  searchForm.elements.query.value = "report";
+  searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await new Promise(resolve => setImmediate(resolve));
+  const nextMatch = document.querySelector("#pdf-search-next");
+  const previousMatch = document.querySelector("#pdf-search-prev");
+  assert.equal(nextMatch.disabled, false);
+  nextMatch.click();
+  assert.equal(pageNumber.value, "2");
+  assert.match(document.querySelector("#pdf-search-results [aria-current=page]").textContent, /^Page 2/);
+  nextMatch.click();
+  assert.equal(pageNumber.value, "1");
+  previousMatch.click();
+  assert.equal(pageNumber.value, "2");
 } finally {
   delete globalThis.window;
   delete globalThis.document;

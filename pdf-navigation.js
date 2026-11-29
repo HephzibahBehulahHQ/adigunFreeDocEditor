@@ -10,6 +10,8 @@ export function bindPdfNavigation(sources, preview) {
   const status = $("pdf-navigation-status");
   const pageForms = [$("pdf-jump"), $("pdf-reader-jump")];
   const search = $("pdf-search");
+  const previousMatch = $("pdf-search-prev");
+  const nextMatch = $("pdf-search-next");
   const toggle = $("pdf-navigation-toggle");
   const reader = $("pdf-reader");
   const scroll = $("pdf-reader-scroll");
@@ -23,6 +25,21 @@ export function bindPdfNavigation(sources, preview) {
   let continuousObserver;
   let scrollFrame;
   let drag;
+
+  function clearSearchResults() {
+    results.replaceChildren();
+    previousMatch.disabled = nextMatch.disabled = true;
+  }
+  function moveSearchResult(direction) {
+    if (!session?.document) return;
+    const pages = [...results.children].map(row => Number(row.dataset.index));
+    if (direction < 0) pages.reverse();
+    const destination = pages.find(index => direction * (index - session.index) > 0) ?? pages[0];
+    if (destination === undefined) return;
+    showPage(destination);
+  }
+  previousMatch.addEventListener("click", () => moveSearchResult(-1));
+  nextMatch.addEventListener("click", () => moveSearchResult(1));
 
   scroll.addEventListener("keydown", (event) => {
     if (event.target !== scroll || event.defaultPrevented || event.altKey || event.shiftKey || !session?.document) return;
@@ -148,6 +165,10 @@ export function bindPdfNavigation(sources, preview) {
     thumbnails.children[index]?.firstElementChild.setAttribute("aria-current", "page");
     for (const form of pageForms) form.elements.page.value = index + 1;
     session.index = index;
+    for (const row of results.children) {
+      if (Number(row.dataset.index) === index) row.firstElementChild.setAttribute("aria-current", "page");
+      else row.firstElementChild.removeAttribute("aria-current");
+    }
     $("pdf-reader-page").textContent = `of ${session.document.numPages}`;
     $("pdf-reader-prev").disabled = index === 0;
     $("pdf-reader-next").disabled = index + 1 >= session.document.numPages;
@@ -265,7 +286,7 @@ export function bindPdfNavigation(sources, preview) {
     const request = generation;
     thumbnails.replaceChildren();
     bookmarks.replaceChildren();
-    results.replaceChildren();
+    clearSearchResults();
     $("pdf-bookmark-section").hidden = true;
     for (const form of pageForms) form.querySelector("button").disabled = true;
     search.querySelector("button").disabled = true;
@@ -414,7 +435,7 @@ export function bindPdfNavigation(sources, preview) {
     if (!view?.document || !query) return;
     const run = search.querySelector("button");
     run.disabled = true;
-    results.replaceChildren();
+    clearSearchResults();
     try {
       let matches = 0;
       for (let index = 0; index < view.document.numPages; index++) {
@@ -427,12 +448,15 @@ export function bindPdfNavigation(sources, preview) {
         const start = text.toLowerCase().indexOf(query);
         if (start < 0) continue;
         const row = document.createElement("li");
+        row.dataset.index = index;
         const excerpt = text.slice(Math.max(0, start - 24), start + query.length + 36);
         row.append(pageLink(`Page ${index + 1} · ${excerpt}`, index));
+        if (index === view.index) row.firstElementChild.setAttribute("aria-current", "page");
         results.append(row);
         matches++;
       }
       status.textContent = matches ? `Text found on ${matches} ${matches === 1 ? "page" : "pages"}.` : "No matches in the PDF text layer.";
+      previousMatch.disabled = nextMatch.disabled = !matches;
     } catch (error) {
       if (session === view) status.textContent = error.message || "PDF text search failed.";
     } finally { if (session === view) run.disabled = false; }
