@@ -172,6 +172,15 @@ test("suite ribbon arrows move focus without changing the open command group", a
     assert.equal(window.document.activeElement.id, "pdf-add");
     const menu = window.document.querySelector(".suite-menu-toggle");
     const drawer = window.document.querySelector("#suite-navigation");
+    const drawerOpen = drawer.querySelector(".suite-file-open button");
+    const ribbonOpen = window.document.querySelector("#pdf-add");
+    assert.equal(drawerOpen.textContent, ribbonOpen.textContent);
+    ribbonOpen.disabled = true;
+    await Promise.resolve();
+    assert.equal(drawerOpen.disabled, true);
+    ribbonOpen.disabled = false;
+    await Promise.resolve();
+    assert.equal(drawerOpen.disabled, false);
     drawer.showModal = () => { drawer.open = true; };
     drawer.close = () => {
       drawer.open = false;
