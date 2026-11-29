@@ -56,13 +56,16 @@ try {
   assert.match(centeredXml, /name="Content".*?y="3429000".*?<a:pPr algn="ctr"\/>/);
   const [cover] = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(centeredParts), dom.window.DOMParser);
   assert.deepEqual({ ...cover }, { title: "Cover", content: "Subtitle", layout: "centered" });
-  const alignedParts = window.AdigunPresentation.createParts([{ title: "Cover", lines: ["One", "Two"], layout: "centered", bodyAlignment: "right", bodySize: 32 }]);
+  const alignedParts = window.AdigunPresentation.createParts([{ title: "Cover", lines: ["One", "Two"], layout: "centered", bodyAlignment: "right", bodySize: 32, bodyBold: true, bodyItalic: true }]);
   const alignedXml = window.fflate.strFromU8(alignedParts["ppt/slides/slide1.xml"]);
   assert.equal([...alignedXml.matchAll(/<a:pPr algn="r"\/>/g)].length, 2);
   assert.equal([...alignedXml.matchAll(/sz="3200"/g)].length, 2);
+  assert.equal([...alignedXml.matchAll(/sz="3200" b="1" i="1"/g)].length, 2);
   const [aligned] = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(alignedParts), dom.window.DOMParser);
   assert.equal(aligned.bodyAlignment, "right");
   assert.equal(aligned.bodySize, 32);
+  assert.equal(aligned.bodyBold, true);
+  assert.equal(aligned.bodyItalic, true);
   assert.equal(aligned.layout, "centered");
   const customSize = "5486400x8229600";
   const customParts = window.AdigunPresentation.createParts([{ title: "Portrait deck", lines: [], objects: grouped }], customSize);

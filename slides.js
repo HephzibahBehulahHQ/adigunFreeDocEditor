@@ -110,6 +110,8 @@
         layout: slide?.layout === "centered" ? "centered" : undefined,
         bodyAlignment: ["left", "center", "right"].includes(slide?.bodyAlignment) ? slide.bodyAlignment : undefined,
         bodySize: normalizeBodySize(slide?.bodySize),
+        bodyBold: slide?.bodyBold === true,
+        bodyItalic: slide?.bodyItalic === true,
         theme: Object.hasOwn(window.AdigunPresentation.themes, slide?.theme) ? slide.theme : "paper",
         background: normalizeSlideBackground(slide?.background),
         animations: (Array.isArray(slide?.animations) ? slide.animations : [slide?.animation]).slice(0, 16)
@@ -277,6 +279,9 @@
     $("slide-layout-reset").disabled = !slide.layout;
     $("slide-body-alignment").value = slide.bodyAlignment || "";
     $("slide-body-size").value = slide.bodySize ?? "";
+    for (const button of document.querySelectorAll("[data-body-emphasis]")) {
+      button.setAttribute("aria-pressed", String(Boolean(slide[button.dataset.bodyEmphasis])));
+    }
     $("deck-title").value = deck.name;
     $("slide-title").value = slide.title;
     $("slide-content").value = slide.content;
@@ -310,6 +315,8 @@
     paper.style.setProperty("--slide-body-alignment", slide.bodyAlignment || (slide.layout === "centered" ? "center" : "left"));
     if (slide.bodySize) paper.style.setProperty("--slide-body-size", `${slide.bodySize}pt`);
     else paper.style.removeProperty("--slide-body-size");
+    paper.toggleAttribute("data-body-bold", Boolean(slide.bodyBold));
+    paper.toggleAttribute("data-body-italic", Boolean(slide.bodyItalic));
     const palette = slidePalette(slide.theme, slide.background);
     paper.style.setProperty("--slide-background", "#" + palette.background);
     paper.style.setProperty("--slide-text", "#" + palette.text);
@@ -334,6 +341,15 @@
     save();
     render();
   });
+  for (const button of document.querySelectorAll("[data-body-emphasis]")) {
+    button.addEventListener("click", () => {
+      const slide = deck.slides[deck.active];
+      const property = button.dataset.bodyEmphasis;
+      slide[property] = !slide[property];
+      save();
+      render();
+    });
+  }
 
   for (const button of document.querySelectorAll("[data-slide-theme]")) {
     button.addEventListener("click", () => {
@@ -1292,7 +1308,7 @@
     const [slide] = deck.slides;
     const transition = normalizeTransition(slide.transition);
     return !(slide.title || slide.content || slide.notes || slide.comments?.length || slide.objects?.length ||
-      slide.animations?.length || slide.hidden || slide.background || slide.layout || slide.bodyAlignment || slide.bodySize || (slide.theme && slide.theme !== "paper") ||
+      slide.animations?.length || slide.hidden || slide.background || slide.layout || slide.bodyAlignment || slide.bodySize || slide.bodyBold || slide.bodyItalic || (slide.theme && slide.theme !== "paper") ||
       transition.effect !== "none" || transition.advance);
   }
   $("slide-import").addEventListener("click", () => $("slide-file").click());
