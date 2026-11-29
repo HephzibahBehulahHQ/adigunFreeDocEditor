@@ -250,7 +250,7 @@ const pivotSourcePicker = $("pivot-source-sheet");
 let editingPivot = false;
 function setPivotSourceOptions(source) {
   const available = workbook.sheets.flatMap((sheet, index) => {
-    if ((!editingPivot && index !== workbook.active) || (editingPivot && index === workbook.active)) return [];
+    if (editingPivot && index === workbook.active) return [];
     return [new Option(sheetName(index) + (sheet.hidden ? " (hidden)" : ""), index)];
   });
   pivotSourcePicker.replaceChildren(...available);
@@ -290,11 +290,13 @@ pivotForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!canChangeStructure()) return;
   const pivot = Object.fromEntries(pivotFields.map((key) => [key, $("pivot-" + key).value]));
-  pivot.source = editingPivot ? Number.parseInt(pivotSourcePicker.value, 10) : workbook.active;
+  pivot.source = Number.parseInt(pivotSourcePicker.value, 10);
   try {
     if (editingPivot) updatePivot(currentSheet(), pivot);
     else {
-      const result = buildPivot(currentSheet().cells, pivot, workbookValues());
+      const source = workbook.sheets[pivot.source];
+      if (!source) throw new Error("Choose an available source worksheet.");
+      const result = buildPivot(source.cells, pivot, workbookValues(pivot.source));
       pivot.outputRows = Object.keys(result.cells).length / 2;
       recordEdit();
       const name = uniqueName("Pivot " + workbook.sheets.length);
