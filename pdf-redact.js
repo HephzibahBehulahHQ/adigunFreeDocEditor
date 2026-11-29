@@ -17,6 +17,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
   const canvas = dialog.querySelector("canvas");
   const status = dialog.querySelector("[role=status]");
   const undo = dialog.querySelector("[data-undo]");
+  const clearPage = dialog.querySelector("[data-clear-page]");
   const nextMark = dialog.querySelector("[data-next-mark]");
   const summary = dialog.querySelector("#pdf-redact-summary");
   const mark = dialog.querySelector("button[type=submit]");
@@ -36,7 +37,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
     if (!value) {
       mark.disabled = canvas.hidden;
       page.disabled = !page.options.length;
-      undo.disabled = !marks.get(page.selectedIndex)?.length;
+      undo.disabled = clearPage.disabled = !marks.get(page.selectedIndex)?.length;
       nextMark.disabled = ![...marks.keys()].some(index => index !== page.selectedIndex);
       download.disabled = !marks.size;
       const total = [...marks.values()].reduce((count, regions) => count + regions.length, 0);
@@ -171,6 +172,14 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
     if (!regions.length) marks.delete(index);
     updatePageLabel(index);
     void preview();
+  });
+  clearPage.addEventListener("click", () => {
+    const index = page.selectedIndex;
+    if (busy || !marks.delete(index)) return;
+    updatePageLabel(index);
+    void preview().finally(() => {
+      if (dialog.open && [clearPage, document.body].includes(document.activeElement)) page.focus();
+    });
   });
   download.addEventListener("click", async () => {
     if (!marks.size || busy) return;

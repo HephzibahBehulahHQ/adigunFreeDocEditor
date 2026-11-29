@@ -103,6 +103,13 @@ test("redaction preview and export use the same source rotation and mask", async
     dialog.querySelector("[data-undo]").click();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(summary.textContent, "1 mark across 1 page.");
+    form.elements.markPages.value = "1-2";
+    form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+    form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+    dialog.querySelector("[data-clear-page]").click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(summary.textContent, "3 marks across 1 page.");
+    assert.equal(dialog.querySelector("[data-clear-page]").disabled, true);
   } finally {
     window.close();
     delete globalThis.window;
