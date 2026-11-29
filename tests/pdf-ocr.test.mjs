@@ -28,10 +28,11 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
           render: () => ({ promise: Promise.resolve() }), cleanup() {} };
       } }),
     }) };
-    bindPdfOcr([{
+    const scan = {
       file: { name: "scan.pdf", arrayBuffer: async () => new ArrayBuffer(0) },
       document: { getPageCount: () => 2 }, selection: "1-2",
-    }], () => ({ index: 0, page: 1 }));
+    };
+    bindPdfOcr([scan, { ...scan, file: { ...scan.file, name: "second.pdf" } }], () => ({ index: 0, page: 1 }));
     const launcher = document.querySelector("#pdf-ocr");
     launcher.disabled = false;
     launcher.click();
@@ -42,6 +43,17 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
     assert.match(dialog.querySelector('[role="status"]').textContent, /page 2.*Text from earlier pages/);
     assert.equal(dialog.querySelector("[data-download]").disabled, false);
     assert.ok(terminated && destroyed);
+    const form = dialog.querySelector("form");
+    form.elements.result.value = "Corrected first page text";
+    form.elements.pages.value = "2";
+    form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(form.elements.result.value, "Corrected first page text");
+    assert.match(dialog.querySelector('[role="status"]').textContent, /page 2/);
+    form.elements.source.value = "1";
+    form.elements.source.dispatchEvent(new window.Event("change"));
+    assert.equal(form.elements.result.value, "");
+    assert.equal(dialog.querySelector("[data-download]").disabled, true);
   } finally {
     window.close();
     for (const [key, value] of Object.entries(savedGlobals)) {

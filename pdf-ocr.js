@@ -31,7 +31,12 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     progress.textContent = "";
     dialog.showModal();
   });
-  source.addEventListener("change", () => { pages.value = sources[source.value].selection; });
+  source.addEventListener("change", () => {
+    pages.value = sources[source.value].selection;
+    result.value = "";
+    progress.textContent = "";
+    updateResultActions();
+  });
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => { if (run.disabled) event.preventDefault(); });
   result.addEventListener("input", updateResultActions);
@@ -93,10 +98,11 @@ export function bindPdfOcr(sources, currentSourcePreview) {
       const summary = result.value ? "Review the recognized text before downloading." : "No text was recognized.";
       progress.textContent = stopRequested ? `Stopped after ${recognized.length} of ${indices.length} pages. ${summary}` : summary;
     } catch (error) {
-      result.value = recognized.join("\n\n").trim();
+      const hasPartialText = recognized.some(Boolean);
+      if (hasPartialText) result.value = recognized.join("\n\n").trim();
       const reason = error.message || "Recognition failed.";
       progress.textContent = activePage === undefined ? reason :
-        `Could not recognize page ${activePage}. ${reason}${result.value ? " Text from earlier pages is available below." : ""}`;
+        `Could not recognize page ${activePage}. ${reason}${hasPartialText ? " Text from earlier pages is available below." : ""}`;
     } finally {
       await Promise.allSettled([worker?.terminate(), raster?.destroy()]);
       canvas.width = canvas.height = 0;
