@@ -230,7 +230,7 @@ try {
   await import("../pdf-workspace.js");
   const input = document.querySelector("#pdf-files");
   const sourceBytes = await first.save();
-  Object.defineProperty(input, "files", { value: [new File([sourceBytes], "Source.pdf", { type: "application/pdf" })] });
+  Object.defineProperty(input, "files", { configurable: true, value: [new File([sourceBytes], "Source.pdf", { type: "application/pdf" })] });
   input.dispatchEvent(new window.Event("change"));
   const exportButton = document.querySelector("#pdf-export");
   for (let attempt = 0; exportButton.disabled && attempt < 40; attempt++) {
@@ -436,6 +436,20 @@ try {
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(pageNumber.value, "2");
   assert.equal(document.querySelector("#pdf-thumbnails [aria-current=page]").textContent, "Page 2");
+  document.querySelector("#pdf-navigation-close").click();
+  Object.defineProperty(input, "files", { value: [new File([sourceBytes], "Second source.pdf", { type: "application/pdf" })] });
+  input.dispatchEvent(new window.Event("change"));
+  const sourcesList = document.querySelector("#pdf-source-list");
+  for (let attempt = 0; sourcesList.children.length < 2 && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  sourcesList.children[1].querySelector("button").click();
+  document.querySelector("#pdf-navigation-toggle").click();
+  await new Promise(resolve => setImmediate(resolve));
+  const navigationSource = document.querySelector("#pdf-navigation-source");
+  assert.equal(navigationSource.selectedOptions[0].textContent, "Second source.pdf");
+  assert.equal(pageNumber.value, "1");
+  assert.match(document.querySelector("#pdf-preview").title, /Second source\.pdf/);
 } finally {
   delete globalThis.window;
   delete globalThis.document;
