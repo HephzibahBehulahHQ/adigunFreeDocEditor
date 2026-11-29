@@ -60,7 +60,7 @@ if (editorLinks) {
     <a href="./">← Back to Overview</a>
     <details open><summary>Editors</summary><nav aria-label="Editors"></nav></details>
     <details open><summary>File tools</summary><nav aria-label="File tools">
-      <div class="suite-file-open" role="group" aria-label="Open a file"></div>
+      <details class="suite-file-open"><summary><span class="nav-icon" aria-hidden="true">↥</span>Open a file</summary><div></div></details>
       <a href="./#studio/convert"><span class="nav-icon" aria-hidden="true">⇄</span>Convert</a>
       <a href="./#studio/merge"><span class="nav-icon" aria-hidden="true">⊕</span>Merge</a>
       <a href="./#studio/compress"><span class="nav-icon" aria-hidden="true">⌁</span>Compress</a>
@@ -97,7 +97,9 @@ if (editorLinks) {
     });
     return { button, command };
   });
-  drawer.querySelector(".suite-file-open").append(...openActions.map(({ button }) => button));
+  const openMenu = drawer.querySelector(".suite-file-open");
+  openMenu.hidden = !openActions.length;
+  openMenu.querySelector("div").append(...openActions.map(({ button }) => button));
   function syncPickerAvailability() {
     for (const { button, command } of openActions) button.disabled = command.disabled;
   }
