@@ -312,6 +312,13 @@ try {
   assert.equal(importedNumbers[1].cells.B1, "12");
   assert.equal(importedNumbers[1].cells.B3, "18");
   assert.deepEqual(["A1", "A2", "A3"].map(calculateWorkbook(importedNumbers, 0)), [2, 30, 15]);
+  const literalBytes = exportWorkbook([{ name: "IDs", cells: {
+    A1: "'12", A2: "12", B1: '=COUNTIF(A1:A2,12)', B2: '=SUMIF(A1:A2,12)',
+  } }], zip);
+  const [literalSheet] = importWorkbook(literalBytes, zip, dom.window.DOMParser).sheets;
+  assert.equal(literalSheet.cells.A1, "'12");
+  assert.equal(literalSheet.cells.A2, "12");
+  assert.deepEqual(["B1", "B2"].map(calculateWorkbook([literalSheet], 0)), [1, 12]);
   const dateBytes = exportWorkbook(dateSheets, zip, true);
   const dateWorkbook = importWorkbook(dateBytes, zip, dom.window.DOMParser);
   assert.equal(dateWorkbook.date1904, true);

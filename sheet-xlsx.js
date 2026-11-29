@@ -466,7 +466,9 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
       const hasStyle = style && Object.keys(style).length;
       const unlocked = unlockedStyles[Number(node.getAttribute("s"))];
       if (!raw && (!format || format === "general") && !hasStyle && !unlocked) continue;
-      if (!formula && /^[=']/.test(raw)) raw = "'" + raw;
+      const literalNumber = ["s", "inlineStr", "str"].includes(type) && raw.trim() &&
+        Number.isFinite(Number(raw)) && String(Number(raw)) === raw;
+      if (!formula && (/^[=']/.test(raw) || literalNumber)) raw = "'" + raw;
       if (!/^[A-Z](?:[1-9]\d{0,3})$/.test(address) || raw.length > maxCellLength) {
         throw new Error("Workbook cells exceed the 9,999-row, 26-column, or cell-length limit.");
       }
