@@ -233,10 +233,26 @@ try {
   assert.ok(query("#slide-work-area").hidden);
   assert.equal(browser.document.querySelectorAll("#slide-list li").length, 2);
   assert.ok(query("#slide-list .slide-thumbnail .slide-object"));
-  query("#slide-sorter-earlier").click();
+  const moveThumbnail = (key) => browser.document.activeElement.dispatchEvent(
+    new browser.KeyboardEvent("keydown", { key, altKey: true, bubbles: true, cancelable: true }),
+  );
+  assert.equal(browser.document.activeElement, query("#slide-list li:nth-child(2) button"));
+  moveThumbnail("ArrowUp");
   const reordered = JSON.parse(browser.localStorage.getItem("adigun-slides-v1"));
   assert.equal(reordered.active, 0);
   assert.equal(reordered.slides[1].objects.length, 1);
+  assert.equal(browser.document.activeElement, query("#slide-list li:first-child button"));
+  assert.match(query("#slides-save").textContent, /Slide moved to position 1/);
+  moveThumbnail("ArrowUp");
+  assert.deepEqual(JSON.parse(browser.localStorage.getItem("adigun-slides-v1")), reordered);
+  query("#slide-undo").click();
+  const restored = JSON.parse(browser.localStorage.getItem("adigun-slides-v1"));
+  assert.equal(restored.active, 1);
+  assert.equal(restored.slides[0].objects.length, 1);
+  query("#slide-redo").click();
+  const reapplied = JSON.parse(browser.localStorage.getItem("adigun-slides-v1"));
+  assert.equal(reapplied.active, 0);
+  assert.deepEqual(reapplied.slides.map(slide => slide.objects ?? []), reordered.slides.map(slide => slide.objects ?? []));
   query("#slide-sorter-edit").click();
   assert.equal(query("#slide-work-area").hidden, false);
   assert.equal(browser.document.activeElement.id, "slide-title");
