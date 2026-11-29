@@ -538,12 +538,6 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
     return { name, rows: Math.min(rows, maxRows), columns: Math.min(columns, maxColumns), cells, formats, styles: cellStyles,
       unlockedCells, freezeFirstRow, freezeFirstColumn, frozenRows, frozenColumns, zoomPercent, hideHeadings, hideGridlines, hiddenRows, hiddenColumns, rowHeights, columnWidths, validation, filter, chart, tables, hidden, conditionalRule, print, protection, links, notes };
   });
-  for (const [index, sheet] of sheets.entries()) {
-    try {
-      const pivot = readWorksheetPivot(files, parse, worksheetPaths[index], sheets, index, workbook);
-      if (pivot) sheet.pivot = pivot;
-    } catch { /* Keep the worksheet cells when the optional PivotTable cannot be read. */ }
-  }
   const sheetNames = new Map(sheets.map(({ name }, index) => [(name || `Sheet ${index + 1}`).toUpperCase(), name || `Sheet ${index + 1}`]));
   const namedRanges = normalizeNamedRanges([...workbook.getElementsByTagNameNS(mainNs, "definedName")].flatMap((item) => {
     if (item.hasAttribute("localSheetId") || ["1", "true"].includes(item.getAttribute("hidden"))) return [];
@@ -553,6 +547,10 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
     return [{ name: item.getAttribute("name"), sheet, range: match[3] }];
   }));
   for (const [index, sheet] of sheets.entries()) {
+    try {
+      const pivot = readWorksheetPivot(files, parse, worksheetPaths[index], sheets, index, workbook, namedRanges);
+      if (pivot) sheet.pivot = pivot;
+    } catch { /* Keep the worksheet cells when the optional PivotTable cannot be read. */ }
     if (!sheet.filter || !sheet.hiddenRows.length) continue;
     const filteredRows = hiddenFilterRows(sheet.filter, calculateWorkbook(sheets, index, date1904, namedRanges));
     sheet.hiddenRows = sheet.hiddenRows.filter((row) => !filteredRows.has(row));

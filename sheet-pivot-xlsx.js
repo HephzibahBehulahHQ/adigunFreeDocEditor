@@ -109,7 +109,7 @@ export function writeWorksheetPivot({ files, overrides, rels, id, sourceName, so
   return `<pivotCache cacheId="${id}" r:id="rIdPivotCache${id}"/>`;
 }
 
-export function readWorksheetPivot(files, parse, worksheetPath, sheets, worksheetIndex, workbook) {
+export function readWorksheetPivot(files, parse, worksheetPath, sheets, worksheetIndex, workbook, namedRanges) {
   const related = (path, kind, folder, id) => {
     const relPath = path.replace(/\/([^/]+)$/, "/_rels/$1.rels");
     if (!Object.hasOwn(files, relPath)) return null;
@@ -140,9 +140,12 @@ export function readWorksheetPivot(files, parse, worksheetPath, sheets, workshee
   const definition = parse(cachePath);
   const origin = nodes(definition, "worksheetSource")[0];
   if (!origin || nodes(definition, "cacheSource")[0]?.getAttribute("type") !== "worksheet") return null;
-  const range = origin.getAttribute("ref")?.replaceAll("$", "").toUpperCase();
+  const sourceName = origin.getAttribute("name")?.toUpperCase();
+  const named = sourceName ? namedRanges.find(({ name }) => name.toUpperCase() === sourceName) : undefined;
+  const range = (origin.getAttribute("ref") || named?.range)?.replaceAll("$", "").toUpperCase();
   const bounds = rangePattern.exec(range);
-  const source = sheets.findIndex(({ name }) => name?.toUpperCase() === origin.getAttribute("sheet")?.toUpperCase());
+  const sourceSheet = (origin.getAttribute("sheet") || named?.sheet)?.toUpperCase();
+  const source = sheets.findIndex(({ name }) => name?.toUpperCase() === sourceSheet);
   if (!bounds || source < 0 || source === worksheetIndex) return null;
   const left = bounds[1].charCodeAt(0);
   const right = bounds[3].charCodeAt(0);

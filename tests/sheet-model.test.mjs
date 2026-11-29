@@ -173,6 +173,12 @@ try {
   assert.match(zip.strFromU8(pivotParts["xl/pivotCache/pivotCacheRecords2.xml"]), /<r><x v="0"\/><n v="4"\/><\/r>/);
   const pivotWorkbook = importWorkbook(pivotBytes, zip, dom.window.DOMParser);
   assert.deepEqual(pivotWorkbook.sheets[1].pivot, pivotDefinition);
+  const namedPivotParts = zip.unzipSync(exportWorkbook(pivotSheets, zip, false, [{ name: "SourceData", sheet: "Source", range: "A1:B4" }]));
+  const pivotCachePath = "xl/pivotCache/pivotCacheDefinition2.xml";
+  namedPivotParts[pivotCachePath] = zip.strToU8(zip.strFromU8(namedPivotParts[pivotCachePath])
+    .replace(/<worksheetSource [^>]+\/>/, '<worksheetSource name="sourcedata"/>'));
+  const namedPivot = importWorkbook(zip.zipSync(namedPivotParts), zip, dom.window.DOMParser);
+  assert.deepEqual(namedPivot.sheets[1].pivot, pivotDefinition);
   const nearbyPivot = { ...pivotSheets[1], cells: { ...pivotSheets[1].cells, A4: "Manual label", B4: "42" } };
   const nearbyWorkbook = importWorkbook(exportWorkbook([pivotSheets[0], nearbyPivot], zip), zip, dom.window.DOMParser);
   assert.equal(nearbyWorkbook.sheets[1].pivot.outputRows, 3);
