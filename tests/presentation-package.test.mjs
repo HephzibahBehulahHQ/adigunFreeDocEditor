@@ -259,6 +259,10 @@ try {
   printObjectForm.dispatchEvent(new browser.Event("submit", { cancelable: true }));
   query("#slide-add").click();
   const thumbnailsToggle = query("#slide-thumbnails-toggle");
+  const thumbnailWidth = query("#slide-thumbnail-width");
+  thumbnailWidth.value = "280";
+  thumbnailWidth.dispatchEvent(new browser.Event("input"));
+  assert.equal(query("#slide-layout").style.getPropertyValue("--slide-thumbnail-width"), "280px");
   thumbnailsToggle.click();
   assert.equal(thumbnailsToggle.getAttribute("aria-expanded"), "false");
   assert.equal(query("#slide-list").hidden, true);

@@ -548,11 +548,15 @@ a.nav-item{text-decoration:none}
   min-width:0;min-height:38px;padding:6px 10px;border:1px solid var(--line);
   border-radius:7px;background:var(--panel);color:var(--ink);
 }
-.slides-layout{display:grid;grid-template-columns:minmax(160px,200px) minmax(0,1fr);gap:20px;align-items:start;margin-top:18px}
+.slides-layout{display:grid;grid-template-columns:minmax(160px,var(--slide-thumbnail-width,200px)) minmax(0,1fr);gap:20px;align-items:start;margin-top:18px}
 .slides-layout[data-sorter]{grid-template-columns:minmax(0,1fr)}
 .slides-layout[data-thumbnails-hidden]:not([data-sorter]){grid-template-columns:max-content minmax(0,1fr)}
 #slide-thumbnails-toggle:not([hidden]){margin-bottom:8px}
+.slide-thumbnail-size{display:grid;gap:4px;margin-bottom:8px;font-size:12px}
+.slide-thumbnail-size input{width:100%;margin:0}
+.slides-layout:is([data-sorter],[data-thumbnails-hidden]) .slide-thumbnail-size{display:none}
 @media(max-width:700px){.slides-layout[data-thumbnails-hidden]:not([data-sorter]){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.slide-thumbnail-size{display:none}}
 .slides-layout[data-sorter] #slide-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));max-height:none;gap:12px}
 .slides-layout[data-sorter] .slide-thumbnail{position:relative;font-size:13px}
 .slides-layout[data-sorter] .slide-thumbnail .slide-object{font-size:10px}

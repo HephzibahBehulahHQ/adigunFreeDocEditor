@@ -38,6 +38,10 @@
   const slideLayout = $("slide-layout");
   const sorterToggle = $("slide-sorter-toggle");
   const thumbnailsToggle = $("slide-thumbnails-toggle");
+  const thumbnailWidth = $("slide-thumbnail-width");
+  thumbnailWidth.addEventListener("input", () => {
+    slideLayout.style.setProperty("--slide-thumbnail-width", `${thumbnailWidth.valueAsNumber}px`);
+  });
   function syncThumbnails() {
     const sorter = slideLayout.hasAttribute("data-sorter");
     const expanded = sorter || !slideLayout.hasAttribute("data-thumbnails-hidden");
