@@ -488,7 +488,7 @@ try {
   const files = [
     { name: "one.txt", size: 10, text: async () => "First document." },
     { name: "two.txt", size: 11, text: async () => "Second document." },
-    { name: "three.txt", size: 12, text: async () => "Third document." },
+    { name: "three.html", size: 180, text: async () => "<html><head><title>Metadata only</title></head><body><main><h2>Third document</h2></main><p>After the main section</p></body></html>" },
   ];
   Object.defineProperty(mergeInput, "files", { configurable: true, value: files });
   mergeInput.dispatchEvent(new window.Event("change", { bubbles: true }));
@@ -507,7 +507,9 @@ try {
   });
   const mergedArchive = window.fflate.unzipSync(new Uint8Array(mergedBuffer));
   const mergedXml = window.fflate.strFromU8(mergedArchive["word/document.xml"]);
-  assert.ok(mergedXml.indexOf("two.txt") < mergedXml.indexOf("one.txt") && mergedXml.indexOf("one.txt") < mergedXml.indexOf("three.txt"), "the output follows the selected merge order");
+  assert.ok(mergedXml.indexOf("two.txt") < mergedXml.indexOf("one.txt") && mergedXml.indexOf("one.txt") < mergedXml.indexOf("three.html"), "the output follows the selected merge order");
+  assert.match(mergedXml, /Heading2[\s\S]*Third document[\s\S]*After the main section/);
+  assert.doesNotMatch(mergedXml, /Metadata only/);
   assert.match(window.document.querySelector("#merge-status").textContent, /Merge complete/);
   const archiveBytes = window.fflate.zipSync({ "docs/readme.md": window.fflate.strToU8("hello") }, { level: 0 });
   window.fflate.unzip = (data, options, callback) => { setTimeout(() => callback(null, { "docs/readme.md": window.fflate.strToU8("hello") }), 0); return () => {}; };

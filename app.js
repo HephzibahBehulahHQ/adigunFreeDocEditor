@@ -6884,7 +6884,7 @@
           if (file.size > 12 * 1024 * 1024) throw new Error(file.name + " exceeds the 12 MB text and HTML limit.");
           const source = await file.text();
           if (extension === "html" || extension === "htm") {
-            const sanitized = sanitizeDocxHtml(source);
+            const sanitized = sanitizeDocxHtml(source, { fullPage: true });
             html = sanitized.html;
             if (sanitized.removed) warnings.add("Some unsupported or unsafe HTML content was omitted.");
           } else {
