@@ -42,6 +42,11 @@ try {
   const reopenedPushes = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(pushParts), dom.window.DOMParser);
   assert.deepEqual(JSON.parse(JSON.stringify(reopenedPushes.map(slide => slide.transition))),
     pushDirections.map(([effect]) => ({ effect, duration: 850, advance: 2600 })));
+  const timedTransition = { effect: "fade", duration: 875, advance: 2675, onClick: false };
+  const timedParts = window.AdigunPresentation.createParts([{ title: "Timed", lines: [], transition: timedTransition }]);
+  assert.match(window.fflate.strFromU8(timedParts["ppt/slides/slide1.xml"]), /advClick="0" advTm="2675" p14:dur="875"/);
+  const [timedSlide] = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(timedParts), dom.window.DOMParser);
+  assert.deepEqual({ ...timedSlide.transition }, timedTransition);
   assert.deepEqual(JSON.parse(JSON.stringify(slides)), [
     { title: "First <slide>", content: "A & B\nSecond line", theme: "midnight", notes: "Private <notes>\nSpeaker & team" },
     { title: "Blank", content: "", hidden: true, transition: { effect: "fade", duration: 1500, advance: 3000 },

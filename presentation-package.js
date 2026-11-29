@@ -225,14 +225,15 @@
       effect: Object.hasOwn(transitionFrames, value?.effect) ? value.effect : "none",
       duration: Number.isInteger(value?.duration) && value.duration >= 100 && value.duration <= 5000 ? value.duration : 600,
       advance: Number.isInteger(value?.advance) && value.advance >= 100 && value.advance <= 120000 ? value.advance : 0,
+      ...(value?.onClick === false ? { onClick: false } : {}),
     };
   }
 
   function transitionXml(value) {
-    const { effect, duration, advance } = normalizeTransition(value);
-    if (effect === "none" && !advance) return "";
+    const { effect, duration, advance, onClick } = normalizeTransition(value);
+    if (effect === "none" && !advance && onClick !== false) return "";
     const speed = duration < 500 ? "fast" : duration > 900 ? "slow" : "med";
-    const options = ` spd="${speed}" advClick="1"${advance ? ` advTm="${advance}"` : ""}`;
+    const options = ` spd="${speed}" advClick="${onClick === false ? 0 : 1}"${advance ? ` advTm="${advance}"` : ""}`;
     const wipeDirection = Object.keys(wipeEffects).find(direction => wipeEffects[direction] === effect);
     const pushDirection = Object.keys(pushEffects).find(direction => pushEffects[direction] === effect);
     const effectXml = wipeDirection ? `<p:wipe dir="${wipeDirection}"/>` :
@@ -770,6 +771,7 @@
           effect,
           duration: Number(transition.getAttributeNS(powerpoint2010, "dur")) || ({ fast: 300, slow: 1200 }[speed] || 600),
           advance: Number(transition.getAttribute("advTm")),
+          onClick: !["0", "false"].includes(transition.getAttribute("advClick")),
         });
       }
       return result;

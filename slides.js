@@ -1183,11 +1183,12 @@
   });
 
   function editedTransition() {
-    const { effect, duration, advance } = transitionForm.elements;
+    const { effect, duration, advance, onClick } = transitionForm.elements;
     return normalizeTransition({
       effect: effect.value,
       duration: Math.round(duration.valueAsNumber * 1000),
       advance: Math.round(advance.valueAsNumber * 1000),
+      onClick: onClick.checked,
     });
   }
   function playTransition(node, config) {
@@ -1197,11 +1198,12 @@
     }
   }
   $("slide-transition").addEventListener("click", () => {
-    const { effect, duration, advance, all } = transitionForm.elements;
+    const { effect, duration, advance, onClick, all } = transitionForm.elements;
     const config = normalizeTransition(deck.slides[deck.active].transition);
     effect.value = config.effect;
     duration.value = config.duration / 1000;
     advance.value = config.advance / 1000;
+    onClick.checked = config.onClick !== false;
     all.checked = false;
     transitionDialog.showModal();
   });
@@ -1328,6 +1330,14 @@
   $("present-close").addEventListener("click", () => slideShow.close());
   $("present-prev").addEventListener("click", () => { presentedSlide = visibleSlide(presentedSlide - 1, -1); renderPresentation(); });
   $("present-next").addEventListener("click", () => { presentedSlide = visibleSlide(presentedSlide + 1, 1); renderPresentation(); });
+  $("present-title").closest(".slides-paper").addEventListener("click", (event) => {
+    if (event.target.closest("a, button") || window.getSelection()?.toString()) return;
+    if (!reducedMotion.matches && manualEffect < currentEffects("manual").length) {
+      playAnimation();
+    } else if (deck.slides[presentedSlide].transition?.onClick !== false) {
+      $("present-next").click();
+    }
+  });
   slideShow.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === " " && event.target === $("present-title").closest(".slides-paper")) {
