@@ -580,9 +580,15 @@ try {
   }
   const filePicker = window.document.querySelector("#file-picker");
   assert.ok(filePicker.accept.split(",").includes(".markdown"));
-  Object.defineProperty(filePicker, "files", { value: [{ name: "Notes.MARKDOWN", text: async () => "# Markdown notes" }] });
+  Object.defineProperty(filePicker, "files", { configurable: true, value: [{ name: "Notes.MARKDOWN", text: async () => "# Markdown notes" }] });
   filePicker.dispatchEvent(new window.Event("change"));
   await new Promise(resolve => setTimeout(resolve, 50));
+  assert.equal(titleField.value, "Notes");
+  assert.equal(host.querySelector(".ProseMirror").textContent, "# Markdown notes");
+  Object.defineProperty(filePicker, "files", { value: [{ name: "Missing.txt", text: async () => { throw new Error("Not readable"); } }] });
+  filePicker.dispatchEvent(new window.Event("change"));
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.match(window.document.querySelector("#toast").textContent, /Could not read this file/);
   assert.equal(titleField.value, "Notes");
   assert.equal(host.querySelector(".ProseMirror").textContent, "# Markdown notes");
 } finally {

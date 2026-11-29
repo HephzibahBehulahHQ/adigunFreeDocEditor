@@ -4059,13 +4059,18 @@
       } catch (error) { notify(`Could not import this Word document: ${error.message}`); }
       return;
     }
-    const importedText = extension === "pdf" || file.type === "application/pdf" ? "" : await file.text();
+    const isPdf = extension === "pdf" || file.type === "application/pdf";
+    let importedText = "";
+    if (!isPdf) {
+      try { importedText = await file.text(); }
+      catch { notify("Could not read this file. Check that it is available on this device and try again."); return; }
+    }
     if (!(await flushActiveDocument())) { notify("Save the open document before importing another file."); return; }
     if (pdfUrl) { URL.revokeObjectURL(pdfUrl); pdfUrl = undefined; }
     $("#pdf-frame")?.remove();
     activePdfFile = undefined;
     activeId = crypto.randomUUID();
-    activeDocumentKind = extension === "pdf" || file.type === "application/pdf" ? "pdf" : "document";
+    activeDocumentKind = isPdf ? "pdf" : "document";
     applyPageLayout();
     reviewComments = [];
     trackChangesEnabled = false;
@@ -4075,7 +4080,7 @@
     registerOpenDocumentTab(activeDocumentKind === "pdf"
       ? { id: activeId, title: title(), kind: "pdf", file }
       : { id: activeId, title: title(), kind: "document" });
-    $("#file-kind").textContent = extension === "pdf" ? "PDF preview · original file" : `${extension.toUpperCase()} imported as editable text`;
+    $("#file-kind").textContent = isPdf ? "PDF preview · original file" : `${extension.toUpperCase()} imported as editable text`;
     $("#editor-card").classList.remove("pdf-preview");
     $("#editor-card").classList.remove("landing");
     editor.hidden = false;
