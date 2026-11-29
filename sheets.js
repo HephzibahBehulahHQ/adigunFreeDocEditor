@@ -2147,7 +2147,11 @@ function sheetMutation(action) {
   const index = Number(managedSheet.value);
   const sheet = workbook.sheets[index];
   const current = currentSheet();
-  if (action === "delete" && !window.confirm(`Delete ${sheetName(index)}? Use Undo to restore it before closing the workbook.`)) return;
+  if (action === "delete") {
+    const hasDependentPivots = workbook.sheets.some(item => item !== sheet && item.pivot?.source === index);
+    const impact = hasDependentPivots ? " PivotTables that use this source will become static cells." : "";
+    if (!window.confirm(`Delete ${sheetName(index)}?${impact} Use Undo to restore it before closing the workbook.`)) return;
+  }
   recordEdit();
   const before = [...workbook.sheets];
   for (const [position, item] of before.entries()) item.name ||= `Sheet ${position + 1}`;
@@ -2171,7 +2175,10 @@ function sheetMutation(action) {
   workbook.active = workbook.sheets.indexOf(current);
   if (workbook.active < 0 || current.hidden) workbook.active = workbook.sheets.findIndex((item) => !item.hidden);
   for (const item of workbook.sheets) {
-    if (item.pivot) item.pivot.source = workbook.sheets.indexOf(before[item.pivot.source]);
+    if (!item.pivot) continue;
+    const source = workbook.sheets.indexOf(before[item.pivot.source]);
+    if (source < 0) delete item.pivot;
+    else item.pivot.source = source;
   }
   const destination = workbook.sheets.indexOf(sheet);
   finishManagement(destination < 0 ? workbook.active : destination);
