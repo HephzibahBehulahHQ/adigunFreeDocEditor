@@ -25,8 +25,14 @@ export function bindPdfNavigation(sources, preview) {
   let drag;
 
   scroll.addEventListener("keydown", (event) => {
-    if (event.target !== scroll || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        !session?.document || layout.value === "continuous" || !scroll.firstElementChild?.style.height) return;
+    if (event.target !== scroll || event.defaultPrevented || event.altKey || event.shiftKey || !session?.document) return;
+    if (event.ctrlKey || event.metaKey) {
+      if (event.key !== "Home" && event.key !== "End") return;
+      event.preventDefault();
+      showPage(event.key === "Home" ? 0 : session.document.numPages - 1);
+      return;
+    }
+    if (layout.value === "continuous" || !scroll.firstElementChild?.style.height) return;
     const direction = event.key === "PageDown" ? 1 : event.key === "PageUp" ? -1 : 0;
     if (!direction) return;
     const atEdge = direction < 0 ? scroll.scrollTop <= 1 : scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1;
