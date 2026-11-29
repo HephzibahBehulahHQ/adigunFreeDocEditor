@@ -347,6 +347,12 @@ try {
     E4: "=ISNUMBER(C1)", E5: "=ISTEXT(B1)", E6: "=ISTEXT(A1)", E7: '=ISNUMBER("20")',
   };
   const fallbackBytes = exportWorkbook([{ name: "Fallbacks", cells: fallbackCells }], zip);
+  const logicalCells = { A1: "TRUE", A2: "FALSE", A3: "'TRUE", B1: "=IF(A1,1,0)", B2: "=ISLOGICAL(A2)", B3: "=ISTEXT(A3)" };
+  const logicalBytes = exportWorkbook([{ name: "Logical cells", cells: logicalCells }], zip);
+  assert.match(zip.strFromU8(zip.unzipSync(logicalBytes)["xl/worksheets/sheet1.xml"]), /<c r="A1" t="b"><v>1<\/v><\/c>/);
+  const [logicalSheet] = importWorkbook(logicalBytes, zip, dom.window.DOMParser).sheets;
+  assert.deepEqual(logicalSheet.cells, logicalCells);
+  assert.deepEqual(["B1", "B2", "B3"].map(calculateWorkbook([logicalSheet], 0)), [1, true, true]);
   assert.match(zip.strFromU8(zip.unzipSync(fallbackBytes)["xl/worksheets/sheet1.xml"]),
     /<c r="A9" t="e"><f>UnknownName<\/f><v>#NAME\?<\/v><\/c>/);
   const [fallbackSheet] = importWorkbook(fallbackBytes, zip, dom.window.DOMParser).sheets;

@@ -586,7 +586,11 @@ export function calculateWorkbook(sheets, active, date1904 = false, namesInput) 
     if (computed.has(key)) return computed.get(key);
     if (visiting.has(key)) throw new Error("#CYCLE!");
     const raw = sheets[sheetIndex].cells[address] ?? "";
-    if (!raw.startsWith("=")) return raw.startsWith("'") ? raw.slice(1) : raw;
+    if (!raw.startsWith("=")) {
+      if (raw.startsWith("'")) return raw.slice(1);
+      if (/^(TRUE|FALSE)$/i.test(raw)) return raw.toUpperCase() === "TRUE";
+      return raw;
+    }
     visiting.add(key);
     let value;
     try {
@@ -974,7 +978,7 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
       if (!take(")")) throw new Error("#VALUE!");
       return () => { throw new Error("#N/A"); };
     }
-    if (["ISERROR", "ISERR", "ISNA", "ISBLANK", "ISNUMBER", "ISTEXT"].includes(token)) {
+    if (["ISERROR", "ISERR", "ISNA", "ISBLANK", "ISNUMBER", "ISTEXT", "ISLOGICAL"].includes(token)) {
       const value = comparison();
       if (!take(")")) throw new Error("#VALUE!");
       return () => {
@@ -983,6 +987,7 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
           if (token === "ISBLANK") return result === emptyReference;
           if (token === "ISNUMBER") return typeof result === "number";
           if (token === "ISTEXT") return typeof result === "string";
+          if (token === "ISLOGICAL") return typeof result === "boolean";
           return false;
         } catch (error) {
           if (!formulaError.test(error.message) || error.message === "#CYCLE!") throw error;

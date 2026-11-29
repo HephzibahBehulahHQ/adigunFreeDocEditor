@@ -89,6 +89,8 @@ function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, f
       const formula = raw.slice(1).replace(/"(?:[^"]|"")*"|'(?:[^']|'')+'|(?<![\w.])(?:XLOOKUP|MINIFS|MAXIFS)(?=\s*\()/gi,
         token => /^[A-Za-z]/.test(token) ? "_xlfn." + token.toUpperCase() : token);
       markup = `<c r="${address}"${type}><f>${xml(formula)}</f>${cache}</c>`;
+    } else if (typeof value === "boolean") {
+      markup = `<c r="${address}" t="b"><v>${Number(value)}</v></c>`;
     } else if (raw.trim() && Number.isFinite(Number(raw)) && String(Number(raw)) === raw) {
       markup = `<c r="${address}"><v>${raw}</v></c>`;
     } else {
@@ -489,7 +491,8 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
       if (!raw && (!format || format === "general") && !hasStyle && !unlocked) continue;
       const literalNumber = ["s", "inlineStr", "str"].includes(type) && raw.trim() &&
         Number.isFinite(Number(raw)) && String(Number(raw)) === raw;
-      if (!formula && (/^[=']/.test(raw) || literalNumber)) raw = "'" + raw;
+      const literalLogical = ["s", "inlineStr", "str"].includes(type) && /^(TRUE|FALSE)$/i.test(raw);
+      if (!formula && (/^[=']/.test(raw) || literalNumber || literalLogical)) raw = "'" + raw;
       if (!/^[A-Z](?:[1-9]\d{0,3})$/.test(address) || raw.length > maxCellLength) {
         throw new Error("Workbook cells exceed the 9,999-row, 26-column, or cell-length limit.");
       }
