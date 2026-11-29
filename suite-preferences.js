@@ -44,6 +44,7 @@ if (editorLinks) {
   launcher.textContent = "☰ Menu";
   launcher.setAttribute("aria-haspopup", "dialog");
   launcher.setAttribute("aria-controls", "suite-navigation");
+  launcher.setAttribute("aria-expanded", "false");
 
   const drawer = document.createElement("dialog");
   drawer.id = "suite-navigation";
@@ -109,6 +110,7 @@ if (editorLinks) {
 
   function syncNavigationLayout() {
     if (drawer.open) drawer.close();
+    launcher.setAttribute("aria-expanded", "false");
     document.body.classList.toggle("suite-nav-docked", wideScreen.matches);
     launcher.hidden = wideScreen.matches;
     drawer.querySelector("header form").hidden = wideScreen.matches;
@@ -118,8 +120,11 @@ if (editorLinks) {
   syncNavigationLayout();
   launcher.addEventListener("click", () => {
     drawer.showModal();
+    launcher.setAttribute("aria-expanded", "true");
   });
   drawer.addEventListener("close", () => {
-    if (!drawer.open && !launcher.hidden) launcher.focus();
+    if (drawer.open) return;
+    launcher.setAttribute("aria-expanded", "false");
+    if (!launcher.hidden) launcher.focus();
   });
 }
