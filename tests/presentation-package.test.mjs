@@ -360,7 +360,11 @@ try {
   let imageMarkup;
   let imageDownload;
   browser.Image = class {
-    async decode() { imageMarkup = decodeURIComponent(this.src.split(",")[1]); }
+    naturalWidth = 1;
+    naturalHeight = 1;
+    async decode() {
+      if (this.src.startsWith("data:image/svg+xml")) imageMarkup = decodeURIComponent(this.src.split(",")[1]);
+    }
   };
   browser.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {} });
   browser.HTMLCanvasElement.prototype.toBlob = function (callback, mime) {
@@ -374,11 +378,29 @@ try {
   browser.HTMLAnchorElement.prototype.click = function () { imageDownload = this.download; };
   query("[data-slide-object=chart]").click();
   assert.ok(query("#slide-object-layer .slide-chart-baseline"));
+  const filePicker = query("#slide-image-file");
+  const pixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jFfsAAAAASUVORK5CYII=";
+  const pixelBytes = Uint8Array.from(Buffer.from(pixelPng, "base64"));
+  Object.defineProperty(filePicker, "files", {
+    value: [new browser.File([pixelBytes], "pixel.png", { type: "image/png" })],
+  });
+  filePicker.dispatchEvent(new browser.Event("change"));
+  for (let attempt = 0; !query("#slide-object-layer img") && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+  assert.ok(query("#slide-object-layer img"));
+  let finishPictureDecode;
+  browser.HTMLImageElement.prototype.decode = () => new Promise(resolve => { finishPictureDecode = resolve; });
   query("#slide-export-image").click();
+  assert.equal(typeof finishPictureDecode, "function");
+  assert.equal(imageMarkup, undefined);
+  assert.equal(imageDownload, undefined);
+  finishPictureDecode();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(imageDownload, "Untitled presentation-slide-2.png");
   assert.match(imageMarkup, /<foreignObject/);
   assert.match(imageMarkup, /slide-chart-baseline/);
+  assert.ok(imageMarkup.includes("data:image/png;base64," + pixelPng));
   assert.equal(query(".slide-image-export"), null);
 } finally {
   layout.window.close();
