@@ -81,7 +81,7 @@ function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, f
     let markup;
     if (raw.startsWith("=")) {
       const error = valueAt.isError(address);
-      const nativeError = error && ["#REF!", "#DIV/0!", "#VALUE!", "#NUM!", "#N/A"].includes(value);
+      const nativeError = error && ["#REF!", "#DIV/0!", "#VALUE!", "#NUM!", "#N/A", "#NAME?"].includes(value);
       const logical = typeof value === "boolean";
       const type = nativeError ? ' t="e"' : logical ? ' t="b"' : !error && typeof value === "string" ? ' t="str"' : "";
       const cached = logical ? String(Number(value)) : xml(String(value));

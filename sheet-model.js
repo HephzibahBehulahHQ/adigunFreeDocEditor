@@ -432,7 +432,7 @@ export function calculateSheet(cells) {
 }
 
 const numericLiteral = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
-const formulaError = /^#(?:(?:CYCLE|ERROR|VALUE|REF|DIV\/0|NUM)!|N\/A)$/;
+const formulaError = /^#(?:(?:CYCLE|ERROR|VALUE|REF|DIV\/0|NUM)!|N\/A|NAME\?)$/;
 const emptyReference = Symbol("empty reference");
 function formulaText(value) {
   if (value === emptyReference) return "";
@@ -732,7 +732,10 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
       if (take("(") && !take(")")) throw new Error("#VALUE!");
       return () => token === "TRUE";
     }
-    if (!take("(")) throw new Error("Unknown formula.");
+    if (!take("(")) {
+      if (!/^[A-Z_][\w.]*$/.test(token)) throw new Error("Unexpected formula token.");
+      return () => { throw new Error("#NAME?"); };
+    }
     if (token === "VLOOKUP" || token === "HLOOKUP") return readLookup(token === "HLOOKUP");
     if (token === "XLOOKUP" || token === "_XLFN.XLOOKUP") {
       const lookup = comparison();
@@ -999,7 +1002,17 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
         return token === "LEFT" ? value.slice(0, count) : value.slice(Math.max(0, value.length - count));
       };
     }
-    if (!["SUM", "AVERAGE", "MIN", "MAX", "COUNT", "ABS", "ROUND", "MOD"].includes(token)) throw new Error("Unknown formula.");
+    if (!["SUM", "AVERAGE", "MIN", "MAX", "COUNT", "ABS", "ROUND", "MOD"].includes(token)) {
+      if (!/^[A-Z_][\w.]*$/.test(token)) throw new Error("Unexpected formula token.");
+      let depth = 1;
+      while (depth && index < tokens.length) {
+        const next = tokens[index++];
+        if (next === "(") depth++;
+        if (next === ")") depth--;
+      }
+      if (depth) throw new Error("Unclosed function.");
+      return () => { throw new Error("#NAME?"); };
+    }
     const scalar = ["ABS", "ROUND", "MOD"].includes(token);
     const argumentsFor = [];
     do {

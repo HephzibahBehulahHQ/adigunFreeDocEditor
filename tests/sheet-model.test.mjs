@@ -68,7 +68,7 @@ assert.equal(valueAt("C2"), 2);
 assert.equal(valueAt("D1"), 3);
 assert.equal(valueAt("D2"), "#DIV/0!");
 assert.equal(valueAt("E1"), "#CYCLE!");
-assert.equal(valueAt("F1"), "#ERROR!");
+assert.equal(valueAt("F1"), "#NAME?");
 const math = calculateSheet({
   A1: "-1.005", A2: "label", A3: "0x1", B1: "=ROUND(A1,2)",
   B2: "=ABS(A1)", B3: "=MOD(-5,3)", B4: "=COUNT(A1:A3,A2,A4,2E-2)",
@@ -100,7 +100,7 @@ const logical = calculateSheet({
   B8: "=IF(FALSE,missing!A1,TRUE)+2", B9: "=IF(FALSE,#REF!,3)",
 });
 assert.deepEqual(Array.from({ length: 9 }, (_, index) => logical("B" + (index + 1))),
-  ["Ready", "Ready", true, 4, false, true, "#ERROR!", 3, 3]);
+  ["Ready", "Ready", true, 4, false, true, 2, 3, 3]);
 assert.equal(displayCell(true, "number"), "TRUE");
 assert.equal(toCsv({ A1: "=TRUE", A2: "=FALSE" }), "TRUE\r\nFALSE");
 const lookup = calculateWorkbook([
@@ -338,12 +338,15 @@ try {
     A4: '=IFNA(VLOOKUP("missing",B1:C1,2,FALSE),"Missing")',
     A5: "=IFERROR(12,1/0)", A6: '=IFERROR("#N/A","fallback")',
     A7: "=IFERROR(A7,0)", B1: "stock", C1: "20",
+    A8: '=IFERROR(unsupported(SUM(1,2)),"fallback")', A9: "=UnknownName",
   };
   const fallbackBytes = exportWorkbook([{ name: "Fallbacks", cells: fallbackCells }], zip);
+  assert.match(zip.strFromU8(zip.unzipSync(fallbackBytes)["xl/worksheets/sheet1.xml"]),
+    /<c r="A9" t="e"><f>UnknownName<\/f><v>#NAME\?<\/v><\/c>/);
   const [fallbackSheet] = importWorkbook(fallbackBytes, zip, dom.window.DOMParser).sheets;
   assert.deepEqual(fallbackSheet.cells, fallbackCells);
-  assert.deepEqual(["A2", "A3", "A4", "A5", "A6", "A7"].map(calculateWorkbook([fallbackSheet], 0)),
-    [7, "#DIV/0!", "Missing", 12, "#N/A", "#CYCLE!"]);
+  assert.deepEqual(["A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9"].map(calculateWorkbook([fallbackSheet], 0)),
+    [7, "#DIV/0!", "Missing", 12, "#N/A", "#CYCLE!", "fallback", "#NAME?"]);
   const sharedSource = { A1: "2", A2: "5", B1: "=A1*$A$1", B2: "=A2*$A$1" };
   const sharedParts = zip.unzipSync(exportWorkbook([{ name: "Shared", cells: sharedSource }], zip));
   const sharedPath = "xl/worksheets/sheet1.xml";
