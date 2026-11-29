@@ -9,7 +9,7 @@ The three-panel AdigunFreeDocEditor mockup is the visual target for the public O
 - **Overview (`/`).** Use an obsidian background with cyan and violet accents, a two-line hero, both Studio entry buttons, the document-and-budget preview, and four editor cards.
 - **Studio (`/#studio`).** Open in the same tab, with **Back to Overview** in the left navigation. Keep the dark toolbar, open document tabs, compact ribbon, bright editable page, and status controls. Group **Editors** and **File tools** in expandable sections and use the same fixed account control across the product.
 - **Responsive navigation.** Keep the sidebar beside the editor on wide screens. Use an independently scrolling drawer on phones and short screens so the full list remains reachable. Preserve the menus and tools of Docs, Sheets, Slides, and PDF.
-- **Release verification.** Compare all three layouts to the supplied mockup and exercise each editor's menus and real file workflows. Keep the redesign local until the visual and functional checks pass. Then verify the deployed revision.
+- **Release verification.** Test, merge, and deploy each small change as it is ready. Compare affected layouts with the supplied mockup at desktop and mobile sizes, exercise the affected editor menus and real file workflows, and verify each deployed revision before moving on.
 
 Docs checklists save checked states in the browser and export them as Word checkbox controls. A supported checkbox at the start of a Word paragraph imports as an editable checklist item.
 
