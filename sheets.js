@@ -536,7 +536,7 @@ function selectionAddresses() {
 
 const fillHandle = document.createElement("span");
 fillHandle.className = "sheet-fill-handle";
-fillHandle.title = "Drag down or right to fill";
+fillHandle.title = "Drag along rows or columns to fill";
 fillHandle.setAttribute("aria-hidden", "true");
 
 function refreshSelection(valueAt = workbookValues()) {
@@ -1362,15 +1362,17 @@ function clearSelection(addresses = selectionAddresses()) {
 }
 $("sheet-clear-cells").addEventListener("click", () => clearSelection());
 
-function fillSelection(down, sourceSize = 1) {
+function fillSelection(vertical, sourceSize = 1, sourceStart) {
   if (!selectedRange) return;
   const { firstRow, lastRow, firstColumn, lastColumn } = selectedRange;
+  const start = sourceStart ?? (vertical ? firstRow : firstColumn);
   const cells = currentSheet().cells;
   const changes = [];
   for (let row = firstRow; row <= lastRow; row++) {
     for (let column = firstColumn; column <= lastColumn; column++) {
-      const rowDelta = down ? row - firstRow - (row - firstRow) % sourceSize : 0;
-      const columnDelta = down ? 0 : column - firstColumn - (column - firstColumn) % sourceSize;
+      const offset = Math.floor(((vertical ? row : column) - start) / sourceSize) * sourceSize;
+      const rowDelta = vertical ? offset : 0;
+      const columnDelta = vertical ? 0 : offset;
       if (!rowDelta && !columnDelta) continue;
       const source = cells[cellAddress(row - rowDelta, column - columnDelta)] ?? "";
       changes.push([cellAddress(row, column), shiftCellFormula(source, rowDelta, columnDelta)]);
@@ -1403,11 +1405,14 @@ fillHandle.addEventListener("pointerup", (event) => {
   const { firstRow = originRow, lastRow = originRow, firstColumn = originColumn, lastColumn = originColumn } = fillOrigin.range ?? {};
   const row = Number(end.slice(1)) - 1;
   const column = end.charCodeAt(0) - 65;
-  const down = row > lastRow && column >= firstColumn && column <= lastColumn;
-  const right = column > lastColumn && row >= firstRow && row <= lastRow;
-  if (!down && !right) return;
-  selectRange(cellAddress(firstRow, firstColumn), cellAddress(down ? row : lastRow, right ? column : lastColumn));
-  fillSelection(down, down ? lastRow - firstRow + 1 : lastColumn - firstColumn + 1);
+  const vertical = (row < firstRow || row > lastRow) && column >= firstColumn && column <= lastColumn;
+  const horizontal = (column < firstColumn || column > lastColumn) && row >= firstRow && row <= lastRow;
+  if (!vertical && !horizontal) return;
+  selectRange(
+    cellAddress(vertical ? Math.min(firstRow, row) : firstRow, horizontal ? Math.min(firstColumn, column) : firstColumn),
+    cellAddress(vertical ? Math.max(lastRow, row) : lastRow, horizontal ? Math.max(lastColumn, column) : lastColumn),
+  );
+  fillSelection(vertical, vertical ? lastRow - firstRow + 1 : lastColumn - firstColumn + 1, vertical ? firstRow : firstColumn);
 });
 $("sheet-formula").addEventListener("change", (event) => updateCell(selectedAddress, event.target.value));
 $("sheet-selected").addEventListener("keydown", (event) => {
