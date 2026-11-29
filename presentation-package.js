@@ -112,6 +112,8 @@
       if (["text", "rectangle", "ellipse"].includes(object.kind)) {
         if (textSize) normalized.textSize = textSize;
         if (textFont) normalized.textFont = textFont;
+        const textColor = normalizeSlideBackground(object.textColor);
+        if (textColor) normalized.textColor = textColor;
       }
       const link = normalizeObjectLink(object.link);
       if (link) normalized.link = link;
@@ -138,7 +140,7 @@
   function objectXml(object, index, palette, link, size) {
     const kind = object.kind === "ellipse" ? "ellipse" : "rect";
     const fill = object.kind === "text" ? "<a:noFill/>" : `<a:solidFill><a:srgbClr val="${object.fill}"/></a:solidFill>`;
-    const textColor = object.kind === "text" ? palette.text : themes.paper.text;
+    const textColor = object.textColor || (object.kind === "text" ? palette.text : themes.paper.text);
     const font = object.textFont ? `<a:latin typeface="${object.textFont}"/>` : "";
     const text = object.text.split(/\r?\n/).map((line) =>
       `<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="${(object.textSize ?? 14) * 100}"><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill>${font}</a:rPr><a:t xml:space="preserve">${xmlText(line)}</a:t></a:r></a:p>`).join("");
@@ -525,6 +527,10 @@
       const textSizes = new Set(properties.map(run => run.getAttribute("sz")));
       const textSize = textSizes.size === 1 ? normalizeBodySize(Number([...textSizes][0]) / 100) : undefined;
       const fonts = new Set(properties.map(run => run.getElementsByTagNameNS("*", "latin")[0]?.getAttribute("typeface")));
+      const colors = new Set(properties.map(run => {
+        const color = run.getElementsByTagNameNS("*", "srgbClr")[0];
+        return color && !color.children.length ? normalizeSlideBackground(color.getAttribute("val")) : "";
+      }));
       return {
         ...readObjectTransform(shape),
         kind: match[1],
@@ -532,6 +538,7 @@
         text: paragraphs(shape),
         textSize: textSize === 14 ? undefined : textSize,
         textFont: fonts.size === 1 ? normalizeBodyFont([...fonts][0]) : undefined,
+        textColor: colors.size === 1 ? [...colors][0] : undefined,
       };
     }
     function readTable(frame) {
@@ -715,7 +722,13 @@
       if (contentShape) shapeTargets.set(contentShape.id, "content");
       const animations = readAnimations(slide, shapeTargets);
       if (animations.length) result.animations = animations;
-      if (objects.length) result.objects = normalizeObjects(objects);
+      if (objects.length) {
+        const palette = slidePalette(result.theme, result.background);
+        for (const object of objects) {
+          if (object.textColor === (object.kind === "text" ? palette.text : themes.paper.text)) delete object.textColor;
+        }
+        result.objects = normalizeObjects(objects);
+      }
       const notes = slideNotes(path);
       if (notes.length > 4000) throw new Error("A slide exceeds the 4,000-character notes limit.");
       if (notes) result.notes = notes;

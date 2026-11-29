@@ -473,6 +473,7 @@
     node.style.transform = `rotate(${object.rotation}deg)`;
     if (object.textSize) node.style.fontSize = `${object.textSize}pt`;
     if (object.textFont) node.style.fontFamily = `"${object.textFont}"`;
+    if (object.textColor) node.style.color = `#${object.textColor}`;
   }
 
   function drawColumnChart(node, cells) {
@@ -729,6 +730,14 @@
       field.closest("label").hidden = field.disabled;
       field.value = object[key] ?? "";
     }
+    const { textColor, customTextColor } = objectForm.elements;
+    customTextColor.disabled = hasCells || object.kind === "image";
+    customTextColor.closest("label").hidden = customTextColor.disabled;
+    textColor.closest("label").hidden = customTextColor.disabled;
+    customTextColor.checked = Boolean(object.textColor);
+    textColor.disabled = !customTextColor.checked || customTextColor.disabled;
+    const defaultColor = object.kind === "text" ? slidePalette(deck.slides[deck.active].theme, deck.slides[deck.active].background).text : "182035";
+    textColor.value = "#" + (object.textColor || defaultColor);
     objectForm.elements.rotation.disabled = hasCells;
     tableFields.hidden = tableFields.disabled = !hasCells;
     objectForm.elements.tableColumns.closest("label").hidden = chart;
@@ -910,11 +919,14 @@
     } catch (error) { status(error.message || "The image could not be opened."); }
   });
   objectForm.elements.link.addEventListener("input", (event) => event.target.setCustomValidity(""));
+  objectForm.elements.customTextColor.addEventListener("change", event => {
+    objectForm.elements.textColor.disabled = !event.currentTarget.checked;
+  });
   objectForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const objects = deck.slides[deck.active].objects;
     const changes = Object.fromEntries(["x", "y", "width", "height", "rotation"].map((key) => [key, objectForm.elements[key].valueAsNumber]));
-    const { fill, text, link, textSize, textFont } = objectForm.elements;
+    const { fill, text, link, textSize, textFont, textColor, customTextColor } = objectForm.elements;
     const address = normalizeObjectLink(link.value);
     if (link.value.trim() && !address) {
       link.setCustomValidity("Enter a complete HTTP or HTTPS URL without credentials.");
@@ -925,7 +937,8 @@
     const previousCells = ["table", "chart"].includes(object.kind) ? readTableFields() : null;
     const cells = previousCells && Array.from({ length: objectForm.elements.tableRows.valueAsNumber }, (_, row) =>
       Array.from({ length: objectForm.elements.tableColumns.valueAsNumber }, (_, column) => previousCells[row]?.[column] ?? ""));
-    [objects[selectedObject]] = normalizeObjects([{ ...object, ...changes, fill: fill.value.slice(1), text: text.value, textSize: textSize.valueAsNumber, textFont: textFont.value, link: address, cells }]);
+    [objects[selectedObject]] = normalizeObjects([{ ...object, ...changes, fill: fill.value.slice(1), text: text.value,
+      textSize: textSize.valueAsNumber, textFont: textFont.value, textColor: customTextColor.checked ? textColor.value : "", link: address, cells }]);
     save();
     renderObjects();
   });
