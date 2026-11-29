@@ -529,6 +529,13 @@ try {
   const reopenedForm = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
   assert.equal(reopenedForm.getForm().getTextField("Approval").getText(), "Approved by QA");
   assert.equal(widgetSource.getForm().getTextField("Approval").getText(), "Operations");
+  const saveFilledForm = fillDialog.querySelector('[type="submit"]');
+  approval.value = "Draft";
+  approval.dispatchEvent(new window.Event("input"));
+  assert.equal(saveFilledForm.disabled, false);
+  approval.value = "Approved by QA";
+  approval.dispatchEvent(new window.Event("input"));
+  assert.equal(saveFilledForm.disabled, true);
 } finally {
   delete globalThis.window;
   delete globalThis.document;

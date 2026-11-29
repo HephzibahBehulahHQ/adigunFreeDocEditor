@@ -52,6 +52,11 @@ export function bindPdfForms(sources, preview, currentSourcePreview) {
   let inputs = [];
   let selected = "0";
   let busy = false;
+  function controlValue(control) {
+    if (control.type === "checkbox") return control.checked;
+    if (control.multiple) return JSON.stringify([...control.selectedOptions].map(option => option.value));
+    return control.value;
+  }
   const canDiscard = () => !inputs.some(({ changed }) => changed) || window.confirm("Discard the unsaved form changes?");
 
   function renderFields() {
@@ -70,11 +75,11 @@ export function bindPdfForms(sources, preview, currentSourcePreview) {
         label.textContent = entry.control.required ? `${name} (required)` : name;
         label.append(entry.control);
         fields.append(label);
-        const input = { name, ...entry, changed: false, modified: false };
+        const original = controlValue(entry.control);
+        const input = { name, ...entry, original, saved: original, changed: false };
         entry.control.addEventListener("input", () => {
-          input.changed = true;
-          input.modified = true;
-          save.disabled = false;
+          input.changed = controlValue(entry.control) !== input.saved;
+          save.disabled = !inputs.some(({ changed }) => changed);
         });
         inputs.push(input);
       }
@@ -106,7 +111,9 @@ export function bindPdfForms(sources, preview, currentSourcePreview) {
       const source = sources[selected];
       const copy = await window.PDFLib.PDFDocument.load(await source.file.arrayBuffer(), { updateMetadata: false });
       const target = copy.getForm();
-      for (const { name, apply, modified } of inputs) if (modified) apply(target.getField(name));
+      for (const { name, apply, original, control } of inputs) {
+        if (controlValue(control) !== original) apply(target.getField(name));
+      }
       const file = new File([await copy.save()], source.file.name.replace(/\.pdf$/i, "") + "-filled.pdf", { type: "application/pdf" });
       preview(file);
       const url = URL.createObjectURL(file);
@@ -116,7 +123,10 @@ export function bindPdfForms(sources, preview, currentSourcePreview) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       status.textContent = "Filled PDF downloaded. The preview shows the filled copy.";
-      for (const entry of changes) entry.changed = false;
+      for (const entry of changes) {
+        entry.saved = controlValue(entry.control);
+        entry.changed = false;
+      }
     } catch (error) {
       status.textContent = error.message || "Could not save the filled PDF.";
     } finally {
