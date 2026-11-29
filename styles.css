@@ -1203,6 +1203,9 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 .overview-tools .overview-editor-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:linear-gradient(150deg,var(--card-accent),var(--card-icon) 60%);color:#fff;font-size:20px}
 .overview-tools a:hover{border-color:#74e6ff;background:#192d45}
 .overview-info{max-width:1160px;margin:20px auto 0;padding:20px 0;border-top:1px solid #263552}.overview-info a{color:#23e8fa}
+.overview-file-tools{display:flex;flex-wrap:wrap;gap:8px}
+.overview-file-tools a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #3b5878;border-radius:8px;background:#101d31}
+.overview-file-tools a:hover{border-color:#74e6ff;background:#192d45}
 .product-overview>.hb-company-footer{max-width:1160px;margin:16px auto 0;padding-inline:0;border-color:#263552;background:transparent;color:#b8c7df}
 .product-overview>.hb-company-footer a:hover,.product-overview>.hb-company-footer a:focus-visible{color:#23e8fa}
 @media(min-width:701px){
