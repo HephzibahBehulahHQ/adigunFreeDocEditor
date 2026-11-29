@@ -722,6 +722,42 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
     }
     if (!take("(")) throw new Error("Unknown formula.");
     if (token === "VLOOKUP") return readLookup();
+    if (["COUNTIF", "SUMIF", "AVERAGEIF"].includes(token)) {
+      const range = readRange();
+      if (!take(",")) throw new Error("#VALUE!");
+      const criterion = comparison();
+      const results = token !== "COUNTIF" && take(",") ? readRange() : range;
+      if (!take(")")) throw new Error("#VALUE!");
+      return () => {
+        const raw = criterion();
+        const [, operator = "=", operand] = typeof raw === "string"
+          ? /^(<=|>=|<>|=|<|>)?([\s\S]*)$/.exec(raw) : [];
+        const sought = operand !== undefined && numericLiteral.test(operand.trim()) ? Number(operand) : operand ?? raw;
+        const pattern = typeof sought === "string" && ["=", "<>"].includes(operator) ? lookupPattern(sought) : null;
+        const matches = (value) => pattern
+          ? pattern(value === emptyReference && sought === "" ? "" : value) === (operator === "=")
+          : comparisons[operator](value, sought);
+        let count = 0;
+        let total = 0;
+        if (results.top + range.bottom - range.top >= maxRows ||
+            results.left + range.right - range.left >= maxColumns) throw new Error("#REF!");
+        for (let row = range.top; row <= range.bottom; row++) {
+          for (let column = range.left; column <= range.right; column++) {
+            if (!matches(scalarAt(cellAddress(row, column), range.sheet))) continue;
+            if (token === "COUNTIF") {
+              count++;
+            } else {
+              const value = scalarAt(cellAddress(results.top + row - range.top, results.left + column - range.left), results.sheet);
+              if (typeof value !== "number") continue;
+              total += value;
+              count++;
+            }
+          }
+        }
+        if (token === "AVERAGEIF" && !count) throw new Error("#DIV/0!");
+        return token === "COUNTIF" ? count : token === "AVERAGEIF" ? total / count : total;
+      };
+    }
     if (token === "DATE" || dateParts.includes(token)) {
       const values = [comparison()];
       while (take(",")) values.push(comparison());

@@ -8,6 +8,12 @@ import { exportWorkbook, importWorkbook } from "../sheet-xlsx.js";
 assert.equal(cellAddress(99, 25), "Z100");
 assert.equal(cellAddress(maxRows - 1, 25), "Z9999");
 assert.equal(calculateSheet({ A9998: "7", A9999: "=SUM(A9998:A9998)" })("A9999"), 7);
+const conditionalTotals = calculateSheet({
+  A1: "Open", A2: "OPEN", A3: "Closed", B1: "10", B2: "20", B3: "50",
+  C1: '=COUNTIF(A1:A3,"o*")', C2: '=SUMIF(A1:A3,"open",B1)',
+  C3: '=AVERAGEIF(B1:B3,">=20")', C4: '=AVERAGEIF(A1:A3,"missing",B1:B3)',
+});
+assert.deepEqual(["C1", "C2", "C3", "C4"].map(conditionalTotals), [2, 30, 35, "#DIV/0!"]);
 assert.equal(shiftCellFormula("=SUM(A1:B2)+$A1+A$1+'Q1 data'!$B$2", 2, 1), "=SUM(B3:C4)+$A3+B$1+'Q1 data'!$B$2");
 assert.equal(shiftCellFormula("=Z1", 0, 1), "=#REF!");
 assert.equal(renameSheetReferences("=Input!A1+'Input old'!A2", new Map([["INPUT", "Input old"], ["INPUT OLD", "Owner's data"]])), "='Input old'!A1+'Owner''s data'!A2");
