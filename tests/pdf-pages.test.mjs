@@ -325,6 +325,8 @@ try {
   await new Promise(resolve => setImmediate(resolve));
   const nextMatch = document.querySelector("#pdf-search-next");
   const previousMatch = document.querySelector("#pdf-search-prev");
+  assert.deepEqual([...document.querySelectorAll("#pdf-search-results mark")].map(mark => mark.textContent),
+    ["Quarterly report", "quarterly report"]);
   assert.equal(nextMatch.disabled, false);
   nextMatch.click();
   assert.equal(pageNumber.value, "2");
@@ -339,6 +341,10 @@ try {
   assert.equal(document.querySelectorAll("#pdf-search-results li").length, 1);
   nextMatch.click();
   assert.equal(pageNumber.value, "1");
+  searchForm.elements.query.value = "report .";
+  searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(document.querySelector("#pdf-search-results li"), null);
 } finally {
   delete globalThis.window;
   delete globalThis.document;

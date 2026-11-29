@@ -435,7 +435,8 @@ export function bindPdfNavigation(sources, preview) {
     if (!view?.document || !query) return;
     const run = search.querySelector("button");
     const matchCase = search.elements.matchCase.checked;
-    const needle = matchCase ? query : query.toLowerCase();
+    const literal = query.replace(/[.*+?^{}()|[\]\\]/g, character => "\\" + character);
+    const pattern = new RegExp(literal, matchCase ? "u" : "iu");
     run.disabled = true;
     clearSearchResults();
     try {
@@ -447,12 +448,17 @@ export function bindPdfNavigation(sources, preview) {
         const data = await page.getTextContent();
         if (session !== view) return;
         const text = data.items.map((item) => item.str ?? "").join(" ").replace(/\s+/g, " ");
-        const start = (matchCase ? text : text.toLowerCase()).indexOf(needle);
-        if (start < 0) continue;
+        const match = pattern.exec(text);
+        if (!match) continue;
         const row = document.createElement("li");
         row.dataset.index = index;
-        const excerpt = text.slice(Math.max(0, start - 24), start + query.length + 36);
-        row.append(pageLink(`Page ${index + 1} · ${excerpt}`, index));
+        const start = match.index;
+        const end = start + match[0].length;
+        const result = pageLink(`Page ${index + 1} · ${start > 24 ? "…" : ""}${text.slice(Math.max(0, start - 24), start)}`, index);
+        const highlight = document.createElement("mark");
+        highlight.textContent = match[0];
+        result.append(highlight, text.slice(end, end + 36) + (end + 36 < text.length ? "…" : ""));
+        row.append(result);
         if (index === view.index) row.firstElementChild.setAttribute("aria-current", "page");
         results.append(row);
         matches++;
