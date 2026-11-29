@@ -78,13 +78,15 @@ function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, f
     const row = Number(address.slice(1));
     if (!rows.has(row)) rows.set(row, []);
     const value = valueAt(address);
-    const missingLookup = value === "#N/A" && valueAt.isError(address);
     let markup;
-    if (raw.startsWith("=") && (!valueAt.isError(address) || missingLookup)) {
+    if (raw.startsWith("=")) {
+      const error = valueAt.isError(address);
+      const nativeError = error && ["#REF!", "#DIV/0!", "#VALUE!", "#NUM!", "#N/A"].includes(value);
       const logical = typeof value === "boolean";
-      const type = missingLookup ? ' t="e"' : logical ? ' t="b"' : typeof value === "string" ? ' t="str"' : "";
+      const type = nativeError ? ' t="e"' : logical ? ' t="b"' : !error && typeof value === "string" ? ' t="str"' : "";
       const cached = logical ? String(Number(value)) : xml(String(value));
-      markup = `<c r="${address}"${type}><f>${xml(raw.slice(1))}</f><v>${cached}</v></c>`;
+      const cache = !error || nativeError ? `<v>${cached}</v>` : "";
+      markup = `<c r="${address}"${type}><f>${xml(raw.slice(1))}</f>${cache}</c>`;
     } else if (raw.trim() && Number.isFinite(Number(raw)) && String(Number(raw)) === raw) {
       markup = `<c r="${address}"><v>${raw}</v></c>`;
     } else {
