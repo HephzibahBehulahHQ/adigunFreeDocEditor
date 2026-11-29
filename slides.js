@@ -230,8 +230,13 @@
   $("slide-redo").addEventListener("click", () => restoreHistory(redoHistory, undoHistory));
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey) || document.querySelector("dialog:modal")) return;
-    if (event.target.closest?.("input, textarea, select, [contenteditable=true]")) return;
     const key = event.key.toLowerCase();
+    if (key === "f" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      $("slide-find").click();
+      return;
+    }
+    if (event.target.closest?.("input, textarea, select, [contenteditable=true]")) return;
     if (!event.shiftKey && !window.getSelection()?.toString() && event.target.closest?.("#slide-edit-viewport")) {
       const command = { c: "copy", x: "cut", v: "paste" }[key];
       const button = command && $("slide-" + command + "-objects");

@@ -515,7 +515,10 @@ try {
   speakerNotes.value = "Discuss Q4 (draft) tomorrow.";
   speakerNotes.dispatchEvent(new browser.Event("input"));
   query("#slide-notes-panel").open = false;
-  query("#slide-find").click();
+  const findShortcut = new browser.KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true, cancelable: true });
+  query("#slide-title").dispatchEvent(findShortcut);
+  assert.equal(findShortcut.defaultPrevented, true);
+  assert.equal(query("#slide-find-dialog").open, true);
   findSlideQuery.value = "q4 (draft)";
   findSlideQuery.dispatchEvent(new browser.Event("input"));
   query("#slide-find-dialog li button").click();
