@@ -264,6 +264,16 @@ try {
   assert.match(query("#slide-status-index").textContent, /Show a slide to start the slideshow/);
   query("#slide-hide").click();
   assert.equal(query("#slide-present-start").disabled, false);
+  query("#slide-object-layer .slide-object").click();
+  query("#slide-animation-add").click();
+  form.elements.effect.value = "pulse";
+  form.elements.target.value = "object:0";
+  form.dispatchEvent(new browser.Event("submit", { cancelable: true }));
+  query("#slide-object-duplicate").click();
+  const duplicated = JSON.parse(browser.localStorage.getItem("adigun-slides-v1")).slides[1];
+  assert.equal(duplicated.objects.length, 2);
+  assert.deepEqual(duplicated.animations.map(({ target, effect }) => [target, effect]),
+    [["object:0", "pulse"], ["object:1", "pulse"]]);
 } finally {
   layout.window.close();
 }

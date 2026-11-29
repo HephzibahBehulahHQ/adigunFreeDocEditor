@@ -978,13 +978,19 @@
   $("slide-object-front").addEventListener("click", () => rearrangeObject(true));
   $("slide-object-back").addEventListener("click", () => rearrangeObject(false));
   $("slide-object-duplicate").addEventListener("click", () => {
-    const objects = deck.slides[deck.active].objects;
+    const slide = deck.slides[deck.active];
+    const objects = slide.objects;
     const object = objects?.[selectedObject];
     if (!object || objects.length >= 25) return;
     const x = object.x + (object.x + object.width + 3 > 100 ? -3 : 3);
     const y = object.y + (object.y + object.height + 3 > 100 ? -3 : 3);
     const [copy] = normalizeObjects([{ ...object, x, y }]);
+    const effects = activeEffects();
+    const copies = effects.filter(effect => effect.target === `object:${selectedObject}`)
+      .slice(0, 16 - effects.length)
+      .map(effect => ({ ...effect, target: `object:${objects.length}` }));
     objects.push(copy);
+    effects.push(...copies);
     save();
     selectObject(objects.length - 1, true);
   });
