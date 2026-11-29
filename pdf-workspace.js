@@ -176,7 +176,8 @@ async function outputPages(show) {
   if (busy) return;
   const requestedName = $("pdf-output-name").value.trim().replace(/\.pdf$/i, "");
   const baseName = requestedName.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "");
-  const outputName = (baseName || "adigun-selected-pages") + ".pdf";
+  const reservedName = /^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³]) *(?:\.|$)/i.test(baseName);
+  const outputName = (reservedName ? "_" : "") + (baseName || "adigun-selected-pages") + ".pdf";
   busy = true;
   render();
   try {

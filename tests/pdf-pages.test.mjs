@@ -246,6 +246,13 @@ try {
   assert.equal(extract.name, "Quarterly- review.pdf");
   const namedPdf = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
   assert.deepEqual(namedPdf.getPages().map(page => page.getWidth()), [200, 300]);
+  document.querySelector("#pdf-output-name").value = "COM¹.notes.pdf";
+  extract = undefined;
+  exportButton.click();
+  for (let attempt = 0; !extract && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(extract?.name, "_COM¹.notes.pdf");
 } finally {
   delete globalThis.window;
   delete globalThis.document;
