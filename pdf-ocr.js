@@ -25,7 +25,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   stop.addEventListener("click", () => {
     stopRequested = true;
     stop.disabled = true;
-    progress.textContent = "Stopping after the current page…";
+    progress.textContent = "Stopping recognition…";
   });
   document.querySelector("#pdf-ocr").addEventListener("click", () => {
     const preview = currentSourcePreview();
@@ -87,6 +87,11 @@ export function bindPdfOcr(sources, currentSourcePreview) {
       raster = openPdfRaster(new Uint8Array(await item.file.arrayBuffer()));
       const pdf = await raster.promise;
       const base = new URL("./assets/vendor/ocr/", import.meta.url).href;
+      stopRequested = false;
+      stop.disabled = false;
+      stop.hidden = indices.length < 2;
+      stop.textContent = "Cancel recognition";
+      if (!stop.hidden && document.activeElement === progress) stop.focus();
       worker = await window.Tesseract.createWorker("eng", 1, {
         corePath: base,
         langPath: base,
@@ -94,10 +99,11 @@ export function bindPdfOcr(sources, currentSourcePreview) {
         workerBlobURL: false,
         errorHandler: () => {},
       });
-      stopRequested = false;
-      stop.disabled = false;
-      stop.hidden = indices.length < 2;
-      if (!stop.hidden && document.activeElement === progress) stop.focus();
+      if (stopRequested) {
+        progress.textContent = "Recognition cancelled before the first page.";
+        return;
+      }
+      stop.textContent = "Stop after current page";
       for (const index of indices) {
         activePage = index + 1;
         progress.textContent = `Recognizing page ${index + 1} (${recognized.length + 1} of ${indices.length})…`;

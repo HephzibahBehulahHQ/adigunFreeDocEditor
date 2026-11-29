@@ -62,6 +62,20 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
     form.elements.source.dispatchEvent(new window.Event("change"));
     assert.equal(form.elements.result.value, "");
     assert.equal(dialog.querySelector("[data-download]").disabled, true);
+    let finishLoading;
+    let recognitionStarted = false;
+    window.Tesseract.createWorker = () => new Promise(resolve => { finishLoading = resolve; });
+    form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+    await new Promise(resolve => setImmediate(resolve));
+    const stop = dialog.querySelector("[data-stop]");
+    assert.equal(stop.hidden, false);
+    assert.equal(stop.textContent, "Cancel recognition");
+    stop.click();
+    finishLoading({ recognize: async () => { recognitionStarted = true; }, terminate: async () => {} });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(recognitionStarted, false);
+    assert.equal(stop.hidden, true);
+    assert.match(dialog.querySelector('[role="status"]').textContent, /cancelled before the first page/);
   } finally {
     window.close();
     for (const [key, value] of Object.entries(savedGlobals)) {
