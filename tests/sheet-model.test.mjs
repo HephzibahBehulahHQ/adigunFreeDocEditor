@@ -371,6 +371,10 @@ try {
     A1: '=COUNTIF(Orders!A1:A3,"Open")',
     A2: '=SUMIF(Orders!A1:A3,"Open",Orders!B1:B3)',
     A3: '=AVERAGEIF(Orders!A1:A3,"Open",Orders!B1:B3)',
+    A4: '=COUNTIFS(Orders!A1:A3,"o*",Orders!B1:B3,">=15")',
+    A5: '=SUMIFS(Orders!B1:B3,Orders!A1:A3,"Open",Orders!B1:B3,">=15")',
+    A6: '=AVERAGEIFS(Orders!B1:B3,Orders!A1:A3,"Open",Orders!B1:B3,">=15")',
+    A7: '=COUNTIFS(Orders!A1:A3,"Open",Orders!B1:B2,">=15")',
   };
   const conditionalBytes = exportWorkbook([
     { name: "Summary", cells: conditionalFormulas },
@@ -379,7 +383,7 @@ try {
   const conditionalXml = zip.strFromU8(zip.unzipSync(conditionalBytes)["xl/worksheets/sheet1.xml"]);
   const parsedSummary = new dom.window.DOMParser().parseFromString(conditionalXml, "application/xml");
   assert.deepEqual([...parsedSummary.getElementsByTagName("c")].map(cell => cell.getElementsByTagName("v")[0].textContent),
-    ["2", "30", "15"]);
+    ["2", "30", "15", "1", "18", "18", "#VALUE!"]);
   const reopenedConditional = importWorkbook(conditionalBytes, zip, dom.window.DOMParser).sheets;
   assert.deepEqual(reopenedConditional[0].cells, conditionalFormulas);
   reopenedConditional[1].cells.A2 = "Open";

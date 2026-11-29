@@ -879,40 +879,59 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
         return dateSerial([targetYear, targetMonth, targetDay], date1904);
       };
     }
-    if (["COUNTIF", "SUMIF", "AVERAGEIF"].includes(token)) {
-      const range = readRange();
-      if (!take(",")) throw new Error("#VALUE!");
-      const criterion = comparison();
-      const results = token !== "COUNTIF" && take(",") ? readRange() : range;
+    if (/^(COUNT|SUM|AVERAGE)IFS?$/.test(token)) {
+      const multiple = token.endsWith("S");
+      const countOnly = token.startsWith("COUNT");
+      const average = token.startsWith("AVERAGE");
+      let results;
+      if (multiple && !countOnly) {
+        results = readRange();
+        if (!take(",")) throw new Error("#VALUE!");
+      }
+      const criteria = [];
+      do {
+        const range = readRange();
+        if (!take(",")) throw new Error("#VALUE!");
+        criteria.push({ range, criterion: comparison() });
+      } while (multiple && take(","));
+      const [{ range }] = criteria;
+      if (!results) results = !multiple && !countOnly && take(",") ? readRange() : range;
       if (!take(")")) throw new Error("#VALUE!");
       return () => {
-        const raw = criterion();
-        const [, operator = "=", operand] = typeof raw === "string"
-          ? /^(<=|>=|<>|=|<|>)?([\s\S]*)$/.exec(raw) : [];
-        const sought = operand !== undefined && numericLiteral.test(operand.trim()) ? Number(operand) : operand ?? raw;
-        const pattern = typeof sought === "string" && ["=", "<>"].includes(operator) ? lookupPattern(sought) : null;
-        const matches = (value) => pattern
-          ? pattern(value === emptyReference && sought === "" ? "" : value) === (operator === "=")
-          : comparisons[operator](value, sought);
+        const height = range.bottom - range.top;
+        const width = range.right - range.left;
+        const sameSize = (area) => area.bottom - area.top === height && area.right - area.left === width;
+        if (multiple && (!sameSize(results) || !criteria.every(item => sameSize(item.range)))) throw new Error("#VALUE!");
+        const predicates = criteria.map(({ range: area, criterion }) => {
+          const raw = criterion();
+          const [, operator = "=", operand] = typeof raw === "string"
+            ? /^(<=|>=|<>|=|<|>)?([\s\S]*)$/.exec(raw) : [];
+          const sought = operand !== undefined && numericLiteral.test(operand.trim()) ? Number(operand) : operand ?? raw;
+          const pattern = typeof sought === "string" && ["=", "<>"].includes(operator) ? lookupPattern(sought) : null;
+          return (row, column) => {
+            const value = scalarAt(cellAddress(area.top + row, area.left + column), area.sheet);
+            return pattern ? pattern(value === emptyReference && sought === "" ? "" : value) === (operator === "=")
+              : comparisons[operator](value, sought);
+          };
+        });
         let count = 0;
         let total = 0;
-        if (results.top + range.bottom - range.top >= maxRows ||
-            results.left + range.right - range.left >= maxColumns) throw new Error("#REF!");
-        for (let row = range.top; row <= range.bottom; row++) {
-          for (let column = range.left; column <= range.right; column++) {
-            if (!matches(scalarAt(cellAddress(row, column), range.sheet))) continue;
-            if (token === "COUNTIF") {
+        if (results.top + height >= maxRows || results.left + width >= maxColumns) throw new Error("#REF!");
+        for (let row = 0; row <= height; row++) {
+          for (let column = 0; column <= width; column++) {
+            if (!predicates.every(matches => matches(row, column))) continue;
+            if (countOnly) {
               count++;
             } else {
-              const value = scalarAt(cellAddress(results.top + row - range.top, results.left + column - range.left), results.sheet);
+              const value = scalarAt(cellAddress(results.top + row, results.left + column), results.sheet);
               if (typeof value !== "number") continue;
               total += value;
               count++;
             }
           }
         }
-        if (token === "AVERAGEIF" && !count) throw new Error("#DIV/0!");
-        return token === "COUNTIF" ? count : token === "AVERAGEIF" ? total / count : total;
+        if (average && !count) throw new Error("#DIV/0!");
+        return countOnly ? count : average ? total / count : total;
       };
     }
     if (token === "DATE" || dateParts.includes(token)) {
