@@ -566,6 +566,18 @@ try {
   assert.equal(window.location.hash, "#studio/merge");
   assert.equal(window.document.querySelector("#merge-workspace").hidden, false, "Back restores the previous file tool");
   assert.equal(window.document.querySelector("#translate-workspace").hidden, true);
+
+  for (const [tool, panel] of [["convert", "conversion"], ["merge", "merge"], ["compress", "compress"], ["unzip", "unzip"], ["translate", "translate"]]) {
+    await navigateHash("#overview");
+    const link = window.document.querySelector(`.overview-file-tools a[href="#studio/${tool}"]`);
+    assert.ok(link, `Overview links to ${tool}`);
+    const navigation = onHashChange();
+    link.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    await navigation;
+    assert.equal(window.location.hash, `#studio/${tool}`);
+    assert.equal(shell.hidden, false);
+    assert.equal(window.document.querySelector(`#${panel}-workspace`).hidden, false);
+  }
 } finally {
   dom.window.close();
 }
