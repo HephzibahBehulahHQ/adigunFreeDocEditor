@@ -175,6 +175,7 @@
   function restoreHistory(from, to) {
     const state = from.pop();
     if (!state) return;
+    const restoreThumbnailFocus = $("slide-list").contains(document.activeElement);
     remember(to, lastSnapshot);
     deck = { ...JSON.parse(state.content), active: state.active };
     lastSnapshot = state;
@@ -183,6 +184,7 @@
     render();
     updateHistoryControls();
     persist();
+    if (restoreThumbnailFocus) $("slide-list").children[deck.active].firstElementChild.focus();
   }
 
   $("slide-undo").addEventListener("click", () => restoreHistory(undoHistory, redoHistory));

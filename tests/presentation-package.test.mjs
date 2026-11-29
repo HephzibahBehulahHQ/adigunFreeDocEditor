@@ -249,9 +249,11 @@ try {
   const restored = JSON.parse(browser.localStorage.getItem("adigun-slides-v1"));
   assert.equal(restored.active, 1);
   assert.equal(restored.slides[0].objects.length, 1);
+  assert.equal(browser.document.activeElement, query("#slide-list li:nth-child(2) button"));
   query("#slide-redo").click();
   const reapplied = JSON.parse(browser.localStorage.getItem("adigun-slides-v1"));
   assert.equal(reapplied.active, 0);
+  assert.equal(browser.document.activeElement, query("#slide-list li:first-child button"));
   assert.deepEqual(reapplied.slides.map(slide => slide.objects ?? []), reordered.slides.map(slide => slide.objects ?? []));
   query("#slide-sorter-edit").click();
   assert.equal(query("#slide-work-area").hidden, false);
