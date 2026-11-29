@@ -10,6 +10,7 @@ export function bindPdfNavigation(sources, preview) {
   const status = $("pdf-navigation-status");
   const pageForms = [$("pdf-jump"), $("pdf-reader-jump")];
   const search = $("pdf-search");
+  const stopSearch = $("pdf-search-stop");
   const previousMatch = $("pdf-search-prev");
   const nextMatch = $("pdf-search-next");
   const toggle = $("pdf-navigation-toggle");
@@ -30,6 +31,12 @@ export function bindPdfNavigation(sources, preview) {
     results.replaceChildren();
     previousMatch.disabled = nextMatch.disabled = true;
   }
+  stopSearch.addEventListener("click", () => {
+    if (!session?.searching) return;
+    session.stopSearch = true;
+    stopSearch.disabled = true;
+    status.textContent = "Stopping PDF search…";
+  });
   function moveSearchResult(direction) {
     if (!session?.document) return;
     const pages = [...results.children].map(row => Number(row.dataset.index));
@@ -107,6 +114,7 @@ export function bindPdfNavigation(sources, preview) {
   }
 
   function stop() {
+    stopSearch.hidden = true;
     generation++;
     clearPages();
     if (!session) return;
@@ -432,7 +440,7 @@ export function bindPdfNavigation(sources, preview) {
     event.preventDefault();
     const view = session;
     const query = search.elements.query.value.trim().replace(/\s+/g, " ");
-    if (!view?.document || !query) return;
+    if (!view?.document || view.searching || !query) return;
     const run = search.querySelector("button");
     const matchCase = search.elements.matchCase.checked;
     const literal = query.replace(/[.*+?^{}()|[\]\\]/g, character => "\\" + character);
@@ -441,6 +449,9 @@ export function bindPdfNavigation(sources, preview) {
       ? `(?<!${wordCharacter})${literal}(?!${wordCharacter})` : literal;
     const pattern = new RegExp(expression, matchCase ? "gu" : "giu");
     run.disabled = true;
+    view.searching = true;
+    view.stopSearch = false;
+    stopSearch.hidden = stopSearch.disabled = false;
     clearSearchResults();
     try {
       let matchedPages = 0;
@@ -451,6 +462,7 @@ export function bindPdfNavigation(sources, preview) {
         const page = await view.document.getPage(index + 1);
         const data = await page.getTextContent();
         if (session !== view) return;
+        if (view.stopSearch) break;
         const text = data.items.map((item) => item.str ?? "").join(" ").replace(/\s+/g, " ");
         const occurrences = text.matchAll(pattern);
         const match = occurrences.next().value;
@@ -471,13 +483,23 @@ export function bindPdfNavigation(sources, preview) {
         matchedPages++;
         totalMatches += pageMatches;
       }
-      status.textContent = totalMatches
+      const summary = totalMatches
         ? `${totalMatches} ${totalMatches === 1 ? "match" : "matches"} on ${matchedPages} ${matchedPages === 1 ? "page" : "pages"}.`
         : "No matches in the PDF text layer.";
+      status.textContent = view.stopSearch
+        ? "Search stopped. " + (totalMatches ? summary : "No matches found before stopping.")
+        : summary;
       previousMatch.disabled = nextMatch.disabled = !matchedPages;
     } catch (error) {
       if (session === view) status.textContent = error.message || "PDF text search failed.";
-    } finally { if (session === view) run.disabled = false; }
+    } finally {
+      if (session === view) {
+        view.searching = false;
+        run.disabled = false;
+        if (document.activeElement === stopSearch) run.focus();
+        stopSearch.hidden = true;
+      }
+    }
   });
   function currentPage() {
     if (!reader.hidden && session?.document) return { file: session.item.file, page: session.index + 1 };

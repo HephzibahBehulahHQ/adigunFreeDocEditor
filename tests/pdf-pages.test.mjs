@@ -280,6 +280,7 @@ try {
   window.HTMLElement.prototype.scrollTo = () => {};
   window.HTMLCanvasElement.prototype.getContext = () => ({});
   globalThis.IntersectionObserver = class { observe() {} disconnect() {} };
+  let pageTwoSearchGate;
   window.pdfjsLib = {
     GlobalWorkerOptions: {},
     getDocument: () => ({
@@ -292,10 +293,13 @@ try {
           getViewport: ({ scale }) => ({ width: 200 * scale, height: 300 * scale, scale }),
           render: () => ({ promise: Promise.resolve(), cancel() {} }),
           streamTextContent: () => page,
-          getTextContent: async () => ({ items: [
-            { str: page === 1 ? "Quarterly" : "quarterly" },
-            { str: page === 1 ? "report 1, next quarterly report" : "reporting 2" },
-          ] }),
+          getTextContent: async () => {
+            if (page === 2) await pageTwoSearchGate;
+            return { items: [
+              { str: page === 1 ? "Quarterly" : "quarterly" },
+              { str: page === 1 ? "report 1, next quarterly report" : "reporting 2" },
+            ] };
+          },
         }),
       }),
     }),
@@ -355,6 +359,20 @@ try {
   searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(document.querySelector("#pdf-search-results li"), null);
+  let finishPageTwo;
+  pageTwoSearchGate = new Promise(resolve => { finishPageTwo = resolve; });
+  searchForm.elements.query.value = "Quarterly";
+  searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await new Promise(resolve => setImmediate(resolve));
+  const stopSearch = document.querySelector("#pdf-search-stop");
+  assert.equal(stopSearch.hidden, false);
+  stopSearch.click();
+  finishPageTwo();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(stopSearch.hidden, true);
+  assert.equal(document.querySelectorAll("#pdf-search-results li").length, 1);
+  assert.equal(document.querySelector("#pdf-navigation-status").textContent, "Search stopped. 2 matches on 1 page.");
+  assert.equal(nextMatch.disabled, false);
 } finally {
   delete globalThis.window;
   delete globalThis.document;
