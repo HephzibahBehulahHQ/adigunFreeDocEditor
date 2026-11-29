@@ -1218,27 +1218,51 @@
     }
   }
   $("slide-transition").addEventListener("click", () => {
-    const { effect, duration, advance, onClick, all } = transitionForm.elements;
+    const { effect, duration, advance, onClick, all, targets } = transitionForm.elements;
     const config = normalizeTransition(deck.slides[deck.active].transition);
     effect.value = config.effect;
     duration.value = config.duration / 1000;
     advance.value = config.advance / 1000;
     onClick.checked = config.onClick !== false;
     all.checked = false;
+    targets.value = "";
+    targets.disabled = false;
+    targets.setCustomValidity("");
     transitionDialog.showModal();
   });
   transitionDialog.querySelector("[data-preview]").addEventListener("click", () => {
     if (transitionForm.reportValidity()) playTransition(transitionDialog.querySelector(".transition-preview div"), editedTransition());
   });
   transitionDialog.querySelector("[data-close]").addEventListener("click", () => transitionDialog.close());
+  const { all: allTransitionSlides, targets: transitionTargets } = transitionForm.elements;
+  allTransitionSlides.addEventListener("change", () => { transitionTargets.disabled = allTransitionSlides.checked; });
+  transitionTargets.addEventListener("input", () => transitionTargets.setCustomValidity(""));
   transitionForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    const input = transitionTargets.value.trim();
+    let slides = allTransitionSlides.checked ? deck.slides : [deck.slides[deck.active]];
+    if (!allTransitionSlides.checked && input) {
+      const indices = new Set();
+      for (const part of input.split(",")) {
+        const range = /^(\d+)(?:\s*[-–]\s*(\d+))?$/.exec(part.trim());
+        const first = Number(range?.[1]);
+        const last = Number(range?.[2] ?? range?.[1]);
+        if (!range || first < 1 || last < first || last > deck.slides.length) {
+          transitionTargets.setCustomValidity(`Enter slide numbers or ranges from 1 to ${deck.slides.length}.`);
+          transitionTargets.reportValidity();
+          return;
+        }
+        for (let index = first - 1; index < last; index++) indices.add(index);
+      }
+      slides = [...indices].map(index => deck.slides[index]);
+    }
     const config = editedTransition();
-    const slides = transitionForm.elements.all.checked ? deck.slides : [deck.slides[deck.active]];
     for (const slide of slides) slide.transition = config;
     save();
     transitionDialog.close();
-    status(transitionForm.elements.all.checked ? "Transition applied to all slides." : "Transition applied to the current slide.");
+    status(allTransitionSlides.checked ? "Transition applied to all slides." :
+      input ? `Transition applied to ${slides.length} selected ${slides.length === 1 ? "slide" : "slides"}.` :
+        "Transition applied to the current slide.");
   });
 
   function stopAnimation() {

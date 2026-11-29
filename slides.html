@@ -218,6 +218,8 @@
       <label>Advance after (seconds, 0 to disable timer) <input name="advance" type="number" min="0" max="120" step="0.001" required></label>
       <label class="pdf-format-option"><input type="checkbox" name="onClick" checked> Advance when clicking the slide</label>
       <label class="pdf-format-option"><input type="checkbox" name="all"> Apply to all slides</label>
+      <label>Slide numbers <input name="targets" maxlength="200" placeholder="Current slide, or enter 1, 3–5" aria-describedby="slide-transition-target-help"></label>
+      <small id="slide-transition-target-help">Use commas between numbers and a dash for ranges.</small>
       <div class="transition-preview"><div>Preview slide</div></div>
       <div class="slides-actions">
         <button class="button button-outline" type="button" data-preview>Preview</button>

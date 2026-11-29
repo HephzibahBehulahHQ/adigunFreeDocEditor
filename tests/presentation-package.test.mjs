@@ -357,6 +357,19 @@ try {
   assert.equal(full.animations.length, 16);
   assert.equal(full.objects.length, 16, "duplication must not silently drop an object's animation");
   assert.match(query("#slides-save").textContent, /up to 16 animation effects/);
+  query("#slide-transition").click();
+  const transitionForm = query("#slide-transition-dialog form");
+  transitionForm.elements.effect.value = "fade";
+  const beforeTransition = browser.localStorage.getItem("adigun-slides-v1");
+  transitionForm.elements.targets.value = "1, 999";
+  transitionForm.dispatchEvent(new browser.Event("submit", { cancelable: true }));
+  assert.equal(browser.localStorage.getItem("adigun-slides-v1"), beforeTransition);
+  transitionForm.elements.targets.value = "1–1, 1";
+  transitionForm.elements.targets.dispatchEvent(new browser.Event("input"));
+  transitionForm.dispatchEvent(new browser.Event("submit", { cancelable: true }));
+  const transitioned = JSON.parse(browser.localStorage.getItem("adigun-slides-v1"));
+  assert.equal(transitioned.slides[0].transition.effect, "fade");
+  assert.deepEqual(transitioned.slides[1].transition, JSON.parse(beforeTransition).slides[1].transition);
   let imageMarkup;
   let imageDownload;
   browser.Image = class {
