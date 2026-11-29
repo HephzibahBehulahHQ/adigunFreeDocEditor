@@ -229,6 +229,13 @@ try {
   assert.equal(snapped.y % 5, 0);
   assert.notEqual(drag(true).x % 5, 0);
   query("#slide-object-layer .slide-object").click();
+  assert.equal(query("#slide-object-alignment").hidden, false);
+  assert.equal(query('[data-align-objects="distribute-x"]').hidden, true);
+  query('[data-align-objects="center"]').click();
+  const centeredObject = JSON.parse(browser.localStorage.getItem("adigun-slides-v1")).slides[0].objects[0];
+  assert.equal(centeredObject.x + centeredObject.width / 2, 50);
+  query("#slide-undo").click();
+  query("#slide-object-layer .slide-object").click();
   const printObjectForm = query("#slide-object-form");
   printObjectForm.elements.text.value = "Reference link";
   printObjectForm.elements.link.value = "https://example.com/reference";

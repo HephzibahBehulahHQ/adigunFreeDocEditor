@@ -741,20 +741,19 @@
     const multiple = selectedObjects.size > 1;
     objectPanel.hidden = !object;
     objectForm.hidden = multiple;
-    $("slide-object-alignment").hidden = !multiple;
+    $("slide-object-alignment").hidden = !object;
     const grouped = multiple && [...selectedObjects].some((index) => objects[index]?.group);
     $("slide-object-heading").textContent = grouped ? "Grouped objects" : multiple ? "Align objects" : "Object properties";
     drawObjects(objectLayer, objects, true);
-    if (multiple) {
-      $("slide-object-selection-count").textContent = `${selectedObjects.size} objects selected`;
-      $("slide-group-objects").hidden = grouped || [...selectedObjects].some((index) => ["table", "chart"].includes(objects[index]?.kind));
-      $("slide-ungroup-objects").hidden = !grouped;
-      for (const control of document.querySelectorAll("[data-align-objects]")) {
-        control.disabled = grouped || (control.dataset.alignObjects.startsWith("distribute") && selectedObjects.size < 3);
-      }
-      return;
+    $("slide-object-selection-count").textContent = multiple ? `${selectedObjects.size} objects selected` : "Align to slide";
+    $("slide-group-objects").hidden = !multiple || grouped || [...selectedObjects].some((index) => ["table", "chart"].includes(objects[index]?.kind));
+    $("slide-ungroup-objects").hidden = !grouped;
+    for (const control of document.querySelectorAll("[data-align-objects]")) {
+      const distribute = control.dataset.alignObjects.startsWith("distribute");
+      control.hidden = distribute && !multiple;
+      control.disabled = grouped || (distribute && selectedObjects.size < 3);
     }
-    if (!object) return;
+    if (!object || multiple) return;
     addResizeHandle(objects, selectedObject);
     for (const key of ["text", "x", "y", "width", "height", "rotation"]) objectForm.elements[key].value = object[key];
     objectForm.elements.link.value = object.link || "";
@@ -823,7 +822,7 @@
 
   for (const control of document.querySelectorAll("[data-align-objects]")) {
     control.addEventListener("click", () => {
-      if (selectedObjects.size < 2) return;
+      if (!selectedObjects.size) return;
       const mode = control.dataset.alignObjects;
       const distribute = mode.startsWith("distribute");
       if (distribute && selectedObjects.size < 3) return;
@@ -835,8 +834,8 @@
       const entries = [...selectedObjects].map((index) => ({
         index, axis: objectAxis(objects[index], horizontal, bounds.width / bounds.height),
       }));
-      const first = Math.min(...entries.map(({ axis }) => axis.start));
-      const last = Math.max(...entries.map(({ axis }) => axis.end));
+      const first = entries.length === 1 ? 0 : Math.min(...entries.map(({ axis }) => axis.start));
+      const last = entries.length === 1 ? 100 : Math.max(...entries.map(({ axis }) => axis.end));
       const edge = ["left", "top"].includes(mode) ? "start" : ["right", "bottom"].includes(mode) ? "end" : "center";
       const coordinate = { start: first, end: last, center: (first + last) / 2 }[edge];
       const objectSize = ({ axis }) => axis.end - axis.start;
@@ -849,7 +848,7 @@
       let nextStart = first;
       const changes = entries.map(({ index, axis }) => {
         const offset = distribute ? nextStart - axis.start : coordinate - axis[edge];
-        nextStart += axis.end - axis.start + space / (entries.length - 1);
+        if (distribute) nextStart += axis.end - axis.start + space / (entries.length - 1);
         const requested = objects[index][key] + offset;
         const [item] = normalizeObjects([{ ...objects[index], [key]: requested }]);
         return { index, item, requested };
