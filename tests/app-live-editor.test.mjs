@@ -306,6 +306,18 @@ try {
   symbolForm.elements.codePoint.value = "U+1F680";
   submitSymbol();
   assert.equal(documentHtml(), "<p>🚀Symbol anchor</p>");
+  window.document.querySelector("#export-docx").click();
+  const symbolDocx = await new Promise((resolve, reject) => {
+    const reader = new window.FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(window.__lastDownloadedBlob);
+  });
+  const symbolXml = window.fflate.strFromU8(window.fflate.unzipSync(new window.Uint8Array(symbolDocx))["word/document.xml"]);
+  assert.match(symbolXml, /🚀Symbol anchor/);
+  window.eval(fs.readFileSync(path.join(root, "assets/vendor/mammoth.browser.min.js"), "utf8"));
+  const reopenedSymbol = await window.mammoth.convertToHtml({ arrayBuffer: symbolDocx });
+  assert.match(reopenedSymbol.value, /🚀Symbol anchor/);
 
   window.__testEditor.commands.setContent("<p>Table anchor</p>");
   window.__testEditor.commands.setTextSelection({ from: 1, to: 1 });
