@@ -1047,7 +1047,7 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 .studio-route .editing-document .document-sheet a{color:#3730a3}
 .studio-route .editing-document .document-sheet :is(th,td){border-color:#c6cdd8}
 .studio-route .editing-document .document-sheet th{background:#f3f5f8}
-@media screen and (min-width:701px) and (min-height:480px){
+@media screen and (min-width:701px) and (min-height:640px){
   .studio-route .editing-document .studio-document-chrome{position:sticky;top:0;z-index:4;background:#142034}
   .studio-route .editing-document .workspace{scroll-padding-top:220px}
 }
