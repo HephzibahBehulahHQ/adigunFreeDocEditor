@@ -32,6 +32,16 @@ try {
   const reopenedWipes = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(wipeParts), dom.window.DOMParser);
   assert.deepEqual(JSON.parse(JSON.stringify(reopenedWipes.map(slide => slide.transition))),
     wipeDirections.map(([effect]) => ({ effect, duration: 1200, advance: 3500 })));
+  const pushDirections = [["push", "l"], ["pushRight", "r"], ["pushUp", "u"], ["pushDown", "d"]];
+  const pushParts = window.AdigunPresentation.createParts(pushDirections.map(([effect]) => ({
+    title: effect, lines: [], transition: { effect, duration: 850, advance: 2600 },
+  })));
+  for (const [index, [, direction]] of pushDirections.entries()) {
+    assert.match(window.fflate.strFromU8(pushParts[`ppt/slides/slide${index + 1}.xml`]), new RegExp(`<p:push dir="${direction}"/>`));
+  }
+  const reopenedPushes = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(pushParts), dom.window.DOMParser);
+  assert.deepEqual(JSON.parse(JSON.stringify(reopenedPushes.map(slide => slide.transition))),
+    pushDirections.map(([effect]) => ({ effect, duration: 850, advance: 2600 })));
   assert.deepEqual(JSON.parse(JSON.stringify(slides)), [
     { title: "First <slide>", content: "A & B\nSecond line", theme: "midnight", notes: "Private <notes>\nSpeaker & team" },
     { title: "Blank", content: "", hidden: true, transition: { effect: "fade", duration: 1500, advance: 3000 },

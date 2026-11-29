@@ -22,12 +22,16 @@
   const transitionFrames = {
     fade: [{ opacity: 0 }, { opacity: 1 }],
     push: [{ transform: "translateX(14%)", opacity: 0.45 }, { transform: "translateX(0)", opacity: 1 }],
+    pushRight: [{ transform: "translateX(-14%)", opacity: 0.45 }, { transform: "translateX(0)", opacity: 1 }],
+    pushUp: [{ transform: "translateY(14%)", opacity: 0.45 }, { transform: "translateY(0)", opacity: 1 }],
+    pushDown: [{ transform: "translateY(-14%)", opacity: 0.45 }, { transform: "translateY(0)", opacity: 1 }],
     wipeLeft: [{ clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0)" }],
     wipeRight: [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }],
     wipeUp: [{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0)" }],
     wipeDown: [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }],
   };
   const wipeEffects = { l: "wipeLeft", r: "wipeRight", u: "wipeUp", d: "wipeDown" };
+  const pushEffects = { l: "push", r: "pushRight", u: "pushUp", d: "pushDown" };
   const powerpoint2010 = "http://schemas.microsoft.com/office/powerpoint/2010/main";
   const markupCompatibility = "http://schemas.openxmlformats.org/markup-compatibility/2006";
   const slideWidth = 12192000;
@@ -230,8 +234,9 @@
     const speed = duration < 500 ? "fast" : duration > 900 ? "slow" : "med";
     const options = ` spd="${speed}" advClick="1"${advance ? ` advTm="${advance}"` : ""}`;
     const wipeDirection = Object.keys(wipeEffects).find(direction => wipeEffects[direction] === effect);
+    const pushDirection = Object.keys(pushEffects).find(direction => pushEffects[direction] === effect);
     const effectXml = wipeDirection ? `<p:wipe dir="${wipeDirection}"/>` :
-      effect === "fade" ? "<p:fade/>" : effect === "push" ? '<p:push dir="l"/>' : "";
+      pushDirection ? `<p:push dir="${pushDirection}"/>` : effect === "fade" ? "<p:fade/>" : "";
     const element = (extra = "") => `<p:transition${options}${extra}>${effectXml}</p:transition>`;
     if (effect === "none") return element();
     return `<mc:AlternateContent xmlns:mc="${markupCompatibility}" xmlns:p14="${powerpoint2010}"><mc:Choice Requires="p14">${element(` p14:dur="${duration}"`)}</mc:Choice><mc:Fallback>${element()}</mc:Fallback></mc:AlternateContent>`;
@@ -757,8 +762,9 @@
       if (transition) {
         const transitionEffect = [...transition.children].find(node => ["fade", "push", "wipe"].includes(node.localName));
         const direction = transitionEffect?.getAttribute("dir") || "l";
-        const effect = transitionEffect?.localName === "wipe" && Object.hasOwn(wipeEffects, direction)
-          ? wipeEffects[direction] : transitionEffect?.localName;
+        const effectName = transitionEffect?.localName;
+        const directions = effectName === "wipe" ? wipeEffects : effectName === "push" ? pushEffects : null;
+        const effect = directions ? (Object.hasOwn(directions, direction) ? directions[direction] : directions.l) : effectName;
         const speed = transition.getAttribute("spd");
         result.transition = normalizeTransition({
           effect,
