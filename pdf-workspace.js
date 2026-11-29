@@ -174,6 +174,9 @@ $("pdf-reset-pages").addEventListener("click", () => {
 
 async function outputPages(show) {
   if (busy) return;
+  const requestedName = $("pdf-output-name").value.trim().replace(/\.pdf$/i, "");
+  const baseName = requestedName.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "");
+  const outputName = (baseName || "adigun-selected-pages") + ".pdf";
   busy = true;
   render();
   try {
@@ -182,14 +185,14 @@ async function outputPages(show) {
       footer: $("pdf-footer-text").value.trim(),
     });
     if (show) {
-      showPreview(new File([bytes], "Selected pages.pdf", { type: "application/pdf" }));
+      showPreview(new File([bytes], outputName, { type: "application/pdf" }));
       status("Showing the selected pages");
       return;
     }
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "adigun-selected-pages.pdf";
+    link.download = outputName;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     status("PDF exported");
