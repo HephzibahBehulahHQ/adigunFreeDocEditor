@@ -635,6 +635,10 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 .slide-show{width:min(1000px,96vw);max-height:94vh;padding:12px;border:0;border-radius:10px;background:var(--canvas)}
 .slide-show::backdrop{background:#0b1220d9}
 .slide-show .slides-actions{justify-content:center;margin-top:10px}
+.slides-paper.slide-effect-preview{min-height:0;padding:5%;gap:6px;margin:10px 0;box-shadow:none}
+.slide-effect-preview h3{margin:0;font-size:clamp(13px,3vw,22px)}
+.slide-effect-preview [data-preview-content]{font-size:clamp(10px,2vw,15px);white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}
+.slide-effect-preview .slide-object{font-size:clamp(8px,1.5vw,12px)}
 @media(max-width:700px){
   .slides-layout{grid-template-columns:minmax(0,1fr)}
   .slides-sidebar{order:2}

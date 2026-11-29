@@ -236,7 +236,9 @@
       <label>Duration (seconds) <input name="duration" type="number" min="0.1" max="5" step="0.1" required></label>
       <label>Delay (seconds) <input name="delay" type="number" min="0" max="10" step="0.1" required></label>
       <p>These effects are included in the PowerPoint download. Side to side exports as an out-and-back motion path.</p>
-      <div class="transition-preview"><div>Preview effect</div></div>
+      <section class="slides-paper slide-effect-preview" aria-label="Animation preview">
+        <h3 data-preview-title></h3><div data-preview-content></div><div class="slide-object-layer" data-preview-objects></div>
+      </section>
       <div class="slides-actions">
         <button class="button button-outline" type="button" data-preview>Preview</button>
         <button class="button button-outline" type="submit">Save effect</button>

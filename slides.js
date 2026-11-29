@@ -970,6 +970,7 @@
     animationForm.elements.target.replaceChildren(...targetOptions(slide).map(([value, name]) => new Option(name, value)));
     for (const [field, value] of Object.entries(animation)) animationForm.elements[field].value = value;
     if (!animationForm.elements.target.value) animationForm.elements.target.value = "both";
+    renderEffectPreview();
     animationDialog.showModal();
   }
   function renderEffectList() {
@@ -1023,13 +1024,26 @@
     $("slide-animate").focus();
   });
   animationDialog.querySelector("[data-close]").addEventListener("click", () => animationDialog.close());
+  const effectPreview = animationDialog.querySelector(".slide-effect-preview");
+  function renderEffectPreview() {
+    effectPreview.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    const slide = deck.slides[deck.active];
+    effectPreview.querySelector("[data-preview-title]").textContent = slide.title;
+    effectPreview.querySelector("[data-preview-content]").textContent = slide.content;
+    drawObjects(effectPreview.querySelector("[data-preview-objects]"), slide.objects, false, true);
+    applyTheme(effectPreview, slide);
+  }
+  animationDialog.addEventListener("close", () => effectPreview.getAnimations({ subtree: true }).forEach(animation => animation.cancel()));
   animationDialog.querySelector("[data-preview]").addEventListener("click", () => {
-    const preview = animationDialog.querySelector(".transition-preview div");
-    const { effect, duration, delay } = animationForm.elements;
-    preview.getAnimations().forEach((animation) => animation.cancel());
-    if (animationForm.reportValidity() && !reducedMotion.matches && effects[effect.value]) {
-      preview.animate(effects[effect.value], { duration: duration.valueAsNumber * 1000, delay: delay.valueAsNumber * 1000 });
-    }
+    if (!animationForm.reportValidity() || reducedMotion.matches) return;
+    renderEffectPreview();
+    const { effect, target, duration, delay } = animationForm.elements;
+    if (!effects[effect.value]) return;
+    const objects = effectPreview.querySelector("[data-preview-objects]");
+    const targets = target.value === "both" ? [...effectPreview.querySelectorAll("[data-preview-title], [data-preview-content]")] :
+      target.value.startsWith("object:") ? [objects.children[Number(target.value.slice(7))]] :
+      [effectPreview.querySelector(target.value === "title" ? "[data-preview-title]" : "[data-preview-content]")];
+    for (const node of targets.filter(Boolean)) playObjectEffect(node, effect.value, duration.valueAsNumber, delay.valueAsNumber);
   });
   animationForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -1098,11 +1112,14 @@
       ? [$("present-object-layer").children[Number(target.slice(7))]] : [$("present-" + target)];
     for (const element of targets.filter((element) => element && (element.textContent || element.children.length || target.startsWith("object:")))) {
       playing.get(element)?.cancel();
-      const frames = element.style.transform
-        ? effects[effect].map((frame) => frame.transform ? { ...frame, transform: element.style.transform + " " + frame.transform } : frame)
-        : effects[effect];
-      playing.set(element, element.animate(frames, { duration: duration * 1000, delay: delay * 1000, easing: "ease-in-out", fill: "both" }));
+      playing.set(element, playObjectEffect(element, effect, duration, delay));
     }
+  }
+  function playObjectEffect(element, effect, duration, delay) {
+    const frames = element.style.transform
+      ? effects[effect].map((frame) => frame.transform ? { ...frame, transform: element.style.transform + " " + frame.transform } : frame)
+      : effects[effect];
+    return element.animate(frames, { duration: duration * 1000, delay: delay * 1000, easing: "ease-in-out", fill: "both" });
   }
   function currentEffects(trigger) {
     return (deck.slides[presentedSlide].animations ?? []).filter((effect) => effect.start === trigger);
