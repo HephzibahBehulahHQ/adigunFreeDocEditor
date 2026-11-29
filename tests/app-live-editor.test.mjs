@@ -610,6 +610,16 @@ try {
   assert.equal(titleField.value, "Second", window.document.querySelector("#toast").textContent);
   assert.equal(host.querySelector(".ProseMirror").textContent, "Second file");
   assert.match(window.document.querySelector("#open-document-tab-list").textContent, /First.*Second/);
+  const unload = () => window.dispatchEvent(new window.Event("beforeunload", { cancelable: true }));
+  titleField.value = "Unsaved title";
+  titleField.dispatchEvent(new window.Event("input", { bubbles: true }));
+  assert.equal(unload(), false, "unsaved changes request the browser's exit warning");
+  await navigateHash("#overview");
+  assert.equal(unload(), false, "returning to Overview keeps unsaved changes protected");
+  for (let attempt = 0; attempt < 40 && unload() === false; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(unload(), true, "successful autosave removes the exit warning");
 } finally {
   dom.window.close();
 }

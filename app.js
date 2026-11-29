@@ -1801,7 +1801,14 @@
     return tab.revision;
   }
 
+  function warnBeforeLeavingWithUnsavedChanges(event) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+
   function renderOpenDocumentTabs() {
+    if (openDocumentTabs.some(tab => tab.dirty)) window.addEventListener("beforeunload", warnBeforeLeavingWithUnsavedChanges);
+    else window.removeEventListener("beforeunload", warnBeforeLeavingWithUnsavedChanges);
     documentTabList.replaceChildren();
     const visible = openDocumentTabs.length > 0 && activeDocumentKind !== "none" && activeWorkspaceMode !== "landing" && activeWorkspaceMode !== "list";
     documentTabStrip.hidden = !visible;
