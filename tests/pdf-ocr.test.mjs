@@ -16,6 +16,7 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
     window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     let terminated = false;
     let destroyed = false;
+    let renderedRotation;
     window.Tesseract = { createWorker: async () => ({
       recognize: async () => ({ data: { text: "First page text" } }),
       terminate: async () => { terminated = true; },
@@ -24,26 +25,30 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
       destroy: async () => { destroyed = true; },
       promise: Promise.resolve({ getPage: async (page) => {
         if (page === 2) throw new Error("Unreadable page");
-        return { rotate: 0, getViewport: () => ({ width: 20, height: 20 }),
+        return { rotate: 90, getViewport: ({ rotation }) => { renderedRotation = rotation; return { width: 20, height: 20 }; },
           render: () => ({ promise: Promise.resolve() }), cleanup() {} };
       } }),
     }) };
     const scan = {
       file: { name: "scan.pdf", arrayBuffer: async () => new ArrayBuffer(0) },
-      document: { getPageCount: () => 2 }, selection: "1-2",
+      document: { getPageCount: () => 2 }, selection: "1-2", rotation: 180,
     };
     bindPdfOcr([scan, { ...scan, file: { ...scan.file, name: "second.pdf" } }], () => ({ index: 0, page: 1 }));
     const launcher = document.querySelector("#pdf-ocr");
     launcher.disabled = false;
     launcher.click();
     const dialog = document.querySelector("#pdf-ocr-dialog");
-    dialog.querySelector("form").dispatchEvent(new window.Event("submit", { cancelable: true }));
+    const form = dialog.querySelector("form");
+    assert.equal(form.elements.rotation.value, "180");
+    form.elements.rotation.value = "90";
+    form.dispatchEvent(new window.Event("submit", { cancelable: true }));
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(dialog.querySelector("textarea").value, "First page text");
     assert.match(dialog.querySelector('[role="status"]').textContent, /page 2.*Text from earlier pages/);
     assert.equal(dialog.querySelector("[data-download]").disabled, false);
     assert.ok(terminated && destroyed);
-    const form = dialog.querySelector("form");
+    assert.equal(renderedRotation, 180);
+    assert.equal(scan.rotation, 180);
     form.elements.result.value = "Corrected first page text";
     form.elements.pages.value = "2";
     form.dispatchEvent(new window.Event("submit", { cancelable: true }));

@@ -4,7 +4,7 @@ import { openPdfRaster, renderPdfPage } from "./pdf-render.js";
 export function bindPdfOcr(sources, currentSourcePreview) {
   const dialog = document.querySelector("#pdf-ocr-dialog");
   const form = dialog.querySelector("form");
-  const { source, pages, result } = form.elements;
+  const { source, pages, rotation, result } = form.elements;
   const run = dialog.querySelector("[type=submit]");
   const close = dialog.querySelector("[data-close]");
   const stop = dialog.querySelector("[data-stop]");
@@ -26,6 +26,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
     source.selectedIndex = preview.index;
     pages.value = sources[preview.index].selection || preview.page || "";
+    rotation.value = sources[preview.index].rotation || 0;
     result.value = "";
     updateResultActions();
     progress.textContent = "";
@@ -33,6 +34,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   });
   source.addEventListener("change", () => {
     pages.value = sources[source.value].selection;
+    rotation.value = sources[source.value].rotation || 0;
     result.value = "";
     progress.textContent = "";
     updateResultActions();
@@ -61,7 +63,8 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (run.disabled) return;
-    for (const control of [source, pages, run, close, result]) control.disabled = true;
+    const controls = [source, pages, rotation, run, close, result];
+    for (const control of controls) control.disabled = true;
     updateResultActions();
     let raster;
     let worker;
@@ -89,7 +92,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
       for (const index of indices) {
         activePage = index + 1;
         progress.textContent = `Recognizing page ${index + 1} (${recognized.length + 1} of ${indices.length})…`;
-        await renderPdfPage(pdf, index, canvas, item.rotation);
+        await renderPdfPage(pdf, index, canvas, Number(rotation.value));
         const { data } = await worker.recognize(canvas);
         recognized.push(data.text.trim());
         if (stopRequested) break;
@@ -107,7 +110,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
       await Promise.allSettled([worker?.terminate(), raster?.destroy()]);
       canvas.width = canvas.height = 0;
       stop.hidden = true;
-      for (const control of [source, pages, run, close, result]) control.disabled = false;
+      for (const control of controls) control.disabled = false;
       updateResultActions();
     }
   });
