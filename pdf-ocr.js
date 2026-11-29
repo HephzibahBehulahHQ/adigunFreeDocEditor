@@ -69,7 +69,9 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (run.disabled) return;
+    const moveFocus = dialog.contains(document.activeElement);
     const controls = [source, pages, rotation, run, close, result];
+    if (moveFocus) progress.focus();
     for (const control of controls) control.disabled = true;
     updateResultActions();
     let raster;
@@ -95,6 +97,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
       stopRequested = false;
       stop.disabled = false;
       stop.hidden = indices.length < 2;
+      if (!stop.hidden && document.activeElement === progress) stop.focus();
       for (const index of indices) {
         activePage = index + 1;
         progress.textContent = `Recognizing page ${index + 1} (${recognized.length + 1} of ${indices.length})…`;
@@ -114,10 +117,12 @@ export function bindPdfOcr(sources, currentSourcePreview) {
         `Could not recognize page ${activePage}. ${reason}${hasPartialText ? " Text from earlier pages is available below." : ""}`;
     } finally {
       await Promise.allSettled([worker?.terminate(), raster?.destroy()]);
+      const restoreFocus = moveFocus && [stop, progress, document.body].includes(document.activeElement);
       canvas.width = canvas.height = 0;
       stop.hidden = true;
       for (const control of controls) control.disabled = false;
       updateResultActions();
+      if (dialog.open && restoreFocus) (result.value ? result : run).focus();
     }
   });
 }

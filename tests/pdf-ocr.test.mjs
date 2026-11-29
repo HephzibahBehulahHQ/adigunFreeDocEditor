@@ -42,9 +42,11 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
     const form = dialog.querySelector("form");
     assert.equal(form.elements.rotation.value, "180");
     form.elements.rotation.value = "90";
+    form.querySelector('[type="submit"]').focus();
     form.dispatchEvent(new window.Event("submit", { cancelable: true }));
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(dialog.querySelector("textarea").value, "First page text");
+    assert.equal(document.activeElement, form.elements.result);
     assert.match(dialog.querySelector('[role="status"]').textContent, /page 2.*Text from earlier pages/);
     assert.equal(dialog.querySelector("[data-download]").disabled, false);
     assert.ok(terminated && destroyed);

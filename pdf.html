@@ -244,7 +244,7 @@
       <label>Rotate scan for OCR <select name="rotation"><option value="0">Original</option><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">90° counterclockwise</option></select></label>
       <p>Recognize up to 10 pages of English text on this device.</p>
       <label>Recognized text <textarea name="result" rows="10"></textarea></label>
-      <p role="status" aria-live="polite"></p>
+      <p role="status" aria-live="polite" tabindex="-1"></p>
       <div class="slides-actions">
         <button class="button button-outline" type="submit">Recognize</button>
         <button class="button button-outline" type="button" data-stop hidden>Stop after current page</button>
