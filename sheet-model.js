@@ -733,6 +733,48 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
     }
     if (!take("(")) throw new Error("Unknown formula.");
     if (token === "VLOOKUP") return readLookup();
+    if (token === "INDEX") {
+      const range = readRange();
+      if (!take(",")) throw new Error("#VALUE!");
+      const rowNumber = comparison();
+      const columnNumber = take(",") ? comparison() : () => 1;
+      if (!take(")")) throw new Error("#VALUE!");
+      return () => {
+        const row = Math.trunc(numeric(rowNumber())) - 1;
+        const column = Math.trunc(numeric(columnNumber())) - 1;
+        if (row < 0 || column < 0 || range.top + row > range.bottom || range.left + column > range.right) throw new Error("#REF!");
+        return scalarAt(cellAddress(range.top + row, range.left + column), range.sheet);
+      };
+    }
+    if (token === "MATCH") {
+      const lookup = comparison();
+      if (!take(",")) throw new Error("#VALUE!");
+      const { top, bottom, left, right, sheet } = readRange();
+      const matchType = take(",") ? comparison() : () => 1;
+      if (!take(")")) throw new Error("#VALUE!");
+      return () => {
+        if (top !== bottom && left !== right) throw new Error("#N/A");
+        const sought = lookup();
+        const mode = numeric(matchType());
+        if (![0, 1, -1].includes(mode)) throw new Error("#N/A");
+        const matchesText = mode === 0 && typeof sought === "string" ? lookupPattern(sought) : null;
+        let found = 0;
+        for (let offset = 0; offset <= bottom - top + right - left; offset++) {
+          const address = cellAddress(top + (left === right ? offset : 0), left + (top === bottom ? offset : 0));
+          const candidate = scalarAt(address, sheet);
+          if (candidate === emptyReference) continue;
+          const order = compareFormulaValues(candidate, sought);
+          if (mode === 0) {
+            if (matchesText ? matchesText(candidate) : order === 0) return offset + 1;
+          } else if (typeof candidate === typeof sought) {
+            if (order * mode > 0) break;
+            found = offset + 1;
+          }
+        }
+        if (!found) throw new Error("#N/A");
+        return found;
+      };
+    }
     if (token === "DATEVALUE") {
       const text = comparison();
       if (!take(")")) throw new Error("#VALUE!");

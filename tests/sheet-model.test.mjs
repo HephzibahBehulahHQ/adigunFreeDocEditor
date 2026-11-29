@@ -295,6 +295,18 @@ try {
   assert.deepEqual(importWorkbook(textBytes, zip, dom.window.DOMParser).sheets[0].cells, textSheets[0].cells);
   const lookupCells = { A1: "Bolt", B1: "8", C1: '=VLOOKUP("bolt",A1:B1,2,FALSE)', C2: '=VLOOKUP("nut",A1:B1,2,FALSE)' };
   const lookupBytes = exportWorkbook([{ name: "Inventory", cells: lookupCells }], zip);
+  const indexMatchCells = {
+    A1: "15", A2: "25", A3: "35", B1: "North", B2: "West", B3: "East",
+    C1: '=INDEX(A1:A3,MATCH("w*",B1:B3,0))', C2: "=MATCH(28,A1:A3,1)",
+    C3: "=MATCH(28,D1:D3,-1)", C4: '=MATCH("North",A1:B1,0)',
+    C5: "=INDEX(A1:B3,2,2)", C6: "=INDEX(A1:B3,4,2)", C7: '=MATCH("Other",B1:B3,0)',
+    D1: "50", D2: "30", D3: "10",
+  };
+  const [indexMatchSheet] = importWorkbook(exportWorkbook([{ name: "Index and match", cells: indexMatchCells }], zip),
+    zip, dom.window.DOMParser).sheets;
+  assert.deepEqual(indexMatchSheet.cells, indexMatchCells);
+  assert.deepEqual(["C1", "C2", "C3", "C4", "C5", "C6", "C7"].map(calculateWorkbook([indexMatchSheet], 0)),
+    [25, 2, 2, 2, "West", "#REF!", "#N/A"]);
   const fallbackCells = {
     A1: "=1/0", A2: "=IFERROR(A1,7)", A3: "=IFNA(A1,7)",
     A4: '=IFNA(VLOOKUP("missing",B1:C1,2,FALSE),"Missing")',
