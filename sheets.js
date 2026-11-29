@@ -243,9 +243,14 @@ removeTable.addEventListener("click", () => {
 });
 
 const pivotDialog = $("sheet-pivot-dialog");
+const pivotFields = ["range", "group", "measure", "aggregate"];
+let editingPivot = false;
 $("sheet-pivot").addEventListener("click", () => {
   if (!canChangeStructure()) return;
   if (workbook.sheets.length >= maxSheets) { status("The workbook already contains 12 sheets."); return; }
+  editingPivot = false;
+  $("sheet-pivot-title").textContent = "Create PivotTable";
+  $("pivot-submit").textContent = "Create on new sheet";
   if (selectedRange && selectedRange.firstRow < selectedRange.lastRow && selectedRange.firstColumn < selectedRange.lastColumn) {
     const { firstRow, lastRow, firstColumn, lastColumn } = selectedRange;
     $("pivot-range").value = cellAddress(firstRow, firstColumn) + ":" + cellAddress(lastRow, lastColumn);
@@ -255,33 +260,62 @@ $("sheet-pivot").addEventListener("click", () => {
   $("pivot-status").textContent = "";
   pivotDialog.showModal();
 });
+$("sheet-pivot-edit").addEventListener("click", () => {
+  if (!canChangeStructure()) return;
+  const { pivot } = currentSheet();
+  if (!pivot) return;
+  editingPivot = true;
+  $("sheet-pivot-title").textContent = "Edit PivotTable";
+  $("pivot-submit").textContent = "Apply changes";
+  $("pivot-status").textContent = "";
+  for (const key of pivotFields) $("pivot-" + key).value = pivot[key];
+  pivotDialog.showModal();
+});
 $("pivot-cancel").addEventListener("click", () => pivotDialog.close());
 $("sheet-pivot-form").addEventListener("submit", (event) => {
   event.preventDefault();
   if (!canChangeStructure()) return;
-  const pivot = Object.fromEntries(["range", "group", "measure", "aggregate"].map((key) => [key, $("pivot-" + key).value]));
-  pivot.source = workbook.active;
+  const pivot = Object.fromEntries(pivotFields.map((key) => [key, $("pivot-" + key).value]));
+  pivot.source = editingPivot ? currentSheet().pivot.source : workbook.active;
   try {
-    const result = buildPivot(currentSheet().cells, pivot, workbookValues());
-    recordEdit();
-    const name = uniqueName("Pivot " + workbook.sheets.length);
-    workbook.active = workbook.sheets.push({ ...blankSheet(), ...result, pivot, name }) - 1;
+    if (editingPivot) updatePivot(currentSheet(), pivot);
+    else {
+      const result = buildPivot(currentSheet().cells, pivot, workbookValues());
+      pivot.outputRows = Object.keys(result.cells).length / 2;
+      recordEdit();
+      const name = uniqueName("Pivot " + workbook.sheets.length);
+      workbook.active = workbook.sheets.push({ ...blankSheet(), ...result, pivot, name }) - 1;
+    }
     pivotDialog.close();
     save();
     render();
   } catch (error) { $("pivot-status").textContent = error.message; }
 });
+function updatePivot(sheet, pivot) {
+  const source = workbook.sheets[pivot?.source];
+  if (!source || source === sheet) throw new Error("The source sheet is unavailable.");
+  const result = buildPivot(source.cells, pivot, workbookValues(pivot.source));
+  if (Object.entries(result.cells).some(([address, value]) => !acceptsValue(sheet, address, value))) {
+    throw new Error("Remove the conflicting dropdown validation before updating this PivotTable.");
+  }
+  const cells = { ...sheet.cells };
+  const recordedRows = sheet.pivot?.outputRows;
+  const hasFootprint = Number.isInteger(recordedRows) && recordedRows > 0 && recordedRows <= maxRows;
+  for (let row = 1; hasFootprint ? row <= recordedRows : Object.hasOwn(cells, `A${row}`) && Object.hasOwn(cells, `B${row}`); row++) {
+    delete cells[`A${row}`];
+    delete cells[`B${row}`];
+  }
+  if (Object.keys(result.cells).some(address => Object.hasOwn(cells, address))) {
+    throw new Error("Clear the cells in the new PivotTable output area before updating.");
+  }
+  recordEdit();
+  Object.assign(sheet, { pivot: { ...pivot, outputRows: Object.keys(result.cells).length / 2 },
+    cells: { ...cells, ...result.cells }, rows: Math.max(sheet.rows, result.rows), columns: Math.max(sheet.columns, result.columns) });
+}
 $("sheet-pivot-refresh").addEventListener("click", () => {
-  const sheet = currentSheet();
-  const source = workbook.sheets[sheet.pivot?.source];
-  if (!source || source === sheet) { status("The source sheet is unavailable."); return; }
   try {
-    const result = buildPivot(source.cells, sheet.pivot, workbookValues(sheet.pivot.source));
-    if (Object.entries(result.cells).some(([address, value]) => !acceptsValue(sheet, address, value))) {
-      throw new Error("Remove the conflicting dropdown validation before refreshing this PivotTable.");
-    }
-    recordEdit();
-    Object.assign(sheet, result);
+    const sheet = currentSheet();
+    updatePivot(sheet, sheet.pivot);
     save();
     render();
     status("PivotTable refreshed.");
@@ -710,6 +744,7 @@ function render() {
     showRulePanel(false);
   }
   $("sheet-pivot-refresh").disabled = protectedSheet || !sheet.pivot;
+  $("sheet-pivot-edit").disabled = protectedSheet || !sheet.pivot;
   $("sheet-table").disabled = protectedSheet;
   if (Number(selectedAddress.slice(1)) > sheet.rows || selectedAddress.charCodeAt(0) - 64 > sheet.columns) selectedAddress = "A1";
   if (sheet.hiddenColumns?.includes(selectedAddress.charCodeAt(0) - 64)) {

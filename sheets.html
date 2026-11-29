@@ -94,6 +94,7 @@
         <button type="button" id="sheet-filter-clear" disabled>Clear row filter</button>
         <button type="button" id="sheet-find">Find in this sheet</button>
         <button type="button" id="sheet-pivot-refresh" disabled>Refresh PivotTable</button>
+        <button type="button" id="sheet-pivot-edit" disabled>Edit PivotTable</button>
       </div></details>
       <details name="sheet-commands" class="command-menu"><summary>Review</summary><div>
         <button type="button" id="sheet-cell-note">Cell note</button>
@@ -409,7 +410,7 @@
       <label>Group by column <input id="pivot-group" value="A" maxlength="1" required></label>
       <label>Summarize column <input id="pivot-measure" value="B" maxlength="1" required></label>
       <label>Calculation <select id="pivot-aggregate"><option value="sum">Sum</option><option value="count">Count nonempty</option><option value="average">Average</option><option value="min">Minimum</option><option value="max">Maximum</option></select></label>
-      <div class="sheets-actions"><button type="submit" class="button button-outline">Create on new sheet</button><button id="pivot-cancel" type="button" class="button button-outline">Cancel</button></div>
+      <div class="sheets-actions"><button id="pivot-submit" type="submit" class="button button-outline">Create on new sheet</button><button id="pivot-cancel" type="button" class="button button-outline">Cancel</button></div>
       <p id="pivot-status" role="status"></p>
     </form>
   </dialog>
