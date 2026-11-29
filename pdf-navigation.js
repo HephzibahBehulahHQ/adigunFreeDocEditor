@@ -49,11 +49,13 @@ export function bindPdfNavigation(sources, preview) {
   });
   function moveSearchResult(direction) {
     if (!session?.document) return;
-    const pages = [...results.children].map(row => Number(row.dataset.index));
-    if (direction < 0) pages.reverse();
-    const destination = pages.find(index => direction * (index - session.index) > 0) ?? pages[0];
-    if (destination === undefined) return;
-    showPage(destination);
+    const rows = [...results.children];
+    if (!rows.length) return;
+    const current = rows.findIndex(row => Number(row.dataset.index) === session.index);
+    const next = current < 0 ? (direction > 0 ? 0 : rows.length - 1) : (current + direction + rows.length) % rows.length;
+    const destination = rows[next];
+    showPage(Number(destination.dataset.index));
+    destination.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }
   previousMatch.addEventListener("click", () => moveSearchResult(-1));
   nextMatch.addEventListener("click", () => moveSearchResult(1));

@@ -351,7 +351,13 @@ try {
   assert.match(document.querySelector("#pdf-search-results li:first-child").textContent, /Page 1 · 2 matches/);
   assert.equal(document.querySelector("#pdf-navigation-status").textContent, "3 matches on 2 pages.");
   assert.equal(nextMatch.disabled, false);
+  let scrolledToSearchResult = false;
+  document.querySelector('#pdf-search-results > li[data-index="1"]').scrollIntoView = options => {
+    assert.equal(options.block, "nearest");
+    scrolledToSearchResult = true;
+  };
   nextMatch.click();
+  assert.equal(scrolledToSearchResult, true);
   assert.equal(pageNumber.value, "2");
   assert.match(document.querySelector("#pdf-search-results [aria-current=page]").textContent, /^Page 2/);
   nextMatch.click();
