@@ -1278,6 +1278,9 @@
     $("present-play").hidden = !slide.animations?.length || reducedMotion.matches;
     $("present-play").textContent = manual.length ? "Play effect" : "Replay effects";
     if (!reducedMotion.matches) automaticEffects();
+    if (!slideShow.contains(document.activeElement) || document.activeElement.disabled) {
+      $("present-title").closest(".slides-paper").focus({ preventScroll: true });
+    }
   }
   function visibleSlide(index, direction) {
     for (let candidate = index; candidate >= 0 && candidate < deck.slides.length; candidate += direction) {
