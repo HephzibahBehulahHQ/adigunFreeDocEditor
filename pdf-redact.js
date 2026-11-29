@@ -151,9 +151,11 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
     if (!marks.size || busy) return;
     setBusy(true);
     const surface = document.createElement("canvas");
+    let currentPage;
     try {
       const output = await window.PDFLib.PDFDocument.create({ updateMetadata: false });
       for (let index = 0; index < pdf.numPages; index++) {
+        currentPage = index + 1;
         status.textContent = `Flattening page ${index + 1} of ${pdf.numPages}…`;
         const size = await renderPdfPage(pdf, index, surface, rotation);
         paintMarks(surface, marks.get(index) || []);
@@ -162,6 +164,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
         const image = await output.embedPng(await png.arrayBuffer());
         output.addPage([size.width, size.height]).drawImage(image, { x: 0, y: 0, width: size.width, height: size.height });
       }
+      currentPage = undefined;
       const url = URL.createObjectURL(new Blob([await output.save()], { type: "application/pdf" }));
       const link = document.createElement("a");
       link.href = url;
@@ -169,8 +172,9 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       status.textContent = "Redacted copy downloaded. Review it before sharing.";
-    } catch (error) {
-      status.textContent = error.message || "Could not create a redacted copy.";
+    } catch {
+      status.textContent = currentPage === undefined ? "Could not save the redacted copy. No file was downloaded."
+        : `Could not flatten page ${currentPage}. No file was downloaded.`;
     } finally {
       surface.width = surface.height = 0;
       setBusy(false);

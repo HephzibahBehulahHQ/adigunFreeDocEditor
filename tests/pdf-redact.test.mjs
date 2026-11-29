@@ -16,7 +16,8 @@ test("redaction preview and export use the same source rotation and mask", async
     window.HTMLCanvasElement.prototype.getContext = () => ({ fillRect: (...rect) => masks.push(rect) });
     window.HTMLCanvasElement.prototype.toBlob = callback => callback(new Blob(["fake PNG"]));
     window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-    window.HTMLAnchorElement.prototype.click = function () {};
+    let downloads = 0;
+    window.HTMLAnchorElement.prototype.click = function () { downloads++; };
     window.pdfjsLib = { GlobalWorkerOptions: {}, getDocument: () => ({
       promise: Promise.resolve({ numPages: 1, getPage: async () => ({
         rotate: 0,
@@ -44,6 +45,12 @@ test("redaction preview and export use the same source rotation and mask", async
     assert.deepEqual(masks, [[0, 0, 100, 25], [0, 0, 100, 25]]);
     assert.deepEqual(outputSizes, [[200, 100]]);
     assert.match(dialog.querySelector("[role=status]").textContent, /downloaded/);
+    window.HTMLCanvasElement.prototype.toBlob = callback => callback(null);
+    dialog.querySelector("[data-export]").click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(downloads, 1);
+    assert.match(dialog.querySelector("[role=status]").textContent, /Could not flatten page 1\. No file was downloaded\./);
+    assert.equal(dialog.querySelector("[data-export]").disabled, false);
   } finally {
     window.close();
     delete globalThis.window;
