@@ -29,6 +29,9 @@ const pivotConfig = { range: "A1:B4", group: "A", measure: "B", aggregate: "sum"
 assert.deepEqual(buildPivot(pivotSource, pivotConfig).cells, { A1: "Region", B1: "SUM of Sales", A2: "North", B2: "10", A3: "South", B3: "3" });
 assert.equal(buildPivot(pivotSource, { ...pivotConfig, aggregate: "average" }).cells.B2, "5");
 assert.equal(buildPivot(pivotSource, { ...pivotConfig, aggregate: "count" }).cells.B2, "2");
+const mixedMeasures = { A1: "Region", B1: "Sales", A2: "North", B2: "0", A3: "North", B3: "Pending", A4: "North" };
+assert.equal(buildPivot(mixedMeasures, { ...pivotConfig, aggregate: "count" }).cells.B2, "2");
+assert.equal(buildPivot(mixedMeasures, { ...pivotConfig, aggregate: "countNums" }).cells.B2, "1");
 for (const [aggregate, expected] of [["min", "-6"], ["max", "-2"]]) {
   const source = { A1: "Region", B1: "Sales", A2: "North", B2: "-6", A3: "North", B3: "-2", A4: "North", B4: "Pending" };
   assert.equal(buildPivot(source, { ...pivotConfig, aggregate }).cells.B2, expected);
@@ -175,7 +178,7 @@ try {
   assert.equal(nearbyWorkbook.sheets[1].pivot.outputRows, 3);
   assert.equal(nearbyWorkbook.sheets[1].cells.A4, "Manual label");
   assert.equal(nearbyWorkbook.sheets[1].cells.B4, "42");
-  for (const aggregate of ["min", "max"]) {
+  for (const aggregate of ["min", "max", "countNums"]) {
     const pivot = { ...pivotDefinition, aggregate };
     const summary = buildPivot(pivotCells, pivot);
     const bytes = exportWorkbook([pivotSheets[0], { ...pivotSheets[1], ...summary, pivot }], zip);

@@ -384,7 +384,7 @@ export function renameSheetReferences(value, names) {
   });
 }
 
-export const pivotAggregates = ["sum", "count", "average", "min", "max"];
+export const pivotAggregates = ["sum", "count", "countNums", "average", "min", "max"];
 
 export function buildPivot(cells, { range, group, measure, aggregate }, valueAt = calculateSheet(cells)) {
   const match = /^([A-Z])([1-9]\d{0,3}):([A-Z])([1-9]\d{0,3})$/.exec(range.toUpperCase().trim());
@@ -415,12 +415,12 @@ export function buildPivot(cells, { range, group, measure, aggregate }, valueAt 
   const literal = (value) => /^[=']/.test(String(value)) ? "'" + value : String(value);
   const result = {
     A1: literal(valueAt(groupColumn + first) || groupColumn),
-    B1: literal(aggregate.toUpperCase() + " of " + (valueAt(valueColumn + first) || valueColumn)),
+    B1: literal((aggregate === "countNums" ? "COUNT NUMBERS" : aggregate.toUpperCase()) + " of " + (valueAt(valueColumn + first) || valueColumn)),
   };
   let row = 2;
   for (const [label, { sum, count, min, max }] of groups) {
     result["A" + row] = literal(label);
-    const values = { sum, count, average: count ? sum / count : 0, min: count ? min : 0, max: count ? max : 0 };
+    const values = { sum, count, countNums: count, average: count ? sum / count : 0, min: count ? min : 0, max: count ? max : 0 };
     const value = values[aggregate];
     result["B" + row++] = Number.isFinite(value) ? String(value) : "#VALUE!";
   }
