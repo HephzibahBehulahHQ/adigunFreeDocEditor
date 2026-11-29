@@ -30,6 +30,16 @@ test("workbook links select valid destinations and explain inaccessible ones", a
       localStorage.setItem("adigun-sheets-v1", JSON.stringify(book));
       await import(`../sheets.js?link-case=${index}`);
       if (index === 0) {
+        document.getElementById("sheet-function-dialog").open = true;
+        const functionQuery = document.getElementById("sheet-function-query");
+        functionQuery.value = "median";
+        functionQuery.dispatchEvent(new window.Event("input"));
+        const copyExample = document.getElementById("sheet-function-copy");
+        assert.equal(copyExample.disabled, false);
+        copyExample.click();
+        assert.equal(window.getSelection().toString(), "=MEDIAN(A1:A10)");
+        window.getSelection().removeAllRanges();
+        document.getElementById("sheet-function-dialog").open = false;
         const errorMessage = document.getElementById("sheet-formula-error");
         assert.match(errorMessage.textContent, /A1 #DIV\/0!.*zero divisor/);
         const formula = document.getElementById("sheet-formula");

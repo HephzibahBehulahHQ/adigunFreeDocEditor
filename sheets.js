@@ -1712,14 +1712,20 @@ $("sheet-recalculate").addEventListener("click", () => {
 });
 const functionDialog = $("sheet-function-dialog");
 const functionQuery = $("sheet-function-query");
+const functionCopy = $("sheet-function-copy");
+let matchingExample;
 function filterFunctions() {
   const terms = functionQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let count = 0;
   for (const example of $("sheet-function-examples").children) {
     const description = example.textContent.toLowerCase();
     example.hidden = !terms.every((term) => description.includes(term));
-    if (!example.hidden) count++;
+    if (!example.hidden) {
+      matchingExample = example.querySelector("code");
+      count++;
+    }
   }
+  functionCopy.disabled = count !== 1;
   $("sheet-function-count").textContent = !terms.length ? "" :
     count === 0 ? "No matching functions." : `${count} ${count === 1 ? "match" : "matches"}`;
 }
@@ -1729,6 +1735,23 @@ $("sheet-function-help").addEventListener("click", () => {
   functionDialog.showModal();
 });
 functionQuery.addEventListener("input", filterFunctions);
+functionCopy.addEventListener("click", async () => {
+  if (functionCopy.disabled || !matchingExample) return;
+  const example = matchingExample;
+  try {
+    await navigator.clipboard.writeText(example.textContent);
+    if (functionDialog.open && !functionCopy.disabled && example === matchingExample)
+      $("sheet-function-count").textContent = "Example formula copied.";
+  } catch {
+    if (!functionDialog.open || functionCopy.disabled || example !== matchingExample) return;
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(example);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $("sheet-function-count").textContent = "Example selected. Use your keyboard to copy it.";
+  }
+});
 functionDialog.querySelector("form").addEventListener("submit", (event) => event.preventDefault());
 $("sheet-function-close").addEventListener("click", () => functionDialog.close());
 function applyGridVisibility(sheet) {
