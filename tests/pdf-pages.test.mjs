@@ -498,6 +498,29 @@ try {
   sourcesList.children[0].querySelector("button:last-child").click();
   assert.equal(pdfPreview.hidden, true);
   assert.equal(pdfPreview.hasAttribute("src"), false);
+  Object.defineProperty(input, "files", {
+    value: [new File([await file.arrayBuffer()], "Approval form.pdf", { type: "application/pdf" })],
+  });
+  input.dispatchEvent(new window.Event("change"));
+  const openForm = document.querySelector("#pdf-form-open");
+  for (let attempt = 0; openForm.disabled && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  openForm.click();
+  const fillDialog = document.querySelector("#pdf-form-dialog");
+  const approval = fillDialog.querySelector("[data-fields] input");
+  assert.equal(approval.value, "Operations");
+  approval.value = "Approved by QA";
+  approval.dispatchEvent(new window.Event("input", { bubbles: true }));
+  extract = undefined;
+  fillDialog.querySelector("form").dispatchEvent(new window.Event("submit", { cancelable: true }));
+  for (let attempt = 0; !extract && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(extract?.name, "Approval form-filled.pdf");
+  const reopenedForm = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
+  assert.equal(reopenedForm.getForm().getTextField("Approval").getText(), "Approved by QA");
+  assert.equal(widgetSource.getForm().getTextField("Approval").getText(), "Operations");
 } finally {
   delete globalThis.window;
   delete globalThis.document;
