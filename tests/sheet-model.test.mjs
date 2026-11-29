@@ -295,6 +295,18 @@ try {
   assert.deepEqual(importWorkbook(textBytes, zip, dom.window.DOMParser).sheets[0].cells, textSheets[0].cells);
   const lookupCells = { A1: "Bolt", B1: "8", C1: '=VLOOKUP("bolt",A1:B1,2,FALSE)', C2: '=VLOOKUP("nut",A1:B1,2,FALSE)' };
   const lookupBytes = exportWorkbook([{ name: "Inventory", cells: lookupCells }], zip);
+  const xlookupCells = {
+    A1: "10", A2: "30", A3: "10", B1: "First", B2: "Higher", B3: "Last",
+    C1: "=XLOOKUP(10,A1:A3,B1:B3)", C2: "=XLOOKUP(10,A1:A3,B1:B3,,, -1)",
+    C3: '=XLOOKUP(20,A1:A3,B1:B3,"Missing")', C4: "=XLOOKUP(20,A1:A3,B1:B3,,1)",
+    C5: '=XLOOKUP("Hi*",B1:B3,A1:A3,,2)', C6: '=IF(TRUE,"XLOOKUP(",0)',
+  };
+  const xlookupBytes = exportWorkbook([{ name: "Lookup", cells: xlookupCells }], zip);
+  const [xlookupSheet] = importWorkbook(xlookupBytes, zip, dom.window.DOMParser).sheets;
+  assert.equal(xlookupSheet.cells.C1, "=_xlfn.XLOOKUP(10,A1:A3,B1:B3)");
+  assert.equal(xlookupSheet.cells.C6, xlookupCells.C6);
+  assert.deepEqual(["C1", "C2", "C3", "C4", "C5"].map(calculateWorkbook([xlookupSheet], 0)),
+    ["First", "Last", "Missing", "Higher", 30]);
   const horizontalCells = {
     B2: "West", C2: "East", B3: "26", C3: "37",
     B5: "10", C5: "20", D5: "30", B6: "Early", C6: "Middle", D6: "Late",

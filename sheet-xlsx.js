@@ -86,7 +86,9 @@ function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, f
       const type = nativeError ? ' t="e"' : logical ? ' t="b"' : !error && typeof value === "string" ? ' t="str"' : "";
       const cached = logical ? String(Number(value)) : xml(String(value));
       const cache = !error || nativeError ? `<v>${cached}</v>` : "";
-      markup = `<c r="${address}"${type}><f>${xml(raw.slice(1))}</f>${cache}</c>`;
+      const formula = raw.slice(1).replace(/"(?:[^"]|"")*"|'(?:[^']|'')+'|(?<![\w.])XLOOKUP(?=\s*\()/gi,
+        token => token.toUpperCase() === "XLOOKUP" ? "_xlfn.XLOOKUP" : token);
+      markup = `<c r="${address}"${type}><f>${xml(formula)}</f>${cache}</c>`;
     } else if (raw.trim() && Number.isFinite(Number(raw)) && String(Number(raw)) === raw) {
       markup = `<c r="${address}"><v>${raw}</v></c>`;
     } else {

@@ -734,6 +734,50 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
     }
     if (!take("(")) throw new Error("Unknown formula.");
     if (token === "VLOOKUP" || token === "HLOOKUP") return readLookup(token === "HLOOKUP");
+    if (token === "XLOOKUP" || token === "_XLFN.XLOOKUP") {
+      const lookup = comparison();
+      if (!take(",")) throw new Error("#VALUE!");
+      const keys = readRange();
+      if (!take(",")) throw new Error("#VALUE!");
+      const results = readRange();
+      const options = [() => { throw new Error("#N/A"); }, () => 0, () => 1];
+      for (let option = 0; option < options.length && take(","); option++) {
+        if (![",", ")"].includes(tokens[index])) options[option] = comparison();
+      }
+      if (!take(")")) throw new Error("#VALUE!");
+      return () => {
+        const height = keys.bottom - keys.top;
+        const width = keys.right - keys.left;
+        if ((height && width) || height !== results.bottom - results.top || width !== results.right - results.left) {
+          throw new Error("#VALUE!");
+        }
+        const sought = lookup();
+        const mode = numeric(options[1]());
+        const direction = numeric(options[2]());
+        if (![0, -1, 1, 2].includes(mode) || ![1, -1].includes(direction)) throw new Error("#VALUE!");
+        const matchesText = mode === 2 && typeof sought === "string" ? lookupPattern(sought) : null;
+        const last = height + width;
+        let best;
+        let found = -1;
+        for (let offset = direction === 1 ? 0 : last; offset >= 0 && offset <= last; offset += direction) {
+          const row = height ? offset : 0;
+          const column = width ? offset : 0;
+          const candidate = scalarAt(cellAddress(keys.top + row, keys.left + column), keys.sheet);
+          const order = compareFormulaValues(candidate, sought);
+          if (matchesText ? matchesText(candidate) : order === 0) {
+            found = offset;
+            break;
+          }
+          if ((mode === -1 || mode === 1) && typeof candidate === typeof sought && order === mode &&
+              (found < 0 || compareFormulaValues(candidate, best) === -mode)) {
+            best = candidate;
+            found = offset;
+          }
+        }
+        if (found < 0) return options[0]();
+        return scalarAt(cellAddress(results.top + (height ? found : 0), results.left + (width ? found : 0)), results.sheet);
+      };
+    }
     if (token === "INDEX") {
       const range = readRange();
       if (!take(",")) throw new Error("#VALUE!");
