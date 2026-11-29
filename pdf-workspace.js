@@ -17,7 +17,10 @@ bindPdfForms(sources, showPreview, currentSourcePreview);
 const { close: closeNavigation, currentPage: currentNavigationPage, syncSourceOrder } =
   bindPdfNavigation(sources, showPreview, currentSourcePreview);
 bindPdfComments(sources, showPreview, currentSourcePreview);
-bindPdfOrganizer(sources, () => { render(); status("Page arrangement applied to the output."); }, currentSourcePreview);
+bindPdfOrganizer(sources, () => {
+  render({ keepNavigation: true });
+  status("Page arrangement applied to the output.");
+}, currentSourcePreview);
 bindPdfText(sources, showPreview, currentSourcePreview);
 bindPdfCrop(sources, (file, page) => {
   closeNavigation();
@@ -202,7 +205,7 @@ async function addPdfFiles(files) {
 
 $("pdf-reset-pages").addEventListener("click", () => {
   for (const source of sources) { source.selection = ""; source.rotation = 0; source.plan = undefined; }
-  render();
+  render({ keepNavigation: true });
   status("All source pages and original rotations restored.");
 });
 

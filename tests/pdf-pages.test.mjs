@@ -456,8 +456,15 @@ try {
   compressionDialog.close = () => { compressionDialog.open = false; };
   assert.equal(compressionDialog.querySelector('select[name="source"]').selectedOptions[0].textContent, "Second source.pdf");
   compressionDialog.querySelector("[data-close]").click();
+  openOrganizer.click();
+  arrangement.close = () => { arrangement.open = false; };
+  arrangement.querySelector("[data-apply]").click();
+  assert.match(document.querySelector("#pdf-status").textContent, /Page arrangement applied/);
   assert.equal(document.querySelector("#pdf-navigation").hidden, false);
   assert.equal(pageNumber.value, "2");
+  document.querySelector("#pdf-reset-pages").click();
+  assert.equal(pageNumber.value, "2");
+  assert.equal(document.querySelector("#pdf-navigation").hidden, false);
   [...sourcesList.children[1].querySelectorAll("button")].find(button => button.textContent === "Up").click();
   assert.equal(document.querySelector("#pdf-navigation").hidden, false);
   assert.equal(navigationSource.selectedIndex, 0);
