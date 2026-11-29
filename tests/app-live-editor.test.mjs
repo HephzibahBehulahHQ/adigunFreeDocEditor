@@ -304,6 +304,8 @@ try {
   assert.match(symbolForm.querySelector("[role=status]").textContent, /Enter a Unicode/);
   assert.equal(documentHtml(), "<p>Symbol anchor</p>");
   symbolForm.elements.codePoint.value = "U+1F680";
+  symbolForm.elements.codePoint.dispatchEvent(new window.Event("input"));
+  assert.equal(symbolForm.elements.preview.value, "🚀");
   submitSymbol();
   assert.equal(documentHtml(), "<p>🚀Symbol anchor</p>");
   window.document.querySelector("#export-docx").click();

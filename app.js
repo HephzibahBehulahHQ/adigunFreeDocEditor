@@ -4766,10 +4766,7 @@
   const symbolForm = symbolDialog.querySelector("form");
   const symbolStatus = symbolForm.querySelector("[role=status]");
   const symbolCode = symbolForm.elements.codePoint;
-  symbolCode.addEventListener("input", () => { symbolStatus.textContent = ""; });
-  symbolForm.querySelector("[data-close]").addEventListener("click", () => symbolDialog.close());
-  symbolForm.addEventListener("submit", (event) => {
-    event.preventDefault();
+  function selectedSymbol() {
     let symbol = symbolForm.elements.symbol.value;
     const code = symbolCode.value.trim();
     if (code) {
@@ -4778,11 +4775,26 @@
       if (point < 0x20 || (point >= 0x7f && point <= 0x9f) ||
           (point >= 0xd800 && point <= 0xdfff) || point > 0x10ffff ||
           (point >= 0xfdd0 && point <= 0xfdef) || (point & 0xffff) >= 0xfffe) {
-        symbolStatus.textContent = "Enter a Unicode character code such as U+03B1.";
-        symbolCode.focus();
-        return;
+        return "";
       }
       symbol = String.fromCodePoint(point);
+    }
+    return symbol;
+  }
+  function updateSymbolPreview() {
+    symbolStatus.textContent = "";
+    symbolForm.elements.preview.value = selectedSymbol();
+  }
+  symbolCode.addEventListener("input", updateSymbolPreview);
+  symbolForm.elements.symbol.addEventListener("change", updateSymbolPreview);
+  symbolForm.querySelector("[data-close]").addEventListener("click", () => symbolDialog.close());
+  symbolForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const symbol = selectedSymbol();
+    if (!symbol) {
+      symbolStatus.textContent = "Enter a Unicode character code such as U+03B1.";
+      symbolCode.focus();
+      return;
     }
     symbolDialog.close();
     runCommand("insertText", symbol);
@@ -5233,7 +5245,7 @@
       case "equation": openEquation(); break;
       case "symbol":
         symbolCode.value = "";
-        symbolStatus.textContent = "";
+        updateSymbolPreview();
         symbolDialog.showModal();
         break;
       case "quick-overview": toggleAssistant(true); buildOverview(); break;
