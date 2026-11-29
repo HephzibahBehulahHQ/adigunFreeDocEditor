@@ -167,15 +167,15 @@
                 <p class="outline-empty" id="outline-text-count" aria-live="polite"></p>
                 <nav class="break-navigation-list" id="outline-text-results" aria-label="Text search results"></nav>
               </details>
-              <section class="page-break-navigation" aria-labelledby="break-navigation-title">
-                <div class="break-navigation-heading"><h3 id="break-navigation-title">Pages</h3><span id="break-navigation-count" class="outline-count">0 pages</span></div>
+              <details class="page-break-navigation" open>
+                <summary class="outline-pages-summary">Pages <span id="break-navigation-count" class="outline-count">0 pages</span></summary>
                 <form id="document-page-jump" hidden>
                   <label>Page <input name="page" type="number" min="1" step="1" required></label>
                   <button class="button button-outline" type="submit">Go</button>
                 </form>
                 <nav class="break-navigation-list" id="break-navigation-list" aria-label="Document pages"></nav>
                 <p class="outline-empty" id="break-navigation-empty">Pages are created as document content grows.</p>
-              </section>
+              </details>
             </aside>
             <div class="editor-card" id="editor-card">
               <div class="page-meta"><span id="file-kind">New document</span><span class="page-status" id="page-count">Continuous view</span></div>
