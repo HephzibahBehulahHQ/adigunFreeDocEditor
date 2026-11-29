@@ -770,6 +770,23 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
         return parts[dateParts.indexOf(token)];
       };
     }
+    if (token === "IFERROR" || token === "IFNA") {
+      const value = comparison();
+      if (!take(",")) throw new Error("#VALUE!");
+      const fallback = comparison();
+      if (!take(")")) throw new Error("#VALUE!");
+      return () => {
+        try {
+          return value();
+        } catch (error) {
+          if (error.message === "#N/A" ||
+              (token === "IFERROR" && formulaError.test(error.message) && error.message !== "#CYCLE!")) {
+            return fallback();
+          }
+          throw error;
+        }
+      };
+    }
     if (token === "IF") {
       const condition = comparison();
       if (!take(",")) throw new Error("#VALUE!");

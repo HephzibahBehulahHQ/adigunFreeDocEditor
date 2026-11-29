@@ -295,6 +295,17 @@ try {
   assert.deepEqual(importWorkbook(textBytes, zip, dom.window.DOMParser).sheets[0].cells, textSheets[0].cells);
   const lookupCells = { A1: "Bolt", B1: "8", C1: '=VLOOKUP("bolt",A1:B1,2,FALSE)', C2: '=VLOOKUP("nut",A1:B1,2,FALSE)' };
   const lookupBytes = exportWorkbook([{ name: "Inventory", cells: lookupCells }], zip);
+  const fallbackCells = {
+    A1: "=1/0", A2: "=IFERROR(A1,7)", A3: "=IFNA(A1,7)",
+    A4: '=IFNA(VLOOKUP("missing",B1:C1,2,FALSE),"Missing")',
+    A5: "=IFERROR(12,1/0)", A6: '=IFERROR("#N/A","fallback")',
+    A7: "=IFERROR(A7,0)", B1: "stock", C1: "20",
+  };
+  const fallbackBytes = exportWorkbook([{ name: "Fallbacks", cells: fallbackCells }], zip);
+  const [fallbackSheet] = importWorkbook(fallbackBytes, zip, dom.window.DOMParser).sheets;
+  assert.deepEqual(fallbackSheet.cells, fallbackCells);
+  assert.deepEqual(["A2", "A3", "A4", "A5", "A6", "A7"].map(calculateWorkbook([fallbackSheet], 0)),
+    [7, "#DIV/0!", "Missing", 12, "#N/A", "#CYCLE!"]);
   const sharedSource = { A1: "2", A2: "5", B1: "=A1*$A$1", B2: "=A2*$A$1" };
   const sharedParts = zip.unzipSync(exportWorkbook([{ name: "Shared", cells: sharedSource }], zip));
   const sharedPath = "xl/worksheets/sheet1.xml";
