@@ -30,7 +30,16 @@ test("workbook links select valid destinations and explain inaccessible ones", a
       localStorage.setItem("adigun-sheets-v1", JSON.stringify(book));
       await import(`../sheets.js?link-case=${index}`);
       if (index === 0) {
-        assert.match(document.getElementById("sheet-formula-error").textContent, /A1 #DIV\/0!.*zero divisor/);
+        const errorMessage = document.getElementById("sheet-formula-error");
+        assert.match(errorMessage.textContent, /A1 #DIV\/0!.*zero divisor/);
+        const formula = document.getElementById("sheet-formula");
+        formula.value = '= "#DIV/0!"';
+        formula.dispatchEvent(new window.Event("change"));
+        assert.equal(errorMessage.hidden, true);
+        assert.equal(errorMessage.textContent, "");
+        formula.value = "=12/3";
+        formula.dispatchEvent(new window.Event("change"));
+        assert.equal(errorMessage.hidden, true);
         const picker = document.getElementById("workbook-file");
         const before = localStorage.getItem("adigun-sheets-v1");
         Object.defineProperty(picker, "files", { value: [new window.File([], "Budget.XLS")] });
