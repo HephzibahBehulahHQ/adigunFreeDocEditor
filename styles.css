@@ -622,7 +622,7 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 .slides-paper :is(input,textarea){width:100%;min-width:0;border:1px solid transparent;color:var(--ink);background:transparent}
 .slides-paper{background:var(--slide-background,var(--panel));color:var(--slide-text,var(--ink))}
 .slide-edit-viewport{container-type:inline-size;overflow:auto;max-height:70dvh;max-width:100%}
-#slide-edit-paper{box-sizing:border-box;width:min(100cqw,116dvh);margin-inline:auto}
+#slide-edit-paper{box-sizing:border-box;width:min(100cqw,calc(69dvh * var(--slide-ratio,1.7778)));min-height:0;margin-inline:auto}
 #slide-edit-paper[data-zoom]{width:100cqw;zoom:var(--slide-edit-zoom,1)}
 #slide-edit-paper[data-grid]::before,#slide-edit-paper[data-guides]::after{content:"";position:absolute;inset:0;pointer-events:none}
 #slide-edit-paper[data-grid]::before{background-image:linear-gradient(to right,#60738d55 1px,transparent 1px),linear-gradient(to bottom,#60738d55 1px,transparent 1px);background-size:5% 5%}

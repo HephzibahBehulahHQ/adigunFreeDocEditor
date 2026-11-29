@@ -266,6 +266,7 @@
     const custom = type === "custom";
     document.body.dataset.slideSize = custom ? "custom" : deck.size;
     document.body.style.setProperty("--slide-aspect", `${width} / ${height}`);
+    document.body.style.setProperty("--slide-ratio", String(width / height));
     const picker = $("slide-size");
     picker.querySelector("[data-imported-size]")?.remove();
     if (custom) {
