@@ -39,9 +39,26 @@
   const sorterToggle = $("slide-sorter-toggle");
   const thumbnailsToggle = $("slide-thumbnails-toggle");
   const thumbnailWidth = $("slide-thumbnail-width");
-  thumbnailWidth.addEventListener("input", () => {
+  const thumbnailPreferenceKey = "adigun-slide-thumbnails";
+  function applyThumbnailWidth() {
     slideLayout.style.setProperty("--slide-thumbnail-width", `${thumbnailWidth.valueAsNumber}px`);
-  });
+  }
+  function saveThumbnailPreference() {
+    try {
+      localStorage.setItem(thumbnailPreferenceKey, JSON.stringify({
+        width: thumbnailWidth.valueAsNumber,
+        collapsed: slideLayout.hasAttribute("data-thumbnails-hidden"),
+      }));
+    } catch { /* The controls still work when browser storage is unavailable. */ }
+  }
+  try {
+    const preference = JSON.parse(localStorage.getItem(thumbnailPreferenceKey));
+    if (Number.isFinite(preference?.width)) thumbnailWidth.valueAsNumber = preference.width;
+    slideLayout.toggleAttribute("data-thumbnails-hidden", preference?.collapsed === true);
+  } catch { /* Use the default layout for invalid or unavailable preferences. */ }
+  applyThumbnailWidth();
+  thumbnailWidth.addEventListener("input", applyThumbnailWidth);
+  thumbnailWidth.addEventListener("change", saveThumbnailPreference);
   function syncThumbnails() {
     const sorter = slideLayout.hasAttribute("data-sorter");
     const expanded = sorter || !slideLayout.hasAttribute("data-thumbnails-hidden");
@@ -53,7 +70,9 @@
   thumbnailsToggle.addEventListener("click", () => {
     slideLayout.toggleAttribute("data-thumbnails-hidden");
     syncThumbnails();
+    saveThumbnailPreference();
   });
+  syncThumbnails();
   const statusView = $("slide-status-view");
   const statusNotes = $("slide-status-notes");
   const notesPanel = $("slide-notes-panel");

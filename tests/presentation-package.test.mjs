@@ -203,10 +203,14 @@ try {
   let played = 0;
   browser.HTMLElement.prototype.getAnimations = () => [];
   browser.HTMLElement.prototype.animate = () => { played++; return { cancel() {} }; };
+  browser.localStorage.setItem("adigun-slide-thumbnails", '{"width":240,"collapsed":true}');
   for (const file of ["presentation-package.js", "slides.js"]) {
     browser.eval(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"));
   }
   const query = (selector) => browser.document.querySelector(selector);
+  assert.equal(query("#slide-list").hidden, true);
+  assert.equal(query("#slide-layout").style.getPropertyValue("--slide-thumbnail-width"), "240px");
+  query("#slide-thumbnails-toggle").click();
   const slidePicker = query("#slide-file");
   const beforeLegacyImport = browser.localStorage.getItem("adigun-slides-v1");
   Object.defineProperty(slidePicker, "files", { value: [new browser.File([], "Presentation.PPT")] });
@@ -262,8 +266,10 @@ try {
   const thumbnailWidth = query("#slide-thumbnail-width");
   thumbnailWidth.value = "280";
   thumbnailWidth.dispatchEvent(new browser.Event("input"));
+  thumbnailWidth.dispatchEvent(new browser.Event("change"));
   assert.equal(query("#slide-layout").style.getPropertyValue("--slide-thumbnail-width"), "280px");
   thumbnailsToggle.click();
+  assert.deepEqual(JSON.parse(browser.localStorage.getItem("adigun-slide-thumbnails")), { width: 280, collapsed: true });
   assert.equal(thumbnailsToggle.getAttribute("aria-expanded"), "false");
   assert.equal(query("#slide-list").hidden, true);
   query("#slide-sorter-toggle").click();
