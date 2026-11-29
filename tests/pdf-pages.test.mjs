@@ -312,6 +312,10 @@ try {
   };
   document.querySelector("#pdf-reader-layout").value = "single";
   document.querySelector("#pdf-navigation-toggle").click();
+  const navigationWidth = document.querySelector("#pdf-navigation-width");
+  navigationWidth.value = "420";
+  navigationWidth.dispatchEvent(new window.Event("input"));
+  assert.equal(document.querySelector(".pdf-layout").style.getPropertyValue("--pdf-navigation-width"), "420px");
   const pageNumber = document.querySelector("#pdf-reader-jump").elements.page;
   for (let attempt = 0; pageNumber.value !== "1" && attempt < 40; attempt++) {
     await new Promise(resolve => setTimeout(resolve, 25));

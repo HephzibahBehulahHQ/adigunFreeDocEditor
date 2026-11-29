@@ -4,6 +4,10 @@ import { parsePages } from "./pdf-pages.js";
 export function bindPdfNavigation(sources, preview) {
   const $ = (id) => document.getElementById(id);
   const panel = $("pdf-navigation");
+  const paneWidth = $("pdf-navigation-width");
+  paneWidth.addEventListener("input", () => {
+    panel.closest(".pdf-layout").style.setProperty("--pdf-navigation-width", `${paneWidth.valueAsNumber}px`);
+  });
   const source = $("pdf-navigation-source");
   const thumbnails = $("pdf-thumbnails");
   const bookmarks = $("pdf-bookmarks");

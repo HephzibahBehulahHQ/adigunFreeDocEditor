@@ -69,6 +69,9 @@
         <ol id="pdf-source-list"></ol>
         <section id="pdf-navigation" class="pdf-navigation" aria-labelledby="pdf-navigation-title" hidden>
           <header><h2 id="pdf-navigation-title">Page navigation</h2><button id="pdf-navigation-close" type="button" class="button button-outline">Close</button></header>
+          <label class="pdf-navigation-width">Navigation pane width
+            <input id="pdf-navigation-width" type="range" min="280" max="440" step="10" value="360">
+          </label>
           <label>Source <select id="pdf-navigation-source"></select></label>
           <form id="pdf-jump"><label>Page <input name="page" type="number" min="1" step="1" required></label><button class="button button-outline">Go</button></form>
           <div class="slides-actions">
