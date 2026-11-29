@@ -37,6 +37,15 @@ if (ribbon) {
     }
     const current = menuTabs.indexOf(event.target);
     if (current < 0) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      const group = menuTabs[current].parentElement;
+      group.open = true;
+      const first = [...group.querySelectorAll("button, a[href], select, input, textarea")]
+        .find(control => !control.matches(":disabled,input[type=hidden]") && control.tabIndex >= 0 && !control.closest("[hidden]"));
+      first?.focus();
+      return;
+    }
     const destinations = {
       ArrowLeft: (current + menuTabs.length - 1) % menuTabs.length,
       ArrowRight: (current + 1) % menuTabs.length,

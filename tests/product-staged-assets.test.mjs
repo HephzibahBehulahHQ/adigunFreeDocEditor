@@ -167,5 +167,8 @@ test("suite ribbon arrows move focus without changing the open command group", a
     assert.equal(press("Escape"), false);
     assert.equal(tabs[0].parentElement.open, false);
     assert.equal(window.document.activeElement, tabs[0]);
+    assert.equal(press("ArrowDown"), false);
+    assert.equal(tabs[0].parentElement.open, true);
+    assert.equal(window.document.activeElement.id, "pdf-add");
   } finally { dom.window.close(); }
 });
