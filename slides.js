@@ -231,11 +231,19 @@
       caption.textContent = label;
       button.append(thumbnail, caption);
       button.setAttribute("aria-pressed", String(index === deck.active));
+      button.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
+      button.title = "Move slide with Alt+Up or Alt+Down";
       button.addEventListener("click", () => {
         deck.active = index;
         save();
         render();
         $("slide-list").children[index].firstElementChild.focus();
+      });
+      button.addEventListener("keydown", (event) => {
+        if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+            !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+        event.preventDefault();
+        moveSlideTo(index, index + (event.key === "ArrowUp" ? -1 : 1));
       });
       item.draggable = true;
       item.addEventListener("dragstart", (event) => {
@@ -409,12 +417,14 @@
   }
 
   function moveSlideTo(oldIndex, nextIndex) {
+    if (nextIndex < 0 || nextIndex >= deck.slides.length || oldIndex === nextIndex) return;
     const [slide] = deck.slides.splice(oldIndex, 1);
     deck.slides.splice(nextIndex, 0, slide);
     deck.active = nextIndex;
     save();
     render();
     $("slide-list").children[nextIndex].firstElementChild.focus();
+    status(`Slide moved to position ${nextIndex + 1}.`);
   }
 
   $("deck-title").addEventListener("input", (event) => { deck.name = event.target.value; save("deck-title"); });
