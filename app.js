@@ -1919,6 +1919,7 @@
     appShell.classList.remove("reading-document");
     $("#toggle-reading-view").setAttribute("aria-pressed", "false");
     $("#reading-find").hidden = true;
+    $("#reading-print").hidden = true;
     $("#toggle-reading-view").textContent = "Reading view";
     placeStudioControls();
     $("#document-command-actions").hidden = !isDocument;
@@ -6525,10 +6526,12 @@
     showOutlinePanel(!panel.classList.contains("mobile-open"));
   });
   $("#reading-find").addEventListener("click", () => openFindDialog());
+  $("#reading-print").addEventListener("click", () => void printDocument());
   $("#toggle-reading-view").addEventListener("click", (event) => {
     if (activeWorkspaceMode !== "document") return;
     const reading = appShell.classList.toggle("reading-document");
     $("#reading-find").hidden = !reading;
+    $("#reading-print").hidden = !reading;
     if (liveEditor) liveEditor.setEditable(!reading, false);
     else editor.contentEditable = String(!reading);
     titleInput.readOnly = reading;

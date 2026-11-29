@@ -214,12 +214,15 @@ try {
   assert.equal(rulerPanel.hidden, true);
   const readingToggle = window.document.querySelector("#toggle-reading-view");
   const readingFindButton = window.document.querySelector("#reading-find");
+  const readingPrint = window.document.querySelector("#reading-print");
+  assert.equal(readingPrint.hidden, true);
   assert.equal(readingFindButton.hidden, true);
   window.document.querySelector('#ribbon-tools [data-action="reading-view"]').click();
   assert.equal(readingToggle.getAttribute("aria-pressed"), "true");
   assert.equal(window.document.activeElement, readingToggle);
   assert.equal(window.__testEditor.isEditable, false);
   assert.equal(readingFindButton.hidden, false);
+  assert.equal(readingPrint.hidden, false);
   window.document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "f", ctrlKey: true, cancelable: true }));
   const readingFind = window.document.querySelector("#find-dialog");
   assert.equal(readingFind.open, true);
@@ -229,8 +232,17 @@ try {
   readingFindButton.click();
   assert.equal(readingFind.open, true);
   readingFind.close();
+  let printCalls = 0;
+  window.print = () => { printCalls++; };
+  readingPrint.click();
+  for (let attempt = 0; !printCalls && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(printCalls, 1);
+  assert.equal(window.__testEditor.isEditable, false);
   readingToggle.click();
   assert.equal(readingFindButton.hidden, true);
+  assert.equal(readingPrint.hidden, true);
   assert.equal(window.__testEditor.isEditable, true);
   window.document.querySelector("#ribbon-tab-home").click();
 
