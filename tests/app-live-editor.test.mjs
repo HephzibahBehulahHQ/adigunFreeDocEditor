@@ -361,6 +361,27 @@ try {
   window.eval(fs.readFileSync(path.join(root, "assets/vendor/mammoth.browser.min.js"), "utf8"));
   const reopenedSymbol = await window.mammoth.convertToHtml({ arrayBuffer: symbolDocx });
   assert.match(reopenedSymbol.value, /🚀Symbol anchor/);
+  window.document.querySelector("#ribbon-tab-references").click();
+  window.document.querySelector('#ribbon-tools [data-action="caption"]').click();
+  const captionForm = window.document.querySelector("#caption-dialog form");
+  captionForm.elements.caption.value = "Figure 1. Project timeline";
+  captionForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  assert.equal(liveRoot.querySelector('p[data-caption="true"]').textContent, "Figure 1. Project timeline");
+  window.document.querySelector("#export-docx").click();
+  const captionDocx = await new Promise((resolve, reject) => {
+    const reader = new window.FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(window.__lastDownloadedBlob);
+  });
+  const captionParts = window.fflate.unzipSync(new window.Uint8Array(captionDocx));
+  assert.match(window.fflate.strFromU8(captionParts["word/document.xml"]), /w:pStyle w:val="Caption".*Figure 1\. Project timeline/);
+  assert.match(window.fflate.strFromU8(captionParts["word/styles.xml"]), /w:styleId="Caption"/);
+  const reopenedCaption = await window.mammoth.convertToHtml({ arrayBuffer: captionDocx }, {
+    styleMap: ["p.Caption => p.adigun-imported-caption:fresh"],
+  });
+  assert.match(reopenedCaption.value, /<p class="adigun-imported-caption">Figure 1\. Project timeline<\/p>/);
+  window.document.querySelector("#ribbon-tab-insert").click();
 
   window.__testEditor.commands.setContent("<p>Table anchor</p>");
   window.__testEditor.commands.setTextSelection({ from: 1, to: 1 });

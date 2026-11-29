@@ -1044,6 +1044,7 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 .studio-ribbon-groups{display:none}
 .reading-document :is(.ribbon-tabs,.studio-format-strip,#studio-ribbon-groups,#save-document,#undo,#redo,#assist-button,#document-ruler){display:none}
 .reading-document .document-command-bar{justify-content:flex-end}
+p[data-caption="true"]{font-style:italic;font-size:10pt}
 #document-page-jump:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:6px}
 #document-page-jump input{inline-size:4.7em;max-inline-size:100%}
 #find-dialog[data-find-only] :is(label[for="replace-query"],.find-replacement-actions){display:none}

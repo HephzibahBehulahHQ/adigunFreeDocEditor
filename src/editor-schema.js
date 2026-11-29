@@ -94,6 +94,17 @@ const ModelAttributes = Extension.create({
     return [
       { types: paragraphTypes, attributes: paragraphAttributes },
       {
+        types: ["paragraph"],
+        attributes: {
+          caption: {
+            default: false,
+            keepOnSplit: false,
+            parseHTML: element => element.getAttribute("data-caption") === "true",
+            renderHTML: attrs => attrs.caption ? { "data-caption": "true" } : {},
+          },
+        },
+      },
+      {
         types: ["taskList", "taskItem"],
         attributes: {
           pageFlowId: {
@@ -373,6 +384,7 @@ function modelAttrsToEditor(attrs = {}) {
     indentLevel: attrs["data-indent-level"] || null,
     lineSpacing: attrs["data-line-spacing"] || null,
     paragraphSpacing: attrs["data-paragraph-spacing"] || null,
+    caption: attrs["data-caption"] === "true",
     revisionId: attrs["data-revision-id"] || null,
     revisionAuthor: attrs["data-revision-author"] || null,
     revisionCreatedAt: attrs["data-revision-created-at"] || null,
@@ -503,6 +515,7 @@ function editorAttrsToModel(attrs = {}) {
   if (attrs.indentLevel) result["data-indent-level"] = String(attrs.indentLevel);
   if (attrs.lineSpacing) result["data-line-spacing"] = String(attrs.lineSpacing);
   if (attrs.paragraphSpacing) result["data-paragraph-spacing"] = String(attrs.paragraphSpacing);
+  if (attrs.caption) result["data-caption"] = "true";
   if (attrs.revisionId) {
     result["data-revision-id"] = attrs.revisionId;
     if (attrs.revisionAuthor) result["data-revision-author"] = attrs.revisionAuthor;

@@ -211,6 +211,7 @@
       [{ label: "Document outline", action: "outline", icon: "☷ Outline" }, { label: "Quick overview", action: "quick-overview", icon: "✧ Quick overview" }],
       [{ label: "Insert or refresh table of contents", action: "contents", icon: "Table of contents" }],
       [{ label: "Insert footnote", action: "footnote", icon: "Footnote" }, { label: "Insert endnote", action: "endnote", icon: "Endnote" }],
+      [{ label: "Insert caption", action: "caption", icon: "Caption" }],
     ],
     review: [
       [{ label: "Track changes", action: "track-changes", icon: "▤ Track changes" }, { label: "Add comment", action: "add-comment", icon: "▧ Comment" }, { label: "Review comments", action: "show-comments", icon: "☷ Comments" }],
@@ -3886,6 +3887,9 @@
           return element;
         }
       }
+      if (tag === "p" && (node.classList.contains("adigun-imported-caption") || node.getAttribute("data-caption") === "true")) {
+        element.setAttribute("data-caption", "true");
+      }
       if (tag === "li") {
         const value = parseOrderedListOrdinal(node.getAttribute("value"));
         if (value !== null) element.setAttribute("value", String(value));
@@ -4057,6 +4061,8 @@
           styleMap: [
             "u => u",
             "br[type='page'] => hr.adigun-imported-page-break:fresh",
+            "p.Caption => p.adigun-imported-caption:fresh",
+            "p[style-name='Caption'] => p.adigun-imported-caption:fresh",
             ...Array.from({ length: 9 }, (_, index) => "p.TOC" + (index + 1) + " => ol.adigun-imported-contents > li:fresh"),
           ],
         });
@@ -4773,6 +4779,18 @@
     notify("Table of contents refreshed.");
   }
 
+  const captionDialog = $("#caption-dialog");
+  const captionForm = captionDialog.querySelector("form");
+  captionForm.querySelector("[data-close]").addEventListener("click", () => captionDialog.close());
+  captionForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = captionForm.elements.caption.value.trim();
+    if (!text || !liveEditor?.isEditable) return;
+    captionDialog.close();
+    liveEditor.chain().focus().insertContent({ type: "paragraph", attrs: { caption: true },
+      content: [{ type: "text", text }] }).run();
+  });
+
   const symbolDialog = $("#symbol-dialog");
   const symbolForm = symbolDialog.querySelector("form");
   const symbolStatus = symbolForm.querySelector("[role=status]");
@@ -5252,6 +5270,12 @@
       case "outline": $("#toggle-outline").click(); break;
       case "contents": updateTableOfContents(); break;
       case "footnote": openFootnote(); break;
+      case "caption":
+        if (liveEditor?.isEditable) {
+          captionForm.reset();
+          captionDialog.showModal();
+        }
+        break;
       case "endnote": openFootnote(undefined, "endnote"); break;
       case "equation": openEquation(); break;
       case "symbol":
@@ -5842,6 +5866,7 @@
       const tag = element.tagName.toLowerCase();
       const paragraphProperties = [];
       if (["h1", "h2", "h3", "h4", "h5", "h6"].includes(tag)) paragraphProperties.push('<w:pStyle w:val="Heading' + tag.slice(1) + '"/>');
+      if (tag === "p" && element.getAttribute?.("data-caption") === "true") paragraphProperties.push('<w:pStyle w:val="Caption"/>');
       const align = ["left", "center", "right", "justify"].includes(element.style.textAlign) ? element.style.textAlign : "";
       if (align) paragraphProperties.push('<w:jc w:val="' + align + '"/>');
       const lineSpacing = { "1": 240, "1.15": 276, "1.5": 360, "2": 480 }[element.getAttribute?.("data-line-spacing") || ""];
@@ -6102,6 +6127,10 @@
         '<w:style w:type="paragraph" w:styleId="TOC' + (index + 1) + '"><w:name w:val="toc ' + (index + 1) +
         '"/><w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="' + (index * 240) + '"/></w:pPr></w:style>').join("");
       files["word/styles.xml"] = stylesXml.replace("</w:styles>", contentsStyles + "</w:styles>");
+    }
+    if (documentXml.includes('<w:pStyle w:val="Caption"/>')) {
+      files["word/styles.xml"] = files["word/styles.xml"].replace("</w:styles>",
+        '<w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="Caption"/><w:basedOn w:val="Normal"/><w:rPr><w:i/><w:sz w:val="20"/></w:rPr></w:style></w:styles>');
     }
     for (const [kind, notes] of Object.entries(wordNotes)) {
       if (!notes.length) continue;
