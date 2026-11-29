@@ -1095,6 +1095,13 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 @media(max-width:450px){
   .studio-route #workspace-nav.mobile-open{width:100%}
 }
+@media(min-width:360px) and (max-width:450px){
+  .studio-route #workspace-nav.mobile-open{
+    inset:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px));
+    width:auto;height:auto;padding:10px 12px 12px;border:1px solid #29364a;border-radius:16px;background:#0e1520
+  }
+  .studio-route #workspace-nav.mobile-open .studio-drawer-header{background:#0e1520}
+}
 .product-overview{background:radial-gradient(ellipse at 85% 28%,#342064 0%,transparent 34%),radial-gradient(ellipse at 12% 40%,#073a4b 0%,transparent 36%),#070d19;color:#f6f8ff;min-height:100dvh;padding:0 max(5vw,20px) 64px}
 .overview-nav{max-width:1160px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:72px;border-bottom:1px solid #223048}
 .product-overview a{color:inherit;text-decoration:none}
