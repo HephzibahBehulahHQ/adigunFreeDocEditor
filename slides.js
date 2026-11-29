@@ -312,7 +312,8 @@
     $("slide-present").disabled = allHidden;
     $("slide-present-start").disabled = allHidden;
     $("slide-print-deck").disabled = allHidden;
-    $("slide-status-index").textContent = `Slide ${deck.active + 1} of ${deck.slides.length}${slide.hidden ? " · Hidden in slideshow" : ""}`;
+    const visibility = allHidden ? " · Show a slide to start the slideshow" : slide.hidden ? " · Hidden in slideshow" : "";
+    $("slide-status-index").textContent = `Slide ${deck.active + 1} of ${deck.slides.length}${visibility}`;
     renderList();
     renderObjects();
     renderEffectList();

@@ -256,6 +256,14 @@ try {
   play.dispatchEvent(new browser.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
   assert.equal(play.hidden, true);
   assert.equal(browser.document.activeElement, paper);
+  query("#present-close").click();
+  query("#slide-hide").click();
+  query("#slide-list li:nth-child(2) button").click();
+  query("#slide-hide").click();
+  assert.equal(query("#slide-present-start").disabled, true);
+  assert.match(query("#slide-status-index").textContent, /Show a slide to start the slideshow/);
+  query("#slide-hide").click();
+  assert.equal(query("#slide-present-start").disabled, false);
 } finally {
   layout.window.close();
 }
