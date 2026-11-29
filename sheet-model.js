@@ -666,7 +666,7 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
       left: Math.min(...columns), right: Math.max(...columns),
     };
   }
-  function readLookup() {
+  function readLookup(horizontal) {
     const key = comparison();
     if (!take(",")) throw new Error("#VALUE!");
     const range = readRange();
@@ -675,28 +675,29 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
     const matchMode = take(",") ? comparison() : () => true;
     if (!take(")")) throw new Error("#VALUE!");
     return () => {
-      const column = Math.trunc(numeric(position())) - 1;
-      if (column < 0 || !Number.isFinite(column)) throw new Error("#VALUE!");
+      const resultOffset = Math.trunc(numeric(position())) - 1;
+      if (resultOffset < 0 || !Number.isFinite(resultOffset)) throw new Error("#VALUE!");
       const { left, right, top, bottom, sheet } = range;
-      if (left + column > right) throw new Error("#REF!");
+      if (resultOffset > (horizontal ? bottom - top : right - left)) throw new Error("#REF!");
       const sought = key();
       const approximate = logicalValue(matchMode());
       const matchesText = !approximate && typeof sought === "string" ? lookupPattern(sought) : null;
       let found = -1;
-      for (let row = top; row <= bottom; row++) {
-        const candidate = scalarAt(cellAddress(row, left), sheet);
+      const last = horizontal ? right : bottom;
+      for (let index = horizontal ? left : top; index <= last; index++) {
+        const candidate = scalarAt(horizontal ? cellAddress(top, index) : cellAddress(index, left), sheet);
         if (candidate === emptyReference) continue;
         if (approximate) {
           if (typeof candidate !== typeof sought) continue;
           if (compareFormulaValues(candidate, sought) > 0) break;
-          found = row;
+          found = index;
         } else if (matchesText ? matchesText(candidate) : compareFormulaValues(candidate, sought) === 0) {
-          found = row;
+          found = index;
           break;
         }
       }
       if (found < 0) throw new Error("#N/A");
-      return scalarAt(cellAddress(found, left + column), sheet);
+      return scalarAt(horizontal ? cellAddress(top + resultOffset, found) : cellAddress(found, left + resultOffset), sheet);
     };
   }
   function term() {
@@ -732,7 +733,7 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
       return () => token === "TRUE";
     }
     if (!take("(")) throw new Error("Unknown formula.");
-    if (token === "VLOOKUP") return readLookup();
+    if (token === "VLOOKUP" || token === "HLOOKUP") return readLookup(token === "HLOOKUP");
     if (token === "INDEX") {
       const range = readRange();
       if (!take(",")) throw new Error("#VALUE!");

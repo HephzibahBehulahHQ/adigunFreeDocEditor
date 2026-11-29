@@ -295,6 +295,16 @@ try {
   assert.deepEqual(importWorkbook(textBytes, zip, dom.window.DOMParser).sheets[0].cells, textSheets[0].cells);
   const lookupCells = { A1: "Bolt", B1: "8", C1: '=VLOOKUP("bolt",A1:B1,2,FALSE)', C2: '=VLOOKUP("nut",A1:B1,2,FALSE)' };
   const lookupBytes = exportWorkbook([{ name: "Inventory", cells: lookupCells }], zip);
+  const horizontalCells = {
+    B2: "West", C2: "East", B3: "26", C3: "37",
+    B5: "10", C5: "20", D5: "30", B6: "Early", C6: "Middle", D6: "Late",
+    A1: '=HLOOKUP("e*",B2:C3,2,FALSE)', A2: "=HLOOKUP(28,B5:D6,2)",
+    A3: '=HLOOKUP("East",B2:C3,3,FALSE)', A4: '=HLOOKUP("North",B2:C3,2,FALSE)',
+  };
+  const [horizontalSheet] = importWorkbook(exportWorkbook([{ name: "Horizontal", cells: horizontalCells }], zip),
+    zip, dom.window.DOMParser).sheets;
+  assert.deepEqual(horizontalSheet.cells, horizontalCells);
+  assert.deepEqual(["A1", "A2", "A3", "A4"].map(calculateWorkbook([horizontalSheet], 0)), [37, "Middle", "#REF!", "#N/A"]);
   const indexMatchCells = {
     A1: "15", A2: "25", A3: "35", B1: "North", B2: "West", B3: "East",
     C1: '=INDEX(A1:A3,MATCH("w*",B1:B3,0))', C2: "=MATCH(28,A1:A3,1)",
