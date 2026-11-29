@@ -1315,6 +1315,13 @@
   $("present-next").addEventListener("click", () => { presentedSlide = visibleSlide(presentedSlide + 1, 1); renderPresentation(); });
   slideShow.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === " " && event.target === $("present-title").closest(".slides-paper")) {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (!reducedMotion.matches && manualEffect < currentEffects("manual").length) playAnimation();
+      else $("present-next").click();
+      return;
+    }
     const destinations = {
       ArrowLeft: [presentedSlide - 1, -1], PageUp: [presentedSlide - 1, -1],
       ArrowRight: [presentedSlide + 1, 1], PageDown: [presentedSlide + 1, 1],

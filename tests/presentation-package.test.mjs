@@ -173,6 +173,11 @@ try {
   const browser = layout.window;
   browser.matchMedia = () => ({ matches: false, addEventListener() {} });
   browser.HTMLElement.prototype.setPointerCapture = () => {};
+  browser.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  browser.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  let played = 0;
+  browser.HTMLElement.prototype.getAnimations = () => [];
+  browser.HTMLElement.prototype.animate = () => { played++; return { cancel() {} }; };
   for (const file of ["presentation-package.js", "slides.js"]) {
     browser.eval(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"));
   }
@@ -210,6 +215,27 @@ try {
   query("#slide-sorter-edit").click();
   assert.equal(query("#slide-work-area").hidden, false);
   assert.equal(browser.document.activeElement.id, "slide-title");
+
+  const title = query("#slide-title");
+  title.value = "Animated title";
+  title.dispatchEvent(new browser.Event("input"));
+  query("#slide-animate").click();
+  query("#slide-animation-add").click();
+  const form = query("#slide-animation-dialog form");
+  form.elements.effect.value = "fade";
+  form.elements.target.value = "title";
+  form.elements.start.value = "manual";
+  form.dispatchEvent(new browser.Event("submit", { cancelable: true }));
+  query("#slide-present-start").click();
+  const paper = query("#slide-show .slides-paper");
+  const space = (repeat = false) => paper.dispatchEvent(new browser.KeyboardEvent("keydown", { key: " ", repeat, bubbles: true, cancelable: true }));
+  space();
+  assert.equal(played, 1);
+  assert.equal(query("#present-count").textContent, "1 / 2");
+  space(true);
+  assert.equal(query("#present-count").textContent, "1 / 2");
+  space();
+  assert.equal(query("#present-count").textContent, "2 / 2");
 } finally {
   layout.window.close();
 }
