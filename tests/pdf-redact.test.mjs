@@ -12,17 +12,26 @@ test("redaction preview and export use the same source rotation and mask", async
   try {
     const rotations = [];
     const masks = [];
+    const maskedPages = [];
+    let renderedPage;
     const outputSizes = [];
-    window.HTMLCanvasElement.prototype.getContext = () => ({ fillRect: (...rect) => masks.push(rect) });
+    window.HTMLCanvasElement.prototype.getContext = () => ({ fillRect: (...rect) => {
+      masks.push(rect);
+      maskedPages.push(renderedPage);
+    } });
     window.HTMLCanvasElement.prototype.toBlob = callback => callback(new Blob(["fake PNG"]));
     window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     let downloads = 0;
     window.HTMLAnchorElement.prototype.click = function () { downloads++; };
     window.pdfjsLib = { GlobalWorkerOptions: {}, getDocument: () => ({
-      promise: Promise.resolve({ numPages: 2, getPage: async () => ({
+      promise: Promise.resolve({ numPages: 2, getPage: async page => ({
         rotate: 0,
         getViewport: ({ scale, rotation }) => ({ rotation, width: 200 * scale, height: 100 * scale }),
-        render: ({ viewport }) => { rotations.push(viewport.rotation); return { promise: Promise.resolve() }; },
+        render: ({ viewport }) => {
+          renderedPage = page;
+          rotations.push(viewport.rotation);
+          return { promise: Promise.resolve() };
+        },
         cleanup() {},
       }) }),
     }) };
@@ -43,6 +52,7 @@ test("redaction preview and export use the same source rotation and mask", async
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(rotations, [90, 90, 90]);
     assert.deepEqual(masks, [[0, 0, 100, 25], [0, 0, 100, 25]]);
+    assert.deepEqual(maskedPages, [1, 1]);
     assert.deepEqual(outputSizes, [[200, 100], [200, 100]]);
     assert.match(dialog.querySelector("[role=status]").textContent, /downloaded/);
     window.HTMLCanvasElement.prototype.toBlob = callback => callback(null);
@@ -70,6 +80,12 @@ test("redaction preview and export use the same source rotation and mask", async
     form.elements.markPages.value = "1-2";
     form.dispatchEvent(new window.Event("submit", { cancelable: true }));
     assert.equal(summary.textContent, "3 marks across 2 pages.");
+    window.HTMLCanvasElement.prototype.toBlob = callback => callback(new Blob(["fake PNG"]));
+    const masksBeforeRangeExport = maskedPages.length;
+    dialog.querySelector("[data-export]").click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(maskedPages.slice(masksBeforeRangeExport), [1, 1, 2]);
+    assert.equal(downloads, 2);
     dialog.querySelector("[data-undo]").click();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(summary.textContent, "2 marks across 2 pages.");
