@@ -16,12 +16,12 @@ bindPdfRedaction(sources, currentSourcePreview);
 bindPdfForms(sources, showGeneratedPreview, currentSourcePreview);
 const { close: closeNavigation, currentPage: currentNavigationPage, syncSourceOrder } =
   bindPdfNavigation(sources, showPreview, currentSourcePreview);
-bindPdfComments(sources, showPreview, currentSourcePreview);
+bindPdfComments(sources, showGeneratedPreview, currentSourcePreview);
 bindPdfOrganizer(sources, () => {
   render({ keepNavigation: true });
   status("Page arrangement applied to the output.");
 }, currentSourcePreview);
-bindPdfText(sources, showPreview, currentSourcePreview);
+bindPdfText(sources, showGeneratedPreview, currentSourcePreview);
 bindPdfCrop(sources, showGeneratedPreview, currentSourcePreview);
 function showGeneratedPreview(file, page) {
   closeNavigation();

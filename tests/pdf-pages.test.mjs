@@ -280,7 +280,7 @@ try {
   }
   assert.equal(extract?.name, "_COM¹.notes.pdf");
   window.HTMLElement.prototype.scrollTo = () => {};
-  window.HTMLCanvasElement.prototype.getContext = () => ({});
+  window.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {}, fillText() {} });
   globalThis.IntersectionObserver = class { observe() {} disconnect() {} };
   let pageTwoSearchGate;
   let firstPageTextFails = false;
@@ -293,8 +293,10 @@ try {
         getOutline: async () => [],
         getPage: async (page) => ({
           rotate: 0,
-          getViewport: ({ scale }) => ({ width: 200 * scale, height: 300 * scale, scale }),
+          getViewport: ({ scale }) => ({ width: 200 * scale, height: 300 * scale, scale,
+            convertToPdfPoint: (x, y) => [x / scale, 300 - y / scale] }),
           render: () => ({ promise: Promise.resolve(), cancel() {} }),
+          cleanup() {},
           streamTextContent: () => page,
           getTextContent: async () => {
             if (page === 1 && firstPageTextFails) throw new Error("Unreadable text layer");
@@ -544,6 +546,23 @@ try {
   approval.value = "Approved by QA";
   approval.dispatchEvent(new window.Event("input"));
   assert.equal(saveFilledForm.disabled, true);
+  fillDialog.open = false;
+  document.querySelector("#pdf-navigation-toggle").click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(document.querySelector("#pdf-reader").hidden, false);
+  document.querySelector("#pdf-text-open").click();
+  const textForm = document.querySelector("#pdf-text-dialog form");
+  await new Promise(resolve => setImmediate(resolve));
+  textForm.elements.text.value = "New text";
+  extract = undefined;
+  textForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  for (let attempt = 0; !extract && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(extract?.name, "Approval form-with-text.pdf", textForm.querySelector("[role=status]").textContent);
+  assert.equal(document.querySelector("#pdf-reader").hidden, true);
+  assert.equal(pdfPreview.hidden, false);
+  assert.match(pdfPreview.title, /Approval form-with-text\.pdf/);
 } finally {
   delete globalThis.window;
   delete globalThis.document;
