@@ -534,6 +534,11 @@ function selectionAddresses() {
   return addresses;
 }
 
+const fillHandle = document.createElement("span");
+fillHandle.className = "sheet-fill-handle";
+fillHandle.title = "Drag down or right to fill";
+fillHandle.setAttribute("aria-hidden", "true");
+
 function refreshSelection(valueAt = workbookValues()) {
   const addresses = selectionAddresses();
   const selected = new Set(addresses);
@@ -541,6 +546,9 @@ function refreshSelection(valueAt = workbookValues()) {
     field.parentElement.classList.toggle("sheet-range-cell", selected.has(field.dataset.cell));
     field.parentElement.classList.toggle("sheet-active-cell", field.dataset.cell === selectedAddress);
   }
+  const active = gridField(selectedAddress);
+  if (selectedRange || !active || cellLocked(currentSheet(), selectedAddress)) fillHandle.remove();
+  else if (fillHandle.parentElement !== active.parentElement) active.parentElement.append(fillHandle);
   const values = addresses.map(valueAt).filter((value) => value !== "");
   const numbers = values.filter((value) => typeof value === "number" ||
     (typeof value === "string" && /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value.trim()))).map(Number).filter(Number.isFinite);
@@ -1376,6 +1384,25 @@ function fillSelection(down) {
 }
 $("sheet-fill-down").addEventListener("click", () => fillSelection(true));
 $("sheet-fill-right").addEventListener("click", () => fillSelection(false));
+let fillOrigin;
+fillHandle.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary || event.button !== 0) return;
+  event.preventDefault();
+  fillOrigin = selectedAddress;
+  fillHandle.setPointerCapture(event.pointerId);
+});
+fillHandle.addEventListener("lostpointercapture", () => { fillOrigin = undefined; });
+fillHandle.addEventListener("pointerup", (event) => {
+  if (!fillOrigin || fillOrigin !== selectedAddress) return;
+  const field = document.elementFromPoint(event.clientX, event.clientY)?.closest("td")?.querySelector("[data-cell]");
+  if (!field || !grid.contains(field)) return;
+  const end = field.dataset.cell;
+  const down = end[0] === fillOrigin[0] && Number(end.slice(1)) > Number(fillOrigin.slice(1));
+  const right = end.slice(1) === fillOrigin.slice(1) && end[0] > fillOrigin[0];
+  if (!down && !right) return;
+  selectRange(fillOrigin, end);
+  fillSelection(down);
+});
 $("sheet-formula").addEventListener("change", (event) => updateCell(selectedAddress, event.target.value));
 $("sheet-selected").addEventListener("keydown", (event) => {
   if (event.key === "Escape") { refreshFormula(); return; }
