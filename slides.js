@@ -107,6 +107,7 @@
       const slides = stored.slides.slice(0, maxSlides).map((slide) => ({
         title: typeof slide?.title === "string" ? slide.title.slice(0, 120) : "",
         content: typeof slide?.content === "string" ? slide.content.slice(0, 1500) : "",
+        layout: slide?.layout === "centered" ? "centered" : undefined,
         theme: Object.hasOwn(window.AdigunPresentation.themes, slide?.theme) ? slide.theme : "paper",
         background: normalizeSlideBackground(slide?.background),
         animations: (Array.isArray(slide?.animations) ? slide.animations : [slide?.animation]).slice(0, 16)
@@ -270,6 +271,8 @@
     selectedObject = null;
     selectedObjects.clear();
     const slide = deck.slides[deck.active];
+    $("slide-layout-picker").value = slide.layout || "";
+    $("slide-layout-reset").disabled = !slide.layout;
     $("deck-title").value = deck.name;
     $("slide-title").value = slide.title;
     $("slide-content").value = slide.content;
@@ -299,10 +302,18 @@
   }
 
   function applyTheme(paper, slide) {
+    paper.classList.toggle("slide-centered-title", slide.layout === "centered");
     const palette = slidePalette(slide.theme, slide.background);
     paper.style.setProperty("--slide-background", "#" + palette.background);
     paper.style.setProperty("--slide-text", "#" + palette.text);
   }
+  function setSlideLayout(layout) {
+    deck.slides[deck.active].layout = layout || undefined;
+    save();
+    render();
+  }
+  $("slide-layout-picker").addEventListener("change", event => setSlideLayout(event.currentTarget.value));
+  $("slide-layout-reset").addEventListener("click", () => setSlideLayout(""));
 
   for (const button of document.querySelectorAll("[data-slide-theme]")) {
     button.addEventListener("click", () => {
@@ -1261,7 +1272,7 @@
     const [slide] = deck.slides;
     const transition = normalizeTransition(slide.transition);
     return !(slide.title || slide.content || slide.notes || slide.comments?.length || slide.objects?.length ||
-      slide.animations?.length || slide.hidden || slide.background || (slide.theme && slide.theme !== "paper") ||
+      slide.animations?.length || slide.hidden || slide.background || slide.layout || (slide.theme && slide.theme !== "paper") ||
       transition.effect !== "none" || transition.advance);
   }
   $("slide-import").addEventListener("click", () => $("slide-file").click());

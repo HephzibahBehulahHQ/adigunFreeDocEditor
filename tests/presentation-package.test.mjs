@@ -50,6 +50,12 @@ try {
   assert.equal(standardDeck.slideSize, "standard");
   assert.equal(standardDeck[0].background, "264866");
   assert.equal(slides.slideSize, "wide");
+  const centeredParts = window.AdigunPresentation.createParts([{ title: "Cover", lines: ["Subtitle"], layout: "centered" }]);
+  const centeredXml = window.fflate.strFromU8(centeredParts["ppt/slides/slide1.xml"]);
+  assert.match(centeredXml, /name="Title".*?y="2400000".*?<a:pPr algn="ctr"\/>/);
+  assert.match(centeredXml, /name="Content".*?y="3429000".*?<a:pPr algn="ctr"\/>/);
+  const [cover] = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(centeredParts), dom.window.DOMParser);
+  assert.deepEqual({ ...cover }, { title: "Cover", content: "Subtitle", layout: "centered" });
   const customSize = "5486400x8229600";
   const customParts = window.AdigunPresentation.createParts([{ title: "Portrait deck", lines: [], objects: grouped }], customSize);
   const customDeck = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(customParts), dom.window.DOMParser);
