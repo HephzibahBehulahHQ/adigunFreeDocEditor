@@ -280,7 +280,7 @@ export function bindPdfNavigation(sources, preview) {
   }, { passive: true });
 
   function showPage(index, startAtBottom = false) {
-    if (!session?.document || index < 0 || index >= session.document.numPages) return;
+    if (!session?.document || !Number.isInteger(index) || index < 0 || index >= session.document.numPages) return;
     updatePageIndex(index);
     const thumbnail = thumbnails.children[index]?.getBoundingClientRect();
     if (thumbnail && thumbnails.clientHeight) {
@@ -470,7 +470,12 @@ export function bindPdfNavigation(sources, preview) {
   for (const form of pageForms) {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      showPage(form.elements.page.valueAsNumber - 1);
+      const field = form.elements.page;
+      if (!field.reportValidity()) {
+        field.focus();
+        return;
+      }
+      showPage(field.valueAsNumber - 1);
     });
   }
   search.addEventListener("submit", async (event) => {

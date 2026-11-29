@@ -326,6 +326,14 @@ try {
     await new Promise(resolve => setTimeout(resolve, 25));
   }
   assert.equal(pageNumber.value, "1");
+  const readerJumpForm = document.querySelector("#pdf-reader-jump");
+  for (const invalid of ["", "1.5", "3"]) {
+    pageNumber.value = invalid;
+    readerJumpForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+    assert.equal(document.activeElement, pageNumber);
+    assert.equal(document.querySelector("#pdf-thumbnails [aria-current=page]").textContent, "Page 1");
+  }
+  pageNumber.value = "1";
   const firstPageButton = document.querySelector("#pdf-first-page");
   const lastPageButton = document.querySelector("#pdf-last-page");
   assert.equal(firstPageButton.disabled, true);
