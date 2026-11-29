@@ -212,6 +212,13 @@ try {
   assert.match(window.__testEditor.getHTML(), /data-indent-level="2"[^>]*style="[^"]*margin-left:\s*72pt/, "ruler indent remains visible on the live editor surface");
   rulerToggle.click();
   assert.equal(rulerPanel.hidden, true);
+  const readingToggle = window.document.querySelector("#toggle-reading-view");
+  window.document.querySelector('#ribbon-tools [data-action="reading-view"]').click();
+  assert.equal(readingToggle.getAttribute("aria-pressed"), "true");
+  assert.equal(window.document.activeElement, readingToggle);
+  assert.equal(window.__testEditor.isEditable, false);
+  readingToggle.click();
+  assert.equal(window.__testEditor.isEditable, true);
   window.document.querySelector("#ribbon-tab-home").click();
 
   const lineSpacing = window.document.querySelector('#ribbon-tools [data-tool="line-spacing"]');

@@ -217,6 +217,7 @@
       [{ label: "Spellcheck", action: "spellcheck", icon: "✓ Spellcheck", pressed: true }, { label: "Word count", action: "wordcount", icon: "# Word count" }],
     ],
     view: [
+      [{ label: "Reading view", action: "reading-view", icon: "Reading view" }],
       [{ label: "Zoom out", action: "zoom-out", icon: "−" }, { label: "Zoom in", action: "zoom-in", icon: "+" }, { label: "Fit to width", action: "zoom-fit", icon: "↔ Fit width" }, { label: "Reset zoom", action: "zoom-reset", icon: "100%" }],
       [{ label: "Indent ruler", action: "indent-ruler", icon: "Indent ruler" }, { label: "Find and replace", action: "find", icon: "⌕ Find & replace" }, { label: "Toggle Adigun", action: "assistant", icon: "✧ Adigun" }],
     ],
@@ -5306,6 +5307,10 @@
       case "zoom-in": setZoom(zoom + 10); break;
       case "zoom-reset": setZoom(100); break;
       case "zoom-fit": fitToWidth(); break;
+      case "reading-view":
+        $("#toggle-reading-view").click();
+        $("#toggle-reading-view").focus();
+        break;
       case "find": openFindDialog(); break;
       case "assistant": toggleAssistant(); break;
     }
@@ -6525,6 +6530,10 @@
       formatPainter = undefined;
       showReviewPanel(false);
       toggleAssistant(false);
+    } else if (liveEditor) {
+      liveEditor.view.focus();
+    } else {
+      editor.focus({ preventScroll: true });
     }
     updateRibbonSelection();
   });
