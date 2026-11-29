@@ -323,8 +323,9 @@ function updatePivot(sheet, pivot) {
     delete cells[`A${row}`];
     delete cells[`B${row}`];
   }
-  if (Object.keys(result.cells).some(address => Object.hasOwn(cells, address))) {
-    throw new Error("Clear the cells in the new PivotTable output area before updating.");
+  const conflict = Object.keys(result.cells).find(address => Object.hasOwn(cells, address));
+  if (conflict) {
+    throw new Error(`PivotTable output would overwrite ${conflict}. Move or clear that cell before updating.`);
   }
   recordEdit();
   Object.assign(sheet, { pivot: { ...pivot, outputRows: Object.keys(result.cells).length / 2 },
