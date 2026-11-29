@@ -610,6 +610,8 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
   .slides-page[data-slide-size="standard"] .slide-print-layout .slides-paper{page:adigun-slide-standard;width:9.99in}
   .slide-print-layout .slides-paper h2{font-size:28pt;margin:0 0 .3in}
   .slide-print-content{white-space:pre-wrap;font-size:18pt;overflow-wrap:anywhere}
+  .slide-print-layout .slide-object{font-size:14pt}
+  .slide-print-layout .slide-object-table>span{font-size:12pt}
 }
 #slide-list{display:grid;gap:6px;max-height:55vh;overflow:auto;list-style:none;margin:0 0 10px;padding:0}
 #slide-list button{width:100%;min-height:38px;overflow-wrap:anywhere;text-align:left}
