@@ -34,6 +34,12 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
     }
   }
 
+  function updatePageLabel(index) {
+    const count = marks.get(index)?.length ?? 0;
+    const option = page.options[index];
+    option.textContent = count ? `${option.value} (${count} ${count === 1 ? "mark" : "marks"})` : option.value;
+  }
+
   async function preview() {
     setBusy(true);
     canvas.hidden = true;
@@ -59,7 +65,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
       raster = openPdfRaster(new Uint8Array(await item.file.arrayBuffer()));
       pdf = await raster.promise;
       if (pdf.numPages > 30) throw new Error("Redaction supports PDFs with up to 30 pages.");
-      page.replaceChildren(...Array.from({ length: pdf.numPages }, (_, index) => new Option(index + 1)));
+      page.replaceChildren(...Array.from({ length: pdf.numPages }, (_, index) => new Option(index + 1, index + 1)));
       page.selectedIndex = Math.min(pdf.numPages, Math.max(1, initialPage)) - 1;
       await preview();
     } catch (error) {
@@ -94,6 +100,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
     const index = page.selectedIndex;
     const regions = [...(marks.get(index) || []), rect];
     marks.set(index, regions);
+    updatePageLabel(index);
     paintMarks(canvas, [rect]);
     status.textContent = `${regions.length} marked areas on page ${page.value}.`;
     setBusy(false);
@@ -132,6 +139,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
     const regions = marks.get(index);
     regions.pop();
     if (!regions.length) marks.delete(index);
+    updatePageLabel(index);
     void preview();
   });
   download.addEventListener("click", async () => {
