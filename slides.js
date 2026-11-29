@@ -1276,6 +1276,11 @@
     findDialog.querySelector("[role=status]").textContent = query ? `${results.length} matching ${results.length === 1 ? "slide" : "slides"}` : "";
   }
   findQuery.addEventListener("input", findSlides);
+  findQuery.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    findResults.querySelector("button")?.click();
+  });
   findDialog.querySelector("form").addEventListener("submit", event => {
     event.preventDefault();
     findResults.querySelector("button")?.click();
@@ -1284,6 +1289,7 @@
   $("slide-find").addEventListener("click", () => {
     findSlides();
     findDialog.showModal();
+    findQuery.focus();
     findQuery.select();
   });
   $("slide-save-deck").addEventListener("click", () => save());
