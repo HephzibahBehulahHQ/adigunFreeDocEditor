@@ -4764,11 +4764,28 @@
 
   const symbolDialog = $("#symbol-dialog");
   const symbolForm = symbolDialog.querySelector("form");
+  const symbolStatus = symbolForm.querySelector("[role=status]");
+  const symbolCode = symbolForm.elements.codePoint;
+  symbolCode.addEventListener("input", () => { symbolStatus.textContent = ""; });
   symbolForm.querySelector("[data-close]").addEventListener("click", () => symbolDialog.close());
   symbolForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    let symbol = symbolForm.elements.symbol.value;
+    const code = symbolCode.value.trim();
+    if (code) {
+      const hex = /^(?:U\+)?([0-9a-f]{1,6})$/i.exec(code);
+      const point = hex ? Number.parseInt(hex[1], 16) : -1;
+      if (point < 0x20 || (point >= 0x7f && point <= 0x9f) ||
+          (point >= 0xd800 && point <= 0xdfff) || point > 0x10ffff ||
+          (point >= 0xfdd0 && point <= 0xfdef) || (point & 0xffff) >= 0xfffe) {
+        symbolStatus.textContent = "Enter a Unicode character code such as U+03B1.";
+        symbolCode.focus();
+        return;
+      }
+      symbol = String.fromCodePoint(point);
+    }
     symbolDialog.close();
-    runCommand("insertText", symbolForm.elements.symbol.value);
+    runCommand("insertText", symbol);
   });
 
   const equationDialog = $("#equation-dialog");
@@ -5214,7 +5231,11 @@
       case "footnote": openFootnote(); break;
       case "endnote": openFootnote(undefined, "endnote"); break;
       case "equation": openEquation(); break;
-      case "symbol": symbolDialog.showModal(); break;
+      case "symbol":
+        symbolCode.value = "";
+        symbolStatus.textContent = "";
+        symbolDialog.showModal();
+        break;
       case "quick-overview": toggleAssistant(true); buildOverview(); break;
       case "track-changes":
         trackChangesEnabled = !trackChangesEnabled;

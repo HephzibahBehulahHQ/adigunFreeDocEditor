@@ -293,9 +293,22 @@ try {
   assert.equal(window.__testEditor.isActive("bulletList"), true, "the Home ribbon creates a real bulleted list");
   assert.equal(listButton.getAttribute("aria-pressed"), "true", "the Home ribbon marks the active list state");
 
-  window.__testEditor.commands.setContent("<p>Table anchor</p>");
+  window.__testEditor.commands.setContent("<p>Symbol anchor</p>");
   window.__testEditor.commands.setTextSelection({ from: 1, to: 1 });
   window.document.querySelector("#ribbon-tab-insert").click();
+  window.document.querySelector('#ribbon-tools [data-action="symbol"]').click();
+  const symbolForm = window.document.querySelector("#symbol-dialog form");
+  const submitSymbol = () => symbolForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  symbolForm.elements.codePoint.value = "U+D800";
+  submitSymbol();
+  assert.match(symbolForm.querySelector("[role=status]").textContent, /Enter a Unicode/);
+  assert.equal(documentHtml(), "<p>Symbol anchor</p>");
+  symbolForm.elements.codePoint.value = "U+1F680";
+  submitSymbol();
+  assert.equal(documentHtml(), "<p>🚀Symbol anchor</p>");
+
+  window.__testEditor.commands.setContent("<p>Table anchor</p>");
+  window.__testEditor.commands.setTextSelection({ from: 1, to: 1 });
   window.document.querySelector('#ribbon-tools [data-action="table"]').click();
   window.document.querySelector("#table-rows").value = "2";
   window.document.querySelector("#table-columns").value = "2";
