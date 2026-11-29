@@ -146,11 +146,15 @@ await assert.rejects(buildPdf([{
 await assert.rejects(buildPdf([{ document: widgetSource, file, selection: "1", rotation: 0 }], pdf), /each original page exactly once/);
 console.log("PDF page selection, order, relative rotation, and form protection passed.");
 
-const organizer = new JSDOM(await readFile(new URL("../pdf.html", import.meta.url), "utf8"));
+const organizer = new JSDOM(await readFile(new URL("../pdf.html", import.meta.url), "utf8"), {
+  url: "https://example.test/pdf",
+  pretendToBeVisual: true,
+});
 try {
   const { window } = organizer;
   const { document } = window;
-  Object.assign(globalThis, { window, document, Option: window.Option });
+  Object.assign(globalThis, { window, document, Option: window.Option, ResizeObserver: class { observe() {} } });
+  globalThis.cancelAnimationFrame = window.cancelAnimationFrame.bind(window);
   window.PDFLib = pdf;
   window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   let extract;
@@ -221,10 +225,33 @@ try {
   assert.ok(extract, status.textContent);
   const withBlank = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
   assert.deepEqual(withBlank.getPages().map(page => page.getWidth()), [300, 200]);
+
+  await import("../pdf-workspace.js");
+  const input = document.querySelector("#pdf-files");
+  const sourceBytes = await first.save();
+  Object.defineProperty(input, "files", { value: [new File([sourceBytes], "Source.pdf", { type: "application/pdf" })] });
+  input.dispatchEvent(new window.Event("change"));
+  const exportButton = document.querySelector("#pdf-export");
+  for (let attempt = 0; exportButton.disabled && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(exportButton.disabled, false, document.querySelector("#pdf-status").textContent);
+  document.querySelector("#pdf-output-name").value = "Quarterly: review.PDF";
+  extract = undefined;
+  exportButton.click();
+  for (let attempt = 0; !extract && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.ok(extract, document.querySelector("#pdf-status").textContent);
+  assert.equal(extract.name, "Quarterly- review.pdf");
+  const namedPdf = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
+  assert.deepEqual(namedPdf.getPages().map(page => page.getWidth()), [200, 300]);
 } finally {
   delete globalThis.window;
   delete globalThis.document;
   delete globalThis.Option;
+  delete globalThis.ResizeObserver;
+  delete globalThis.cancelAnimationFrame;
   organizer.window.close();
 }
 console.log("PDF organizer preserved page order and rotation in extract and split downloads.");
