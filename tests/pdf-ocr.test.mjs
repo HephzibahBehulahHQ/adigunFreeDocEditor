@@ -40,6 +40,12 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
     launcher.click();
     const dialog = document.querySelector("#pdf-ocr-dialog");
     const form = dialog.querySelector("form");
+    const currentPage = dialog.querySelector("[data-current-page]");
+    const outputPages = dialog.querySelector("[data-output-pages]");
+    currentPage.click();
+    assert.equal(form.elements.pages.value, "1");
+    outputPages.click();
+    assert.equal(form.elements.pages.value, "1-2");
     assert.equal(form.elements.rotation.value, "180");
     form.elements.rotation.value = "90";
     form.querySelector('[type="submit"]').focus();
@@ -64,6 +70,7 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
     assert.match(dialog.querySelector('[role="status"]').textContent, /page 2/);
     form.elements.source.value = "1";
     form.elements.source.dispatchEvent(new window.Event("change"));
+    assert.equal(currentPage.disabled, true);
     assert.equal(form.elements.result.value, "");
     assert.equal(dialog.querySelector("[data-download]").disabled, true);
     let finishLoading;

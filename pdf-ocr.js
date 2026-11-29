@@ -17,6 +17,15 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   const progress = dialog.querySelector("[role=status]");
   const download = dialog.querySelector("[data-download]");
   const copy = dialog.querySelector("[data-copy]");
+  const currentPage = dialog.querySelector("[data-current-page]");
+  const outputPages = dialog.querySelector("[data-output-pages]");
+  function updatePageActions() {
+    const preview = currentSourcePreview();
+    currentPage.disabled = run.disabled || preview.index !== source.selectedIndex || !preview.page;
+    outputPages.disabled = run.disabled || !sources[source.selectedIndex]?.selection?.trim();
+  }
+  currentPage.addEventListener("click", () => { pages.value = currentSourcePreview().page; });
+  outputPages.addEventListener("click", () => { pages.value = sources[source.selectedIndex].selection; });
   function updateResultActions() {
     download.disabled = run.disabled || !result.value.trim();
     copy.disabled = download.disabled;
@@ -32,6 +41,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
     source.selectedIndex = preview.index;
     pages.value = sources[preview.index].selection || preview.page || "";
+    updatePageActions();
     rotation.value = sources[preview.index].rotation || 0;
     result.value = "";
     updateResultActions();
@@ -40,6 +50,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   });
   source.addEventListener("change", () => {
     pages.value = sources[source.value].selection;
+    updatePageActions();
     rotation.value = sources[source.value].rotation || 0;
     result.value = "";
     progress.textContent = "";
@@ -74,6 +85,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     const controls = [source, pages, rotation, run, close, result];
     if (moveFocus) progress.focus();
     for (const control of controls) control.disabled = true;
+    updatePageActions();
     updateResultActions();
     let raster;
     let worker;
@@ -136,6 +148,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
       canvas.width = canvas.height = 0;
       stop.hidden = true;
       for (const control of controls) control.disabled = false;
+      updatePageActions();
       updateResultActions();
       if (dialog.open && restoreFocus) (result.value ? result : run).focus();
     }
