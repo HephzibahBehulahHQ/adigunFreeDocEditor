@@ -112,6 +112,7 @@
         bodySize: normalizeBodySize(slide?.bodySize),
         bodyBold: slide?.bodyBold === true,
         bodyItalic: slide?.bodyItalic === true,
+        bodyColor: normalizeSlideBackground(slide?.bodyColor),
         theme: Object.hasOwn(window.AdigunPresentation.themes, slide?.theme) ? slide.theme : "paper",
         background: normalizeSlideBackground(slide?.background),
         animations: (Array.isArray(slide?.animations) ? slide.animations : [slide?.animation]).slice(0, 16)
@@ -279,6 +280,8 @@
     $("slide-layout-reset").disabled = !slide.layout;
     $("slide-body-alignment").value = slide.bodyAlignment || "";
     $("slide-body-size").value = slide.bodySize ?? "";
+    $("slide-body-color").value = "#" + (slide.bodyColor || slidePalette(slide.theme, slide.background).text);
+    $("slide-body-color-reset").disabled = !slide.bodyColor;
     for (const button of document.querySelectorAll("[data-body-emphasis]")) {
       button.setAttribute("aria-pressed", String(Boolean(slide[button.dataset.bodyEmphasis])));
     }
@@ -317,6 +320,8 @@
     else paper.style.removeProperty("--slide-body-size");
     paper.toggleAttribute("data-body-bold", Boolean(slide.bodyBold));
     paper.toggleAttribute("data-body-italic", Boolean(slide.bodyItalic));
+    if (slide.bodyColor) paper.style.setProperty("--slide-body-color", `#${slide.bodyColor}`);
+    else paper.style.removeProperty("--slide-body-color");
     const palette = slidePalette(slide.theme, slide.background);
     paper.style.setProperty("--slide-background", "#" + palette.background);
     paper.style.setProperty("--slide-text", "#" + palette.text);
@@ -350,6 +355,13 @@
       render();
     });
   }
+  function setBodyColor(value) {
+    deck.slides[deck.active].bodyColor = normalizeSlideBackground(value);
+    save();
+    render();
+  }
+  $("slide-body-color").addEventListener("change", event => setBodyColor(event.currentTarget.value));
+  $("slide-body-color-reset").addEventListener("click", () => setBodyColor(""));
 
   for (const button of document.querySelectorAll("[data-slide-theme]")) {
     button.addEventListener("click", () => {
@@ -1308,7 +1320,7 @@
     const [slide] = deck.slides;
     const transition = normalizeTransition(slide.transition);
     return !(slide.title || slide.content || slide.notes || slide.comments?.length || slide.objects?.length ||
-      slide.animations?.length || slide.hidden || slide.background || slide.layout || slide.bodyAlignment || slide.bodySize || slide.bodyBold || slide.bodyItalic || (slide.theme && slide.theme !== "paper") ||
+      slide.animations?.length || slide.hidden || slide.background || slide.layout || slide.bodyAlignment || slide.bodySize || slide.bodyBold || slide.bodyItalic || slide.bodyColor || (slide.theme && slide.theme !== "paper") ||
       transition.effect !== "none" || transition.advance);
   }
   $("slide-import").addEventListener("click", () => $("slide-file").click());
