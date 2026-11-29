@@ -76,6 +76,35 @@ test("opening the account dialog before session restoration keeps it open", asyn
   }
 });
 
+test("a delayed initial session response leaves an active guest trial unlocked", async () => {
+  const { JSDOM } = await import("jsdom");
+  const source = await readFile(new URL("../cloudflare/product-account-ui.mjs", import.meta.url), "utf8");
+  const dom = new JSDOM("<main></main>", { url: "https://example.test/", runScripts: "outside-only" });
+  try {
+    const { window } = dom;
+    let restoreSession;
+    const response = (remainingMs, trialAvailable) => ({
+      ok: true, json: async () => ({ step: "guest", remainingMs, trialAvailable }),
+    });
+    window.fetch = (_, request) => JSON.parse(request.body).allowStart
+      ? Promise.resolve(response(240000, false))
+      : new Promise(resolve => { restoreSession = resolve; });
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+    window.eval(source.replace("export function", "function"));
+    window.document.querySelector(".powerlab-account-launch").click();
+    window.document.querySelector("[data-guest]").click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(window.document.querySelector("main").inert, false);
+    restoreSession(response(0, true));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(window.document.querySelector("main").inert, false);
+    assert.equal(window.document.querySelector("dialog").open, false);
+  } finally {
+    dom.window.close();
+  }
+});
+
 test("Worker staging includes the shared footer loaded by every product page", async () => {
   const staging = await readFile(new URL("../scripts/stage-account-preview.mjs", import.meta.url), "utf8");
   assert.ok(staging.includes('"company-footer.js"'));
