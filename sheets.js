@@ -335,7 +335,6 @@ function refreshValues(valueAt = workbookValues()) {
   rowValueAt = valueAt;
   const hidden = hiddenFilterRows(sheet.filter, valueAt);
   const hiddenRows = new Set(sheet.hiddenRows ?? []);
-  grid.classList.toggle("sheet-freeze-row", Boolean(sheet.freezeFirstRow && !hiddenRows.has(1)));
   $("sheet-unhide-rows").disabled = Boolean(sheet.protection) || !hiddenRows.size;
   const focusedRow = Number(document.activeElement?.dataset.cell?.slice(1)) - 1;
   visibleRows = Array.from({ length: sheet.rows }, (_, index) => index)
@@ -737,7 +736,6 @@ function render() {
   grid.replaceChildren(header, body);
   applyGridVisibility(sheet);
   grid.style.setProperty("--sheet-heading-height", header.offsetHeight + "px");
-  grid.classList.toggle("sheet-freeze-row", Boolean(sheet.freezeFirstRow));
   $("sheet-freeze-row").setAttribute("aria-pressed", String(Boolean(sheet.freezeFirstRow)));
   $("sheet-unhide-columns").disabled = Boolean(sheet.protection) || !sheet.hiddenColumns?.length;
   $("sheet-freeze-column").setAttribute("aria-pressed", String(Boolean(sheet.freezeFirstColumn)));
@@ -758,6 +756,14 @@ function render() {
 
 function frozenColumnCount(sheet) {
   return sheet.frozenColumns ?? Number(Boolean(sheet.freezeFirstColumn));
+}
+
+function frozenRowCount(sheet) {
+  const requested = sheet.frozenRows ?? Number(Boolean(sheet.freezeFirstRow));
+  const viewportHeight = parseFloat(getComputedStyle(gridViewport).maxHeight) || gridViewport.clientHeight;
+  const available = viewportHeight - grid.tHead.offsetHeight - 44;
+  const firstOverflow = visibleRows.findIndex((row, index) => row >= requested || rowOffsets[index + 1] > available);
+  return firstOverflow < 0 ? requested : Math.min(requested, visibleRows[firstOverflow]);
 }
 
 function markFrozenColumn(cell, column, sheet) {
@@ -798,10 +804,11 @@ function syncRows(force = false) {
   const bottom = gridViewport.scrollTop + gridViewport.clientHeight + overscan;
   const focusedRow = Number(document.activeElement?.dataset.cell?.slice(1)) - 1;
   const selectedRow = Number(selectedAddress.slice(1)) - 1;
+  const frozenRows = frozenRowCount(sheet);
   const needed = new Set();
   for (const [index, row] of visibleRows.entries()) {
     if (rowOffsets[index + 1] >= top && rowOffsets[index] <= bottom ||
-        row === focusedRow || row === selectedRow || (row === 0 && sheet.freezeFirstRow)) needed.add(row);
+        row === focusedRow || row === selectedRow || row < frozenRows) needed.add(row);
   }
   if (!force && needed.size === renderedRows.size && [...needed].every((row) => renderedRows.has(row))) return false;
   for (const [row, element] of renderedRows) {
@@ -834,6 +841,8 @@ function syncRows(force = false) {
       cursor = element.nextElementSibling;
     }
     element.style.setProperty("--sheet-row-height", `${rowOffsets[index + 1] - rowOffsets[index] - 1}px`);
+    element.toggleAttribute("data-frozen-row", row < frozenRows);
+    if (row < frozenRows) element.style.setProperty("--sheet-frozen-top", `calc(var(--sheet-heading-height) + ${rowOffsets[index]}px)`);
     element.setAttribute("aria-rowindex", row + 2);
     position = rowOffsets[index + 1];
   }
@@ -869,9 +878,13 @@ function revealField(address) {
   const top = rowOffsets[index];
   const bottom = rowOffsets[index + 1];
   const usableHeight = gridViewport.clientHeight - grid.tHead.offsetHeight;
-  const frozenHeight = currentSheet().freezeFirstRow && visibleRows[0] === 0 ? rowOffsets[1] : 0;
-  if (row !== 0 && top < gridViewport.scrollTop + frozenHeight) gridViewport.scrollTop = top - frozenHeight;
-  else if (bottom > gridViewport.scrollTop + usableHeight) gridViewport.scrollTop = bottom - usableHeight;
+  const frozenRows = frozenRowCount(currentSheet());
+  if (row >= frozenRows) {
+    const firstScrollable = visibleRows.findIndex(visibleRow => visibleRow >= frozenRows);
+    const frozenHeight = rowOffsets[firstScrollable] ?? 0;
+    if (top < gridViewport.scrollTop + frozenHeight) gridViewport.scrollTop = top - frozenHeight;
+    else if (bottom > gridViewport.scrollTop + usableHeight) gridViewport.scrollTop = bottom - usableHeight;
+  }
   if (!gridField(address)) repaintWindow();
   const field = gridField(address);
   const frozenColumns = frozenColumnCount(currentSheet());
@@ -1945,7 +1958,7 @@ $("workbook-file").addEventListener("change", async (event) => {
     save();
     render();
     status(sheets.some(({ frozenRows }) => frozenRows)
-      ? "Imported. Multi-row freezes are kept in Excel downloads. The browser displays only first-row freezes."
+      ? "Imported. Frozen rows are pinned where they fit. The full freeze is kept in Excel downloads."
       : "Excel data and supported workbook settings imported.");
   } catch (error) {
     status(error.message || "This Excel file could not be opened.");
