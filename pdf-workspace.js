@@ -187,7 +187,7 @@ async function outputPages(show) {
     });
     if (show) {
       showPreview(new File([bytes], outputName, { type: "application/pdf" }));
-      status("Showing the selected pages");
+      status(`Previewing ${outputName}`);
       return;
     }
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
@@ -196,7 +196,7 @@ async function outputPages(show) {
     link.download = outputName;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status("PDF exported");
+    status(`Download started for ${outputName}`);
   } catch (error) { status(error.message || "Could not export the selected pages."); }
   finally { busy = false; render(); $(show ? "pdf-preview-output" : "pdf-export").focus(); }
 }

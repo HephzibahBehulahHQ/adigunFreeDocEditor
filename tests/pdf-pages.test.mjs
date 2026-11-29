@@ -244,6 +244,7 @@ try {
   }
   assert.ok(extract, document.querySelector("#pdf-status").textContent);
   assert.equal(extract.name, "Quarterly- review.pdf");
+  assert.equal(document.querySelector("#pdf-status").textContent, "Download started for Quarterly- review.pdf");
   const namedPdf = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
   assert.deepEqual(namedPdf.getPages().map(page => page.getWidth()), [200, 300]);
   document.querySelector("#pdf-output-name").value = "COM¹.notes.pdf";
