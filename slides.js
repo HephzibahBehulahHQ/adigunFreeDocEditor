@@ -293,6 +293,8 @@
     $("slide-notes").value = slide.notes || "";
     applyTheme($("slide-title").closest(".slides-paper"), slide);
     $("slide-background").value = "#" + slidePalette(slide.theme, slide.background).background;
+    $("slide-theme-all").disabled = deck.slides.length < 2 || deck.slides.every(item =>
+      (item.theme || "paper") === (slide.theme || "paper") && (item.background || "") === (slide.background || ""));
     for (const button of document.querySelectorAll("[data-slide-theme]")) {
       button.setAttribute("aria-pressed", String(!slide.background && button.dataset.slideTheme === (slide.theme || "paper")));
     }
@@ -380,6 +382,16 @@
       render();
     });
   }
+  $("slide-theme-all").addEventListener("click", () => {
+    const { theme, background } = deck.slides[deck.active];
+    for (const slide of deck.slides) {
+      slide.theme = theme;
+      slide.background = background;
+    }
+    save();
+    render();
+    status("Theme and background applied to all slides.");
+  });
   $("slide-background").addEventListener("change", (event) => {
     deck.slides[deck.active].background = normalizeSlideBackground(event.currentTarget.value);
     save();
