@@ -213,17 +213,24 @@ try {
   rulerToggle.click();
   assert.equal(rulerPanel.hidden, true);
   const readingToggle = window.document.querySelector("#toggle-reading-view");
+  const readingFindButton = window.document.querySelector("#reading-find");
+  assert.equal(readingFindButton.hidden, true);
   window.document.querySelector('#ribbon-tools [data-action="reading-view"]').click();
   assert.equal(readingToggle.getAttribute("aria-pressed"), "true");
   assert.equal(window.document.activeElement, readingToggle);
   assert.equal(window.__testEditor.isEditable, false);
+  assert.equal(readingFindButton.hidden, false);
   window.document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "f", ctrlKey: true, cancelable: true }));
   const readingFind = window.document.querySelector("#find-dialog");
   assert.equal(readingFind.open, true);
   assert.equal(readingFind.hasAttribute("data-find-only"), true);
   assert.equal(window.document.activeElement.id, "find-query");
   readingFind.close();
+  readingFindButton.click();
+  assert.equal(readingFind.open, true);
+  readingFind.close();
   readingToggle.click();
+  assert.equal(readingFindButton.hidden, true);
   assert.equal(window.__testEditor.isEditable, true);
   window.document.querySelector("#ribbon-tab-home").click();
 
