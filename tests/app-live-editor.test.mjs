@@ -421,9 +421,10 @@ try {
   assert.match(wordXml, /<w:b\/>[\s\S]*Important/);
   assert.doesNotMatch(wordXml, /color:red/);
   const scannedPdf = { name: "scan.pdf", size: 100, arrayBuffer: async () => new ArrayBuffer(0) };
+  let pdfReaderClosed = false;
   window.pdfjsLib = { GlobalWorkerOptions: {}, getDocument: () => ({ promise: Promise.resolve({
     numPages: 1, getPage: async () => ({ getTextContent: async () => ({ items: [] }) }),
-  }) }) };
+  }), destroy: async () => { pdfReaderClosed = true; } }) };
   Object.defineProperty(conversionInput, "files", { configurable: true, value: [scannedPdf] });
   conversionInput.dispatchEvent(new window.Event("change", { bubbles: true }));
   const ocrLink = window.document.querySelector("#conversion-open-ocr");
@@ -435,6 +436,7 @@ try {
     await new Promise(resolve => setTimeout(resolve, 10));
   }
   assert.match(progress.textContent, /No selectable text.*Recognize text/);
+  assert.equal(pdfReaderClosed, true);
   const imageSource = { name: "photo.png", size: 4, type: "image/png" };
   Object.defineProperty(conversionInput, "files", { configurable: true, value: [imageSource] });
   conversionInput.dispatchEvent(new window.Event("change", { bubbles: true }));

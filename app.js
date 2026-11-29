@@ -2413,21 +2413,26 @@
     const pdfjs = window.pdfjsLib;
     if (!pdfjs?.getDocument || !pdfjs.GlobalWorkerOptions) throw new Error("The PDF reader could not be loaded. Reload the page and try again.");
     pdfjs.GlobalWorkerOptions.workerSrc = new URL("./assets/vendor/pdf.worker.min.js", document.baseURI).href;
-    const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
-    if (pdf.numPages > 500) throw new Error("PDFs are limited to 500 pages per operation.");
-    const pages = [];
-    let characterCount = 0;
-    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-      const page = await pdf.getPage(pageNumber);
-      const content = await page.getTextContent();
-      const line = content.items.filter((item) => typeof item.str === "string").map((item) => item.str).join(" ");
-      characterCount += line.length;
-      if (characterCount > 2_000_000) throw new Error("PDF text is limited to 2 million characters per operation.");
-      pages.push(line);
+    const loading = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false });
+    try {
+      const pdf = await loading.promise;
+      if (pdf.numPages > 500) throw new Error("PDFs are limited to 500 pages per operation.");
+      const pages = [];
+      let characterCount = 0;
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        const page = await pdf.getPage(pageNumber);
+        const content = await page.getTextContent();
+        const line = content.items.filter((item) => typeof item.str === "string").map((item) => item.str).join(" ");
+        characterCount += line.length;
+        if (characterCount > 2_000_000) throw new Error("PDF text is limited to 2 million characters per operation.");
+        pages.push(line);
+      }
+      const text = pages.join("\n\n").trim();
+      if (!text) throw new Error("No selectable text was found. Open the file in Adigun PDF, choose Recognize text, then download the result as TXT.");
+      return { text, pageCount: pdf.numPages };
+    } finally {
+      await loading.destroy().catch(() => {});
     }
-    const text = pages.join("\n\n").trim();
-    if (!text) throw new Error("No selectable text was found. Open the file in Adigun PDF, choose Recognize text, then download the result as TXT.");
-    return { text, pageCount: pdf.numPages };
   }
 
   async function readTranslationText(file) {
