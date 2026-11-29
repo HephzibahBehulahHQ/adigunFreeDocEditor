@@ -126,7 +126,7 @@ export function mountProductAccount() {
     } else showRequiredAccount();
   });
 
-  function updateAccess(result) {
+  function updateAccess(result, { keepDialogOpen = false } = {}) {
     clearTimeout(timer);
     signedIn = result.step === "signed-in";
     updateAccountIndicator();
@@ -137,7 +137,10 @@ export function mountProductAccount() {
       showRequiredAccount();
       return;
     }
-    if (dialog.open) dialog.close();
+    if (dialog.open) {
+      if (keepDialogOpen) showAccount();
+      else dialog.close();
+    }
     if (remaining > 0) {
       if (!signedIn) trialAvailable = false;
       timer = setTimeout(() => {
@@ -207,7 +210,9 @@ export function mountProductAccount() {
       }
     });
   });
-  void accountRequest({ step: "guest" }).then(updateAccess, () => {
+  void accountRequest({ step: "guest" }).then(result => {
+    updateAccess(result, { keepDialogOpen: true });
+  }, () => {
     message.textContent = "Account service unavailable. Try again.";
     showRequiredAccount();
   });

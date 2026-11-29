@@ -50,6 +50,32 @@ test("public Overview remains accessible and Studio opens the account gate", asy
   }
 });
 
+test("opening the account dialog before session restoration keeps it open", async () => {
+  const { JSDOM } = await import("jsdom");
+  const source = await readFile(new URL("../cloudflare/product-account-ui.mjs", import.meta.url), "utf8");
+  const dom = new JSDOM('<div id="product-overview"></div><main></main>', {
+    url: "https://example.test/", runScripts: "outside-only",
+  });
+  try {
+    const { window } = dom;
+    let restoreSession;
+    window.fetch = () => new Promise(resolve => { restoreSession = resolve; });
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+    window.eval(source.replace("export function", "function"));
+    const dialog = window.document.querySelector(".product-account");
+    window.document.querySelector(".powerlab-account-launch").click();
+    assert.equal(dialog.open, true);
+    restoreSession({ ok: true, json: async () => ({ step: "signed-in" }) });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(dialog.open, true);
+    assert.equal(dialog.querySelector("[data-signout]").hidden, false);
+    assert.equal(dialog.querySelector("form").hidden, true);
+  } finally {
+    dom.window.close();
+  }
+});
+
 test("Worker staging includes the shared footer loaded by every product page", async () => {
   const staging = await readFile(new URL("../scripts/stage-account-preview.mjs", import.meta.url), "utf8");
   assert.ok(staging.includes('"company-footer.js"'));
