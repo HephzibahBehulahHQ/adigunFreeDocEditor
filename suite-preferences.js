@@ -156,6 +156,12 @@ if (editorLinks) {
     drawer.showModal();
     launcher.setAttribute("aria-expanded", "true");
   });
+  drawer.addEventListener("click", (event) => {
+    if (wideScreen.matches || event.target !== drawer) return;
+    const bounds = drawer.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX >= bounds.right ||
+        event.clientY < bounds.top || event.clientY >= bounds.bottom) drawer.close();
+  });
   drawer.addEventListener("close", () => {
     if (drawer.open) return;
     launcher.setAttribute("aria-expanded", "false");

@@ -170,5 +170,20 @@ test("suite ribbon arrows move focus without changing the open command group", a
     assert.equal(press("ArrowDown"), false);
     assert.equal(tabs[0].parentElement.open, true);
     assert.equal(window.document.activeElement.id, "pdf-add");
+    const menu = window.document.querySelector(".suite-menu-toggle");
+    const drawer = window.document.querySelector("#suite-navigation");
+    drawer.showModal = () => { drawer.open = true; };
+    drawer.close = () => {
+      drawer.open = false;
+      drawer.dispatchEvent(new window.Event("close"));
+    };
+    drawer.getBoundingClientRect = () => ({ left: 8, top: 8, right: 382, bottom: 800 });
+    menu.click();
+    drawer.dispatchEvent(new window.MouseEvent("click", { clientX: 20, clientY: 20 }));
+    assert.equal(drawer.open, true);
+    drawer.dispatchEvent(new window.MouseEvent("click", { clientX: 4, clientY: 20 }));
+    assert.equal(drawer.open, false);
+    assert.equal(menu.getAttribute("aria-expanded"), "false");
+    assert.equal(window.document.activeElement, menu);
   } finally { dom.window.close(); }
 });
