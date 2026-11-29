@@ -1311,8 +1311,18 @@
   $("present-prev").addEventListener("click", () => { presentedSlide = visibleSlide(presentedSlide - 1, -1); renderPresentation(); });
   $("present-next").addEventListener("click", () => { presentedSlide = visibleSlide(presentedSlide + 1, 1); renderPresentation(); });
   slideShow.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowLeft") $("present-prev").click();
-    if (event.key === "ArrowRight") $("present-next").click();
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const destinations = {
+      ArrowLeft: [presentedSlide - 1, -1], PageUp: [presentedSlide - 1, -1],
+      ArrowRight: [presentedSlide + 1, 1], PageDown: [presentedSlide + 1, 1],
+      Home: [0, 1], End: [deck.slides.length - 1, -1],
+    };
+    if (!Object.hasOwn(destinations, event.key)) return;
+    event.preventDefault();
+    const next = visibleSlide(...destinations[event.key]);
+    if (next < 0 || next === presentedSlide) return;
+    presentedSlide = next;
+    renderPresentation();
   });
 
   const commentsDialog = $("slide-comments-dialog");
