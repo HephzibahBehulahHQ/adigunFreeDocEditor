@@ -116,6 +116,7 @@
         if (textColor) normalized.textColor = textColor;
         if (object.textBold === true) normalized.textBold = true;
         if (object.textItalic === true) normalized.textItalic = true;
+        if (["left", "right"].includes(object.textAlign)) normalized.textAlign = object.textAlign;
       }
       const link = normalizeObjectLink(object.link);
       if (link) normalized.link = link;
@@ -145,8 +146,9 @@
     const textColor = object.textColor || (object.kind === "text" ? palette.text : themes.paper.text);
     const font = object.textFont ? `<a:latin typeface="${object.textFont}"/>` : "";
     const emphasis = (object.textBold ? ' b="1"' : "") + (object.textItalic ? ' i="1"' : "");
+    const alignment = paragraphAlignments[object.textAlign] ?? "ctr";
     const text = object.text.split(/\r?\n/).map((line) =>
-      `<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="${(object.textSize ?? 14) * 100}"${emphasis}><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill>${font}</a:rPr><a:t xml:space="preserve">${xmlText(line)}</a:t></a:r></a:p>`).join("");
+      `<a:p><a:pPr algn="${alignment}"/><a:r><a:rPr sz="${(object.textSize ?? 14) * 100}"${emphasis}><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill>${font}</a:rPr><a:t xml:space="preserve">${xmlText(line)}</a:t></a:r></a:p>`).join("");
     return `<p:sp><p:nvSpPr><p:cNvPr id="${index + 4}" name="Adigun ${object.kind} ${index + 1}">${link}</p:cNvPr><p:cNvSpPr${object.kind === "text" ? ' txBox="1"' : ""}/><p:nvPr/></p:nvSpPr>
       <p:spPr>${objectTransform(object, size)}
       <a:prstGeom prst="${kind}"><a:avLst/></a:prstGeom>${fill}<a:ln><a:noFill/></a:ln></p:spPr>
@@ -523,9 +525,15 @@
         rotation: Number(transform?.getAttribute("rot")) / 60000,
       };
     }
+    function uniformParagraphAlignment(shape) {
+      const values = new Set([...shape.getElementsByTagNameNS("*", "p")].map(paragraph =>
+        [...paragraph.children].find(child => child.localName === "pPr")?.getAttribute("algn")));
+      return values.size === 1 ? [...values][0] : undefined;
+    }
     function authoredObject(shape, name) {
       const match = /^Adigun (text|rectangle|ellipse) \d+$/.exec(name ?? "");
       if (!match) return null;
+      const alignment = uniformParagraphAlignment(shape);
       const properties = [...shape.getElementsByTagNameNS("*", "rPr")];
       const emphasized = attribute => properties.length > 0 && properties.every(run => ["1", "true"].includes(run.getAttribute(attribute)));
       const textSizes = new Set(properties.map(run => run.getAttribute("sz")));
@@ -545,6 +553,7 @@
         textColor: colors.size === 1 ? [...colors][0] : undefined,
         textBold: emphasized("b"),
         textItalic: emphasized("i"),
+        textAlign: Object.keys(paragraphAlignments).find(key => paragraphAlignments[key] === alignment),
       };
     }
     function readTable(frame) {
@@ -682,9 +691,7 @@
           restoreObject(shape, object);
           return [];
         }
-        const alignments = new Set([...shape.getElementsByTagNameNS("*", "p")].map(paragraph =>
-          [...paragraph.children].find(child => child.localName === "pPr")?.getAttribute("algn")));
-        const alignment = alignments.size === 1 ? [...alignments][0] : undefined;
+        const alignment = uniformParagraphAlignment(shape);
         const properties = [...shape.getElementsByTagNameNS("*", "r")].map(run =>
           [...run.children].find(child => child.localName === "rPr"));
         const sizes = new Set(properties.map(node => node?.getAttribute("sz")));

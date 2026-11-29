@@ -28,7 +28,7 @@ try {
       objects: [{ kind: "ellipse", x: 10, y: 20, width: 25, height: 18, rotation: 30, text: "Review", fill: "DAA9EF" }] },
   ]);
   const grouped = [
-    { kind: "rectangle", x: 15, y: 12, width: 20, height: 12, text: "First", textSize: 26, textFont: "Verdana", textColor: "A02F64", textBold: true, textItalic: true, group: 2, link: "https://example.com/?a=1&b=2" },
+    { kind: "rectangle", x: 15, y: 12, width: 20, height: 12, text: "First", textSize: 26, textFont: "Verdana", textColor: "A02F64", textBold: true, textItalic: true, textAlign: "right", group: 2, link: "https://example.com/?a=1&b=2" },
     { kind: "text", x: 45, y: 40, width: 20, height: 12, text: "Outside" },
     { kind: "ellipse", x: 52, y: 13, width: 16, height: 14, rotation: 30, text: "Second", group: 2 },
   ];
@@ -47,6 +47,8 @@ try {
   assert.match(xml, /<a:latin typeface="Verdana"\/>/);
   assert.equal(reopened.objects[1].textBold, true);
   assert.equal(reopened.objects[1].textItalic, true);
+  assert.equal(reopened.objects[1].textAlign, "right");
+  assert.match(xml, /algn="r"\/><a:r><a:rPr sz="2600"/);
   assert.match(xml, /<a:rPr sz="2600" b="1" i="1">/);
   const standardParts = window.AdigunPresentation.createParts([
     { title: "Standard deck", lines: [], objects: grouped, background: "#264866" },

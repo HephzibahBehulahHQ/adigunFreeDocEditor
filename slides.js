@@ -476,6 +476,10 @@
     if (object.textColor) node.style.color = `#${object.textColor}`;
     if (object.textBold) node.style.fontWeight = "700";
     if (object.textItalic) node.style.fontStyle = "italic";
+    if (object.textAlign) {
+      node.style.textAlign = object.textAlign;
+      node.style.justifyItems = "stretch";
+    }
   }
 
   function drawColumnChart(node, cells) {
@@ -726,7 +730,7 @@
     const chart = object.kind === "chart";
     const hasCells = chart || object.kind === "table";
     objectForm.elements.text.closest("label").hidden = hasCells;
-    for (const key of ["textSize", "textFont", "textBold", "textItalic"]) {
+    for (const key of ["textSize", "textFont", "textBold", "textItalic", "textAlign"]) {
       const field = objectForm.elements[key];
       field.disabled = hasCells || object.kind === "image";
       field.closest("label").hidden = field.disabled;
@@ -929,7 +933,7 @@
     event.preventDefault();
     const objects = deck.slides[deck.active].objects;
     const changes = Object.fromEntries(["x", "y", "width", "height", "rotation"].map((key) => [key, objectForm.elements[key].valueAsNumber]));
-    const { fill, text, link, textSize, textFont, textColor, customTextColor, textBold, textItalic } = objectForm.elements;
+    const { fill, text, link, textSize, textFont, textColor, customTextColor, textBold, textItalic, textAlign } = objectForm.elements;
     const address = normalizeObjectLink(link.value);
     if (link.value.trim() && !address) {
       link.setCustomValidity("Enter a complete HTTP or HTTPS URL without credentials.");
@@ -942,7 +946,7 @@
       Array.from({ length: objectForm.elements.tableColumns.valueAsNumber }, (_, column) => previousCells[row]?.[column] ?? ""));
     [objects[selectedObject]] = normalizeObjects([{ ...object, ...changes, fill: fill.value.slice(1), text: text.value,
       textSize: textSize.valueAsNumber, textFont: textFont.value, textColor: customTextColor.checked ? textColor.value : "",
-      textBold: textBold.checked, textItalic: textItalic.checked, link: address, cells }]);
+      textBold: textBold.checked, textItalic: textItalic.checked, textAlign: textAlign.value, link: address, cells }]);
     save();
     renderObjects();
   });
