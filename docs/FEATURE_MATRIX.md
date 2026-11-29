@@ -1,6 +1,6 @@
 # Feature matrix
 
-Status describes the local workspace. The release checks in the README govern deployment.
+Status describes the production code baseline. The suite has four editors and five application pages. Supported file features vary by format.
 
 | Feature | Current status | Evidence / limit |
 |---|---|---|
@@ -34,15 +34,11 @@ Status describes the local workspace. The release checks in the README govern de
 | HTML export | Implemented | Downloads the current editable document as an HTML file. |
 | Local document overview | Implemented | Extracts sentences from the current document; not an AI summary. The Adigun local-tools panel docks in a dedicated, keyboard- and pointer-resizable right rail on wide screens and remains floating at narrower widths. |
 | DOCX export | Partial | Creates a real OOXML `.docx` package; maps Heading 1–6 to matching semantic paragraph styles that stay with the following paragraph, nested bullet and numbered lists through nine levels, ordered-list and list-item start values, including zero and negative values within the signed 32-bit range, supported font families and sizes, colors/highlights, paragraph/line spacing and indentation, emphasis, web links, lists, tables, header rows, horizontal and vertical cell spans, PNG/JPEG/GIF images, page setup, and tracked insertions/deletions as `w:ins`/`w:del` with author/date. Deeper list nesting, WebP/SVG images, and advanced styles are not preserved. |
-| DOCX import | Partial | Mammoth converts semantic structure in-browser; allow-listed HTML is sanitized. Headings, lists, tables, safe inline raster images, supported A4/US Letter size/orientation, preset margins, and custom per-side margins up to 100 mm can be edited. All sections must agree; gutters, custom page sizes, mixed sections, first/even-page header/footer variants, unsupported fields, advanced styling, and full fidelity are not preserved. Supported default header/footer text and PAGE fields import; unsupported settings generate a warning. Simple paragraph revisions are mapped when converted text aligns exactly; unaligned or unsupported revisions may be lost. |
-| Hosted AI, translation or rewriting | Not implemented | No provider or backend is configured; no simulated results. |
+| DOCX import | Partial | Mammoth converts semantic structure in-browser; allow-listed HTML is sanitized. Headings, lists, tables, safe inline raster images, supported A4/US Letter size/orientation, preset margins, and custom per-side margins up to 100 mm can be edited. Supported next-page sections can retain their own page setup and header/footer content. Gutters, custom paper sizes, first/even-page header/footer variants, unsupported fields and advanced styling may be lost. Supported default header/footer text and PAGE fields import; unsupported settings generate a warning. Simple paragraph revisions are mapped when converted text aligns exactly; unaligned or unsupported revisions may be lost. |
+| AI Drafts, Adigun BOT and translation | Partial | AI Drafts requires a configured private relay. Adigun BOT uses the Worker AI binding and requires explicit consent. Translation depends on provider configuration. |
 | Accounts, cloud sync and shared documents | Partial | The Worker stages a fixed account control and provides registration and sign-in with an email code when its identity service is configured. Editable files remain local. Cloud sync and shared editing are unavailable. |
 | Find and replace | Implemented | Searches editable document text, navigates matches, and replaces one or all matches. Replace all is disabled above 5,000 matches to keep large edits bounded. |
 | Search from the Docs outline | Implemented | Lists up to 30 case-insensitive text matches and jumps to the selected match. Searches can span a visual page break within one paragraph. Find and Replace still processes each page fragment separately. |
 | Strikethrough formatting | Implemented | Applies to selected text and persists through the local document model, DOCX import and DOCX export. |
 | Document comments | Partial | Quote- and context-anchored comments are saved with the local document; comments can be resolved and reopened. DOCX import brings in comments whose selected text can be matched, preserving author, date, and resolved status; comments with missing, unsupported, or unmatched text anchors are reported. Anchored comments export as native Word comments; conversion warns that source comments are not retained. |
 | Track changes and review history | Partial | Opt-in local tracking captures plain text insertions and deletions. A text selection across consecutive top-level paragraphs or headings is reviewed as one deletion, including the affected paragraph breaks. Changes persist when reopened and export as native OOXML text and paragraph-mark revisions. Review supports individual and bulk decisions. Formatting, selections across tables or lists, and importing tracked paragraph breaks are outside the supported scope. Simple imported DOCX text revisions are reviewable when paragraph alignment is exact. |
-
-
-
-

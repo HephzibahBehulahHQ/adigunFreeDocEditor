@@ -1,15 +1,5 @@
-product name: adigunFreeDocEditor
-Global Template : use these Global with Brand template 
-https://github.com/HephzibahBehulahHQ/HephzibahBehulahHQ.github.io
-https://github.com/HephzibahBehulahHQ/hb-design-system
-https://github.com/HephzibahBehulahHQ/hb-AI-policy
+# Project policy
 
-Brand repo
-https://github.com/HephzibahBehulahHQ/hb-trading
+Use the [HB design system](https://github.com/HephzibahBehulahHQ/hb-design-system) and [HB AI policy](https://github.com/HephzibahBehulahHQ/hb-AI-policy). Keep credentials in server-side deployment settings. Describe supported file behavior and privacy boundaries in the [project documentation](docs/SECURITY_AND_PRIVACY.md).
 
-Product  and hosted repo :https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor
-domain address: https://adigunFreeDocEditor.hephzibahbehulah.com/
-
-Product goals and prospective interface:
-https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor
-https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/blob/main/adigunFreeDocEditor%20Product%20Specification%20Mockup.png
+Test changes against the existing production workflows. Verify affected editor routes and file operations before release.

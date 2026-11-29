@@ -9,3 +9,35 @@ assets/vendor/pdf.worker.min.js
 /supabase/.temp/
 
 
+
+# Credentials and machine-local settings
+.env
+.env.*
+!.env.example
+!.env.*.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+/.npmrc
+/.aws/
+/.codex/
+
+# Build output, logs and browser verification
+/_site/
+/coverage/
+/suite-verification/
+/playwright-report/
+/test-results/
+*.log
+*.tmp
+*.swp
+/adigun-before-*.png
+/adigun-after-*.png
+/adigun-live-*.png
+/adigun-*-validation.*
+/githubrepo.txt
