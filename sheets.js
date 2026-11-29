@@ -319,7 +319,11 @@ function updatePivot(sheet, pivot) {
   const cells = { ...sheet.cells };
   const recordedRows = sheet.pivot?.outputRows;
   const hasFootprint = Number.isInteger(recordedRows) && recordedRows > 0 && recordedRows <= maxRows;
-  for (let row = 1; hasFootprint ? row <= recordedRows : Object.hasOwn(cells, `A${row}`) && Object.hasOwn(cells, `B${row}`); row++) {
+  let footprint = hasFootprint ? recordedRows : 0;
+  if (!hasFootprint) {
+    while (Object.hasOwn(cells, `A${footprint + 1}`) && Object.hasOwn(cells, `B${footprint + 1}`)) footprint++;
+  }
+  for (let row = 1; row <= footprint; row++) {
     delete cells[`A${row}`];
     delete cells[`B${row}`];
   }
@@ -327,6 +331,9 @@ function updatePivot(sheet, pivot) {
   if (conflict) {
     throw new Error(`PivotTable output would overwrite ${conflict}. Move or clear that cell before updating.`);
   }
+  const annotated = Object.keys(result.cells).find(address =>
+    Number(address.slice(1)) > footprint && (sheet.notes?.[address] || sheet.links?.[address]));
+  if (annotated) throw new Error(`PivotTable output would cover a note or link in ${annotated}. Move or remove it before updating.`);
   recordEdit();
   Object.assign(sheet, { pivot: { ...pivot, outputRows: Object.keys(result.cells).length / 2 },
     cells: { ...cells, ...result.cells }, rows: Math.max(sheet.rows, result.rows), columns: Math.max(sheet.columns, result.columns) });
