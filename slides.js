@@ -198,6 +198,8 @@
   function save(typingField) {
     const next = snapshot();
     if (next.content !== lastSnapshot.content) {
+      const thumbnail = $("slide-list").children[deck.active]?.querySelector(".slide-thumbnail");
+      if (thumbnail) drawThumbnailObjects(thumbnail, deck.slides[deck.active].objects);
       const now = performance.now();
       const consecutive = typingField && lastTyping?.field === typingField && lastTyping.slide === deck.active && now - lastTyping.time < 750;
       if (!consecutive) remember(undoHistory, lastSnapshot);
@@ -244,6 +246,15 @@
     $(key === "y" || event.shiftKey ? "slide-redo" : "slide-undo").click();
   });
 
+  function drawThumbnailObjects(thumbnail, objects) {
+    thumbnail.querySelector(".slide-object-layer")?.remove();
+    if (!objects?.length) return;
+    const layer = document.createElement("span");
+    layer.className = "slide-object-layer";
+    drawObjects(layer, objects, false, true);
+    thumbnail.append(layer);
+  }
+
   function renderList() {
     $("slide-list").replaceChildren(...deck.slides.map((slide, index) => {
       const item = document.createElement("li");
@@ -259,12 +270,7 @@
       heading.textContent = slide.title;
       summary.textContent = slide.content;
       thumbnail.append(heading, summary);
-      if (slideLayout.hasAttribute("data-sorter") && slide.objects?.length) {
-        const layer = document.createElement("span");
-        layer.className = "slide-object-layer";
-        drawObjects(layer, slide.objects, false, true);
-        thumbnail.append(layer);
-      }
+      drawThumbnailObjects(thumbnail, slide.objects);
       applyTheme(thumbnail, slide);
       const caption = document.createElement("span");
       caption.textContent = label;
@@ -593,6 +599,7 @@
         image.src = object.src;
         image.alt = object.text;
         image.draggable = false;
+        if (preview) image.loading = "lazy";
         node.append(image);
       } else if (object.kind === "table") {
         node.style.setProperty("--table-columns", object.cells[0].length);

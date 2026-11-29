@@ -261,6 +261,8 @@ try {
   printObjectForm.elements.link.value = "https://example.com/reference";
   printObjectForm.elements.textSize.value = "22";
   printObjectForm.dispatchEvent(new browser.Event("submit", { cancelable: true }));
+  assert.equal(query("#slide-list .slide-thumbnail .slide-object").textContent, "Reference link");
+  assert.equal(query("#slide-list .slide-thumbnail a"), null);
   query("#slide-add").click();
   const thumbnailsToggle = query("#slide-thumbnails-toggle");
   const thumbnailWidth = query("#slide-thumbnail-width");
