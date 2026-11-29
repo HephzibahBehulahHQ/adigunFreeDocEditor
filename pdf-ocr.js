@@ -2,6 +2,12 @@ import { parsePages } from "./pdf-pages.js";
 import { openPdfRaster, renderPdfPage } from "./pdf-render.js";
 
 export function bindPdfOcr(sources, currentSourcePreview) {
+  const menu = document.querySelector("#pdf-ocr-menu");
+  function openLinkedMenu() {
+    if (window.location.hash === "#pdf-ocr-menu") menu.open = true;
+  }
+  openLinkedMenu();
+  window.addEventListener("hashchange", openLinkedMenu);
   const dialog = document.querySelector("#pdf-ocr-dialog");
   const form = dialog.querySelector("form");
   const { source, pages, rotation, result } = form.elements;

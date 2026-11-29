@@ -6,7 +6,7 @@ import { bindPdfOcr } from "../pdf-ocr.js";
 
 test("OCR keeps completed pages when a later page cannot render", async () => {
   const html = await readFile(new URL("../pdf.html", import.meta.url), "utf8");
-  const { window } = new JSDOM(html);
+  const { window } = new JSDOM(html, { url: "https://example.test/pdf.html#pdf-ocr-menu" });
   const { document } = window;
   const globals = { window, document, Option: window.Option };
   const savedGlobals = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]));
@@ -34,6 +34,7 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
       document: { getPageCount: () => 2 }, selection: "1-2", rotation: 180,
     };
     bindPdfOcr([scan, { ...scan, file: { ...scan.file, name: "second.pdf" } }], () => ({ index: 0, page: 1 }));
+    assert.equal(document.querySelector("#pdf-ocr-menu").open, true);
     const launcher = document.querySelector("#pdf-ocr");
     launcher.disabled = false;
     launcher.click();

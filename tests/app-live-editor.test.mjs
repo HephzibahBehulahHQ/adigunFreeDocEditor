@@ -429,7 +429,7 @@ try {
   conversionInput.dispatchEvent(new window.Event("change", { bubbles: true }));
   const ocrLink = window.document.querySelector("#conversion-open-ocr");
   assert.equal(ocrLink.hidden, false);
-  assert.equal(ocrLink.querySelector("a").getAttribute("href"), "./pdf.html");
+  assert.equal(ocrLink.querySelector("a").getAttribute("href"), "./pdf.html#pdf-ocr-menu");
   window.document.querySelector("#conversion-run").click();
   const progress = window.document.querySelector("#conversion-progress");
   for (let attempt = 0; attempt < 100 && !progress.textContent.includes("Recognize text"); attempt++) {
