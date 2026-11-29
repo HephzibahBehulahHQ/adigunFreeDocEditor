@@ -372,10 +372,13 @@ try {
   browser.URL.createObjectURL = () => "blob:https://example.test/slide";
   browser.URL.revokeObjectURL = () => {};
   browser.HTMLAnchorElement.prototype.click = function () { imageDownload = this.download; };
+  query("[data-slide-object=chart]").click();
+  assert.ok(query("#slide-object-layer .slide-chart-baseline"));
   query("#slide-export-image").click();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(imageDownload, "Untitled presentation-slide-2.png");
   assert.match(imageMarkup, /<foreignObject/);
+  assert.match(imageMarkup, /slide-chart-baseline/);
   assert.equal(query(".slide-image-export"), null);
 } finally {
   layout.window.close();

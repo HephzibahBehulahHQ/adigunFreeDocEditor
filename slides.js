@@ -534,7 +534,10 @@
       const height = Math.abs(number / scale) / range * 100;
       bar.style.height = `${height}%`;
       bar.style.bottom = `${number < 0 ? zero - height : zero}%`;
-      plot.append(bar);
+      const baseline = document.createElement("span");
+      baseline.className = "slide-chart-baseline";
+      baseline.setAttribute("aria-hidden", "true");
+      plot.append(bar, baseline);
       const caption = document.createElement("span");
       caption.className = "slide-chart-caption";
       caption.textContent = label;
