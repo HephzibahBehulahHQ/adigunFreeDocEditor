@@ -4149,7 +4149,7 @@
     const [bold, italic, underline, ...otherEmphasis] = emphasis;
     const groups = activeTab === "home" ? [
       { label: "Text", rows: [[textStyle, font, size], [bold, italic, underline, ...colors, ...otherEmphasis]] },
-      { label: "Clipboard", rows: [[{ label: "Paste text", action: "clipboard-paste", icon: "▣ Paste", shortcut: "Control+V Meta+V" }, { label: "Format Painter", action: "format-painter", icon: "Format Painter" }], [{ label: "Cut selection", action: "clipboard-cut", icon: "✂ Cut", shortcut: "Control+X Meta+X" }, { label: "Copy selection", action: "clipboard-copy", icon: "▤ Copy", shortcut: "Control+C Meta+C" }]] },
+      { label: "Clipboard", rows: [[{ label: "Paste", action: "clipboard-paste", icon: "▣ Paste", shortcut: "Control+V Meta+V" }, { label: "Format Painter", action: "format-painter", icon: "Format Painter" }], [{ label: "Cut selection", action: "clipboard-cut", icon: "✂ Cut", shortcut: "Control+X Meta+X" }, { label: "Copy selection", action: "clipboard-copy", icon: "▤ Copy", shortcut: "Control+C Meta+C" }, { label: "Paste as plain text", action: "clipboard-paste-plain", icon: "Paste text" }]] },
       { label: "Paragraph", rows: [[...lists, ...indents], [...alignment, ...spacing]] },
       { label: "Styles", rows: [
         [
@@ -5053,10 +5053,10 @@
       liveEditor?.view === view && activeWorkspaceMode === "document" &&
       view.state.doc === doc && view.state.selection.eq(selection);
     try {
-      if (action === "clipboard-paste") {
+      if (action === "clipboard-paste" || action === "clipboard-paste-plain") {
         let html = "";
         let value;
-        if (!trackChangesEnabled && navigator.clipboard.read) {
+        if (action === "clipboard-paste" && !trackChangesEnabled && navigator.clipboard.read) {
           try {
             const items = await navigator.clipboard.read();
             const rich = items.find((item) => item.types.includes("text/html"));
@@ -5152,7 +5152,7 @@
       case "file-html": $("#export-html").click(); break;
       case "file-print": void printDocument(); break;
       case "style-preset": runCommand("formatBlock", `<${button.dataset.stylePreset}>`); break;
-      case "clipboard-copy": case "clipboard-cut": case "clipboard-paste": void runClipboardAction(action); break;
+      case "clipboard-copy": case "clipboard-cut": case "clipboard-paste": case "clipboard-paste-plain": void runClipboardAction(action); break;
       case "format-painter": paintFormatting(); break;
       case "page-numbers": setPageNumbers(!pageNumbersEnabled, button); break;
       case "indent-ruler":

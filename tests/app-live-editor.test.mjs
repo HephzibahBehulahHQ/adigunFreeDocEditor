@@ -136,6 +136,10 @@ try {
   clipboardButton("paste").click();
   await new Promise((resolve) => setTimeout(resolve, 10));
   assert.match(window.__testEditor.getHTML(), /<strong>Rich<\/strong> <em>text<\/em>/);
+  window.__testEditor.commands.setContent("<p></p>");
+  clipboardButton("paste-plain").click();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.match(window.__testEditor.getHTML(), /<p[^>]*>Rich text<\/p>/);
 
   window.__testEditor.commands.setContent('<p data-line-spacing="1.5"><strong>Source</strong></p><p><em>Target</em></p>');
   const painter = window.document.querySelector('[data-action="format-painter"]');
