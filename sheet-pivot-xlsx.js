@@ -140,11 +140,20 @@ export function readWorksheetPivot(files, parse, worksheetPath, sheets, workshee
   const definition = parse(cachePath);
   const origin = nodes(definition, "worksheetSource")[0];
   if (!origin || nodes(definition, "cacheSource")[0]?.getAttribute("type") !== "worksheet") return null;
+  let reference = origin.getAttribute("ref");
+  let sourceSheet = origin.getAttribute("sheet")?.toUpperCase();
   const sourceName = origin.getAttribute("name")?.toUpperCase();
-  const named = sourceName ? namedRanges.find(({ name }) => name.toUpperCase() === sourceName) : undefined;
-  const range = (origin.getAttribute("ref") || named?.range)?.replaceAll("$", "").toUpperCase();
+  if (sourceName && !(reference && sourceSheet)) {
+    const named = namedRanges.find(({ name }) => name.toUpperCase() === sourceName);
+    const tableSheet = named ? undefined : sheets.find(sheet => sheet.tables?.some(table => table.name.toUpperCase() === sourceName));
+    const table = tableSheet?.tables.find(item => item.name.toUpperCase() === sourceName);
+    const resolvedSheet = (named?.sheet || tableSheet?.name)?.toUpperCase();
+    if (!resolvedSheet || (sourceSheet && sourceSheet !== resolvedSheet)) return null;
+    sourceSheet = resolvedSheet;
+    reference = named?.range || table?.range;
+  }
+  const range = reference?.replaceAll("$", "").toUpperCase();
   const bounds = rangePattern.exec(range);
-  const sourceSheet = (origin.getAttribute("sheet") || named?.sheet)?.toUpperCase();
   const source = sheets.findIndex(({ name }) => name?.toUpperCase() === sourceSheet);
   if (!bounds || source < 0 || source === worksheetIndex) return null;
   const left = bounds[1].charCodeAt(0);

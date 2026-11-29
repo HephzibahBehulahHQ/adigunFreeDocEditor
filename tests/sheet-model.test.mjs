@@ -179,6 +179,11 @@ try {
     .replace(/<worksheetSource [^>]+\/>/, '<worksheetSource name="sourcedata"/>'));
   const namedPivot = importWorkbook(zip.zipSync(namedPivotParts), zip, dom.window.DOMParser);
   assert.deepEqual(namedPivot.sheets[1].pivot, pivotDefinition);
+  const tablePivotParts = zip.unzipSync(exportWorkbook([{ ...pivotSheets[0], tables: [tableSettings] }, pivotSheets[1]], zip));
+  tablePivotParts[pivotCachePath] = zip.strToU8(zip.strFromU8(tablePivotParts[pivotCachePath])
+    .replace(/<worksheetSource [^>]+\/>/, '<worksheetSource name="regionalsales" sheet="Source"/>'));
+  const tablePivot = importWorkbook(zip.zipSync(tablePivotParts), zip, dom.window.DOMParser);
+  assert.deepEqual(tablePivot.sheets[1].pivot, pivotDefinition);
   const nearbyPivot = { ...pivotSheets[1], cells: { ...pivotSheets[1].cells, A4: "Manual label", B4: "42" } };
   const nearbyWorkbook = importWorkbook(exportWorkbook([pivotSheets[0], nearbyPivot], zip), zip, dom.window.DOMParser);
   assert.equal(nearbyWorkbook.sheets[1].pivot.outputRows, 3);
