@@ -282,6 +282,13 @@ export function bindPdfNavigation(sources, preview) {
   function showPage(index, startAtBottom = false) {
     if (!session?.document || index < 0 || index >= session.document.numPages) return;
     updatePageIndex(index);
+    const thumbnail = thumbnails.children[index]?.getBoundingClientRect();
+    if (thumbnail && thumbnails.clientHeight) {
+      const top = thumbnails.getBoundingClientRect().top + thumbnails.clientTop;
+      const bottom = top + thumbnails.clientHeight;
+      if (thumbnail.top < top) thumbnails.scrollTop += thumbnail.top - top;
+      else if (thumbnail.bottom > bottom) thumbnails.scrollTop += thumbnail.bottom - bottom;
+    }
     preview(session.item.file, index + 1);
     browserPreview.hidden = true;
     reader.hidden = false;

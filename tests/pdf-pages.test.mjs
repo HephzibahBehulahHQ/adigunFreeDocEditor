@@ -329,8 +329,13 @@ try {
   const firstPageButton = document.querySelector("#pdf-first-page");
   const lastPageButton = document.querySelector("#pdf-last-page");
   assert.equal(firstPageButton.disabled, true);
+  const thumbnailList = document.querySelector("#pdf-thumbnails");
+  Object.defineProperty(thumbnailList, "clientHeight", { value: 100, configurable: true });
+  thumbnailList.getBoundingClientRect = () => ({ top: 10 });
+  thumbnailList.children[1].getBoundingClientRect = () => ({ top: 120, bottom: 180 });
   lastPageButton.click();
   assert.equal(pageNumber.value, "2");
+  assert.equal(thumbnailList.scrollTop, 70);
   assert.equal(lastPageButton.disabled, true);
   firstPageButton.click();
   assert.equal(pageNumber.value, "1");
