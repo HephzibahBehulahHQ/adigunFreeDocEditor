@@ -295,6 +295,14 @@ try {
   assert.deepEqual(sharedSheet.cells, sharedSource);
   sharedSheet.cells.A2 = "7";
   assert.equal(calculateWorkbook([sharedSheet], 0)("B2"), 14);
+  const savedShared = exportWorkbook([sharedSheet], zip);
+  const savedSharedXml = zip.strFromU8(zip.unzipSync(savedShared)[sharedPath]);
+  assert.match(savedSharedXml, /<c r="B2"><f>A2\*\$A\$1<\/f><v>14<\/v><\/c>/);
+  const [reopenedShared] = importWorkbook(savedShared, zip, dom.window.DOMParser).sheets;
+  assert.deepEqual(reopenedShared.cells, { ...sharedSource, A2: "7" });
+  sharedParts[sharedPath] = zip.strToU8(zip.strFromU8(sharedParts[sharedPath])
+    .replace('<f t="shared" si="0"/>', '<f t="shared" si="1"/>'));
+  assert.throws(() => importWorkbook(zip.zipSync(sharedParts), zip, dom.window.DOMParser), /missing its source cell/);
   const lookupXml = zip.strFromU8(zip.unzipSync(lookupBytes)["xl/worksheets/sheet1.xml"]);
   assert.match(lookupXml, /<c r="C1"><f>[^<]+<\/f><v>8<\/v><\/c>/);
   assert.match(lookupXml, /<c r="C2" t="e"><f>[^<]+<\/f><v>#N\/A<\/v><\/c>/);
