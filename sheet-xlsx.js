@@ -1,4 +1,4 @@
-import { calculateWorkbook, cellAddress, conditionalColors, hiddenFilterRows, maxCellLength, maxColumns, maxRows, normalizeCellLink, normalizeCellStyle, normalizeConditionalRule, normalizeNamedRanges, normalizePrintSettings, normalizeSheetProtection, normalizeWorkbookProtection, numberFormats, protectionCredentials, workbookProtectionCredentials, parseSheetFilter, validationOptions } from "./sheet-model.js";
+import { calculateWorkbook, cellAddress, conditionalColors, hiddenFilterRows, maxCellLength, maxColumns, maxRows, normalizeCellLink, normalizeCellStyle, normalizeConditionalRule, normalizeNamedRanges, normalizeHiddenIndices, normalizeSheetSizes, sheetSizeLimits, normalizePrintSettings, normalizeSheetProtection, normalizeWorkbookProtection, numberFormats, protectionCredentials, workbookProtectionCredentials, parseSheetFilter, validationOptions } from "./sheet-model.js";
 import { readWorksheetChart, writeWorksheetChart } from "./sheet-chart-xlsx.js";
 import { readWorksheetPivot, writeWorksheetPivot } from "./sheet-pivot-xlsx.js";
 import { readWorksheetNotes, writeWorksheetNotes } from "./sheet-notes-xlsx.js";
@@ -71,7 +71,7 @@ function createStyleBook() {
   return { indexFor, markup, hasCellStyles: () => cellFormats.length > 1 };
 }
 
-function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, freezeFirstRow, freezeFirstColumn, zoomPercent, hideHeadings, hideGridlines, validation = {}, filter, chart: sheetChart, conditionalRule, print, protection }, valueAt, styleBook, links, nativeTables) {
+function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, freezeFirstRow, freezeFirstColumn, zoomPercent, hideHeadings, hideGridlines, hiddenRows, hiddenColumns, rowHeights = {}, columnWidths = {}, validation = {}, filter, chart: sheetChart, conditionalRule, print, protection }, valueAt, styleBook, links, nativeTables) {
   const rows = new Map();
   for (const address of new Set([...Object.keys(cells), ...Object.keys(formats), ...Object.keys(styles), ...Object.keys(unlockedCells)])) {
     const raw = cells[address] ?? "";
@@ -96,14 +96,24 @@ function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, f
     rows.get(row).push({ address, markup });
   }
   const hidden = hiddenFilterRows(filter, valueAt);
+  for (const row of normalizeHiddenIndices(hiddenRows)) hidden.add(row);
+  const heights = normalizeSheetSizes(rowHeights, maxRows, sheetSizeLimits.row);
+  for (const row of Object.keys(heights).map(Number)) if (!rows.has(row)) rows.set(row, []);
   for (const row of hidden) if (!rows.has(row)) rows.set(row, []);
   const data = [...rows].sort(([a], [b]) => a - b).map(([row, cellsInRow]) =>
-    `<row r="${row}"${hidden.has(row) ? ' hidden="1"' : ""}>${cellsInRow.sort((a, b) => a.address.localeCompare(b.address)).map((cell) => cell.markup).join("")}</row>`).join("");
+    `<row r="${row}"${hidden.has(row) ? ' hidden="1"' : ""}${heights[row] ? ` ht="${heights[row] * 0.75}" customHeight="1"` : ""}>${cellsInRow.sort((a, b) => a.address.localeCompare(b.address)).map((cell) => cell.markup).join("")}</row>`).join("");
   const firstScrollable = (freezeFirstColumn ? "B" : "A") + (freezeFirstRow ? "2" : "1");
   const activePane = freezeFirstRow ? (freezeFirstColumn ? "bottomRight" : "bottomLeft") : "topRight";
   const splits = (freezeFirstColumn ? ' xSplit="1"' : "") + (freezeFirstRow ? ' ySplit="1"' : "");
   const zoom = Number.isInteger(zoomPercent) && zoomPercent >= 50 && zoomPercent <= 200 && zoomPercent !== 100 ? ` zoomScale="${zoomPercent}"` : "";
   const panes = splits ? `<pane${splits} topLeftCell="${firstScrollable}" activePane="${activePane}" state="frozen"/><selection pane="${activePane}" activeCell="${firstScrollable}" sqref="${firstScrollable}"/>` : "";
+  const hiddenCols = new Set(normalizeHiddenIndices(hiddenColumns, maxColumns));
+  const widths = normalizeSheetSizes(columnWidths, maxColumns, sheetSizeLimits.column);
+  const columns = [...new Set([...hiddenCols, ...Object.keys(widths).map(Number)])].sort((a, b) => a - b);
+  const columnMarkup = columns.length ? `<cols>${columns.map((column) => {
+    const width = widths[column] ? ` width="${((widths[column] - 5) / 7).toFixed(4)}" customWidth="1"` : "";
+    return `<col min="${column}" max="${column}"${hiddenCols.has(column) ? ' hidden="1"' : ""}${width}/>`;
+  }).join("")}</cols>` : "";
   const visibility = (hideHeadings ? ' showRowColHeaders="0"' : "") + (hideGridlines ? ' showGridLines="0"' : "");
   const views = panes || zoom || visibility ? `<sheetViews><sheetView workbookViewId="0"${zoom}${visibility}>${panes}</sheetView></sheetViews>` : "";
   const lists = new Map();
@@ -128,16 +138,19 @@ function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, f
     ? `<conditionalFormatting sqref="${condition.range}"><cfRule type="cellIs" dxfId="${conditionNames.indexOf(condition.color)}" priority="1" operator="${condition.operator}"><formula>${condition.threshold}</formula></cfRule></conditionalFormatting>`
     : "";
   const settings = normalizePrintSettings(print);
+  const marginAttributes = Object.entries(settings.margins)
+    .map(([side, millimeters]) => `${side}="${(millimeters / 25.4).toFixed(4)}"`).join(" ");
+  const scaling = settings.scale === "fit" ? 'fitToWidth="1" fitToHeight="0"' : `scale="${settings.scale}"`;
   const pageOptions = print
-    ? `<printOptions gridLines="${settings.grid ? 1 : 0}"/><pageMargins left="0.472" right="0.472" top="0.472" bottom="0.472" header="0.25" footer="0.25"/><pageSetup paperSize="${settings.paper === "letter" ? 1 : 9}" orientation="${settings.orientation}" fitToWidth="1" fitToHeight="0"/>`
+    ? `<printOptions gridLines="${settings.grid ? 1 : 0}"/><pageMargins ${marginAttributes} header="${Math.min(.25, settings.margins.top / 25.4).toFixed(4)}" footer="${Math.min(.25, settings.margins.bottom / 25.4).toFixed(4)}"/><pageSetup paperSize="${settings.paper === "letter" ? 1 : 9}" orientation="${settings.orientation}" ${scaling}/>`
     : "";
-  const pageProperties = print ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : "";
+  const pageProperties = print && settings.scale === "fit" ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : "";
   const protectedSheet = normalizeSheetProtection(protection);
   const protectionMarkup = protectedSheet
     ? `<sheetProtection sheet="1"${protectionAttributes(protectedSheet)}/>`
     : "";
   const tables = nativeTables.length ? `<tableParts count="${nativeTables.length}">${nativeTables.map(({ part }) => `<tablePart r:id="rIdTable${part}"/>`).join("")}</tableParts>` : "";
-  return `<worksheet xmlns="${mainNs}"${relationship}>${pageProperties}${views}<sheetData>${data}</sheetData>${protectionMarkup}${filterMarkup}${conditional}${validations}${hyperlinks}${pageOptions}${drawing}${tables}</worksheet>`;
+  return `<worksheet xmlns="${mainNs}"${relationship}>${pageProperties}${views}${columnMarkup}<sheetData>${data}</sheetData>${protectionMarkup}${filterMarkup}${conditional}${validations}${hyperlinks}${pageOptions}${drawing}${tables}</worksheet>`;
 }
 
 function readFilter(worksheet) {
@@ -392,14 +405,20 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
     const namedPrint = (key) => printNames.find((item) =>
       item.getAttribute("name") === "_xlnm." + key && Number(item.getAttribute("localSheetId")) === index)?.textContent.split("!").at(-1).replaceAll("$", "");
     const setup = worksheet.getElementsByTagNameNS(mainNs, "pageSetup")[0];
+    const setupProperties = worksheet.getElementsByTagNameNS(mainNs, "pageSetUpPr")[0];
+    const fitToPage = ["1", "true"].includes(setupProperties?.getAttribute("fitToPage"));
     const options = worksheet.getElementsByTagNameNS(mainNs, "printOptions")[0];
+    const margins = worksheet.getElementsByTagNameNS(mainNs, "pageMargins")[0];
     const printedRange = namedPrint("Print_Area");
     const titles = namedPrint("Print_Titles");
     const printedFirstRow = printedRange?.match(/^[A-Z]([1-9]\d*)/)?.[1] ?? "1";
-    const print = setup || options || printedRange || titles ? normalizePrintSettings({
+    const print = setup || options || margins || printedRange || titles ? normalizePrintSettings({
       range: printedRange, paper: setup?.getAttribute("paperSize") === "1" ? "letter" : "a4",
       orientation: setup?.getAttribute("orientation"), grid: ["1", "true"].includes(options?.getAttribute("gridLines")),
       repeat: titles === printedFirstRow + ":" + printedFirstRow,
+      scale: fitToPage ? "fit" : Number(setup?.getAttribute("scale")),
+      margins: Object.fromEntries(["top", "right", "bottom", "left"]
+        .map((side) => [side, Math.round(Number(margins?.getAttribute(side)) * 25.4)])),
     }) : undefined;
     const name = definition.getAttribute("name") || "";
     const chart = readWorksheetChart(files, parse, worksheet, path, name);
@@ -487,13 +506,33 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
         filter ??= readFilter(tableXml);
       } catch { /* Retain the worksheet data when an optional table part cannot be imported. */ }
     }
+    const rowNodes = [...worksheet.getElementsByTagNameNS(mainNs, "row")];
+    const rowHeights = normalizeSheetSizes(Object.fromEntries(rowNodes.filter((row) => row.hasAttribute("ht"))
+      .map((row) => [row.getAttribute("r"), Number(row.getAttribute("ht")) / 0.75])), maxRows, sheetSizeLimits.row);
+    const hiddenRows = normalizeHiddenIndices(rowNodes
+      .filter((row) => ["1", "true"].includes(row.getAttribute("hidden")))
+      .map((row) => Number(row.getAttribute("r"))));
+    rows = Math.max(rows, hiddenRows.at(-1) ?? 0, ...Object.keys(rowHeights).map(Number));
+    const columnWidthsRaw = {};
+    const hiddenColumns = normalizeHiddenIndices([...worksheet.getElementsByTagNameNS(mainNs, "col")].flatMap((col) => {
+      const first = Number(col.getAttribute("min"));
+      const last = Math.min(maxColumns, Number(col.getAttribute("max")));
+      if (!Number.isInteger(first) || !Number.isInteger(last) || first < 1 || first > last) return [];
+      const indices = Array.from({ length: last - first + 1 }, (_, index) => first + index);
+      if (col.hasAttribute("width")) {
+        for (const index of indices) columnWidthsRaw[index] = Math.round(Number(col.getAttribute("width")) * 7 + 5);
+      }
+      return ["1", "true"].includes(col.getAttribute("hidden")) ? indices : [];
+    }), maxColumns);
+    const columnWidths = normalizeSheetSizes(columnWidthsRaw, maxColumns, sheetSizeLimits.column);
+    columns = Math.max(columns, hiddenColumns.at(-1) ?? 0, ...Object.keys(columnWidths).map(Number));
     const hidden = ["hidden", "veryHidden"].includes(definition.getAttribute("state"));
     const protectionNode = worksheet.getElementsByTagNameNS(mainNs, "sheetProtection")[0];
     const protection = ["1", "true"].includes(protectionNode?.getAttribute("sheet"))
       ? readProtection(protectionNode, protectionCredentials, normalizeSheetProtection)
       : null;
     return { name, rows: Math.min(rows, maxRows), columns: Math.min(columns, maxColumns), cells, formats, styles: cellStyles,
-      unlockedCells, freezeFirstRow, freezeFirstColumn, zoomPercent, hideHeadings, hideGridlines, validation, filter, chart, tables, hidden, conditionalRule, print, protection, links, notes };
+      unlockedCells, freezeFirstRow, freezeFirstColumn, zoomPercent, hideHeadings, hideGridlines, hiddenRows, hiddenColumns, rowHeights, columnWidths, validation, filter, chart, tables, hidden, conditionalRule, print, protection, links, notes };
   });
   for (const [index, sheet] of sheets.entries()) {
     try {
@@ -509,5 +548,10 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
     const sheet = sheetNames.get((match[1]?.replaceAll("''", "'") ?? match[2]).toUpperCase());
     return [{ name: item.getAttribute("name"), sheet, range: match[3] }];
   }));
+  for (const [index, sheet] of sheets.entries()) {
+    if (!sheet.filter || !sheet.hiddenRows.length) continue;
+    const filteredRows = hiddenFilterRows(sheet.filter, calculateWorkbook(sheets, index, date1904, namedRanges));
+    sheet.hiddenRows = sheet.hiddenRows.filter((row) => !filteredRows.has(row));
+  }
   return { sheets, date1904, namedRanges, protection };
 }

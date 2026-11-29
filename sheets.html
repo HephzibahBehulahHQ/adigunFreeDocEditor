@@ -42,6 +42,12 @@
         <button id="sheet-fill-down" type="button" disabled>Fill down</button>
         <button id="sheet-fill-right" type="button" disabled>Fill right</button>
         <button id="sheet-clear-cells" type="button">Clear contents</button>
+        <button id="sheet-hide-rows" type="button">Hide selected rows</button>
+        <button id="sheet-unhide-rows" type="button" disabled>Unhide all rows</button>
+        <button id="sheet-hide-columns" type="button">Hide selected columns</button>
+        <button id="sheet-unhide-columns" type="button" disabled>Unhide all columns</button>
+        <button id="sheet-row-height" type="button">Row height</button>
+        <button id="sheet-column-width" type="button">Column width</button>
       </div></details>
       <details name="sheet-commands" class="command-menu"><summary>Insert</summary><div>
         <button id="sheet-add-row" type="button">Add row</button>
@@ -154,6 +160,17 @@
     </footer>
   </main>
   <div id="sheet-print-layout" class="sheet-print-layout"></div>
+  <dialog id="sheet-size-dialog" class="pdf-tool-dialog" aria-labelledby="sheet-size-title">
+    <h2 id="sheet-size-title"></h2>
+    <form>
+      <label>Size (px) <input name="size" type="number" step="1" required></label>
+      <div class="sheets-actions">
+        <button class="button button-outline" type="submit">Apply to selection</button>
+        <button class="button button-outline" type="button" data-reset>Restore default</button>
+        <button class="button button-outline" type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="sheet-csv-dialog" class="pdf-tool-dialog pdf-redact-dialog" aria-labelledby="sheet-csv-title">
     <h2 id="sheet-csv-title">Preview CSV import</h2>
     <form>
@@ -161,7 +178,7 @@
       <p role="status"></p>
       <div class="sheet-csv-preview" tabindex="0" aria-label="Preview of the first records"><table></table></div>
       <div class="sheets-actions">
-        <button class="button button-outline" type="submit">Import as new sheet</button>
+        <button class="button button-outline" type="submit">Import CSV</button>
         <button class="button button-outline" type="button" data-close>Cancel</button>
       </div>
     </form>
@@ -217,6 +234,14 @@
       <label>Print area <input name="range" maxlength="11" placeholder="Cells with content"></label>
       <label>Paper <select name="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
       <label>Orientation <select name="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+      <label>Scale <select name="scale"><option value="fit">Fit to page width</option><option value="100">100%</option><option value="75">75%</option><option value="50">50%</option><option value="25">25%</option></select></label>
+      <fieldset class="sheet-print-margins">
+        <legend>Margins (mm)</legend>
+        <label>Top <input name="top" type="number" min="5" max="40" required></label>
+        <label>Right <input name="right" type="number" min="5" max="40" required></label>
+        <label>Bottom <input name="bottom" type="number" min="5" max="40" required></label>
+        <label>Left <input name="left" type="number" min="5" max="40" required></label>
+      </fieldset>
       <label><input name="grid" type="checkbox"> Print gridlines</label>
       <label><input name="repeat" type="checkbox"> Repeat the first row</label>
       <p role="status"></p>

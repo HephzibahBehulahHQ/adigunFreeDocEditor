@@ -258,8 +258,11 @@ try {
   const chart = parseChartRange("A1:B3");
   const conditionalRule = { range: "A1:A3", operator: "greaterThan", threshold: 10, color: "green" };
   const styles = { A3: { bold: true, italic: true, font: "Georgia", size: 14, align: "right", color: "2543A0", fill: "FFE5AA", border: true } };
-  const print = { range: "A1:B3", paper: "letter", orientation: "landscape", grid: true, repeat: true };
-  const bytes = exportWorkbook([{ ...sheets[0], freezeFirstRow: true, freezeFirstColumn: true, zoomPercent: 125, hideHeadings: true, hideGridlines: true, validation, filter, chart, conditionalRule, styles, print }, { ...sheets[1], hidden: true }], zip);
+  const print = { range: "A1:B3", paper: "letter", orientation: "landscape", grid: true, repeat: true, scale: 75,
+    margins: { top: 5, right: 20, bottom: 15, left: 40 } };
+  const rowHeights = { 4: 88, 5: 24 };
+  const columnWidths = { 2: 210, 3: 64 };
+  const bytes = exportWorkbook([{ ...sheets[0], freezeFirstRow: true, freezeFirstColumn: true, zoomPercent: 125, hideHeadings: true, hideGridlines: true, hiddenRows: [4], hiddenColumns: [2], rowHeights, columnWidths, validation, filter, chart, conditionalRule, styles, print }, { ...sheets[1], hidden: true }], zip);
   const { sheets: imported } = importWorkbook(bytes, zip, dom.window.DOMParser);
   assert.deepEqual(imported.map(({ name, cells, formats }) => ({ name, cells, formats })), sheets);
   assert.equal(calculateSheet(imported[0].cells)("A3"), 30);
@@ -269,6 +272,10 @@ try {
   assert.equal(imported[1].zoomPercent, 100);
   assert.equal(imported[0].hideHeadings, true);
   assert.equal(imported[0].hideGridlines, true);
+  assert.deepEqual(imported[0].hiddenRows, [4]);
+  assert.deepEqual(imported[0].hiddenColumns, [2]);
+  assert.deepEqual(imported[0].rowHeights, rowHeights);
+  assert.deepEqual(imported[0].columnWidths, columnWidths);
   assert.equal(imported[1].hideHeadings, false);
   assert.equal(imported[1].hideGridlines, false);
   assert.equal(imported[1].freezeFirstColumn, false);

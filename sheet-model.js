@@ -44,6 +44,11 @@ export function normalizePrintSettings(input) {
     orientation: settings.orientation === "landscape" ? "landscape" : "portrait",
     grid: settings.grid !== false,
     repeat: settings.repeat === true,
+    scale: Number.isInteger(settings.scale) && settings.scale >= 25 && settings.scale <= 100 ? settings.scale : "fit",
+    margins: Object.fromEntries(["top", "right", "bottom", "left"].map((side) => {
+      const value = settings.margins?.[side];
+      return [side, Number.isFinite(value) && value >= 5 && value <= 40 ? Math.round(value) : 12];
+    })),
   };
 }
 
@@ -99,6 +104,21 @@ export function parseSheetFilter(input) {
   const key = column.toUpperCase().trim();
   if (!/^[A-Z]$/.test(key) || key < left || key > right || Number(last) <= Number(first)) return null;
   return { range: match[0], column: key, value };
+}
+
+export function normalizeHiddenIndices(value, limit = maxRows) {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((row) => Number.isInteger(row) && row >= 1 && row <= limit))].sort((a, b) => a - b);
+}
+
+export const sheetSizeLimits = { row: { min: 24, max: 240 }, column: { min: 64, max: 500 } };
+
+export function normalizeSheetSizes(input, limit, { min, max }) {
+  return Object.fromEntries(Object.entries(input ?? {}).flatMap(([key, size]) => {
+    const index = Number(key);
+    return Number.isInteger(index) && index >= 1 && index <= limit &&
+      Number.isFinite(size) && size >= min && size <= max ? [[index, Math.round(size)]] : [];
+  }));
 }
 
 export function hiddenFilterRows(filter, valueAt) {

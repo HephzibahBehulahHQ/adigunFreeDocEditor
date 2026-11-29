@@ -692,6 +692,8 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 .sheet-csv-preview table{border-collapse:collapse;min-width:100%}
 .sheet-csv-preview td{padding:6px 10px;border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
 .sheet-print-layout{display:none}
+.sheet-print-margins{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.sheet-print-margins input{width:6ch}
 @page adigun-sheet-a4{size:A4 portrait;margin:12mm}
 @page adigun-sheet-a4-wide{size:A4 landscape;margin:12mm}
 @page adigun-sheet-letter{size:letter portrait;margin:12mm}
@@ -739,7 +741,7 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 .sheets-grid input[data-table-stripe]:not(:focus):not([data-cell-fill]):not([data-conditional-fill]){background:#146bc318}
 .sheets-grid input[data-table-header]:not(:focus):not([data-cell-fill]):not([data-conditional-fill]){background:#215a92;color:#fff;font-weight:700}
 #sheet-grid input[data-cell]{
-  height:var(--sheet-row-height);min-height:0;min-width:calc(104px * var(--sheet-scale,1));box-sizing:border-box;
+  height:var(--sheet-row-height);min-height:0;min-width:calc(var(--sheet-column-width,104px) * var(--sheet-scale,1));box-sizing:border-box;
   padding:calc(4px * var(--sheet-scale,1)) calc(8px * var(--sheet-scale,1));font-size:calc(14px * var(--sheet-scale,1))
 }
 #sheet-grid tr[data-row-spacer] td{padding:0;border:0}

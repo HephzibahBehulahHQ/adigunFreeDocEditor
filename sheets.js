@@ -1,4 +1,4 @@
-import { buildPivot, calculateWorkbook, cellAddress, chartValues, conditionalFill, displayCell, hiddenFilterRows, maxCellLength, maxColumns, maxRows, normalizeCellLink, normalizeCellStyle, normalizeConditionalRule, normalizeNamedRange, normalizeNamedRanges, normalizeSheetProtection, normalizeSheetTable, normalizeSheetTables, normalizeWorkbookProtection, numberFormats, protectionCredentials, parseChartRange, parseCsv, parseSheetFilter, removeDuplicateRecords, renameSheetReferences, sheetTableHeaders, sheetTablesOverlap, shiftCellFormula, sortSheetRange, splitColumnText, spreadsheetFonts, toCsv, validationOptions, workbookLinkTarget, workbookProtectionCredentials } from "./sheet-model.js";
+import { buildPivot, calculateWorkbook, cellAddress, chartValues, conditionalFill, displayCell, hiddenFilterRows, maxCellLength, maxColumns, maxRows, normalizeCellLink, normalizeCellStyle, normalizeConditionalRule, normalizeNamedRange, normalizeNamedRanges, normalizeHiddenIndices, normalizeSheetSizes, sheetSizeLimits, normalizeSheetProtection, normalizeSheetTable, normalizeSheetTables, normalizeWorkbookProtection, numberFormats, protectionCredentials, parseChartRange, parseCsv, parseSheetFilter, removeDuplicateRecords, renameSheetReferences, sheetTableHeaders, sheetTablesOverlap, shiftCellFormula, sortSheetRange, splitColumnText, spreadsheetFonts, toCsv, validationOptions, workbookLinkTarget, workbookProtectionCredentials } from "./sheet-model.js";
 import { exportWorkbook, importWorkbook, xlsxMime } from "./sheet-xlsx.js";
 import { bindSheetPrinting } from "./sheet-print.js";
 import { normalizeCellNote } from "./sheet-notes-xlsx.js";
@@ -56,6 +56,10 @@ try {
       freezeFirstRow: item?.freezeFirstRow === true,
       hideHeadings: item?.hideHeadings === true,
       hideGridlines: item?.hideGridlines === true,
+      hiddenRows: normalizeHiddenIndices(item?.hiddenRows, item?.rows),
+      hiddenColumns: normalizeHiddenIndices(item?.hiddenColumns, maxColumns),
+      rowHeights: normalizeSheetSizes(item?.rowHeights, maxRows, sheetSizeLimits.row),
+      columnWidths: normalizeSheetSizes(item?.columnWidths, maxColumns, sheetSizeLimits.column),
       freezeFirstColumn: item?.freezeFirstColumn === true,
       zoomPercent: Number.isInteger(item?.zoomPercent) && item.zoomPercent >= 50 && item.zoomPercent <= 200 ? item.zoomPercent : 100,
       filter: parseSheetFilter(item?.filter),
@@ -91,6 +95,19 @@ function status(message) { $("sheet-save").textContent = message; }
 function currentSheet() { return workbook.sheets[workbook.active]; }
 function workbookValues(index = workbook.active) { return calculateWorkbook(workbook.sheets, index, workbook.date1904, workbook.namedRanges); }
 function sheetName(index) { return workbook.sheets[index].name || `Sheet ${index + 1}`; }
+
+function isBlankWorkbook() {
+  if (workbook.name !== defaultWorkbookName || workbook.sheets.length !== 1 || workbook.namedRanges?.length ||
+    workbook.protection || workbook.date1904 || sheetName(0) !== "Sheet 1") return false;
+  const sheet = workbook.sheets[0];
+  const defaults = blankSheet();
+  if (sheet.rows !== defaults.rows || sheet.columns !== defaults.columns) return false;
+  const maps = [sheet.cells, sheet.formats, sheet.styles, sheet.validation, sheet.links, sheet.notes, sheet.unlockedCells, sheet.rowHeights, sheet.columnWidths];
+  if (maps.some((entries) => entries && Object.keys(entries).length)) return false;
+  return !(sheet.freezeFirstRow || sheet.freezeFirstColumn || sheet.hideHeadings || sheet.hideGridlines ||
+    (sheet.zoomPercent && sheet.zoomPercent !== 100) || sheet.filter || sheet.chart || sheet.tables?.length ||
+    sheet.conditionalRule || sheet.print || sheet.protection || sheet.pivot || sheet.hiddenRows?.length || sheet.hiddenColumns?.length);
+}
 
 function uniqueName(base, used = new Set(workbook.sheets.map((_, index) => sheetName(index).toUpperCase()))) {
   const compact = base.slice(0, 31);
@@ -315,9 +332,12 @@ function refreshValues(valueAt = workbookValues()) {
   grid.style.setProperty("--sheet-scale", scale);
   rowValueAt = valueAt;
   const hidden = hiddenFilterRows(sheet.filter, valueAt);
+  const hiddenRows = new Set(sheet.hiddenRows ?? []);
+  grid.classList.toggle("sheet-freeze-row", Boolean(sheet.freezeFirstRow && !hiddenRows.has(1)));
+  $("sheet-unhide-rows").disabled = Boolean(sheet.protection) || !hiddenRows.size;
   const focusedRow = Number(document.activeElement?.dataset.cell?.slice(1)) - 1;
   visibleRows = Array.from({ length: sheet.rows }, (_, index) => index)
-    .filter((row) => !hidden.has(row + 1) || row === focusedRow);
+    .filter((row) => !hiddenRows.has(row + 1) && (!hidden.has(row + 1) || row === focusedRow));
   const standardHeight = Math.round((matchMedia("(max-width:700px)").matches ? 45 : 31) * scale);
   const heights = new Map();
   for (const [address, style] of Object.entries(sheet.styles ?? {})) {
@@ -326,7 +346,10 @@ function refreshValues(valueAt = workbookValues()) {
     heights.set(row, Math.max(heights.get(row) ?? standardHeight, Math.ceil((style.size * 1.6 + 9) * scale)));
   }
   rowOffsets = [0];
-  for (const row of visibleRows) rowOffsets.push(rowOffsets.at(-1) + (heights.get(row) ?? standardHeight));
+  for (const row of visibleRows) {
+    const customHeight = sheet.rowHeights?.[row + 1];
+    rowOffsets.push(rowOffsets.at(-1) + (customHeight ? Math.round(customHeight * scale) : heights.get(row) ?? standardHeight));
+  }
   syncRows(true);
   paintRows(valueAt);
   if (grid.tHead) grid.style.setProperty("--sheet-heading-height", grid.tHead.offsetHeight + "px");
@@ -623,7 +646,7 @@ workbookProtection.addEventListener("click", () => {
 });
 const protectedCommands = ["sheet-chart-open", "sheet-style-open",
   "sheet-rule-open", "sheet-autosum", "sheet-print-settings", "sheet-validation", "sheet-filter",
-  "sheet-sort", "sheet-deduplicate", "sheet-split"];
+  "sheet-sort", "sheet-deduplicate", "sheet-split", "sheet-hide-rows", "sheet-hide-columns", "sheet-row-height", "sheet-column-width"];
 
 function requiresExcelToUnprotect(sheet) {
   return protectionCredentials.some((key) => sheet.protection?.[key]);
@@ -678,12 +701,18 @@ function render() {
   $("sheet-pivot-refresh").disabled = protectedSheet || !sheet.pivot;
   $("sheet-table").disabled = protectedSheet;
   if (Number(selectedAddress.slice(1)) > sheet.rows || selectedAddress.charCodeAt(0) - 64 > sheet.columns) selectedAddress = "A1";
+  if (sheet.hiddenColumns?.includes(selectedAddress.charCodeAt(0) - 64)) {
+    const firstVisible = Array.from({ length: sheet.columns }, (_, index) => index + 1)
+      .find((column) => !sheet.hiddenColumns.includes(column));
+    if (firstVisible) selectedAddress = String.fromCharCode(64 + firstVisible) + selectedAddress.slice(1);
+  }
   const header = document.createElement("thead");
   const heading = header.insertRow();
   heading.append(document.createElement("td"));
   for (let column = 0; column < sheet.columns; column++) {
     const label = document.createElement("th");
     label.scope = "col";
+    label.hidden = Boolean(sheet.hiddenColumns?.includes(column + 1));
     label.textContent = String.fromCharCode(65 + column);
     heading.append(label);
   }
@@ -694,7 +723,8 @@ function render() {
   grid.style.setProperty("--sheet-heading-height", header.offsetHeight + "px");
   grid.classList.toggle("sheet-freeze-row", Boolean(sheet.freezeFirstRow));
   $("sheet-freeze-row").setAttribute("aria-pressed", String(Boolean(sheet.freezeFirstRow)));
-  grid.classList.toggle("sheet-freeze-column", Boolean(sheet.freezeFirstColumn));
+  grid.classList.toggle("sheet-freeze-column", Boolean(sheet.freezeFirstColumn && !sheet.hiddenColumns?.includes(1)));
+  $("sheet-unhide-columns").disabled = Boolean(sheet.protection) || !sheet.hiddenColumns?.length;
   $("sheet-freeze-column").setAttribute("aria-pressed", String(Boolean(sheet.freezeFirstColumn)));
   const zoom = $("sheet-zoom");
   zoom.querySelector("[data-custom]")?.remove();
@@ -719,9 +749,11 @@ function createGridRow(row, sheet) {
   line.append(label);
   for (let column = 0; column < sheet.columns; column++) {
     const cell = line.insertCell();
+    cell.hidden = Boolean(sheet.hiddenColumns?.includes(column + 1));
     const field = document.createElement("input");
     const address = cellAddress(row, column);
     field.dataset.cell = address;
+    if (sheet.columnWidths?.[column + 1]) field.style.setProperty("--sheet-column-width", sheet.columnWidths[column + 1] + "px");
     field.setAttribute("aria-label", address);
     field.maxLength = maxCellLength;
     field.readOnly = cellLocked(sheet, address);
@@ -760,7 +792,7 @@ function syncRows(force = false) {
     element.dataset.rowSpacer = "";
     element.setAttribute("aria-hidden", "true");
     const cell = element.insertCell();
-    cell.colSpan = sheet.columns + 1;
+    cell.colSpan = sheet.columns - (sheet.hiddenColumns?.length ?? 0) + 1;
     cell.style.height = `${height}px`;
     body.insertBefore(element, cursor);
   }
@@ -804,18 +836,19 @@ function gridField(address) {
 }
 
 function revealField(address) {
+  if (currentSheet().hiddenColumns?.includes(address.charCodeAt(0) - 64)) return null;
   const row = Number(address.slice(1)) - 1;
   const index = visibleRows.indexOf(row);
   if (index < 0) return null;
   const top = rowOffsets[index];
   const bottom = rowOffsets[index + 1];
   const usableHeight = gridViewport.clientHeight - grid.tHead.offsetHeight;
-  const frozenHeight = currentSheet().freezeFirstRow ? rowOffsets[1] : 0;
+  const frozenHeight = currentSheet().freezeFirstRow && visibleRows[0] === 0 ? rowOffsets[1] : 0;
   if (row !== 0 && top < gridViewport.scrollTop + frozenHeight) gridViewport.scrollTop = top - frozenHeight;
   else if (bottom > gridViewport.scrollTop + usableHeight) gridViewport.scrollTop = bottom - usableHeight;
   if (!gridField(address)) repaintWindow();
   const field = gridField(address);
-  const freezeColumn = currentSheet().freezeFirstColumn;
+  const freezeColumn = grid.classList.contains("sheet-freeze-column");
   if (field && !(freezeColumn && address[0] === "A")) {
     const [corner, firstColumn] = grid.tHead.rows[0].cells;
     const viewport = gridViewport.getBoundingClientRect();
@@ -1587,7 +1620,10 @@ grid.addEventListener("keydown", (event) => {
   const sheet = currentSheet();
   const row = Number(edge.slice(1)) - 1;
   const column = edge.charCodeAt(0) - 65;
-  const destinationColumn = column + (horizontal ? direction : 0);
+  let destinationColumn = column + (horizontal ? direction : 0);
+  if (horizontal) {
+    while (sheet.hiddenColumns?.includes(destinationColumn + 1)) destinationColumn += direction;
+  }
   if (destinationColumn < 0 || destinationColumn >= sheet.columns) return;
   const rowStep = horizontal ? 0 : direction;
   for (let destinationRow = row + rowStep; destinationRow >= 0 && destinationRow < sheet.rows; destinationRow += rowStep) {
@@ -1624,6 +1660,98 @@ $("sheet-add-column").addEventListener("click", () => {
   save();
   render();
 });
+$("sheet-hide-rows").addEventListener("click", () => {
+  const sheet = currentSheet();
+  if (sheet.protection) return;
+  const row = Number(selectedAddress.slice(1)) - 1;
+  const first = selectedRange?.firstRow ?? row;
+  const last = selectedRange?.lastRow ?? row;
+  const hidden = normalizeHiddenIndices([...(sheet.hiddenRows ?? []),
+    ...Array.from({ length: last - first + 1 }, (_, index) => first + index + 1)], sheet.rows);
+  if (hidden.length >= sheet.rows) { status("Keep at least one row visible."); return; }
+  recordEdit();
+  sheet.hiddenRows = hidden;
+  const nearest = visibleRows.find((index) => index > last) ?? visibleRows.find((index) => index < first);
+  selectedAddress = selectedAddress[0] + ((nearest ?? 0) + 1);
+  selectedRange = null;
+  save();
+  render();
+  status("Selected rows hidden.");
+});
+$("sheet-unhide-rows").addEventListener("click", () => {
+  const sheet = currentSheet();
+  if (sheet.protection || !sheet.hiddenRows?.length) return;
+  recordEdit();
+  sheet.hiddenRows = [];
+  save();
+  render();
+  status("Manually hidden rows restored.");
+});
+$("sheet-hide-columns").addEventListener("click", () => {
+  const sheet = currentSheet();
+  if (sheet.protection) return;
+  const column = selectedAddress.charCodeAt(0) - 64;
+  const first = selectedRange ? selectedRange.firstColumn + 1 : column;
+  const last = selectedRange ? selectedRange.lastColumn + 1 : column;
+  const hidden = normalizeHiddenIndices([...(sheet.hiddenColumns ?? []),
+    ...Array.from({ length: last - first + 1 }, (_, index) => first + index)], sheet.columns);
+  if (hidden.length >= sheet.columns) { status("Keep at least one column visible."); return; }
+  const visible = Array.from({ length: sheet.columns }, (_, index) => index + 1).filter((index) => !hidden.includes(index));
+  const nearest = visible.find((index) => index > last) ?? visible.findLast((index) => index < first);
+  recordEdit();
+  sheet.hiddenColumns = hidden;
+  selectedAddress = String.fromCharCode(64 + nearest) + selectedAddress.slice(1);
+  selectedRange = null;
+  save();
+  render();
+  status("Selected columns hidden.");
+});
+$("sheet-unhide-columns").addEventListener("click", () => {
+  const sheet = currentSheet();
+  if (sheet.protection || !sheet.hiddenColumns?.length) return;
+  recordEdit();
+  sheet.hiddenColumns = [];
+  save();
+  render();
+  status("Hidden columns restored.");
+});
+const sizeDialog = $("sheet-size-dialog");
+const sizeForm = sizeDialog.querySelector("form");
+const sizeInput = sizeForm.elements.size;
+let sizeSelection;
+for (const [id, axis, property] of [["sheet-row-height", "row", "rowHeights"], ["sheet-column-width", "column", "columnWidths"]]) {
+  $(id).addEventListener("click", () => {
+    const sheet = currentSheet();
+    const row = Number(selectedAddress.slice(1)) - 1;
+    const column = selectedAddress.charCodeAt(0) - 65;
+    const first = axis === "row" ? selectedRange?.firstRow ?? row : selectedRange?.firstColumn ?? column;
+    const last = axis === "row" ? selectedRange?.lastRow ?? row : selectedRange?.lastColumn ?? column;
+    sizeSelection = { sheet, property, first: first + 1, last: last + 1 };
+    const { min, max } = sheetSizeLimits[axis];
+    sizeInput.min = min;
+    sizeInput.max = max;
+    sizeInput.value = sheet[property]?.[first + 1] ?? (axis === "column" ? 104 : matchMedia("(max-width:700px)").matches ? 45 : 31);
+    $("sheet-size-title").textContent = $(id).textContent;
+    sizeDialog.showModal();
+    sizeInput.select();
+  });
+}
+function setSelectionSize(value) {
+  const { sheet, property, first, last } = sizeSelection;
+  if (sheet !== currentSheet() || sheet.protection) return;
+  recordEdit();
+  const sizes = sheet[property] ??= {};
+  for (let index = first; index <= last; index++) {
+    if (value === undefined) delete sizes[index];
+    else sizes[index] = value;
+  }
+  sizeDialog.close();
+  save();
+  render();
+}
+sizeForm.addEventListener("submit", (event) => { event.preventDefault(); setSelectionSize(sizeInput.valueAsNumber); });
+sizeForm.querySelector("[data-reset]").addEventListener("click", () => setSelectionSize());
+sizeForm.querySelector("[data-close]").addEventListener("click", () => sizeDialog.close());
 const csvDialog = $("sheet-csv-dialog");
 const csvForm = csvDialog.querySelector("form");
 let csvPreviewRequested = false;
@@ -1632,14 +1760,16 @@ let csvRows;
 function appendCsv(rows) {
   if (structureLocked()) throw new Error("Unprotect the workbook structure before importing a CSV.");
   if (workbook.sheets.length >= maxSheets) throw new Error("The workbook already contains 12 sheets.");
-  const sheet = { ...blankSheet(), name: uniqueName(`Sheet ${workbook.sheets.length + 1}`) };
+  const replaceBlank = isBlankWorkbook();
+  const sheet = { ...blankSheet(), name: replaceBlank ? "Sheet 1" : uniqueName(`Sheet ${workbook.sheets.length + 1}`) };
   sheet.rows = Math.max(sheet.rows, rows.length);
   for (const [row, fields] of rows.entries()) {
     sheet.columns = Math.max(sheet.columns, fields.length);
     fields.forEach((value, column) => { if (value) sheet.cells[cellAddress(row, column)] = value; });
   }
   recordEdit();
-  workbook.active = workbook.sheets.push(sheet) - 1;
+  if (replaceBlank) workbook.sheets[0] = sheet;
+  else workbook.active = workbook.sheets.push(sheet) - 1;
   save();
   render();
 }
@@ -1710,8 +1840,7 @@ $("workbook-file").addEventListener("change", async (event) => {
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!canChangeStructure()) return;
     const { sheets, date1904, namedRanges, protection } = importWorkbook(bytes, window.fflate);
-    const emptyWorkbook = workbook.sheets.length === 1 && !Object.keys(workbook.sheets[0].cells).length &&
-      !Object.keys(workbook.sheets[0].notes ?? {}).length && !Object.keys(workbook.sheets[0].links ?? {}).length && !workbook.namedRanges?.length;
+    const emptyWorkbook = isBlankWorkbook();
     const existing = emptyWorkbook ? [] : workbook.sheets;
     if (existing.length && (protection || workbook.protection)) {
       status("Open the protected XLSX in a new workbook to retain its protection settings.");
@@ -1801,7 +1930,7 @@ $("workbook-title").addEventListener("change", (event) => {
 });
 $("workbook-save").addEventListener("click", save);
 $("workbook-new").addEventListener("click", () => {
-  if ((workbook.name !== defaultWorkbookName || workbook.sheets.length > 1 || Object.keys(currentSheet().cells).length) &&
+  if (!isBlankWorkbook() &&
     !window.confirm("Start a new workbook? Download a copy first if you want to keep this one.")) return;
   recordEdit();
   workbook = { name: defaultWorkbookName, active: 0, sheets: [blankSheet()] };
