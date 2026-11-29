@@ -55,6 +55,9 @@ try {
   const customDeck = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(customParts), dom.window.DOMParser);
   assert.equal(customDeck.slideSize, customSize);
   assert.match(window.fflate.strFromU8(customParts["ppt/presentation.xml"]), /<p:sldSz cx="5486400" cy="8229600" type="custom"\/>/);
+  const portraitXml = window.fflate.strFromU8(customParts["ppt/slides/slide1.xml"]);
+  assert.match(portraitXml, /name="Title".*?<a:off x="360000" y="420000"\/><a:ext cx="4725000" cy="1080000"\/>/);
+  assert.match(portraitXml, /name="Content".*?<a:off x="405000" y="1740000"\/><a:ext cx="4635000" cy="6000000"\/>/);
   assert.deepEqual(JSON.parse(JSON.stringify(customDeck[0].objects)), JSON.parse(JSON.stringify(reopened.objects)));
   assert.equal(window.AdigunPresentation.getSlideDimensions("0x99999999").type, "screen16x9");
   assert.deepEqual(JSON.parse(JSON.stringify(standardDeck[0].objects)), JSON.parse(JSON.stringify(reopened.objects)));
