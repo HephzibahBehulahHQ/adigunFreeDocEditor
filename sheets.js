@@ -253,6 +253,7 @@ $("sheet-pivot").addEventListener("click", () => {
   editingPivot = false;
   pivotForm.reset();
   $("sheet-pivot-title").textContent = "Create PivotTable";
+  $("pivot-source-sheet").textContent = `Source sheet: ${sheetName(workbook.active)}`;
   $("pivot-submit").textContent = "Create on new sheet";
   if (selectedRange && selectedRange.firstRow < selectedRange.lastRow && selectedRange.firstColumn < selectedRange.lastColumn) {
     const { firstRow, lastRow, firstColumn, lastColumn } = selectedRange;
@@ -269,6 +270,8 @@ $("sheet-pivot-edit").addEventListener("click", () => {
   if (!pivot) return;
   editingPivot = true;
   $("sheet-pivot-title").textContent = "Edit PivotTable";
+  $("pivot-source-sheet").textContent = workbook.sheets[pivot.source]
+    ? `Source sheet: ${sheetName(pivot.source)}` : "The source sheet is unavailable.";
   $("pivot-submit").textContent = "Apply changes";
   $("pivot-status").textContent = "";
   for (const key of pivotFields) $("pivot-" + key).value = pivot[key];
@@ -323,7 +326,8 @@ $("sheet-pivot-refresh").addEventListener("click", () => {
     updatePivot(sheet, sheet.pivot);
     save();
     render();
-    status("PivotTable refreshed.");
+    const issue = pivotSourceIssue(sheet.pivot, workbookValues(sheet.pivot.source));
+    status(issue ? `Refreshed as a static export summary. ${issue}` : "PivotTable refreshed.");
   } catch (error) { status(error.message); }
 });
 
