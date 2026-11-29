@@ -1086,13 +1086,16 @@
   function renderEffectList() {
     const list = activeEffects();
     const names = new Map(targetOptions(deck.slides[deck.active]));
+    $("slide-animation-empty").hidden = list.length > 0;
     $("slide-animation-add").disabled = list.length >= 16;
+    const sequence = { auto: 0, manual: 0 };
     animationList.replaceChildren(...list.map((effect, index) => {
       const li = document.createElement("li");
       const title = document.createElement("span");
       const label = [...animationForm.elements.effect.options].find((option) => option.value === effect.effect)?.textContent;
       const timing = effect.delay ? `${effect.duration}s with ${effect.delay}s delay` : `${effect.duration}s`;
-      title.textContent = `${label} · ${names.get(effect.target) || "Object"} · ${effect.start === "auto" ? "Auto" : "Manual"} · ${timing}`;
+      const trigger = effect.start === "auto" ? "Automatic" : "Manual";
+      title.textContent = `${trigger} ${++sequence[effect.start]} · ${label} · ${names.get(effect.target) || "Object"} · ${timing}`;
       const commands = document.createElement("div");
       commands.className = "slides-actions";
       function action(text, callback, disabled = false) {

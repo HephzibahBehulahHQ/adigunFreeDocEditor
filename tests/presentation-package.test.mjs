@@ -220,12 +220,15 @@ try {
   title.value = "Animated title";
   title.dispatchEvent(new browser.Event("input"));
   query("#slide-animate").click();
+  assert.equal(query("#slide-animation-empty").hidden, false);
   query("#slide-animation-add").click();
   const form = query("#slide-animation-dialog form");
   form.elements.effect.value = "fade";
   form.elements.target.value = "title";
   form.elements.start.value = "manual";
   form.dispatchEvent(new browser.Event("submit", { cancelable: true }));
+  assert.equal(query("#slide-animation-empty").hidden, true);
+  assert.match(query("#slide-animation-list li").textContent, /^Manual 1 · Fade in · Title/);
   query("#slide-present-start").click();
   const paper = query("#slide-show .slides-paper");
   const space = (repeat = false) => paper.dispatchEvent(new browser.KeyboardEvent("keydown", { key: " ", repeat, bubbles: true, cancelable: true }));
