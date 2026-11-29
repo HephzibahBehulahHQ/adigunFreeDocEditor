@@ -986,11 +986,11 @@
     const y = object.y + (object.y + object.height + 3 > 100 ? -3 : 3);
     const [copy] = normalizeObjects([{ ...object, x, y }]);
     const effects = activeEffects();
-    const copies = effects.filter(effect => effect.target === `object:${selectedObject}`)
-      .slice(0, 16 - effects.length)
-      .map(effect => ({ ...effect, target: `object:${objects.length}` }));
+    const copies = effects.filter(effect => effect.target === `object:${selectedObject}`);
+    if (effects.length + copies.length > 16) { status("A slide can contain up to 16 animation effects."); return; }
+    const target = `object:${objects.length}`;
     objects.push(copy);
-    effects.push(...copies);
+    effects.push(...copies.map(effect => ({ ...effect, target })));
     save();
     selectObject(objects.length - 1, true);
   });

@@ -274,6 +274,12 @@ try {
   assert.equal(duplicated.objects.length, 2);
   assert.deepEqual(duplicated.animations.map(({ target, effect }) => [target, effect]),
     [["object:0", "pulse"], ["object:1", "pulse"]]);
+  for (let count = 2; count < 16; count++) query("#slide-object-duplicate").click();
+  query("#slide-object-duplicate").click();
+  const full = JSON.parse(browser.localStorage.getItem("adigun-slides-v1")).slides[1];
+  assert.equal(full.animations.length, 16);
+  assert.equal(full.objects.length, 16, "duplication must not silently drop an object's animation");
+  assert.match(query("#slides-save").textContent, /up to 16 animation effects/);
 } finally {
   layout.window.close();
 }
