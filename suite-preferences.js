@@ -110,8 +110,10 @@ if (editorLinks) {
       icon.className = "nav-icon";
       icon.setAttribute("aria-hidden", "true");
       icon.textContent = glyph;
+      const label = document.createElement("span");
+      label.textContent = item.textContent.trim();
       item.dataset.editor = editor;
-      item.prepend(icon);
+      item.replaceChildren(icon, label);
     }
     drawer.querySelector("nav").append(item);
   }
