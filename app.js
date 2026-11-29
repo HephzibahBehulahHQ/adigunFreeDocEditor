@@ -4781,6 +4781,11 @@
 
   const captionDialog = $("#caption-dialog");
   const captionForm = captionDialog.querySelector("form");
+  function selectedCaption() {
+    const { $from, $to } = liveEditor.state.selection;
+    return $from.sameParent($to) && $from.parent.type.name === "paragraph" && $from.parent.attrs.caption
+      ? { node: $from.parent, from: $from.start(), to: $from.end() } : null;
+  }
   for (const button of captionForm.querySelectorAll("[data-caption-prefix]")) {
     button.addEventListener("click", () => {
       const label = button.dataset.captionPrefix;
@@ -4802,6 +4807,16 @@
     event.preventDefault();
     const text = captionForm.elements.caption.value.trim();
     if (!text || !liveEditor?.isEditable) return;
+    const existing = selectedCaption();
+    if (existing) {
+      const { from, to, node } = existing;
+      const marks = node.firstChild?.marks;
+      const replacement = liveEditor.state.schema.text(text, marks);
+      captionDialog.close();
+      liveEditor.view.dispatch(liveEditor.state.tr.replaceWith(from, to, replacement));
+      liveEditor.view.focus();
+      return;
+    }
     const { $to } = liveEditor.state.selection;
     let blockDepth = $to.depth;
     while (blockDepth > 1 && $to.node(blockDepth - 1).type.name !== "documentSheet") blockDepth--;
@@ -5293,6 +5308,10 @@
       case "caption":
         if (liveEditor?.isEditable) {
           captionForm.reset();
+          const existing = selectedCaption();
+          $("#caption-title").textContent = existing ? "Edit caption" : "Insert caption";
+          captionForm.querySelector("[type=submit]").textContent = existing ? "Save caption" : "Insert caption";
+          if (existing) captionForm.elements.caption.value = existing.node.textContent;
           captionDialog.showModal();
         }
         break;

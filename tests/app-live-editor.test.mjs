@@ -387,6 +387,7 @@ try {
     styleMap: ["p.Caption => p.adigun-imported-caption:fresh"],
   });
   assert.match(reopenedCaption.value, /<p class="adigun-imported-caption">Figure 1\. Project timeline<\/p>/);
+  window.__testEditor.commands.setTextSelection(1);
   window.document.querySelector('#ribbon-tools [data-action="caption"]').click();
   captionForm.elements.caption.value = "Milestones";
   captionForm.querySelector('[data-caption-prefix="Figure"]').click();
@@ -394,6 +395,16 @@ try {
   captionForm.querySelector('[data-caption-prefix="Table"]').click();
   assert.equal(captionForm.elements.caption.value, "Table 1. Milestones");
   captionForm.querySelector("[data-close]").click();
+  window.__testEditor.state.doc.descendants((node, position) => {
+    if (node.attrs.caption) window.__testEditor.commands.setTextSelection(position + 1);
+  });
+  window.document.querySelector('#ribbon-tools [data-action="caption"]').click();
+  assert.equal(window.document.querySelector("#caption-title").textContent, "Edit caption");
+  assert.equal(captionForm.elements.caption.value, "Figure 1. Project timeline");
+  captionForm.elements.caption.value = "Figure 1. Revised timeline";
+  captionForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  assert.deepEqual([...liveRoot.querySelectorAll('p[data-caption="true"]')].map(node => node.textContent),
+    ["Figure 1. Revised timeline"]);
   window.document.querySelector("#ribbon-tab-insert").click();
 
   window.__testEditor.commands.setContent("<p>Table anchor</p>");
