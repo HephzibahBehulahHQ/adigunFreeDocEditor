@@ -380,6 +380,16 @@ try {
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(document.querySelector("#pdf-navigation-status").textContent, "1 match on 1 page. Could not search 1 page.");
   assert.match(document.querySelector("#pdf-search-results li").textContent, /^Page 2/);
+  firstPageTextFails = false;
+  searchForm.elements.pages.value = "1";
+  searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(document.querySelector("#pdf-navigation-status").textContent, "2 matches on 1 page.");
+  assert.match(document.querySelector("#pdf-search-results li").textContent, /^Page 1/);
+  searchForm.elements.pages.value = "3";
+  searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  assert.equal(document.activeElement, searchForm.elements.pages);
+  assert.match(document.querySelector("#pdf-navigation-status").textContent, /Choose pages between 1 and 2/);
 } finally {
   delete globalThis.window;
   delete globalThis.document;

@@ -1,4 +1,5 @@
 import { openPdfRaster, renderPdfPage } from "./pdf-render.js";
+import { parsePages } from "./pdf-pages.js";
 
 export function bindPdfNavigation(sources, preview) {
   const $ = (id) => document.getElementById(id);
@@ -441,6 +442,14 @@ export function bindPdfNavigation(sources, preview) {
     const view = session;
     const query = search.elements.query.value.trim().replace(/\s+/g, " ");
     if (!view?.document || view.searching || !query) return;
+    let pageIndexes;
+    try {
+      pageIndexes = parsePages(search.elements.pages.value, view.document.numPages).sort((left, right) => left - right);
+    } catch (error) {
+      status.textContent = error.message;
+      search.elements.pages.focus();
+      return;
+    }
     const run = search.querySelector("button");
     const matchCase = search.elements.matchCase.checked;
     const literal = query.replace(/[.*+?^{}()|[\]\\]/g, character => "\\" + character);
@@ -457,9 +466,9 @@ export function bindPdfNavigation(sources, preview) {
       let matchedPages = 0;
       let totalMatches = 0;
       let unreadablePages = 0;
-      for (let index = 0; index < view.document.numPages; index++) {
+      for (const [position, index] of pageIndexes.entries()) {
         if (session !== view) return;
-        status.textContent = `Searching page ${index + 1} of ${view.document.numPages}…`;
+        status.textContent = `Searching page ${index + 1} (${position + 1} of ${pageIndexes.length})…`;
         let data;
         try {
           const page = await view.document.getPage(index + 1);
