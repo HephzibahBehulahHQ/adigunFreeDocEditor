@@ -3988,7 +3988,7 @@
     await workspaceStartup;
     if (!file) return;
     const extension = file.name.split(".").pop().toLowerCase();
-    if (!(["txt", "md", "html", "htm", "pdf", "docx"].includes(extension))) {
+    if (!(["txt", "md", "markdown", "html", "htm", "pdf", "docx"].includes(extension))) {
       const guidance = {
         xlsx: "Open XLSX workbooks from the Sheets editor.",
         csv: "Import CSV files from the Sheets editor.",
