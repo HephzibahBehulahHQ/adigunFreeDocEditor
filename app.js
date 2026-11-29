@@ -3984,7 +3984,14 @@
     }
   }
 
-  async function importFile(file) {
+  let pendingFileImport = Promise.resolve();
+  function importFile(file) {
+    pendingFileImport = pendingFileImport.then(() => openImportedFile(file)).catch(() => {
+      notify("Could not open this file. Try opening it again.");
+    });
+  }
+
+  async function openImportedFile(file) {
     await workspaceStartup;
     if (!file) return;
     const extension = file.name.split(".").pop().toLowerCase();

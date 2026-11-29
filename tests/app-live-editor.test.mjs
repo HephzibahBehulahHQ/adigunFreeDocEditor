@@ -585,12 +585,31 @@ try {
   await new Promise(resolve => setTimeout(resolve, 50));
   assert.equal(titleField.value, "Notes");
   assert.equal(host.querySelector(".ProseMirror").textContent, "# Markdown notes");
-  Object.defineProperty(filePicker, "files", { value: [{ name: "Missing.txt", text: async () => { throw new Error("Not readable"); } }] });
+  Object.defineProperty(filePicker, "files", { configurable: true, value: [{ name: "Missing.txt", text: async () => { throw new Error("Not readable"); } }] });
   filePicker.dispatchEvent(new window.Event("change"));
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.match(window.document.querySelector("#toast").textContent, /Could not read this file/);
   assert.equal(titleField.value, "Notes");
   assert.equal(host.querySelector(".ProseMirror").textContent, "# Markdown notes");
+
+  let finishFirstRead;
+  const firstRead = new Promise(resolve => { finishFirstRead = resolve; });
+  const choose = file => {
+    Object.defineProperty(filePicker, "files", { configurable: true, value: [file] });
+    filePicker.dispatchEvent(new window.Event("change"));
+  };
+  choose({ name: "First.txt", text: () => firstRead });
+  let secondRead = false;
+  choose({ name: "Second.txt", text: async () => { secondRead = true; return "Second file"; } });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(secondRead, false);
+  finishFirstRead("First file");
+  for (let attempt = 0; titleField.value !== "Second" && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(titleField.value, "Second", window.document.querySelector("#toast").textContent);
+  assert.equal(host.querySelector(".ProseMirror").textContent, "Second file");
+  assert.match(window.document.querySelector("#open-document-tab-list").textContent, /First.*Second/);
 } finally {
   dom.window.close();
 }
