@@ -396,7 +396,12 @@ try {
   assert.equal(captionForm.elements.caption.value, "Table 1. Milestones");
   captionForm.querySelector("[data-close]").click();
   window.__testEditor.state.doc.descendants((node, position) => {
-    if (node.attrs.caption) window.__testEditor.commands.setTextSelection(position + 1);
+    if (node.attrs.caption) {
+      const start = position + 1;
+      window.__testEditor.commands.setTextSelection({ from: start, to: start + "Figure 1.".length });
+      window.__testEditor.commands.toggleBold();
+      window.__testEditor.commands.setTextSelection(start);
+    }
   });
   window.document.querySelector('#ribbon-tools [data-action="caption"]').click();
   assert.equal(window.document.querySelector("#caption-title").textContent, "Edit caption");
@@ -405,6 +410,7 @@ try {
   captionForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
   assert.deepEqual([...liveRoot.querySelectorAll('p[data-caption="true"]')].map(node => node.textContent),
     ["Figure 1. Revised timeline"]);
+  assert.equal(liveRoot.querySelector('p[data-caption="true"] strong')?.textContent, "Figure 1.");
   window.document.querySelector("#ribbon-tab-insert").click();
 
   window.__testEditor.commands.setContent("<p>Table anchor</p>");

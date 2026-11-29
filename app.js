@@ -4810,10 +4810,22 @@
     const existing = selectedCaption();
     if (existing) {
       const { from, to, node } = existing;
-      const marks = node.firstChild?.marks;
-      const replacement = liveEditor.state.schema.text(text, marks);
+      const previous = Array.from(node.textContent);
+      const next = Array.from(text);
+      let prefix = 0;
+      let suffix = 0;
+      if (node.content.size === node.textContent.length) {
+        while (prefix < Math.min(previous.length, next.length) && previous[prefix] === next[prefix]) prefix++;
+        while (suffix < Math.min(previous.length, next.length) - prefix &&
+            previous[previous.length - 1 - suffix] === next[next.length - 1 - suffix]) suffix++;
+      }
+      const start = from + previous.slice(0, prefix).join("").length;
+      const end = to - previous.slice(previous.length - suffix).join("").length;
       captionDialog.close();
-      liveEditor.view.dispatch(liveEditor.state.tr.replaceWith(from, to, replacement));
+      if (start !== end || next.length > prefix + suffix) {
+        const replacement = next.slice(prefix, next.length - suffix).join("");
+        liveEditor.view.dispatch(liveEditor.state.tr.insertText(replacement, start, end));
+      }
       liveEditor.view.focus();
       return;
     }
