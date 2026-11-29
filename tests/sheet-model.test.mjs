@@ -363,13 +363,15 @@ try {
   assert.equal(literalSheet.cells.A2, "12");
   assert.deepEqual(["B1", "B2"].map(calculateWorkbook([literalSheet], 0)), [1, 12]);
   const dateBytes = exportWorkbook(dateSheets, zip, true);
-  const monthCells = { A1: "=EDATE(DATE(2024,1,31),1)", A2: "=EOMONTH(DATE(2024,3,15),-1)", A3: "=EDATE(DATE(2024,3,31),-1.9)" };
+  const monthCells = { A1: "=EDATE(DATE(2024,1,31),1)", A2: "=EOMONTH(DATE(2024,3,15),-1)", A3: "=EDATE(DATE(2024,3,31),-1.9)",
+    B1: '=DAYS("2024-03-01",A1)', B2: "=DAYS(A1,DATE(2024,3,1))", B3: '=DAYS("2024-02-30",A1)' };
   for (const date1904 of [false, true]) {
     const monthBytes = exportWorkbook([{ name: "Dates", cells: monthCells }], zip, date1904);
     const monthWorkbook = importWorkbook(monthBytes, zip, dom.window.DOMParser);
     assert.deepEqual(monthWorkbook.sheets[0].cells, monthCells);
     assert.deepEqual(["A1", "A2", "A3"].map(calculateWorkbook(monthWorkbook.sheets, 0, date1904)),
       Array(3).fill(date1904 ? 43889 : 45351));
+    assert.deepEqual(["B1", "B2", "B3"].map(calculateWorkbook(monthWorkbook.sheets, 0, date1904)), [1, -1, "#VALUE!"]);
   }
   const dateWorkbook = importWorkbook(dateBytes, zip, dom.window.DOMParser);
   assert.equal(dateWorkbook.date1904, true);

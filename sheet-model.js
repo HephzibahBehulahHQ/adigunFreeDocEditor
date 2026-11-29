@@ -722,6 +722,26 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
     }
     if (!take("(")) throw new Error("Unknown formula.");
     if (token === "VLOOKUP") return readLookup();
+    if (token === "DAYS") {
+      const end = comparison();
+      if (!take(",")) throw new Error("#VALUE!");
+      const start = comparison();
+      if (!take(")")) throw new Error("#VALUE!");
+      const serial = (value) => {
+        if (typeof value !== "string") {
+          const number = numeric(value);
+          if (!serialDateParts(number, date1904)) throw new Error("#NUM!");
+          return number;
+        }
+        const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+        if (!iso || Number(iso[1]) < (date1904 ? 1904 : 1900)) throw new Error("#VALUE!");
+        const parts = iso.slice(1).map(Number);
+        const number = dateSerial(parts, date1904);
+        if (!serialDateParts(number, date1904).every((part, index) => part === parts[index])) throw new Error("#VALUE!");
+        return number;
+      };
+      return () => serial(end()) - serial(start());
+    }
     if (token === "EDATE" || token === "EOMONTH") {
       const start = comparison();
       if (!take(",")) throw new Error("#VALUE!");
