@@ -1524,7 +1524,10 @@
         { value: slide.notes, field: "slide-notes" },
       ];
       for (const [objectIndex, object] of (slide.objects ?? []).entries()) {
-        for (const value of [object.text, ...(object.cells?.flat() ?? [])]) text.push({ value, objectIndex });
+        text.push({ value: object.text, objectIndex });
+        for (const [row, values] of (object.cells ?? []).entries()) {
+          for (const [column, value] of values.entries()) text.push({ value, objectIndex, row, column });
+        }
       }
       const match = text.find(({ value }) => value && pattern.test(value));
       if (!match) return;
@@ -1547,7 +1550,14 @@
           const field = $(match.field);
           field.focus();
           field.setSelectionRange(offset, matchEnd);
-        } else selectObject(match.objectIndex, true);
+        } else {
+          selectObject(match.objectIndex, true);
+          if (match.row !== undefined) {
+            const field = tableCells.querySelector(`input[data-row="${match.row}"][data-column="${match.column}"]`);
+            field?.focus();
+            field?.setSelectionRange(offset, matchEnd);
+          }
+        }
       });
       item.append(button);
       const snippet = document.createElement("p");

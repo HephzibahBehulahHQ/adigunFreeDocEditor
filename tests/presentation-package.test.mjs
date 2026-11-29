@@ -499,7 +499,9 @@ try {
   query("#slide-find-dialog li button").click();
   assert.equal(query("#slide-find-dialog").open, false);
   assert.equal(query("#slide-object-layer .slide-object-chart").getAttribute("aria-pressed"), "true");
-  assert.equal(browser.document.activeElement, query("#slide-object-layer .slide-object-chart"));
+  const categoryField = query('#slide-object-form input[aria-label="Category 1"]');
+  assert.equal(browser.document.activeElement, categoryField);
+  assert.equal(categoryField.value.slice(categoryField.selectionStart, categoryField.selectionEnd), category);
   const speakerNotes = query("#slide-notes");
   speakerNotes.value = "Discuss Q4 (draft) tomorrow.";
   speakerNotes.dispatchEvent(new browser.Event("input"));
