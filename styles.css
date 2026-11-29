@@ -1155,8 +1155,8 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 @keyframes overview-drift{to{background-position:37px 37px}}
 .overview-pill{display:inline-block;border:1px solid #20748e;border-radius:999px;padding:7px 12px;margin:0 0 15px;color:#94f7ff;background:#0a2130}
 .overview-pill::before{content:"";display:inline-block;width:9px;height:9px;margin-inline-end:7px;border-radius:50%;background:#22edcf}
-.overview-hero h1{position:relative;margin:0;max-width:14ch;font-size:clamp(36px,6.8vw,76px);line-height:1.02;letter-spacing:-.05em}
-.overview-hero h1 span{background:linear-gradient(95deg,#18eff5,#c872ff);background-clip:text;color:transparent}
+.overview-hero h1{position:relative;margin:0;font-size:clamp(32px,6.8vw,76px);line-height:1.02;letter-spacing:-.05em}
+.overview-hero h1 span{display:block;width:fit-content;background:linear-gradient(95deg,#18eff5,#c872ff);background-clip:text;color:transparent}
 .overview-hero>p:not(.overview-pill){max-width:58ch;font-size:clamp(15px,2vw,19px);line-height:1.5;color:#d7e0f1}
 .overview-launch{display:inline-flex;padding:13px 22px;border-radius:12px;background:#13e9f4;font-size:18px;font-weight:800;color:#05151e!important}
 .overview-preview{position:relative;margin:24px 0 8px;border:1px solid transparent;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#152138,#211836) padding-box,linear-gradient(110deg,#2ad5ed,#8770df 60%,#de58fa) border-box;box-shadow:0 0 35px #3baeff35}
@@ -1202,8 +1202,6 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 @media(min-width:701px){
   .product-overview{padding-inline:max(4vw,24px)}
   .overview-hero{padding-inline:20px}
-  .overview-hero h1{max-width:21ch}
-  .overview-hero h1 span{display:block;width:fit-content}
   .overview-launch{min-width:198px;justify-content:center}
   .overview-preview{margin-inline:-5px 0}
   .overview-tools{margin-top:0}
