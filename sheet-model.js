@@ -1036,7 +1036,7 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
         return token === "LEFT" ? value.slice(0, count) : value.slice(Math.max(0, value.length - count));
       };
     }
-    if (!["SUM", "AVERAGE", "MIN", "MAX", "COUNT", "MEDIAN", "ABS", "ROUND", "ROUNDUP", "ROUNDDOWN", "MOD"].includes(token)) {
+    if (!["SUM", "AVERAGE", "MIN", "MAX", "COUNT", "MEDIAN", "PRODUCT", "ABS", "ROUND", "ROUNDUP", "ROUNDDOWN", "MOD"].includes(token)) {
       if (!/^[A-Z_][\w.]*$/.test(token)) throw new Error("Unexpected formula token.");
       let depth = 1;
       while (depth && index < tokens.length) {
@@ -1048,6 +1048,7 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
       return () => { throw new Error("#NAME?"); };
     }
     const scalar = ["ABS", "ROUND", "ROUNDUP", "ROUNDDOWN", "MOD"].includes(token);
+    const numericReferencesOnly = token === "MEDIAN" || token === "PRODUCT";
     const argumentsFor = [];
     do {
       const start = reference(tokens[index]);
@@ -1060,8 +1061,8 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
           for (let row = top; row <= bottom; row++) {
             for (let column = left; column <= right; column++) {
               const address = cellAddress(row, column);
-              const value = token === "MEDIAN" ? scalarAt(address, sheet) : valueAt(address, sheet);
-              if (token === "MEDIAN" && typeof value !== "number") continue;
+              const value = numericReferencesOnly ? scalarAt(address, sheet) : valueAt(address, sheet);
+              if (numericReferencesOnly && typeof value !== "number") continue;
               if (value === "" || typeof value === "boolean") continue;
               if (token === "COUNT" && (!numericLiteral.test(String(value).trim()) || !Number.isFinite(Number(value)))) continue;
               values.push(numeric(value));
@@ -1069,10 +1070,10 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
           }
           return values;
         });
-      } else if ((token === "COUNT" || token === "MEDIAN") && start && [",", ")"].includes(tokens[index + 1])) {
+      } else if ((token === "COUNT" || numericReferencesOnly) && start && [",", ")"].includes(tokens[index + 1])) {
         index++;
         argumentsFor.push(() => {
-          if (token === "MEDIAN") {
+          if (numericReferencesOnly) {
             const value = scalarAt(start.address, start.sheet);
             return typeof value === "number" ? [value] : [];
           }
@@ -1110,6 +1111,12 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
     if (scalar) throw new Error("#VALUE!");
     if (token === "MIN") return values.length ? Math.min(...values) : 0;
     if (token === "MAX") return values.length ? Math.max(...values) : 0;
+    if (token === "PRODUCT") {
+      if (!values.length || values.includes(0)) return 0;
+      const result = values.reduce((product, value) => product * value, 1);
+      if (!Number.isFinite(result)) throw new Error("#NUM!");
+      return result;
+    }
     if (token === "MEDIAN") {
       if (!values.length) throw new Error("#NUM!");
       values.sort((a, b) => a - b);
