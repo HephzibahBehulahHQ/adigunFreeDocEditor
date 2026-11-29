@@ -1963,6 +1963,7 @@
   });
 
   function setWorkspaceMode(mode) {
+    $("#pdf-preview-tools").hidden = mode !== "pdf";
     const isDocument = mode === "document";
     formatPainter = undefined;
     appShell.classList.toggle("editing-document", isDocument);

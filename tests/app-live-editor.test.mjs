@@ -814,6 +814,14 @@ try {
   assert.equal(host.querySelector("a").getAttribute("href"), "https://example.org/");
   assert.equal(host.querySelector("img"), null);
   assert.doesNotMatch(host.textContent, /Page metadata|color:red/);
+  const pdfTools = window.document.querySelector("#pdf-preview-tools");
+  assert.equal(pdfTools.hidden, true);
+  choose(new window.File(["%PDF-1.4"], "Preview.pdf", { type: "application/pdf" }));
+  for (let attempt = 0; pdfTools.hidden && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(pdfTools.hidden, false);
+  assert.equal(pdfTools.querySelector("a").getAttribute("href"), "./pdf.html");
 } finally {
   dom.window.close();
 }
