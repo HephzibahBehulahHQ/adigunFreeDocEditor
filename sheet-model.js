@@ -974,17 +974,21 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
       if (!take(")")) throw new Error("#VALUE!");
       return () => { throw new Error("#N/A"); };
     }
-    if (["ISERROR", "ISERR", "ISNA"].includes(token)) {
+    if (["ISERROR", "ISERR", "ISNA", "ISBLANK", "ISNUMBER", "ISTEXT"].includes(token)) {
       const value = comparison();
       if (!take(")")) throw new Error("#VALUE!");
       return () => {
         try {
-          value();
+          const result = value();
+          if (token === "ISBLANK") return result === emptyReference;
+          if (token === "ISNUMBER") return typeof result === "number";
+          if (token === "ISTEXT") return typeof result === "string";
           return false;
         } catch (error) {
           if (!formulaError.test(error.message) || error.message === "#CYCLE!") throw error;
           if (token === "ISERROR") return true;
-          return (error.message === "#N/A") === (token === "ISNA");
+          if (token === "ISNA") return error.message === "#N/A";
+          return token === "ISERR" && error.message !== "#N/A";
         }
       };
     }

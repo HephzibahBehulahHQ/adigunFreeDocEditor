@@ -343,6 +343,8 @@ try {
     A12: "=IFNA(#VALUE!,0)", A13: "=IF(FALSE,#NULL!,12)",
     D1: "=ISERROR(A1)", D2: "=ISNA(NA())", D3: "=ISERR(NA())",
     D4: '=ISNA("#N/A")', D5: "=ISERR(A1)", D6: "=ISERROR(D6)",
+    E1: '=""', E2: "=ISBLANK(E1)", E3: "=ISBLANK(F1)",
+    E4: "=ISNUMBER(C1)", E5: "=ISTEXT(B1)", E6: "=ISTEXT(A1)", E7: '=ISNUMBER("20")',
   };
   const fallbackBytes = exportWorkbook([{ name: "Fallbacks", cells: fallbackCells }], zip);
   assert.match(zip.strFromU8(zip.unzipSync(fallbackBytes)["xl/worksheets/sheet1.xml"]),
@@ -354,6 +356,8 @@ try {
   assert.deepEqual(["A10", "A11", "A12", "A13"].map(calculateWorkbook([fallbackSheet], 0)), [0, "Missing", "#VALUE!", 12]);
   assert.deepEqual(["D1", "D2", "D3", "D4", "D5", "D6"].map(calculateWorkbook([fallbackSheet], 0)),
     [true, true, false, false, true, "#CYCLE!"]);
+  assert.deepEqual(["E2", "E3", "E4", "E5", "E6", "E7"].map(calculateWorkbook([fallbackSheet], 0)),
+    [false, true, true, true, false, false]);
   const sharedSource = { A1: "2", A2: "5", B1: "=A1*$A$1", B2: "=A2*$A$1" };
   const sharedParts = zip.unzipSync(exportWorkbook([{ name: "Shared", cells: sharedSource }], zip));
   const sharedPath = "xl/worksheets/sheet1.xml";
