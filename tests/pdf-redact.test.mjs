@@ -61,6 +61,16 @@ test("redaction preview and export use the same source rotation and mask", async
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(page.value, "1");
     assert.match(dialog.querySelector("[role=status]").textContent, /1 marked areas/);
+    const summary = dialog.querySelector("#pdf-redact-summary");
+    assert.equal(summary.textContent, "1 mark across 1 page.");
+    page.value = "2";
+    page.dispatchEvent(new window.Event("change"));
+    await new Promise(resolve => setImmediate(resolve));
+    dialog.querySelector("form").dispatchEvent(new window.Event("submit", { cancelable: true }));
+    assert.equal(summary.textContent, "2 marks across 2 pages.");
+    dialog.querySelector("[data-undo]").click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(summary.textContent, "1 mark across 1 page.");
   } finally {
     window.close();
     delete globalThis.window;

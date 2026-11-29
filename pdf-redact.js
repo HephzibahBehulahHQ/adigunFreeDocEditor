@@ -17,6 +17,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
   const status = dialog.querySelector("[role=status]");
   const undo = dialog.querySelector("[data-undo]");
   const nextMark = dialog.querySelector("[data-next-mark]");
+  const summary = dialog.querySelector("#pdf-redact-summary");
   const mark = dialog.querySelector("button[type=submit]");
   const download = dialog.querySelector("[data-export]");
   const close = dialog.querySelector("[data-close]");
@@ -37,6 +38,9 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
       undo.disabled = !marks.get(page.selectedIndex)?.length;
       nextMark.disabled = ![...marks.keys()].some(index => index !== page.selectedIndex);
       download.disabled = !marks.size;
+      const total = [...marks.values()].reduce((count, regions) => count + regions.length, 0);
+      summary.hidden = total === 0;
+      summary.textContent = total ? `${total} ${total === 1 ? "mark" : "marks"} across ${marks.size} ${marks.size === 1 ? "page" : "pages"}.` : "";
     }
   }
 

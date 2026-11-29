@@ -275,10 +275,11 @@
         <button class="button button-outline" type="submit">Mark area</button>
         <button class="button button-outline" type="button" data-undo disabled>Undo last mark on page</button>
         <button class="button button-outline" type="button" data-next-mark disabled>Next marked page</button>
-        <button class="button button-outline" type="button" data-export disabled>Download redacted copy</button>
+        <button class="button button-outline" type="button" data-export aria-describedby="pdf-redact-summary" disabled>Download redacted copy</button>
         <button class="button button-outline" type="button" data-close>Close</button>
       </div>
     </form>
+    <p id="pdf-redact-summary" hidden></p>
   </dialog>
   <script src="./assets/vendor/pdf-lib.min.js" defer></script>
   <script src="./assets/vendor/fflate.min.js" defer></script>
