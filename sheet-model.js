@@ -788,6 +788,20 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
       if (!take(")")) throw new Error("#VALUE!");
       return () => textFunctions.get(token)(formulaText(value()));
     }
+    if (["LEFT", "RIGHT", "MID"].includes(token)) {
+      const text = comparison();
+      const first = take(",") ? comparison() : () => 1;
+      const length = token === "MID" && take(",") ? comparison() : null;
+      if (!take(")") || (token === "MID" && !length)) throw new Error("#VALUE!");
+      return () => {
+        const value = formulaText(text());
+        const offset = Math.trunc(numeric(first()));
+        const count = length ? Math.trunc(numeric(length())) : offset;
+        if (count < 0 || (token === "MID" && offset < 1)) throw new Error("#VALUE!");
+        if (token === "MID") return value.slice(offset - 1, offset - 1 + count);
+        return token === "LEFT" ? value.slice(0, count) : value.slice(Math.max(0, value.length - count));
+      };
+    }
     if (!["SUM", "AVERAGE", "MIN", "MAX", "COUNT", "ABS", "ROUND", "MOD"].includes(token)) throw new Error("Unknown formula.");
     const scalar = ["ABS", "ROUND", "MOD"].includes(token);
     const argumentsFor = [];

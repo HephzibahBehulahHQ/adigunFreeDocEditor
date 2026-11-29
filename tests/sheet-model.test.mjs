@@ -274,6 +274,15 @@ try {
   assert.deepEqual(["A1", "A2", "A3"].map(calculateWorkbook(namedFile.sheets, 0, false, namedFile.namedRanges)), [20, 12, 8]);
   const textSheets = [{ name: "Text", cells: { A1: "  Case ", A2: '=UPPER(TRIM(A1))&" & notes"', A3: '="#REF!"', A4: "=missing!A1", A5: "=NOT(FALSE())", A6: "=1/0", A7: "=A7+1" } }];
   const textBytes = exportWorkbook(textSheets, zip);
+  const segmentCells = {
+    A1: "AB-123", B1: "=LEFT(A1)", B2: "=RIGHT(A1,3)", B3: "=MID(A1,2,3)",
+    B4: "=RIGHT(A1,0)", B5: "=MID(A1,0,1)", B6: "=LEFT(A1,-1)", B7: "=MID(A1,99,2)",
+  };
+  const segmentBytes = exportWorkbook([{ name: "Segments", cells: segmentCells }], zip);
+  const [segmentSheet] = importWorkbook(segmentBytes, zip, dom.window.DOMParser).sheets;
+  assert.deepEqual(segmentSheet.cells, segmentCells);
+  assert.deepEqual(["B1", "B2", "B3", "B4", "B5", "B6", "B7"].map(calculateWorkbook([segmentSheet], 0)),
+    ["A", "123", "B-1", "", "#VALUE!", "#VALUE!", ""]);
   const textParts = zip.unzipSync(textBytes);
   const textXml = zip.strFromU8(textParts["xl/worksheets/sheet1.xml"]);
   assert.match(zip.strFromU8(textParts["xl/workbook.xml"]), /<calcPr calcId="0" calcMode="auto" fullCalcOnLoad="1"\/>/);
