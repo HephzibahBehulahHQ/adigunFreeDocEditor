@@ -119,7 +119,7 @@
       }));
       const active = Number.isInteger(stored.active) ? Math.max(0, Math.min(stored.active, slides.length - 1)) : 0;
       deck = { name: typeof stored.name === "string" ? stored.name.slice(0, 100) : deck.name,
-        size: stored.size === "standard" ? "standard" : "wide", active, slides };
+        size: stored.size === "standard" || window.AdigunPresentation.getSlideDimensions(stored.size).type === "custom" ? stored.size : "wide", active, slides };
     }
   } catch { status("The saved presentation could not be read."); }
 
@@ -255,8 +255,18 @@
   }
 
   function render() {
-    document.body.dataset.slideSize = deck.size;
-    $("slide-size").value = deck.size;
+    const { width, height, type } = window.AdigunPresentation.getSlideDimensions(deck.size);
+    const custom = type === "custom";
+    document.body.dataset.slideSize = custom ? "custom" : deck.size;
+    document.body.style.setProperty("--slide-aspect", `${width} / ${height}`);
+    const picker = $("slide-size");
+    picker.querySelector("[data-imported-size]")?.remove();
+    if (custom) {
+      const option = new Option(`Imported (${(width / 914400).toFixed(2)} × ${(height / 914400).toFixed(2)} in)`, deck.size);
+      option.dataset.importedSize = "";
+      picker.add(option);
+    }
+    picker.value = deck.size;
     selectedObject = null;
     selectedObjects.clear();
     const slide = deck.slides[deck.active];
@@ -1247,7 +1257,18 @@
     $("deck-title").focus();
   });
   function buildPrintDeck() {
-    $("slide-print-layout").replaceChildren(...deck.slides.filter((slide) => !slide.hidden).map((slide) => {
+    const printLayout = $("slide-print-layout");
+    const { width, height, type } = window.AdigunPresentation.getSlideDimensions(deck.size);
+    const pageStyle = document.createElement("style");
+    if (type === "custom") {
+      const w = width / 914400;
+      const h = height / 914400;
+      pageStyle.textContent = `@media print {
+        @page adigun-slide-custom { size: ${w}in ${h}in; margin: 0 }
+        .slide-print-layout .slides-paper { page: adigun-slide-custom; width: ${w - 0.01}in; height: ${h - 0.01}in; padding: ${Math.min(0.6, w / 12, h / 12)}in }
+      }`;
+    }
+    printLayout.replaceChildren(pageStyle, ...deck.slides.filter((slide) => !slide.hidden).map((slide) => {
       const paper = document.createElement("section");
       paper.className = "slides-paper";
       const heading = document.createElement("h2");

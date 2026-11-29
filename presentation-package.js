@@ -28,6 +28,15 @@
   const slideWidth = 12192000;
   const slideHeight = 6858000;
   const slideSizes = { wide: { width: slideWidth, height: slideHeight, type: "screen16x9" }, standard: { width: 9144000, height: slideHeight, type: "screen4x3" } };
+  function getSlideDimensions(size) {
+    if (Object.hasOwn(slideSizes, size)) return slideSizes[size];
+    const match = typeof size === "string" && /^(\d{6,8})x(\d{6,8})$/.exec(size);
+    if (match) {
+      const [width, height] = match.slice(1).map(Number);
+      if ([width, height].every(value => value >= 914400 && value <= 51206400)) return { width, height, type: "custom" };
+    }
+    return slideSizes.wide;
+  }
   const objectKinds = ["text", "rectangle", "ellipse", "image", "table", "chart"];
   const tableLimit = 8;
   const tableCellLimit = 200;
@@ -316,7 +325,7 @@
   }
 
   function createParts(slides, slideSize = "wide") {
-    const size = Object.hasOwn(slideSizes, slideSize) ? slideSizes[slideSize] : slideSizes.wide;
+    const size = getSlideDimensions(slideSize);
     const scaleX = (value) => Math.round(size.width * value / slideWidth);
     if (slides.length > 80) throw new Error("PowerPoint output is limited to 80 slides.");
     const pns = "http://schemas.openxmlformats.org/presentationml/2006/main";
@@ -673,10 +682,11 @@
       }
       return result;
     });
-    const standardRatio = slideSizes.standard.width / slideSizes.standard.height;
-    Object.defineProperty(slides, "slideSize", { value: Math.abs(inputWidth / inputHeight - standardRatio) < 0.01 ? "standard" : "wide" });
+    const customSize = `${inputWidth}x${inputHeight}`;
+    const preset = Object.keys(slideSizes).find(key => slideSizes[key].width === inputWidth && slideSizes[key].height === inputHeight);
+    Object.defineProperty(slides, "slideSize", { value: preset ?? (getSlideDimensions(customSize).type === "custom" ? customSize : "wide") });
     return slides;
   }
 
-  window.AdigunPresentation = { createParts, createBlob, importTextSlides, themes, slidePalette, normalizeSlideBackground, normalizeTransition, transitionFrames, normalizeObjects, normalizeObjectLink, tableLimit, tableCellLimit, imageLimit, imageData };
+  window.AdigunPresentation = { createParts, createBlob, importTextSlides, getSlideDimensions, themes, slidePalette, normalizeSlideBackground, normalizeTransition, transitionFrames, normalizeObjects, normalizeObjectLink, tableLimit, tableCellLimit, imageLimit, imageData };
 })();

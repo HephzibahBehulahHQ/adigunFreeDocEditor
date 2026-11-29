@@ -599,6 +599,7 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 @page adigun-slide{size:13.333in 7.5in;margin:0}
 @page adigun-slide-standard{size:10in 7.5in;margin:0}
 .slides-page[data-slide-size="standard"] :is(.slides-paper,.slide-thumbnail){aspect-ratio:4/3}
+.slides-page[data-slide-size="custom"] :is(.slides-paper,.slide-thumbnail){aspect-ratio:var(--slide-aspect)}
 @media print{
   .slides-page>:not(.slide-print-layout){display:none!important}
   .slides-page .slide-print-layout{display:block}

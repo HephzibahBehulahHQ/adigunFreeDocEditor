@@ -50,6 +50,13 @@ try {
   assert.equal(standardDeck.slideSize, "standard");
   assert.equal(standardDeck[0].background, "264866");
   assert.equal(slides.slideSize, "wide");
+  const customSize = "5486400x8229600";
+  const customParts = window.AdigunPresentation.createParts([{ title: "Portrait deck", lines: [], objects: grouped }], customSize);
+  const customDeck = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(customParts), dom.window.DOMParser);
+  assert.equal(customDeck.slideSize, customSize);
+  assert.match(window.fflate.strFromU8(customParts["ppt/presentation.xml"]), /<p:sldSz cx="5486400" cy="8229600" type="custom"\/>/);
+  assert.deepEqual(JSON.parse(JSON.stringify(customDeck[0].objects)), JSON.parse(JSON.stringify(reopened.objects)));
+  assert.equal(window.AdigunPresentation.getSlideDimensions("0x99999999").type, "screen16x9");
   assert.deepEqual(JSON.parse(JSON.stringify(standardDeck[0].objects)), JSON.parse(JSON.stringify(reopened.objects)));
   for (const unsafe of ["javascript:alert(1)", "file:///secret", "https://user:secret@example.com"]) {
     assert.equal(window.AdigunPresentation.normalizeObjectLink(unsafe), "");
