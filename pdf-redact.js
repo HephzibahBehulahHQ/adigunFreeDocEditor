@@ -23,6 +23,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
   const marks = new Map();
   let raster;
   let pdf;
+  let rotation = 0;
   let busy = false;
   let start;
 
@@ -47,7 +48,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
     setBusy(true);
     canvas.hidden = true;
     try {
-      await renderPdfPage(pdf, page.selectedIndex, canvas);
+      await renderPdfPage(pdf, page.selectedIndex, canvas, rotation);
       const regions = marks.get(page.selectedIndex) || [];
       paintMarks(canvas, regions);
       canvas.hidden = false;
@@ -65,6 +66,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
       await raster?.destroy();
       pdf = undefined;
       const item = sources[source.value];
+      rotation = item.rotation ?? 0;
       raster = openPdfRaster(new Uint8Array(await item.file.arrayBuffer()));
       pdf = await raster.promise;
       if (pdf.numPages > 30) throw new Error("Redaction supports PDFs with up to 30 pages.");
@@ -153,7 +155,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
       const output = await window.PDFLib.PDFDocument.create({ updateMetadata: false });
       for (let index = 0; index < pdf.numPages; index++) {
         status.textContent = `Flattening page ${index + 1} of ${pdf.numPages}…`;
-        const size = await renderPdfPage(pdf, index, surface);
+        const size = await renderPdfPage(pdf, index, surface, rotation);
         paintMarks(surface, marks.get(index) || []);
         const png = await new Promise((resolve) => surface.toBlob(resolve, "image/png"));
         if (!png) throw new Error("Could not flatten a page.");
