@@ -918,13 +918,16 @@ function repaintWindow() {
   refreshSelection(rowValueAt);
 }
 
-gridViewport.addEventListener("scroll", () => {
+function scheduleGridRepaint() {
   if (pendingGridFrame) return;
   pendingGridFrame = requestAnimationFrame(() => {
     pendingGridFrame = undefined;
     repaintWindow();
   });
-});
+}
+
+gridViewport.addEventListener("scroll", scheduleGridRepaint);
+new ResizeObserver(scheduleGridRepaint).observe(gridViewport);
 window.addEventListener("resize", () => refreshValues());
 
 function gridField(address) {
