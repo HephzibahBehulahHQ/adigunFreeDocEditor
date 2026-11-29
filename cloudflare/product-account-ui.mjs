@@ -70,6 +70,7 @@ export function mountProductAccount() {
   let timer;
   let trialAvailable = true;
   let signedIn = false;
+  let hasAccessState = false;
   function updateAccountIndicator() {
     const online = signedIn && navigator.onLine;
     const state = signedIn ? (online ? "Online" : "Offline") : "Signed out";
@@ -127,6 +128,7 @@ export function mountProductAccount() {
   });
 
   function updateAccess(result, { keepDialogOpen = false } = {}) {
+    hasAccessState = true;
     clearTimeout(timer);
     signedIn = result.step === "signed-in";
     updateAccountIndicator();
@@ -211,8 +213,9 @@ export function mountProductAccount() {
     });
   });
   void accountRequest({ step: "guest" }).then(result => {
-    updateAccess(result, { keepDialogOpen: true });
+    if (!hasAccessState) updateAccess(result, { keepDialogOpen: true });
   }, () => {
+    if (hasAccessState) return;
     message.textContent = "Account service unavailable. Try again.";
     showRequiredAccount();
   });
