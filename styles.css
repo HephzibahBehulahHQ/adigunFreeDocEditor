@@ -761,6 +761,12 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 .pdf-reader{overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .pdf-reader header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line)}
 .pdf-reader header label{margin-left:auto;font-size:12px}
+.pdf-print-page{display:none}
+@media print{
+  body[data-pdf-print-page]{margin:0;background:white;page:adigun-pdf-reader}
+  body[data-pdf-print-page]>:not(.pdf-print-page){display:none!important}
+  body[data-pdf-print-page]>.pdf-print-page{display:block;width:100%;height:auto;object-fit:contain}
+}
 #pdf-reader-jump{display:flex;align-items:center;gap:6px}
 #pdf-reader-jump input{width:5ch;min-height:32px;font:inherit}
 @media(max-width:700px){

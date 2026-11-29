@@ -323,17 +323,40 @@ export function bindPdfNavigation(sources, preview) {
     session.pageSizes.clear();
     buildReader(session);
   });
-  $("pdf-reader-png").addEventListener("click", async (event) => {
+  const printStyle = document.createElement("style");
+  printStyle.media = "print";
+  document.head.append(printStyle);
+  const printPage = document.createElement("img");
+  printPage.className = "pdf-print-page";
+  printPage.alt = "";
+  document.body.append(printPage);
+  function clearPrintPage() {
+    if (printPage.hasAttribute("src")) URL.revokeObjectURL(printPage.src);
+    printPage.removeAttribute("src");
+    delete document.body.dataset.pdfPrintPage;
+  }
+  window.addEventListener("afterprint", clearPrintPage);
+  async function outputReaderPage(event, print = false) {
     if (!session?.document) return;
     const { document: pdf, item, index, rotation } = session;
     const button = event.currentTarget;
     const canvas = document.createElement("canvas");
     button.disabled = true;
     try {
-      await renderPdfPage(pdf, index, canvas, rotation);
+      const size = await renderPdfPage(pdf, index, canvas, rotation);
       const image = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!image) throw new Error("The page image could not be created.");
       const url = URL.createObjectURL(image);
+      if (print) {
+        clearPrintPage();
+        printStyle.textContent = `@page adigun-pdf-reader { size: ${size.width}pt ${size.height}pt; margin: 0; }
+          .pdf-print-page { max-height: ${Math.max(1, size.height - 1)}pt; }`;
+        printPage.src = url;
+        await printPage.decode();
+        document.body.dataset.pdfPrintPage = "true";
+        window.print();
+        return;
+      }
       const link = document.createElement("a");
       link.href = url;
       link.download = `${item.file.name.replace(/\.pdf$/i, "")}-page-${index + 1}.png`;
@@ -341,12 +364,15 @@ export function bindPdfNavigation(sources, preview) {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       status.textContent = `Page ${index + 1} downloaded as PNG.`;
     } catch {
-      status.textContent = "The page could not be downloaded as PNG.";
+      if (print) clearPrintPage();
+      status.textContent = print ? "The page could not be printed." : "The page could not be downloaded as PNG.";
     } finally {
       canvas.width = canvas.height = 0;
       button.disabled = false;
     }
-  });
+  }
+  $("pdf-reader-png").addEventListener("click", (event) => void outputReaderPage(event));
+  $("pdf-reader-print").addEventListener("click", (event) => void outputReaderPage(event, true));
   for (const control of [zoom, layout]) {
     control.addEventListener("change", () => {
       if (session?.document) buildReader(session);
