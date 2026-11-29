@@ -27,6 +27,10 @@ assert.deepEqual(sortSheetRange({ ...unsorted, links: { B2: "https://example.com
 const duplicated = { rows: 6, columns: 3, cells: { A1: "Name", B1: "Region", A2: "River", B2: "North", A3: "river", B3: "NORTH", A4: "Canal", B4: "South", C3: "Keep" } };
 const cleaned = removeDuplicateRecords(duplicated, "A1:B4", calculateSheet(duplicated.cells));
 assert.equal(cleaned.duplicates, 1);
+const differentPayload = { ...duplicated, cells: { ...duplicated.cells, B3: "West" } };
+assert.equal(removeDuplicateRecords(differentPayload, "A1:B4", calculateSheet(differentPayload.cells)).duplicates, 0);
+assert.deepEqual(removeDuplicateRecords(differentPayload, "A1:B4", calculateSheet(differentPayload.cells), "a").records, cleaned.records);
+assert.throws(() => removeDuplicateRecords(duplicated, "A1:B4", calculateSheet(duplicated.cells), "C"), /within the record range/);
 assert.deepEqual(cleaned.records.cells, { A1: "Name", B1: "Region", A2: "River", B2: "North", A3: "Canal", B3: "South", C3: "Keep" });
 assert.deepEqual(splitColumnText({ rows: 4, columns: 3, cells: { A2: '"river;bank";north' } }, "A2:A4", ";"), [["A2", "river;bank"], ["B2", "north"]]);
 assert.throws(() => splitColumnText({ rows: 4, columns: 3, cells: { A2: "river;north", B2: "Keep" } }, "A2", ";"), /overwrite B2/);
@@ -276,6 +280,9 @@ try {
   assert.deepEqual(["A1", "A2", "A3"].map(calculateWorkbook(namedFile.sheets, 0, false, namedFile.namedRanges)), [20, 12, 8]);
   const textSheets = [{ name: "Text", cells: { A1: "  Case ", A2: '=UPPER(TRIM(A1))&" & notes"', A3: '="#REF!"', A4: "=missing!A1", A5: "=NOT(FALSE())", A6: "=1/0", A7: "=A7+1" } }];
   const textBytes = exportWorkbook(textSheets, zip);
+  const keyedRecords = removeDuplicateRecords(differentPayload, "A1:B4", calculateSheet(differentPayload.cells), "A").records;
+  const deduplicatedBytes = exportWorkbook([{ name: "Records", ...keyedRecords }], zip);
+  assert.deepEqual(importWorkbook(deduplicatedBytes, zip, dom.window.DOMParser).sheets[0].cells, cleaned.records.cells);
   const roundingCells = {
     A1: "-1.005",
     B1: "=ROUNDUP(A1,2)",

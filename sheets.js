@@ -1262,6 +1262,9 @@ function openRecordTool(removeDuplicates) {
   sortForm.querySelector("[type=submit]").textContent = deduplicate ? "Remove duplicate rows" : "Sort data rows";
   sortForm.querySelector("[data-sort-options]").hidden = deduplicate;
   sortForm.elements.column.disabled = deduplicate;
+  sortForm.querySelector("[data-deduplicate-options]").hidden = !deduplicate;
+  sortForm.elements.keyColumns.disabled = !deduplicate;
+  sortForm.elements.keyColumns.value = "";
   const sheet = currentSheet();
   sortForm.elements.range.value = selectedRange?.label || `A1:${cellAddress(sheet.rows - 1, sheet.columns - 1)}`;
   sortForm.elements.column.value = selectedAddress[0];
@@ -1280,7 +1283,7 @@ sortForm.addEventListener("submit", (event) => {
     let result;
     let message = "";
     if (deduplicate) {
-      const { duplicates, records } = removeDuplicateRecords(sheet, range.value, valueAt);
+      const { duplicates, records } = removeDuplicateRecords(sheet, range.value, valueAt, sortForm.elements.keyColumns.value);
       if (!duplicates) {
         sortForm.querySelector("[role=status]").textContent = "No duplicate records in this range.";
         return;

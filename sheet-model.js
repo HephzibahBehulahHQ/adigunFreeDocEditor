@@ -208,15 +208,20 @@ export function sortSheetRange(sheet, { range, column, direction }, valueAt) {
   return rewriteRecordRows(sheet, record, order);
 }
 
-export function removeDuplicateRecords(sheet, range, valueAt) {
+export function removeDuplicateRecords(sheet, range, valueAt, keyColumns = "") {
   const record = recordBounds(sheet, range, String(range).trim()[0]);
+  const columns = keyColumns.trim() ? [...new Set(keyColumns.toUpperCase().split(",").map(column => column.trim()))] : [];
+  if (columns.some(column => !/^[A-Z]$/.test(column) ||
+      column.charCodeAt(0) - 65 < record.left || column.charCodeAt(0) - 65 > record.right)) {
+    throw new Error("Enter comma-separated column letters within the record range.");
+  }
   const seen = new Set();
   let duplicates = 0;
   const order = record.rows.filter((row) => {
     const values = Array.from({ length: record.right - record.left + 1 }, (_, offset) =>
       String(valueAt(cellAddress(row - 1, record.left + offset))).toUpperCase());
     if (values.every((value) => value === "")) return false;
-    const key = JSON.stringify(values);
+    const key = JSON.stringify(columns.length ? columns.map(column => values[column.charCodeAt(0) - 65 - record.left]) : values);
     if (seen.has(key)) { duplicates++; return false; }
     seen.add(key);
     return true;
