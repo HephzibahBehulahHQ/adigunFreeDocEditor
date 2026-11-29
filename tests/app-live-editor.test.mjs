@@ -816,12 +816,18 @@ try {
   assert.doesNotMatch(host.textContent, /Page metadata|color:red/);
   const pdfTools = window.document.querySelector("#pdf-preview-tools");
   assert.equal(pdfTools.hidden, true);
-  choose(new window.File(["%PDF-1.4"], "Preview.pdf", { type: "application/pdf" }));
+  const previewFile = new window.File(["%PDF-1.4"], "Preview.pdf", { type: "application/pdf" });
+  Object.defineProperty(previewFile, "size", { value: 41 * 1024 * 1024 });
+  choose(previewFile);
   for (let attempt = 0; pdfTools.hidden && attempt < 40; attempt++) {
     await new Promise(resolve => setTimeout(resolve, 25));
   }
   assert.equal(pdfTools.hidden, false);
   assert.equal(pdfTools.querySelector("a").getAttribute("href"), "./pdf.html");
+  pdfTools.querySelector("a").dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+  assert.match(pdfTools.querySelector('[role="status"]').textContent, /40 MB limit/);
+  assert.equal(pdfTools.querySelector("#pdf-transfer-fallback").hidden, false);
+  assert.ok(window.document.querySelector("#pdf-frame"));
 } finally {
   dom.window.close();
 }

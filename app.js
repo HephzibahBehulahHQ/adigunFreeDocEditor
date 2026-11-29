@@ -1964,6 +1964,8 @@
 
   function setWorkspaceMode(mode) {
     $("#pdf-preview-tools").hidden = mode !== "pdf";
+    $("#pdf-transfer-status").textContent = "";
+    $("#pdf-transfer-fallback").hidden = true;
     const isDocument = mode === "document";
     formatPainter = undefined;
     appShell.classList.toggle("editing-document", isDocument);
@@ -6580,18 +6582,29 @@
     activateOpenDocumentTab(tabs[targetIndex].dataset.documentTab);
   });
   $("#open-document").addEventListener("click", () => { setMobileMenu(false); openFilePicker(); });
+  let pdfTransferPending = false;
   $("#pdf-preview-tools a").addEventListener("click", async (event) => {
     if (!activePdfFile || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (pdfTransferPending) return;
     const destination = event.currentTarget.href;
     const file = activePdfFile;
+    const notice = $("#pdf-transfer-status");
+    const fallback = $("#pdf-transfer-fallback");
+    fallback.hidden = true;
+    pdfTransferPending = true;
     try {
-      if (file.size <= 40 * 1024 * 1024) {
-        const { stagePdfForWorkspace } = await import("./pdf-handoff.js");
-        await stagePdfForWorkspace(file);
-      }
-    } catch { /* The PDF workspace still offers its file picker. */ }
-    location.assign(destination);
+      if (file.size > 40 * 1024 * 1024) throw new Error("This PDF exceeds the workspace’s 40 MB limit.");
+      notice.textContent = "Preparing the PDF…";
+      const { stagePdfForWorkspace } = await import("./pdf-handoff.js");
+      await stagePdfForWorkspace(file);
+      location.assign(destination);
+    } catch (error) {
+      notice.textContent = file.size > 40 * 1024 * 1024 ? error.message : "Could not transfer this PDF. Choose it again in the PDF workspace.";
+      fallback.hidden = false;
+    } finally {
+      pdfTransferPending = false;
+    }
   });
   $("#mobile-menu").addEventListener("click", () => setMobileMenu(!$("#workspace-nav").classList.contains("mobile-open")));
   document.addEventListener("click", (event) => {
