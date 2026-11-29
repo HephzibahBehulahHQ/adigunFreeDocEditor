@@ -10,6 +10,7 @@ test("workbook links explain inaccessible destinations without switching sheets"
     ["#Target!A1", { hidden: true }, /Show the worksheet "Target"/],
     ["#Target!B2", { hiddenRows: [2] }, /B2 is in a hidden row or column/],
     ["#Target!B2", { hiddenColumns: [2] }, /B2 is in a hidden row or column/],
+    ["#Target!B2", { cells: { A2: '="Archived"' }, filter: { range: "A1:B2", column: "A", value: "Open" } }, /B2 is hidden by a filter/],
   ];
   for (const [index, [link, target, message]] of cases.entries()) {
     const { window } = new JSDOM(html, { url: "https://example.test/sheets" });

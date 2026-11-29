@@ -1210,6 +1210,10 @@ $("sheet-open-cell-link").addEventListener("click", (event) => {
     status(`The linked cell ${address} is in a hidden row or column. Unhide it to open this link.`);
     return;
   }
+  if (sheet.filter && hiddenFilterRows(sheet.filter, workbookValues(index)).has(Number(address.slice(1)))) {
+    status(`The linked cell ${address} is hidden by a filter. Change the filter to open this link.`);
+    return;
+  }
   expandNamedSheet(workbook.sheets, target);
   workbook.active = index;
   selectedRange = null;
@@ -1221,7 +1225,6 @@ $("sheet-open-cell-link").addEventListener("click", (event) => {
     field.focus();
     selectRange(address, last);
   }
-  else status(`The linked cell ${address} is hidden by a filter.`);
 });
 linkForm.addEventListener("submit", (event) => {
   event.preventDefault();
