@@ -1036,7 +1036,7 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
         return token === "LEFT" ? value.slice(0, count) : value.slice(Math.max(0, value.length - count));
       };
     }
-    if (!["SUM", "AVERAGE", "MIN", "MAX", "COUNT", "MEDIAN", "PRODUCT", "ABS", "ROUND", "ROUNDUP", "ROUNDDOWN", "TRUNC", "MOD"].includes(token)) {
+    if (!["SUM", "AVERAGE", "MIN", "MAX", "COUNT", "MEDIAN", "PRODUCT", "ABS", "INT", "ROUND", "ROUNDUP", "ROUNDDOWN", "TRUNC", "MOD"].includes(token)) {
       if (!/^[A-Z_][\w.]*$/.test(token)) throw new Error("Unexpected formula token.");
       let depth = 1;
       while (depth && index < tokens.length) {
@@ -1047,7 +1047,7 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
       if (depth) throw new Error("Unclosed function.");
       return () => { throw new Error("#NAME?"); };
     }
-    const scalar = ["ABS", "ROUND", "ROUNDUP", "ROUNDDOWN", "TRUNC", "MOD"].includes(token);
+    const scalar = ["ABS", "INT", "ROUND", "ROUNDUP", "ROUNDDOWN", "TRUNC", "MOD"].includes(token);
     const numericReferencesOnly = token === "MEDIAN" || token === "PRODUCT";
     const argumentsFor = [];
     do {
@@ -1091,6 +1091,7 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
   function calculateNumericFunction(token, values, scalar) {
     if (token === "COUNT") return values.length;
     if (token === "ABS" && values.length === 1) return Math.abs(values[0]);
+    if (token === "INT" && values.length === 1) return Math.floor(values[0]);
     if (token === "MOD" && values.length === 2) {
       const [number, divisor] = values;
       return number - divisor * Math.floor(number / divisor);
