@@ -1517,9 +1517,11 @@
     const query = findQuery.value.trim().toLowerCase();
     const results = [];
     if (query) deck.slides.forEach((slide, index) => {
-      const text = [slide.title, slide.content, slide.notes,
-        ...(slide.objects ?? []).flatMap(object => [object.text, ...(object.cells?.flat() ?? [])])];
-      const match = text.find(value => value?.toLowerCase().includes(query));
+      const text = [slide.title, slide.content, slide.notes].map(value => ({ value }));
+      for (const [objectIndex, object] of (slide.objects ?? []).entries()) {
+        for (const value of [object.text, ...(object.cells?.flat() ?? [])]) text.push({ value, objectIndex });
+      }
+      const match = text.find(({ value }) => value?.toLowerCase().includes(query));
       if (!match) return;
       const item = document.createElement("li");
       const button = document.createElement("button");
@@ -1531,17 +1533,20 @@
         save();
         render();
         findDialog.close();
-        $("slide-title").focus();
+        if (slideLayout.hasAttribute("data-sorter")) showSorter(false);
+        if (match.objectIndex === undefined) $("slide-title").focus();
+        else selectObject(match.objectIndex, true);
       });
       item.append(button);
-      const offset = match.toLowerCase().indexOf(query);
+      const { value } = match;
+      const offset = value.toLowerCase().indexOf(query);
       const snippet = document.createElement("p");
       const start = Math.max(0, offset - 24);
-      const end = Math.min(match.length, offset + query.length + 36);
+      const end = Math.min(value.length, offset + query.length + 36);
       const highlight = document.createElement("mark");
-      highlight.textContent = match.slice(offset, offset + query.length);
-      snippet.append((start ? "…" : "") + match.slice(start, offset), highlight,
-        match.slice(offset + query.length, end) + (end < match.length ? "…" : ""));
+      highlight.textContent = value.slice(offset, offset + query.length);
+      snippet.append((start ? "…" : "") + value.slice(start, offset), highlight,
+        value.slice(offset + query.length, end) + (end < value.length ? "…" : ""));
       item.append(snippet);
       results.push(item);
     });
