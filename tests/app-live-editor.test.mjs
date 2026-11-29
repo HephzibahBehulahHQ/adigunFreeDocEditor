@@ -157,6 +157,12 @@ try {
 
   window.__testEditor.commands.setContent("<h1>Chapter</h1><h6>Footnote</h6>");
   const outlineToggle = window.document.querySelector("#toggle-outline");
+  const outlineWidth = window.document.querySelector("#outline-width");
+  outlineWidth.value = "250";
+  outlineWidth.dispatchEvent(new window.Event("input"));
+  outlineWidth.dispatchEvent(new window.Event("change"));
+  assert.equal(window.document.querySelector("#editor-layout").style.getPropertyValue("--docs-outline-width"), "250px");
+  assert.equal(window.localStorage.getItem("adigun-docs-outline-width"), "250");
   assert.equal(outlineToggle.getAttribute("aria-expanded"), "false");
   outlineToggle.click();
   const outlineItems = [...window.document.querySelectorAll("#outline-list .outline-item")];

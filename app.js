@@ -6682,6 +6682,21 @@
     if (!replacingAllMatches && $("#find-dialog").open) refreshFindMatches(false);
   });
   $("#outline-search").addEventListener("input", renderOutline);
+  const outlineWidth = $("#outline-width");
+  const outlineWidthPreference = "adigun-docs-outline-width";
+  function applyOutlineWidth() {
+    $("#editor-layout").style.setProperty("--docs-outline-width", `${outlineWidth.valueAsNumber}px`);
+  }
+  try {
+    const saved = Number(localStorage.getItem(outlineWidthPreference));
+    if (saved >= Number(outlineWidth.min) && saved <= Number(outlineWidth.max)) outlineWidth.valueAsNumber = saved;
+  } catch { /* A blocked browser store leaves the outline at its default width. */ }
+  applyOutlineWidth();
+  outlineWidth.addEventListener("input", applyOutlineWidth);
+  outlineWidth.addEventListener("change", () => {
+    try { localStorage.setItem(outlineWidthPreference, outlineWidth.value); }
+    catch { /* The selected width still applies for this visit. */ }
+  });
   $("#outline-text-search").addEventListener("input", renderOutlineTextResults);
   $("#toggle-outline").addEventListener("click", () => {
     const panel = $("#document-outline");
