@@ -450,6 +450,14 @@ try {
   assert.equal(navigationSource.selectedOptions[0].textContent, "Second source.pdf");
   assert.equal(pageNumber.value, "1");
   assert.match(document.querySelector("#pdf-preview").title, /Second source\.pdf/);
+  lastPageButton.click();
+  sourcesList.children[0].querySelector("button:last-child").click();
+  const pdfPreview = document.querySelector("#pdf-preview");
+  assert.match(pdfPreview.title, /Second source\.pdf/);
+  assert.match(pdfPreview.getAttribute("src"), /#page=2$/);
+  sourcesList.children[0].querySelector("button:last-child").click();
+  assert.equal(pdfPreview.hidden, true);
+  assert.equal(pdfPreview.hasAttribute("src"), false);
 } finally {
   delete globalThis.window;
   delete globalThis.document;
