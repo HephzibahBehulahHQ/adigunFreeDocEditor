@@ -436,7 +436,12 @@
     const jump = $("#document-page-jump");
     jump.hidden = sheets.length === 0;
     jump.elements.page.max = sheets.length;
+    $("#break-navigation-empty").hidden = sheets.length > 0;
     list.replaceChildren();
+    if (!$("#outline-pages").open) {
+      updateCurrentPageNavigation();
+      return;
+    }
     sheets.forEach((sheet, index) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -483,7 +488,6 @@
       button.append(preview, label);
       list.append(button);
     });
-    $("#break-navigation-empty").hidden = sheets.length > 0;
     updateCurrentPageNavigation();
   }
   function updateCurrentPageNavigation() {
@@ -6682,6 +6686,7 @@
     if (!replacingAllMatches && $("#find-dialog").open) refreshFindMatches(false);
   });
   $("#outline-search").addEventListener("input", renderOutline);
+  $("#outline-pages").addEventListener("toggle", renderPageNavigation);
   const outlineWidth = $("#outline-width");
   const outlineWidthPreference = "adigun-docs-outline-width";
   function applyOutlineWidth() {

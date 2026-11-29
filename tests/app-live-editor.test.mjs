@@ -246,6 +246,15 @@ try {
   assert.equal(window.__testEditor.isEditable, false);
   const pageJump = window.document.querySelector("#document-page-jump");
   const firstPage = liveRoot.querySelector(".document-sheet");
+  const outlinePages = window.document.querySelector("#outline-pages");
+  const pageThumbnails = window.document.querySelector("#break-navigation-list");
+  outlinePages.open = false;
+  outlinePages.dispatchEvent(new window.Event("toggle"));
+  assert.equal(pageThumbnails.children.length, 0);
+  assert.notEqual(window.document.querySelector("#break-navigation-count").textContent, "0 pages");
+  outlinePages.open = true;
+  outlinePages.dispatchEvent(new window.Event("toggle"));
+  assert.ok(pageThumbnails.querySelector("[data-page-index]"));
   let jumped = false;
   firstPage.scrollIntoView = () => { jumped = true; };
   pageJump.elements.page.value = "1";
