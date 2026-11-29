@@ -275,13 +275,13 @@
       const date = new Date(lastSavedAt);
       saveTime.dateTime = date.toISOString();
       saveTime.setAttribute("aria-label", "Last saved " + date.toLocaleString());
-      saveState.title = "Last saved " + date.toLocaleString();
+      saveState.title = label === "Saved" ? "Last saved " + date.toLocaleString() : label + " · Last saved " + date.toLocaleString();
     } else {
       saveTime.removeAttribute("datetime");
       saveTime.removeAttribute("aria-label");
       saveState.title = label;
     }
-    saveState.querySelector(".save-dot").style.background = saving ? "#d4af37" : "#38b778";
+    saveState.dataset.saveStatus = saving ? "saving" : label === "Saved" ? "saved" : label === "Autosave off" ? "paused" : "error";
   }
 
   function setTheme(value) {
@@ -1753,18 +1753,30 @@
     const record = captureDocumentRecord(documentId, documentTitle);
     const persist = () => new Promise((resolve) => {
       const updatedAt = Date.now();
+      const isCurrentSave = () => activeId === documentId && openTab?.revision === tabRevision;
+      let failed = false;
+      const fail = () => {
+        if (failed) return;
+        failed = true;
+        if (isCurrentSave()) {
+          setSaveStatus("Save failed");
+          notify("Could not save this document on your device.");
+        }
+        resolve(false);
+      };
       let tx;
-      try { tx = database.transaction("documents", "readwrite"); }
-      catch { if (activeId === documentId) setSaveStatus("Save failed"); resolve(false); return; }
-      tx.objectStore("documents").put({ ...record, updatedAt });
+      try {
+        tx = database.transaction("documents", "readwrite");
+        tx.objectStore("documents").put({ ...record, updatedAt });
+      } catch { fail(); return; }
       tx.oncomplete = () => {
         const savedTab = openDocumentTabs.find((item) => item.id === documentId);
         if (savedTab && savedTab.revision === tabRevision) { savedTab.dirty = false; renderOpenDocumentTabs(); }
-        if (activeId === documentId) { setSaveStatus("Saved", false, updatedAt); countWords(); }
+        if (isCurrentSave()) { setSaveStatus("Saved", false, updatedAt); countWords(); }
         resolve(true);
       };
-      tx.onerror = () => { if (activeId === documentId) { setSaveStatus("Save failed"); notify("Could not save this document on your device."); } resolve(false); };
-      tx.onabort = () => resolve(false);
+      tx.onerror = fail;
+      tx.onabort = fail;
     });
     if (immediate) { saveTimer = undefined; return persist(); }
     saveTimer = setTimeout(persist, 280);

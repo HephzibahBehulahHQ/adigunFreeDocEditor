@@ -12,7 +12,7 @@
   const animationList = $("slide-animation-list");
   const transitionDialog = $("slide-transition-dialog");
   const transitionForm = transitionDialog.querySelector("form");
-  const { normalizeTransition, transitionFrames, normalizeObjects, normalizeObjectLink, tableLimit, tableCellLimit, imageLimit, imageData } = window.AdigunPresentation;
+  const { normalizeTransition, transitionFrames, normalizeObjects, normalizeObjectLink, normalizeSlideBackground, slidePalette, tableLimit, tableCellLimit, imageLimit, imageData } = window.AdigunPresentation;
   const effects = {
     fade: [{ opacity: 0 }, { opacity: 1 }],
     rise: [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "translateY(0)" }],
@@ -108,6 +108,7 @@
         title: typeof slide?.title === "string" ? slide.title.slice(0, 120) : "",
         content: typeof slide?.content === "string" ? slide.content.slice(0, 1500) : "",
         theme: Object.hasOwn(window.AdigunPresentation.themes, slide?.theme) ? slide.theme : "paper",
+        background: normalizeSlideBackground(slide?.background),
         animations: (Array.isArray(slide?.animations) ? slide.animations : [slide?.animation]).slice(0, 16)
           .map(normalizeAnimation).filter((effect) => effect.effect !== "none"),
         hidden: slide?.hidden === true,
@@ -218,7 +219,7 @@
         drawObjects(layer, slide.objects, false, true);
         thumbnail.append(layer);
       }
-      applyTheme(thumbnail, slide.theme);
+      applyTheme(thumbnail, slide);
       const caption = document.createElement("span");
       caption.textContent = label;
       button.append(thumbnail, caption);
@@ -263,9 +264,10 @@
     $("slide-title").value = slide.title;
     $("slide-content").value = slide.content;
     $("slide-notes").value = slide.notes || "";
-    applyTheme($("slide-title").closest(".slides-paper"), slide.theme);
+    applyTheme($("slide-title").closest(".slides-paper"), slide);
+    $("slide-background").value = "#" + slidePalette(slide.theme, slide.background).background;
     for (const button of document.querySelectorAll("[data-slide-theme]")) {
-      button.setAttribute("aria-pressed", String(button.dataset.slideTheme === (slide.theme || "paper")));
+      button.setAttribute("aria-pressed", String(!slide.background && button.dataset.slideTheme === (slide.theme || "paper")));
     }
     $("slide-add").disabled = deck.slides.length >= maxSlides;
     $("slide-duplicate").disabled = deck.slides.length >= maxSlides;
@@ -286,9 +288,8 @@
     renderEffectList();
   }
 
-  function applyTheme(paper, theme) {
-    const { themes } = window.AdigunPresentation;
-    const palette = Object.hasOwn(themes, theme) ? themes[theme] : themes.paper;
+  function applyTheme(paper, slide) {
+    const palette = slidePalette(slide.theme, slide.background);
     paper.style.setProperty("--slide-background", "#" + palette.background);
     paper.style.setProperty("--slide-text", "#" + palette.text);
   }
@@ -296,10 +297,16 @@
   for (const button of document.querySelectorAll("[data-slide-theme]")) {
     button.addEventListener("click", () => {
       deck.slides[deck.active].theme = button.dataset.slideTheme;
+      delete deck.slides[deck.active].background;
       save();
       render();
     });
   }
+  $("slide-background").addEventListener("change", (event) => {
+    deck.slides[deck.active].background = normalizeSlideBackground(event.currentTarget.value);
+    save();
+    render();
+  });
 
   function addSlide(slide) {
     deck.slides.splice(++deck.active, 0, slide);
@@ -1121,7 +1128,7 @@
     $("present-notes").textContent = slide.notes || "";
     $("present-notes-toggle").hidden = !slide.notes;
     setPresenterNotes(false);
-    applyTheme($("present-title").closest(".slides-paper"), slide.theme);
+    applyTheme($("present-title").closest(".slides-paper"), slide);
     $("present-count").textContent = `${presentedSlide + 1} / ${deck.slides.length}`;
     $("present-prev").disabled = visibleSlide(presentedSlide - 1, -1) < 0;
     $("present-next").disabled = visibleSlide(presentedSlide + 1, 1) < 0;
@@ -1227,7 +1234,7 @@
     const [slide] = deck.slides;
     const transition = normalizeTransition(slide.transition);
     return !(slide.title || slide.content || slide.notes || slide.comments?.length || slide.objects?.length ||
-      slide.animations?.length || slide.hidden || (slide.theme && slide.theme !== "paper") ||
+      slide.animations?.length || slide.hidden || slide.background || (slide.theme && slide.theme !== "paper") ||
       transition.effect !== "none" || transition.advance);
   }
   $("slide-import").addEventListener("click", () => $("slide-file").click());
@@ -1251,7 +1258,7 @@
       const objects = document.createElement("div");
       objects.className = "slide-object-layer";
       drawObjects(objects, slide.objects);
-      applyTheme(paper, slide.theme);
+      applyTheme(paper, slide);
       paper.append(heading, text, objects);
       return paper;
     }));
@@ -1285,7 +1292,7 @@
     button.disabled = true;
     try {
       const hasComments = deck.slides.some((slide) => slide.comments?.length);
-      const slides = deck.slides.map((slide) => ({ title: slide.title, lines: slide.content.split("\n"), theme: slide.theme, hidden: slide.hidden, notes: slide.notes, transition: slide.transition, objects: slide.objects, animations: slide.animations }));
+      const slides = deck.slides.map((slide) => ({ ...slide, lines: slide.content.split("\n") }));
       const blob = await window.AdigunPresentation.createBlob(slides, deck.size);
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");

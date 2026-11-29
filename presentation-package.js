@@ -7,6 +7,18 @@
   }
 
   const themes = Object.freeze({ paper: Object.freeze({ background: "FFFFFF", text: "182035" }), violet: Object.freeze({ background: "EEE7FC", text: "30204B" }), midnight: Object.freeze({ background: "17213A", text: "F3F5F9" }) });
+  function normalizeSlideBackground(value) {
+    return typeof value === "string" && /^#?[0-9a-f]{6}$/i.test(value) ? value.replace(/^#/, "").toUpperCase() : "";
+  }
+  function slidePalette(theme, color) {
+    const background = normalizeSlideBackground(color);
+    if (!background) return Object.hasOwn(themes, theme) ? themes[theme] : themes.paper;
+    const [r, g, b] = background.match(/../g).map((channel) => {
+      const value = parseInt(channel, 16) / 255;
+      return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+    });
+    return { background, text: .2126 * r + .7152 * g + .0722 * b > .179 ? "000000" : "FFFFFF" };
+  }
   const transitionFrames = {
     fade: [{ opacity: 0 }, { opacity: 1 }],
     push: [{ transform: "translateX(14%)", opacity: 0.45 }, { transform: "translateX(0)", opacity: 1 }],
@@ -105,10 +117,10 @@
     const unitY = (value) => Math.round(slideHeight * value / 100);
     return `<a:xfrm rot="${Math.round(object.rotation * 60000)}"><a:off x="${unitX(object.x)}" y="${unitY(object.y)}"/><a:ext cx="${unitX(object.width)}" cy="${unitY(object.height)}"/></a:xfrm>`;
   }
-  function objectXml(object, index, theme, link, size) {
+  function objectXml(object, index, palette, link, size) {
     const kind = object.kind === "ellipse" ? "ellipse" : "rect";
     const fill = object.kind === "text" ? "<a:noFill/>" : `<a:solidFill><a:srgbClr val="${object.fill}"/></a:solidFill>`;
-    const textColor = object.kind === "text" ? (themes[theme] || themes.paper).text : themes.paper.text;
+    const textColor = object.kind === "text" ? palette.text : themes.paper.text;
     const text = object.text.split(/\r?\n/).map((line) =>
       `<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="1400"><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill></a:rPr><a:t xml:space="preserve">${xmlText(line)}</a:t></a:r></a:p>`).join("");
     return `<p:sp><p:nvSpPr><p:cNvPr id="${index + 4}" name="Adigun ${object.kind} ${index + 1}">${link}</p:cNvPr><p:cNvSpPr${object.kind === "text" ? ' txBox="1"' : ""}/><p:nvPr/></p:nvSpPr>
@@ -310,8 +322,7 @@
     const pns = "http://schemas.openxmlformats.org/presentationml/2006/main";
     const ans = "http://schemas.openxmlformats.org/drawingml/2006/main";
     const rns = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    const slideXml = ({ title: slideTitle, lines, theme }) => {
-      const palette = Object.hasOwn(themes, theme) ? themes[theme] : themes.paper;
+    const slideXml = ({ title: slideTitle, lines }, palette) => {
       const textFill = '<a:solidFill><a:srgbClr val="' + palette.text + '"/></a:solidFill>';
       const background = '<p:bg><p:bgPr><a:solidFill><a:srgbClr val="' + palette.background + '"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>';
       const title = xmlText(slideTitle);
@@ -355,7 +366,7 @@
           return graphicFrameXml(object, index, link, chartUri, `<c:chart xmlns:c="${chartUri}" r:id="${id}"/>`, size);
         }
         if (object.kind === "table") return tableXml(object, index, link, size);
-        if (object.kind !== "image") return objectXml(object, index, slides[i].theme, link, size);
+        if (object.kind !== "image") return objectXml(object, index, slidePalette(slides[i].theme, slides[i].background), link, size);
         const image = imageData(object.src);
         if (!image) throw new Error("A slide image is damaged or unsupported.");
         const id = "rIdImage" + (index + 1);
@@ -378,7 +389,7 @@
         return members.at(-1) === entry ? groupXml(members, 29 + entry.object.group, size) : "";
       }).join("");
       const timing = animationTimingXml(slides[i].animations, entries);
-      const markup = slideXml(slides[i]).replace("</p:spTree>", objects + "</p:spTree>")
+      const markup = slideXml(slides[i], slidePalette(slides[i].theme, slides[i].background)).replace("</p:spTree>", objects + "</p:spTree>")
         .replace("</p:sld>", transitionXml(slides[i].transition) + timing + "</p:sld>");
       files["ppt/slides/slide" + (i + 1) + ".xml"] = slides[i].hidden ? markup.replace("<p:sld ", '<p:sld show="0" ') : markup;
       files["ppt/slides/_rels/slide" + (i + 1) + ".xml.rels"] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>';
@@ -633,6 +644,13 @@
       const content = shapes.filter((shape, index) => index !== titleIndex && shape.text).map((shape) => shape.text).join("\n");
       if (title.length > 120 || content.length > 1500) throw new Error("A slide exceeds the title or body text limit.");
       const result = { title, content };
+      const backgroundNode = slide.getElementsByTagNameNS("*", "bgPr")[0];
+      const solidFill = [...(backgroundNode?.children ?? [])].find((node) => node.localName === "solidFill");
+      const color = [...(solidFill?.children ?? [])].find((node) => node.localName === "srgbClr");
+      const background = color && !color.children.length ? normalizeSlideBackground(color.getAttribute("val")) : "";
+      const matchingTheme = Object.keys(themes).find((theme) => themes[theme].background === background);
+      if (matchingTheme && matchingTheme !== "paper") result.theme = matchingTheme;
+      else if (background && !matchingTheme) result.background = background;
       if (titleIndex >= 0) shapeTargets.set(shapes[titleIndex].id, "title");
       const contentShape = shapes.find((shape) => shape.isContent && !shape.isTitle);
       if (contentShape) shapeTargets.set(contentShape.id, "content");
@@ -660,5 +678,5 @@
     return slides;
   }
 
-  window.AdigunPresentation = { createParts, createBlob, importTextSlides, themes, normalizeTransition, transitionFrames, normalizeObjects, normalizeObjectLink, tableLimit, tableCellLimit, imageLimit, imageData };
+  window.AdigunPresentation = { createParts, createBlob, importTextSlides, themes, slidePalette, normalizeSlideBackground, normalizeTransition, transitionFrames, normalizeObjects, normalizeObjectLink, tableLimit, tableCellLimit, imageLimit, imageData };
 })();

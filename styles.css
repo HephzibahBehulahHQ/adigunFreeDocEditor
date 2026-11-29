@@ -326,6 +326,9 @@
 
 .save-time{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
 .save-time::before{content:"·";margin-right:4px}
+.save-state[data-save-status="saving"] .save-dot{background:#d4af37}
+.save-state[data-save-status="paused"] .save-dot{background:#8190a8}
+.save-state[data-save-status="error"] .save-dot{background:#e36a74}
 
 .skip-link{position:fixed;top:8px;left:8px;z-index:20;transform:translateY(-160%);padding:10px 14px;border-radius:6px;background:var(--navy);color:#fff;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .skip-link:focus-visible{transform:translateY(0)}
@@ -1033,24 +1036,26 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
   .studio-route .editing-document .workspace{scroll-padding-bottom:48px}
 }
 @media screen and (min-width:1051px){
-  .studio-route .app-shell.editing-document{grid-template-columns:240px minmax(0,1fr);grid-template-rows:45px minmax(0,1fr)}
+  .studio-route .app-shell.editing-document{--studio-header-height:56px;grid-template-columns:240px minmax(0,1fr);grid-template-rows:var(--studio-header-height) minmax(0,1fr)}
   .studio-route .app-shell.editing-document.assistant-docked{grid-template-columns:240px minmax(0,1fr) minmax(260px,var(--assistant-docked-width,310px))}
   body.studio-route .editing-document .workspace{grid-column:2;grid-row:2;height:100%}
   .studio-route .editing-document.assistant-docked>.adigun-window{grid-column:3;grid-row:2}
-  .studio-route .editing-document #workspace-nav{inset-block-start:45px;visibility:visible;pointer-events:auto}
+  .studio-route .editing-document #workspace-nav{inset-block-start:var(--studio-header-height);visibility:visible;pointer-events:auto}
   .studio-route .editing-document #workspace-nav .product-name{display:none}
   .studio-route .editing-document :is(.mobile-menu-button,.mobile-menu-close){display:none}
   .studio-route .editing-document .document-top-strip>.suite-switcher{display:none}
   .studio-route .editing-document .studio-docs-masthead{display:flex;align-items:center;gap:10px;grid-column:1/-1;grid-row:1;padding:0 15px;border-bottom:1px solid #2d3c54;color:#eef6ff;background:#0d1727}
   .studio-route .editing-document #save-state{margin-inline-start:auto;font-size:12px}
+  .studio-docs-masthead [data-save-status="saved"] .save-dot{display:grid;place-items:center;width:17px;height:17px;background:transparent;border:1px solid #54cfad;color:#54cfad}
+  .studio-docs-masthead [data-save-status="saved"] .save-dot::after{content:"";width:6px;height:3px;border-left:1.5px solid;border-bottom:1.5px solid;transform:translateY(-1px) rotate(-45deg)}
   .studio-docs-masthead .help-button{width:27px;height:27px;border:1px solid #627690;border-radius:50%;color:#e9f3ff;font-size:15px}
   .studio-docs-masthead .help-button:hover{background:#233853;color:#fff}
   .studio-route:has(.editing-document) .fd-bot-launcher{
-    inset:1px 8px auto auto;width:44px;height:44px;min-height:0;padding:0;box-shadow:none;font-size:0
+    inset:6px 8px auto auto;width:44px;height:44px;min-height:0;padding:0;box-shadow:none;font-size:0
   }
   .studio-route:has(.editing-document) .fd-bot-launcher::before{content:"✧";font-size:20px}
   .studio-route:has(.editing-document) .fd-bot-launcher:hover{transform:none}
-  .studio-route:has(.editing-document) .fd-bot-panel{top:54px;bottom:auto;right:8px;max-height:min(620px,calc(100dvh - 66px));overflow:auto}
+  .studio-route:has(.editing-document) .fd-bot-panel{top:62px;bottom:auto;right:8px;max-height:min(620px,calc(100dvh - 74px));overflow:auto}
   .studio-route:has(.fd-bot-launcher) .editing-document .studio-docs-masthead{padding-inline-end:56px}
   .studio-docs-masthead strong span,.studio-docs-mark{color:#37dafa}
   .studio-docs-mark{font-size:19px}

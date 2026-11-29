@@ -47,6 +47,9 @@
     }
   }
   @media (min-width:1051px) {
+    body.studio-route:has(.editing-document) .powerlab-account-launch {
+      inset-block-start: calc(6px + env(safe-area-inset-top, 0px));
+    }
     body.studio-route:has(.editing-document):has(.powerlab-account-launch) .fd-bot-launcher {
       right: calc(max(.5rem, env(safe-area-inset-right)) + 48px);
     }

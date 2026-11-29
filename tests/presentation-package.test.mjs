@@ -23,7 +23,7 @@ const dom = new JSDOM();
 try {
   const slides = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(parts), dom.window.DOMParser);
   assert.deepEqual(JSON.parse(JSON.stringify(slides)), [
-    { title: "First <slide>", content: "A & B\nSecond line", notes: "Private <notes>\nSpeaker & team" },
+    { title: "First <slide>", content: "A & B\nSecond line", theme: "midnight", notes: "Private <notes>\nSpeaker & team" },
     { title: "Blank", content: "", hidden: true, transition: { effect: "fade", duration: 1500, advance: 3000 },
       objects: [{ kind: "ellipse", x: 10, y: 20, width: 25, height: 18, rotation: 30, text: "Review", fill: "DAA9EF" }] },
   ]);
@@ -42,12 +42,13 @@ try {
     [["Outside", 45, undefined], ["First", 15, 1], ["Second", 52, 1]]);
   assert.equal(reopened.objects[1].link, grouped[0].link);
   const standardParts = window.AdigunPresentation.createParts([
-    { title: "Standard deck", lines: [], objects: grouped },
+    { title: "Standard deck", lines: [], objects: grouped, background: "#264866" },
   ], "standard");
   const standardPresentation = window.fflate.strFromU8(standardParts["ppt/presentation.xml"]);
   assert.match(standardPresentation, /<p:sldSz cx="9144000" cy="6858000" type="screen4x3"\/>/);
   const standardDeck = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(standardParts), dom.window.DOMParser);
   assert.equal(standardDeck.slideSize, "standard");
+  assert.equal(standardDeck[0].background, "264866");
   assert.equal(slides.slideSize, "wide");
   assert.deepEqual(JSON.parse(JSON.stringify(standardDeck[0].objects)), JSON.parse(JSON.stringify(reopened.objects)));
   for (const unsafe of ["javascript:alert(1)", "file:///secret", "https://user:secret@example.com"]) {
