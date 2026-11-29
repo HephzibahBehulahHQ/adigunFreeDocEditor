@@ -5,8 +5,19 @@ export function bindPdfNavigation(sources, preview) {
   const $ = (id) => document.getElementById(id);
   const panel = $("pdf-navigation");
   const paneWidth = $("pdf-navigation-width");
-  paneWidth.addEventListener("input", () => {
+  const widthPreference = "adigun-pdf-navigation-width";
+  function applyPaneWidth() {
     panel.closest(".pdf-layout").style.setProperty("--pdf-navigation-width", `${paneWidth.valueAsNumber}px`);
+  }
+  try {
+    const savedWidth = Number(window.localStorage.getItem(widthPreference));
+    if (savedWidth >= Number(paneWidth.min) && savedWidth <= Number(paneWidth.max)) paneWidth.valueAsNumber = savedWidth;
+  } catch { /* Use the default width if browser storage is unavailable. */ }
+  applyPaneWidth();
+  paneWidth.addEventListener("input", applyPaneWidth);
+  paneWidth.addEventListener("change", () => {
+    try { window.localStorage.setItem(widthPreference, paneWidth.value); }
+    catch { /* The pane still resizes for this visit. */ }
   });
   const source = $("pdf-navigation-source");
   const thumbnails = $("pdf-thumbnails");

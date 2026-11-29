@@ -226,6 +226,7 @@ try {
   const withBlank = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
   assert.deepEqual(withBlank.getPages().map(page => page.getWidth()), [300, 200]);
 
+  window.localStorage.setItem("adigun-pdf-navigation-width", "400");
   await import("../pdf-workspace.js");
   const input = document.querySelector("#pdf-files");
   const sourceBytes = await first.save();
@@ -313,8 +314,12 @@ try {
   document.querySelector("#pdf-reader-layout").value = "single";
   document.querySelector("#pdf-navigation-toggle").click();
   const navigationWidth = document.querySelector("#pdf-navigation-width");
+  assert.equal(navigationWidth.value, "400");
+  assert.equal(document.querySelector(".pdf-layout").style.getPropertyValue("--pdf-navigation-width"), "400px");
   navigationWidth.value = "420";
   navigationWidth.dispatchEvent(new window.Event("input"));
+  navigationWidth.dispatchEvent(new window.Event("change"));
+  assert.equal(window.localStorage.getItem("adigun-pdf-navigation-width"), "420");
   assert.equal(document.querySelector(".pdf-layout").style.getPropertyValue("--pdf-navigation-width"), "420px");
   const pageNumber = document.querySelector("#pdf-reader-jump").elements.page;
   for (let attempt = 0; pageNumber.value !== "1" && attempt < 40; attempt++) {
