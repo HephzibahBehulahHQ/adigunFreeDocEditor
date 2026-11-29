@@ -172,6 +172,11 @@ try {
   outlineTextSearch.value = "chapterfootnote";
   outlineTextSearch.dispatchEvent(new window.Event("input"));
   assert.equal(window.document.querySelector("#outline-text-count").textContent, "0 matches.");
+  window.__testEditor.commands.setContent("<p>Crossing para</p><p>graph fragments</p>");
+  for (const paragraph of liveRoot.querySelectorAll("p")) paragraph.setAttribute("data-page-flow-id", "test-flow");
+  outlineTextSearch.value = "paragraph";
+  outlineTextSearch.dispatchEvent(new window.Event("input"));
+  assert.equal(window.document.querySelector("#outline-text-count").textContent, "1 match.");
   outlineTextSearch.value = "";
   outlineTextSearch.dispatchEvent(new window.Event("input"));
   outlineToggle.click();

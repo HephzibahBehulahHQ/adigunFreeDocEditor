@@ -405,7 +405,7 @@
     const list = $("#outline-text-results");
     const count = $("#outline-text-count");
     list.replaceChildren();
-    const { matches, total } = findTextMatches(query, false);
+    const { matches, total } = findTextMatches(query, false, { joinPageFragments: true });
     count.textContent = !query ? "" : total > 30 ? `Showing 30 of ${total} matches.` :
       `${total} ${total === 1 ? "match" : "matches"}.`;
     if (!matches.length) return;
@@ -1186,7 +1186,7 @@
     return range;
   }
 
-  function findTextMatches(query, matchCase) {
+  function findTextMatches(query, matchCase, { joinPageFragments = false } = {}) {
     if (!query) return { matches: [], total: 0 };
     const escaped = [...query].map((character) => "\\^$.*+?()[]{}|".includes(character) ? "\\" + character : character).join("");
     const matcher = new RegExp(escaped, matchCase ? "g" : "gi");
@@ -1208,7 +1208,10 @@
     const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const nextBlock = node.parentElement?.closest("p,h1,h2,h3,h4,h5,h6,pre") ?? node.parentElement;
-      if (block !== nextBlock) collectMatches();
+      if (block !== nextBlock) {
+        const flow = joinPageFragments && nextBlock?.getAttribute("data-page-flow-id");
+        if (!flow || flow !== block?.getAttribute("data-page-flow-id")) collectMatches();
+      }
       block = nextBlock;
       text += node.nodeValue;
     }
