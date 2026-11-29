@@ -207,6 +207,12 @@ try {
     browser.eval(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"));
   }
   const query = (selector) => browser.document.querySelector(selector);
+  const slidePicker = query("#slide-file");
+  const beforeLegacyImport = browser.localStorage.getItem("adigun-slides-v1");
+  Object.defineProperty(slidePicker, "files", { value: [new browser.File([], "Presentation.PPT")] });
+  slidePicker.dispatchEvent(new browser.Event("change"));
+  assert.match(query("#slides-save").textContent, /legacy PowerPoint presentation as PPTX/);
+  assert.equal(browser.localStorage.getItem("adigun-slides-v1"), beforeLegacyImport);
   for (const [id, attribute] of [["slide-grid", "data-grid"], ["slide-guides", "data-guides"], ["slide-snap-grid", "data-snap-grid"]]) {
     const button = query("#" + id);
     button.click();

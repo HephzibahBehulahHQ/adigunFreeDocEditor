@@ -29,6 +29,14 @@ test("workbook links select valid destinations and explain inaccessible ones", a
       };
       localStorage.setItem("adigun-sheets-v1", JSON.stringify(book));
       await import(`../sheets.js?link-case=${index}`);
+      if (index === 0) {
+        const picker = document.getElementById("workbook-file");
+        const before = localStorage.getItem("adigun-sheets-v1");
+        Object.defineProperty(picker, "files", { value: [new window.File([], "Budget.XLS")] });
+        picker.dispatchEvent(new window.Event("change"));
+        assert.match(document.getElementById("sheet-save").textContent, /legacy Excel workbook as XLSX/);
+        assert.equal(localStorage.getItem("adigun-sheets-v1"), before);
+      }
       document.getElementById("sheet-open-cell-link").click();
       assert.equal(JSON.parse(localStorage.getItem("adigun-sheets-v1")).active, message ? 0 : 1);
       if (message) {

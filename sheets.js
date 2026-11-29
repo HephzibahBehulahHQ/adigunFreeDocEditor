@@ -2036,6 +2036,7 @@ $("workbook-file").addEventListener("change", async (event) => {
   const file = event.target.files?.[0];
   event.target.value = "";
   if (!file) return;
+  if (/\.xls$/i.test(file.name)) { status("Save this legacy Excel workbook as XLSX, then open it in Sheets."); return; }
   if (file.size > 4 * 1024 * 1024) { status("Choose an XLSX file under 4 MB."); return; }
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());

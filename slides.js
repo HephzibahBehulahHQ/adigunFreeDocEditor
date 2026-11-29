@@ -1638,6 +1638,7 @@
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+    if (/\.ppt$/i.test(file.name)) { status("Save this legacy PowerPoint presentation as PPTX, then open it in Slides."); return; }
     if (file.size > 8 * 1024 * 1024) { status("Choose a PPTX file under 8 MB."); return; }
     try {
       const slides = window.AdigunPresentation.importTextSlides(new Uint8Array(await file.arrayBuffer()));
