@@ -66,7 +66,8 @@ export function bindPdfForms(sources, preview, currentSourcePreview) {
         if (!entry) continue;
         const name = field.getName();
         const label = document.createElement("label");
-        label.textContent = name;
+        entry.control.required = field.isRequired();
+        label.textContent = entry.control.required ? `${name} (required)` : name;
         label.append(entry.control);
         fields.append(label);
         const input = { name, ...entry, changed: false, modified: false };
@@ -97,6 +98,7 @@ export function bindPdfForms(sources, preview, currentSourcePreview) {
     event.preventDefault();
     const changes = inputs.filter(({ changed }) => changed);
     if (busy || !changes.length) return;
+    if (!form.reportValidity()) return;
     busy = true;
     const controls = [select, close, save, ...inputs.map(({ control }) => control)];
     for (const control of controls) control.disabled = true;
