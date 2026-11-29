@@ -157,7 +157,7 @@ try {
   window.HTMLAnchorElement.prototype.click = function () {
     extract = { name: this.download, blob: resolveObjectURL(this.href) };
   };
-  bindPdfOrganizer([{ document: first, file: { name: "Source.pdf" }, selection: "", rotation: 0 }], () => {});
+  bindPdfOrganizer([{ document: first, file: { name: "Source.pdf" }, selection: "", rotation: 0 }], () => {}, () => ({ index: 0 }));
   const openOrganizer = document.querySelector("#pdf-organize");
   openOrganizer.disabled = false;
   openOrganizer.click();

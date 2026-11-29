@@ -1,6 +1,6 @@
 import { buildPdf, flattenPdfForm, sourcePages } from "./pdf-pages.js";
 
-export function bindPdfOrganizer(sources, onSave) {
+export function bindPdfOrganizer(sources, onSave, currentSourcePreview) {
   const dialog = document.querySelector("#pdf-organize-dialog");
   const list = dialog.querySelector("ol");
   const sourcePicker = dialog.querySelector("select");
@@ -107,6 +107,7 @@ export function bindPdfOrganizer(sources, onSave) {
     window.confirm("Discard the unsaved page arrangement?");
   document.querySelector("#pdf-organize").addEventListener("click", () => {
     sourcePicker.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
+    sourcePicker.selectedIndex = currentSourcePreview().index;
     load();
     dialog.showModal();
   });

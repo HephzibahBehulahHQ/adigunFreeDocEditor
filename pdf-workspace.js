@@ -12,10 +12,10 @@ const $ = (id) => document.getElementById(id);
 const sources = [];
 bindPdfOcr(sources, currentSourcePreview);
 bindPdfRedaction(sources, currentSourcePreview);
-bindPdfForms(sources, showPreview);
+bindPdfForms(sources, showPreview, currentSourcePreview);
 const { close: closeNavigation, currentPage: currentNavigationPage } = bindPdfNavigation(sources, showPreview);
 bindPdfComments(sources, showPreview);
-bindPdfOrganizer(sources, () => { render(); status("Page arrangement applied to the output."); });
+bindPdfOrganizer(sources, () => { render(); status("Page arrangement applied to the output."); }, currentSourcePreview);
 bindPdfText(sources, showPreview);
 bindPdfCrop(sources, (file, page) => {
   closeNavigation();

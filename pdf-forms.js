@@ -41,7 +41,7 @@ function formControl(field, lib) {
   return null;
 }
 
-export function bindPdfForms(sources, preview) {
+export function bindPdfForms(sources, preview, currentSourcePreview) {
   const dialog = document.querySelector("#pdf-form-dialog");
   const form = dialog.querySelector("form");
   const select = dialog.querySelector("[data-source]");
@@ -83,6 +83,7 @@ export function bindPdfForms(sources, preview) {
 
   document.querySelector("#pdf-form-open").addEventListener("click", () => {
     select.replaceChildren(...sources.map((source, index) => new Option(source.file.name, index)));
+    select.selectedIndex = currentSourcePreview().index;
     renderFields();
     dialog.showModal();
   });
