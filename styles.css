@@ -1194,12 +1194,13 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 .overview-preview td:not(:first-child),.overview-preview tfoot td{text-align:right;font-variant-numeric:tabular-nums}
 .preview-page table{width:100%;border-collapse:collapse;font-size:clamp(9px,1.5vw,13px);margin-top:6px}.preview-page th,.preview-page td{padding:3px;text-align:left;border:1px solid #b8d6c3}.preview-page thead{background:#287849;color:white}.preview-page tfoot{background:#dbf1dc}
 .overview-tools{max-width:1160px;margin:10px auto 28px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.overview-tools a{position:relative;display:grid;grid-template-rows:auto auto 1fr;gap:10px;padding:15px;border:1px solid #415881;border-radius:12px;background:linear-gradient(145deg,#16263d,#0d1627)}
-.overview-tools a:nth-child(2){border-color:#2a846d}.overview-tools a:nth-child(3){border-color:#a27843}.overview-tools a:nth-child(4){border-color:#9161a9}
+.overview-tools a{--card-accent:#32b8ff;--card-icon:#0764dd;position:relative;display:grid;grid-template-rows:auto auto 1fr;gap:10px;padding:15px;border:1px solid color-mix(in srgb,var(--card-accent) 55%,#26304d);border-radius:12px;background:radial-gradient(ellipse at bottom left,color-mix(in srgb,var(--card-accent) 18%,transparent),transparent 80%),linear-gradient(145deg,#162238,#0d1526)}
+.overview-tools a:nth-child(2){--card-accent:#3fd3ae;--card-icon:#008454}
+.overview-tools a:nth-child(3){--card-accent:#f7ad43;--card-icon:#a76000}
+.overview-tools a:nth-child(4){--card-accent:#db62ec;--card-icon:#ab247f}
 .overview-tools strong{display:flex;justify-content:space-between;font-size:17px}.overview-tools a>span,.overview-info p{color:#c1cde2;line-height:1.5}
 .overview-tools strong span{position:absolute;inset:18px 15px auto auto;font-size:20px}
-.overview-tools .overview-editor-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#145b98;color:#fff;font-size:20px}
-.overview-tools a:nth-child(2) .overview-editor-icon{background:#0c744f}.overview-tools a:nth-child(3) .overview-editor-icon{background:#905914}.overview-tools a:nth-child(4) .overview-editor-icon{background:#9f327b}
+.overview-tools .overview-editor-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:linear-gradient(150deg,var(--card-accent),var(--card-icon) 60%);color:#fff;font-size:20px}
 .overview-tools a:hover{border-color:#74e6ff;background:#192d45}
 .overview-info{max-width:1160px;margin:20px auto 0;padding:20px 0;border-top:1px solid #263552}.overview-info a{color:#23e8fa}
 .product-overview>.hb-company-footer{max-width:1160px;margin:16px auto 0;padding-inline:0;border-color:#263552;background:transparent;color:#b8c7df}
