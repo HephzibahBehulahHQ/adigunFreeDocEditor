@@ -7,8 +7,15 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   const { source, pages, result } = form.elements;
   const run = dialog.querySelector("[type=submit]");
   const close = dialog.querySelector("[data-close]");
+  const stop = dialog.querySelector("[data-stop]");
   const progress = dialog.querySelector("[role=status]");
   const download = dialog.querySelector("[data-download]");
+  let stopRequested = false;
+  stop.addEventListener("click", () => {
+    stopRequested = true;
+    stop.disabled = true;
+    progress.textContent = "Stopping after the current page…";
+  });
   document.querySelector("#pdf-ocr").addEventListener("click", () => {
     const preview = currentSourcePreview();
     source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
@@ -33,6 +40,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (run.disabled) return;
     for (const control of [source, pages, run, close, result, download]) control.disabled = true;
     let raster;
     let worker;
@@ -52,20 +60,26 @@ export function bindPdfOcr(sources, currentSourcePreview) {
         workerBlobURL: false,
         errorHandler: () => {},
       });
+      stopRequested = false;
+      stop.disabled = false;
+      stop.hidden = indices.length < 2;
       const recognized = [];
       for (const index of indices) {
         progress.textContent = `Recognizing page ${index + 1} (${recognized.length + 1} of ${indices.length})…`;
         await renderPdfPage(pdf, index, canvas, item.rotation);
         const { data } = await worker.recognize(canvas);
         recognized.push(data.text.trim());
+        if (stopRequested) break;
       }
       result.value = recognized.join("\n\n").trim();
-      progress.textContent = result.value ? "Review the recognized text before downloading." : "No text was recognized.";
+      const summary = result.value ? "Review the recognized text before downloading." : "No text was recognized.";
+      progress.textContent = stopRequested ? `Stopped after ${recognized.length} of ${indices.length} pages. ${summary}` : summary;
     } catch (error) {
       progress.textContent = error.message || "Recognition failed.";
     } finally {
       await Promise.allSettled([worker?.terminate(), raster?.destroy()]);
       canvas.width = canvas.height = 0;
+      stop.hidden = true;
       for (const control of [source, pages, run, close, result]) control.disabled = false;
       download.disabled = !result.value.trim();
     }
