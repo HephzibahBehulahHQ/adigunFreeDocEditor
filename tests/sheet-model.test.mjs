@@ -386,6 +386,13 @@ try {
     ["2", "30", "15", "1", "18", "18", "#VALUE!"]);
   const reopenedConditional = importWorkbook(conditionalBytes, zip, dom.window.DOMParser).sheets;
   assert.deepEqual(reopenedConditional[0].cells, conditionalFormulas);
+  const extremaCells = { A1: "Open", A2: "Open", A3: "Closed", B1: "-10", B2: "-5", B3: "20",
+    C1: '=MINIFS(B1:B3,A1:A3,"Open")', C2: '=MAXIFS(B1:B3,A1:A3,"Open")', C3: '=MAXIFS(B1:B3,A1:A3,"Missing")' };
+  const extremaBytes = exportWorkbook([{ name: "Extrema", cells: extremaCells }], zip);
+  const [extremaSheet] = importWorkbook(extremaBytes, zip, dom.window.DOMParser).sheets;
+  assert.equal(extremaSheet.cells.C1, '=_xlfn.MINIFS(B1:B3,A1:A3,"Open")');
+  assert.equal(extremaSheet.cells.C2, '=_xlfn.MAXIFS(B1:B3,A1:A3,"Open")');
+  assert.deepEqual(["C1", "C2", "C3"].map(calculateWorkbook([extremaSheet], 0)), [-10, -5, 0]);
   reopenedConditional[1].cells.A2 = "Open";
   assert.deepEqual(["A1", "A2", "A3"].map(calculateWorkbook(reopenedConditional, 0)), [3, 70, 70 / 3]);
   const numericParts = zip.unzipSync(conditionalBytes);

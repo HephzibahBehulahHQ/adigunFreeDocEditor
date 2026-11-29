@@ -879,10 +879,12 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
         return dateSerial([targetYear, targetMonth, targetDay], date1904);
       };
     }
-    if (/^(COUNT|SUM|AVERAGE)IFS?$/.test(token)) {
+    if (/^(COUNT|SUM|AVERAGE)IFS?$|^(?:_XLFN\.)?(MIN|MAX)IFS$/.test(token)) {
       const multiple = token.endsWith("S");
       const countOnly = token.startsWith("COUNT");
       const average = token.startsWith("AVERAGE");
+      const minimum = token.endsWith("MINIFS");
+      const maximum = token.endsWith("MAXIFS");
       let results;
       if (multiple && !countOnly) {
         results = readRange();
@@ -925,7 +927,9 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
             } else {
               const value = scalarAt(cellAddress(results.top + row, results.left + column), results.sheet);
               if (typeof value !== "number") continue;
-              total += value;
+              if (minimum) total = count ? Math.min(total, value) : value;
+              else if (maximum) total = count ? Math.max(total, value) : value;
+              else total += value;
               count++;
             }
           }
