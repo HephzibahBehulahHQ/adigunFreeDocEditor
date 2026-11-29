@@ -1253,6 +1253,7 @@ p[data-caption="true"]{font-style:italic;font-size:10pt}
 }
 @media(max-width:374px){.overview-preview-workspace{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:375px) and (max-width:480px){
+  .overview-preview-workspace{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
   .overview-preview :is(th,td){padding:2px}
   .overview-preview thead th:nth-child(2){white-space:nowrap}
   .overview-preview .preview-page{overflow-wrap:anywhere}
