@@ -208,6 +208,16 @@ try {
     browser.eval(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"));
   }
   const query = (selector) => browser.document.querySelector(selector);
+  const layoutPicker = query("#slide-layout-picker");
+  layoutPicker.value = "centered";
+  layoutPicker.dispatchEvent(new browser.Event("change"));
+  assert.ok(query("#slide-list .slide-thumbnail").classList.contains("slide-centered-title"));
+  const slideBackground = query("#slide-background");
+  slideBackground.value = "#254770";
+  slideBackground.dispatchEvent(new browser.Event("change"));
+  assert.equal(query("#slide-list .slide-thumbnail").style.getPropertyValue("--slide-background").toLowerCase(), "#254770");
+  query("#slide-undo").click();
+  query("#slide-undo").click();
   assert.equal(query("#slide-list").hidden, true);
   assert.equal(query("#slide-layout").style.getPropertyValue("--slide-thumbnail-width"), "240px");
   query("#slide-thumbnails-toggle").click();

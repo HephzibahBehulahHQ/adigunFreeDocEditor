@@ -660,6 +660,8 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 .slide-effect-preview [data-preview-content]{font-size:clamp(10px,2vw,15px);white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}
 .slide-effect-preview .slide-object{font-size:clamp(8px,1.5vw,12px)}
 .slide-centered-title{text-align:center}
+.slide-thumbnail.slide-centered-title>strong{position:absolute;inset:35% 7% auto}
+.slide-thumbnail.slide-centered-title>span:not(.slide-object-layer){position:absolute;inset:50% 7% 9%;overflow:hidden}
 .slides-paper.slide-centered-title{display:block}
 .slides-paper.slide-centered-title :is(#slide-title,#present-title,[data-preview-title],h2){position:absolute;inset:35% 7% auto;width:86%;margin:0;text-align:center}
 .slides-paper.slide-centered-title :is(#slide-content,#present-content,[data-preview-content],.slide-print-content){position:absolute;inset:50% 7% 9%;width:86%;min-height:0}
