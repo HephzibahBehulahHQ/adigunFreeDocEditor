@@ -1309,3 +1309,7 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
   .suite-has-navigation>main>.suite-ribbon{position:sticky;top:0;z-index:8}
   .suite-has-navigation>main{scroll-padding-top:170px}
 }
+@media screen and (max-width:700px){
+  .suite-has-navigation>main>.suite-ribbon:has(.command-menu[open]){position:relative}
+  .suite-has-navigation>main:has(>.suite-ribbon .command-menu[open]){scroll-padding-top:12px}
+}
