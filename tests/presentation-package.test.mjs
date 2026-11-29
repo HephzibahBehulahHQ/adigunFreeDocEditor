@@ -366,7 +366,11 @@ try {
       if (this.src.startsWith("data:image/svg+xml")) imageMarkup = decodeURIComponent(this.src.split(",")[1]);
     }
   };
-  browser.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {} });
+  let backgroundAlpha = 255;
+  browser.HTMLCanvasElement.prototype.getContext = () => ({
+    drawImage() {},
+    getImageData: () => ({ data: [0, 0, 0, backgroundAlpha] }),
+  });
   browser.HTMLCanvasElement.prototype.toBlob = function (callback, mime) {
     assert.equal(mime, "image/png");
     assert.equal(this.width, 1600);
@@ -402,6 +406,15 @@ try {
   assert.match(imageMarkup, /slide-chart-baseline/);
   assert.ok(imageMarkup.includes("data:image/png;base64," + pixelPng));
   assert.equal(query(".slide-image-export"), null);
+  backgroundAlpha = 0;
+  imageDownload = undefined;
+  query("#slide-export-image").click();
+  finishPictureDecode();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(imageDownload, undefined);
+  assert.equal(query(".slide-image-export"), null);
+  assert.equal(query("#slide-export-image").disabled, false);
+  assert.match(query("#slides-save").textContent, /could not be downloaded as a PNG/);
 } finally {
   layout.window.close();
 }

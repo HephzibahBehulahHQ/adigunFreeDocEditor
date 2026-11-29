@@ -1579,7 +1579,10 @@
       const canvas = document.createElement("canvas");
       canvas.width = pixelsWide;
       canvas.height = pixelsHigh;
-      canvas.getContext("2d").drawImage(image, 0, 0);
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      // Every slide has an opaque background, including slides without content.
+      if (context.getImageData(0, 0, 1, 1).data[3] === 0) throw new Error("The browser did not render the slide background.");
       const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("PNG encoding failed.");
       const link = document.createElement("a");
