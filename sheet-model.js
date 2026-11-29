@@ -208,7 +208,7 @@ export function sortSheetRange(sheet, { range, column, direction }, valueAt) {
   return rewriteRecordRows(sheet, record, order);
 }
 
-export function removeDuplicateRecords(sheet, range, valueAt, keyColumns = "") {
+export function removeDuplicateRecords(sheet, range, valueAt, keyColumns = "", { keepBlankKeys = false } = {}) {
   const record = recordBounds(sheet, range, String(range).trim()[0]);
   const columns = keyColumns.trim() ? [...new Set(keyColumns.toUpperCase().split(",").map(column => column.trim()))] : [];
   if (columns.some(column => !/^[A-Z]$/.test(column) ||
@@ -221,7 +221,9 @@ export function removeDuplicateRecords(sheet, range, valueAt, keyColumns = "") {
     const values = Array.from({ length: record.right - record.left + 1 }, (_, offset) =>
       String(valueAt(cellAddress(row - 1, record.left + offset))).toUpperCase());
     if (values.every((value) => value === "")) return false;
-    const key = JSON.stringify(columns.length ? columns.map(column => values[column.charCodeAt(0) - 65 - record.left]) : values);
+    const keyValues = columns.length ? columns.map(column => values[column.charCodeAt(0) - 65 - record.left]) : values;
+    if (keepBlankKeys && keyValues.every(value => value === "")) return true;
+    const key = JSON.stringify(keyValues);
     if (seen.has(key)) { duplicates++; return false; }
     seen.add(key);
     return true;

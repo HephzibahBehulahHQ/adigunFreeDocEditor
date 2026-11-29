@@ -31,6 +31,12 @@ const differentPayload = { ...duplicated, cells: { ...duplicated.cells, B3: "Wes
 assert.equal(removeDuplicateRecords(differentPayload, "A1:B4", calculateSheet(differentPayload.cells)).duplicates, 0);
 assert.deepEqual(removeDuplicateRecords(differentPayload, "A1:B4", calculateSheet(differentPayload.cells), "a").records, cleaned.records);
 assert.throws(() => removeDuplicateRecords(duplicated, "A1:B4", calculateSheet(duplicated.cells), "C"), /within the record range/);
+const blankKeys = { rows: 5, columns: 2, cells: { A1: "ID", B1: "Name", B2: "West", B3: "East",
+  A4: "1", B4: "North", A5: "1", B5: "South" } };
+assert.equal(removeDuplicateRecords(blankKeys, "A1:B5", calculateSheet(blankKeys.cells), "A").duplicates, 2);
+const keptBlankKeys = removeDuplicateRecords(blankKeys, "A1:B5", calculateSheet(blankKeys.cells), "A", { keepBlankKeys: true });
+assert.equal(keptBlankKeys.duplicates, 1);
+assert.deepEqual(keptBlankKeys.records.cells, { A1: "ID", B1: "Name", B2: "West", B3: "East", A4: "1", B4: "North" });
 assert.deepEqual(cleaned.records.cells, { A1: "Name", B1: "Region", A2: "River", B2: "North", A3: "Canal", B3: "South", C3: "Keep" });
 assert.deepEqual(splitColumnText({ rows: 4, columns: 3, cells: { A2: '"river;bank";north' } }, "A2:A4", ";"), [["A2", "river;bank"], ["B2", "north"]]);
 assert.throws(() => splitColumnText({ rows: 4, columns: 3, cells: { A2: "river;north", B2: "Keep" } }, "A2", ";"), /overwrite B2/);

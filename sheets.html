@@ -333,7 +333,10 @@
         <label>Sort by column <input name="column" placeholder="B" maxlength="1" required></label>
         <label>Order <select name="direction"><option value="asc">Ascending</option><option value="desc">Descending</option></select></label>
       </div>
-      <label data-deduplicate-options hidden>Compare columns <input name="keyColumns" maxlength="78" placeholder="All columns, or enter A, C" disabled></label>
+      <div data-deduplicate-options hidden>
+        <label>Compare columns <input name="keyColumns" maxlength="78" placeholder="All columns, or enter A, C" disabled></label>
+        <label><input name="keepBlankKeys" type="checkbox" disabled> Keep records with all comparison cells blank</label>
+      </div>
       <p role="status"></p>
       <div class="sheets-actions">
         <button class="button button-outline" type="submit">Sort data rows</button>
