@@ -24,6 +24,18 @@ export function bindPdfNavigation(sources, preview) {
   let scrollFrame;
   let drag;
 
+  scroll.addEventListener("keydown", (event) => {
+    if (event.target !== scroll || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        !session?.document || layout.value === "continuous") return;
+    const direction = event.key === "PageDown" ? 1 : event.key === "PageUp" ? -1 : 0;
+    if (!direction) return;
+    const atEdge = direction < 0 ? scroll.scrollTop <= 1 : scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1;
+    const index = session.index + direction;
+    if (!atEdge || index < 0 || index >= session.document.numPages) return;
+    event.preventDefault();
+    showPage(index);
+  });
+
   function showReaderStatus() {
     if (reader.hidden || !session?.document) return;
     $("pdf-view-status").textContent = `Page ${session.index + 1} of ${session.document.numPages} · ${layout.selectedOptions[0].textContent} · ${zoom.selectedOptions[0].textContent}`;
