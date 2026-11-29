@@ -24,6 +24,21 @@ window.addEventListener("storage", event => {
 
 const ribbon = document.querySelector(".suite-ribbon");
 if (ribbon) {
+  const menuTabs = [...ribbon.querySelectorAll(".command-menu > summary")];
+  ribbon.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const current = menuTabs.indexOf(event.target);
+    if (current < 0) return;
+    const destinations = {
+      ArrowLeft: (current + menuTabs.length - 1) % menuTabs.length,
+      ArrowRight: (current + 1) % menuTabs.length,
+      Home: 0,
+      End: menuTabs.length - 1,
+    };
+    if (!Object.hasOwn(destinations, event.key)) return;
+    event.preventDefault();
+    menuTabs[destinations[event.key]].focus();
+  });
   const commandRows = ribbon.querySelectorAll(".command-menu > div");
   const measureOpenRow = () => {
     const row = ribbon.querySelector(".command-menu[open] > div");

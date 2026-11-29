@@ -141,3 +141,27 @@ test("suite preferences sync the theme with the Docs workspace across pages", as
   dom.window.dispatchEvent(new dom.window.StorageEvent("storage", { key: "adigun-theme", newValue: "light" }));
   assert.equal(dom.window.document.documentElement.dataset.theme, "light");
 });
+
+test("suite ribbon arrows move focus without changing the open command group", async () => {
+  const { JSDOM } = await import("jsdom");
+  const html = await readFile(new URL("../pdf.html", import.meta.url), "utf8");
+  const source = await readFile(new URL("../suite-preferences.js", import.meta.url), "utf8");
+  const dom = new JSDOM(html, { url: "https://example.test/pdf", runScripts: "outside-only" });
+  try {
+    const { window } = dom;
+    window.ResizeObserver = class { observe() {} };
+    window.matchMedia = () => ({ matches: false, addEventListener() {} });
+    window.eval(source);
+    const tabs = [...window.document.querySelectorAll(".suite-ribbon .command-menu > summary")];
+    const press = key => window.document.activeElement.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    tabs[0].focus();
+    assert.equal(press("ArrowLeft"), false);
+    assert.equal(window.document.activeElement, tabs.at(-1));
+    press("Home");
+    assert.equal(window.document.activeElement, tabs[0]);
+    press("ArrowRight");
+    assert.equal(window.document.activeElement, tabs[1]);
+    assert.equal(tabs[0].parentElement.open, true);
+    assert.equal(tabs[1].parentElement.open, false);
+  } finally { dom.window.close(); }
+});
