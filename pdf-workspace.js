@@ -1,4 +1,5 @@
 import { buildPdf, compressPdf, sourcePages } from "./pdf-pages.js";
+import { takePdfForWorkspace } from "./pdf-handoff.js";
 import { bindPdfOcr } from "./pdf-ocr.js";
 import { bindPdfRedaction } from "./pdf-redact.js";
 import { bindPdfForms } from "./pdf-forms.js";
@@ -157,9 +158,13 @@ function render() {
 for (const id of ["pdf-add", "pdf-ocr-open"]) {
   $(id).addEventListener("click", () => $("pdf-files").click());
 }
-$("pdf-files").addEventListener("change", async (event) => {
+$("pdf-files").addEventListener("change", (event) => {
   const files = [...event.target.files];
   event.target.value = "";
+  void addPdfFiles(files);
+});
+
+async function addPdfFiles(files) {
   if (busy || !files.length) return;
   busy = true;
   render();
@@ -182,7 +187,7 @@ $("pdf-files").addEventListener("change", async (event) => {
   render();
   if (added && preview.hidden) showPreview(sources[0].file);
   status(rejected[0] || `${added} ${added === 1 ? "PDF" : "PDFs"} added`);
-});
+}
 
 $("pdf-reset-pages").addEventListener("click", () => {
   for (const source of sources) { source.selection = ""; source.rotation = 0; source.plan = undefined; }
@@ -279,3 +284,6 @@ compressForm.addEventListener("submit", async (event) => {
   }
 });
 render();
+void takePdfForWorkspace().then(file => file && addPdfFiles([file])).catch(() => {
+  status("Choose the PDF again to open it in this workspace.");
+});

@@ -6580,6 +6580,19 @@
     activateOpenDocumentTab(tabs[targetIndex].dataset.documentTab);
   });
   $("#open-document").addEventListener("click", () => { setMobileMenu(false); openFilePicker(); });
+  $("#pdf-preview-tools a").addEventListener("click", async (event) => {
+    if (!activePdfFile || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const destination = event.currentTarget.href;
+    const file = activePdfFile;
+    try {
+      if (file.size <= 40 * 1024 * 1024) {
+        const { stagePdfForWorkspace } = await import("./pdf-handoff.js");
+        await stagePdfForWorkspace(file);
+      }
+    } catch { /* The PDF workspace still offers its file picker. */ }
+    location.assign(destination);
+  });
   $("#mobile-menu").addEventListener("click", () => setMobileMenu(!$("#workspace-nav").classList.contains("mobile-open")));
   document.addEventListener("click", (event) => {
     const target = event.target;

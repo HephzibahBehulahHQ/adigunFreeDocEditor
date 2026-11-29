@@ -8,7 +8,7 @@ const assets = [
   "sheets.js", "sheet-model.js", "sheet-xlsx.js", "sheet-chart-xlsx.js",
   "sheet-print.js", "sheet-pivot-xlsx.js", "sheet-notes-xlsx.js", "slides.js",
   "presentation-package.js", "ai-draft.js", "ai-draft-model.js", "pdf-workspace.js",
-  "pdf-pages.js", "pdf-ocr.js", "pdf-redact.js", "pdf-render.js", "pdf-forms.js",
+  "pdf-pages.js", "pdf-ocr.js", "pdf-redact.js", "pdf-render.js", "pdf-forms.js", "pdf-handoff.js",
   "pdf-navigation.js", "pdf-comments.js", "pdf-organize.js", "pdf-text.js", "pdf-crop.js",
   "assets/hb-official.jpg",
   ...["pdf-lib.min.js", "PDF-LIB-LICENSE.md", "mammoth.browser.min.js",
