@@ -61,11 +61,11 @@ if (editorLinks) {
     <details open><summary>Editors</summary><nav aria-label="Editors"></nav></details>
     <details open><summary>File tools</summary><nav aria-label="File tools">
       <div class="suite-file-open" role="group" aria-label="Open a file"></div>
-      <a href="./#studio/convert">Convert</a>
-      <a href="./#studio/merge">Merge</a>
-      <a href="./#studio/compress">Compress</a>
-      <a href="./#studio/unzip">Unzip</a>
-      <a href="./#studio/translate">Translate</a>
+      <a href="./#studio/convert"><span class="nav-icon" aria-hidden="true">⇄</span>Convert</a>
+      <a href="./#studio/merge"><span class="nav-icon" aria-hidden="true">⊕</span>Merge</a>
+      <a href="./#studio/compress"><span class="nav-icon" aria-hidden="true">⌁</span>Compress</a>
+      <a href="./#studio/unzip"><span class="nav-icon" aria-hidden="true">↥</span>Unzip</a>
+      <a href="./#studio/translate"><span class="nav-icon" aria-hidden="true">文</span>Translate</a>
     </nav></details>`;
   const editorIcons = new Map([["docs", "▤"], ["sheets", "▦"], ["slides", "▣"], ["pdf", "▧"]]);
   for (const link of editorLinks.children) {
