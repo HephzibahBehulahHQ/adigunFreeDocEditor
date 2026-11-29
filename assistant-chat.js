@@ -38,11 +38,12 @@ document.body.append(launcher, panel);
 
 const overview = document.querySelector("#product-overview");
 const overviewLauncherSlot = overview?.querySelector("#overview-bot-slot");
-if (overviewLauncherSlot) {
-  const mobile = window.matchMedia("(max-width:600px)");
+const editorHeader = document.querySelector("body > .sheets-header");
+if (overviewLauncherSlot || editorHeader) {
+  const layout = window.matchMedia(editorHeader ? "(min-width:1051px)" : "(max-width:600px)");
   const placeLauncher = () => {
-    const inline = mobile.matches && !overview.hidden;
-    const destination = inline ? overviewLauncherSlot : document.body;
+    const inline = layout.matches && (editorHeader || !overview.hidden);
+    const destination = inline ? editorHeader || overviewLauncherSlot : document.body;
     if (launcher.parentElement === destination) return;
     const focused = document.activeElement === launcher;
     if (inline) destination.append(launcher);
@@ -50,8 +51,8 @@ if (overviewLauncherSlot) {
     if (focused) launcher.focus({ preventScroll: true });
   };
   placeLauncher();
-  mobile.addEventListener("change", placeLauncher);
-  new MutationObserver(placeLauncher).observe(overview, { attributes: true, attributeFilter: ["hidden"] });
+  layout.addEventListener("change", placeLauncher);
+  if (overviewLauncherSlot) new MutationObserver(placeLauncher).observe(overview, { attributes: true, attributeFilter: ["hidden"] });
 }
 
 function setLanguage(value) {

@@ -11,7 +11,8 @@ window.fetch = async (url, options) => {
   request = { url, options, body: JSON.parse(options.body) };
   return { ok: true, json: async () => ({ answer: "Use File → New document." }) };
 };
-window.eval(await readFile(new URL("../assistant-chat.js", import.meta.url), "utf8"));
+const source = await readFile(new URL("../assistant-chat.js", import.meta.url), "utf8");
+window.eval(source);
 
 const launcher = window.document.querySelector(".fd-bot-launcher");
 const panel = window.document.querySelector(".fd-bot-panel");
@@ -20,6 +21,21 @@ assert.equal(launcher.parentElement.id, "overview-bot-slot");
 window.document.querySelector("#product-overview").hidden = true;
 await new Promise(resolve => setImmediate(resolve));
 assert.equal(launcher.parentElement, window.document.body);
+
+const editor = new JSDOM("<body><header class='sheets-header'></header><main></main></body>", {
+  url: "https://freedoc.example.test/sheets", runScripts: "outside-only",
+});
+try {
+  let relayout;
+  const desktop = { matches: true, addEventListener: (_, listener) => { relayout = listener; } };
+  editor.window.matchMedia = query => { assert.equal(query, "(min-width:1051px)"); return desktop; };
+  editor.window.eval(source);
+  const dockedLauncher = editor.window.document.querySelector(".fd-bot-launcher");
+  assert.equal(dockedLauncher.parentElement.tagName, "HEADER");
+  desktop.matches = false;
+  relayout();
+  assert.equal(dockedLauncher.parentElement, editor.window.document.body);
+} finally { editor.window.close(); }
 assert.equal(panel.hidden, true);
 launcher.click();
 assert.equal(panel.hidden, false);
