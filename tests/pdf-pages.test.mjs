@@ -451,6 +451,13 @@ try {
   assert.equal(pageNumber.value, "1");
   assert.match(document.querySelector("#pdf-preview").title, /Second source\.pdf/);
   lastPageButton.click();
+  document.querySelector("#pdf-compress-open").click();
+  const compressionDialog = document.querySelector("#pdf-compress-dialog");
+  compressionDialog.close = () => { compressionDialog.open = false; };
+  assert.equal(compressionDialog.querySelector('select[name="source"]').selectedOptions[0].textContent, "Second source.pdf");
+  compressionDialog.querySelector("[data-close]").click();
+  assert.equal(document.querySelector("#pdf-navigation").hidden, false);
+  assert.equal(pageNumber.value, "2");
   [...sourcesList.children[1].querySelectorAll("button")].find(button => button.textContent === "Up").click();
   assert.equal(document.querySelector("#pdf-navigation").hidden, false);
   assert.equal(navigationSource.selectedIndex, 0);

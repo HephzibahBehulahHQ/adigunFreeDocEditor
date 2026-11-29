@@ -265,6 +265,7 @@ const compressSubmit = compressForm.querySelector('[type="submit"]');
 const closeCompression = compressForm.querySelector("[data-close]");
 $("pdf-compress-open").addEventListener("click", () => {
   compressSource.replaceChildren(...sources.map(({ file }, index) => new Option(file.name, index)));
+  compressSource.selectedIndex = currentSourcePreview().index;
   compressStatus.textContent = "";
   compressDialog.showModal();
 });
