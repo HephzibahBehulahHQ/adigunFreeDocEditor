@@ -432,7 +432,7 @@ export function calculateSheet(cells) {
 }
 
 const numericLiteral = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
-const formulaError = /^#(?:(?:CYCLE|ERROR|VALUE|REF|DIV\/0|NUM)!|N\/A|NAME\?)$/;
+const formulaError = /^#(?:(?:CYCLE|ERROR|VALUE|REF|DIV\/0|NUM|NULL)!|N\/A|NAME\?)$/;
 const emptyReference = Symbol("empty reference");
 function formulaText(value) {
   if (value === emptyReference) return "";
@@ -632,7 +632,7 @@ export function calculateWorkbook(sheets, active, date1904 = false, namesInput) 
 }
 
 function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, namedRanges) {
-  const tokens = expression.match(/"(?:[^"]|"")*"|#REF!|(?:'(?:[^']|'')+'|[A-Za-z_][\w.]*)!\$?[A-Za-z]\$?\d+|\$?[A-Za-z]\$?\d+(?![\w.])|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[A-Za-z_][\w.]*|<=|>=|<>|[^\s]/gi) ?? [];
+  const tokens = expression.match(/"(?:[^"]|"")*"|#(?:REF!|DIV\/0!|VALUE!|NUM!|N\/A|NAME\?|NULL!)|(?:'(?:[^']|'')+'|[A-Za-z_][\w.]*)!\$?[A-Za-z]\$?\d+|\$?[A-Za-z]\$?\d+(?![\w.])|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[A-Za-z_][\w.]*|<=|>=|<>|[^\s]/gi) ?? [];
   if (tokens.length > 200) throw new Error("Formula is too long.");
   let index = 0;
   const take = (token) => tokens[index] === token && Boolean(++index);
@@ -720,9 +720,9 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
         return scalarAt(named.range, named.sheet);
       };
     }
-    if (token === "#REF!") {
-      if (take(":") && !reference(tokens[index++])) throw new Error("#REF!");
-      return () => { throw new Error("#REF!"); };
+    if (formulaError.test(token)) {
+      if (token === "#REF!" && take(":") && !reference(tokens[index++])) throw new Error("#REF!");
+      return () => { throw new Error(token); };
     }
     if (source?.length >= 2 && source.startsWith('"')) return () => source.slice(1, -1).replaceAll('""', '"');
     const cell = reference(source);
@@ -969,6 +969,10 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
           throw error;
         }
       };
+    }
+    if (token === "NA") {
+      if (!take(")")) throw new Error("#VALUE!");
+      return () => { throw new Error("#N/A"); };
     }
     if (token === "IF") {
       const condition = comparison();

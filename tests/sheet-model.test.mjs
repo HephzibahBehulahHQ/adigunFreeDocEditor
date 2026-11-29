@@ -339,6 +339,8 @@ try {
     A5: "=IFERROR(12,1/0)", A6: '=IFERROR("#N/A","fallback")',
     A7: "=IFERROR(A7,0)", B1: "stock", C1: "20",
     A8: '=IFERROR(unsupported(SUM(1,2)),"fallback")', A9: "=UnknownName",
+    A10: "=IFERROR(#DIV/0!,0)", A11: '=IFNA(NA(),"Missing")',
+    A12: "=IFNA(#VALUE!,0)", A13: "=IF(FALSE,#NULL!,12)",
   };
   const fallbackBytes = exportWorkbook([{ name: "Fallbacks", cells: fallbackCells }], zip);
   assert.match(zip.strFromU8(zip.unzipSync(fallbackBytes)["xl/worksheets/sheet1.xml"]),
@@ -347,6 +349,7 @@ try {
   assert.deepEqual(fallbackSheet.cells, fallbackCells);
   assert.deepEqual(["A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9"].map(calculateWorkbook([fallbackSheet], 0)),
     [7, "#DIV/0!", "Missing", 12, "#N/A", "#CYCLE!", "fallback", "#NAME?"]);
+  assert.deepEqual(["A10", "A11", "A12", "A13"].map(calculateWorkbook([fallbackSheet], 0)), [0, "Missing", "#VALUE!", 12]);
   const sharedSource = { A1: "2", A2: "5", B1: "=A1*$A$1", B2: "=A2*$A$1" };
   const sharedParts = zip.unzipSync(exportWorkbook([{ name: "Shared", cells: sharedSource }], zip));
   const sharedPath = "xl/worksheets/sheet1.xml";
