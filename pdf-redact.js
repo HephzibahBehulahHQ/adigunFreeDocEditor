@@ -16,6 +16,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
   const canvas = dialog.querySelector("canvas");
   const status = dialog.querySelector("[role=status]");
   const undo = dialog.querySelector("[data-undo]");
+  const mark = dialog.querySelector("button[type=submit]");
   const download = dialog.querySelector("[data-export]");
   const close = dialog.querySelector("[data-close]");
   const controls = [...dialog.querySelectorAll("button, input, select")];
@@ -29,6 +30,8 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
     busy = value;
     for (const control of controls) control.disabled = value;
     if (!value) {
+      mark.disabled = canvas.hidden;
+      page.disabled = !page.options.length;
       undo.disabled = !marks.get(page.selectedIndex)?.length;
       download.disabled = !marks.size;
     }
@@ -50,7 +53,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
       canvas.hidden = false;
       status.textContent = `Page ${page.value} of ${pdf.numPages}. ${regions.length} marked areas on this page.`;
     } catch {
-      status.textContent = "Could not render this page.";
+      status.textContent = `Could not render page ${page.value}. Select another page or source PDF.`;
     } finally { setBusy(false); }
   }
 
