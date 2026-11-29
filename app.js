@@ -1239,15 +1239,20 @@
     const selection = window.getSelection();
     if (selection?.toString() && editor.contains(selection.anchorNode)) $("#find-query").value = selection.toString().slice(0, 2000);
     const dialog = $("#find-dialog");
+    const reading = appShell.classList.contains("reading-document");
+    dialog.toggleAttribute("data-find-only", reading);
+    $("#find-title").textContent = reading ? "Find in document" : "Find and replace";
+    $("#close-find").setAttribute("aria-label", reading ? "Close Find" : "Close Find and replace");
     if (!dialog.open) dialog.showModal();
     refreshFindMatches(true);
     if (findMatches.length) showFindMatch(0);
-    const input = $(focusReplacement ? "#replace-query" : "#find-query");
+    const input = $(focusReplacement && !reading ? "#replace-query" : "#find-query");
     input.focus();
     input.select();
   }
 
   function replaceFindMatch(match, replacement, reopenDialog = true) {
+    if (appShell.classList.contains("reading-document")) return false;
     const dialog = $("#find-dialog");
     const shouldReopen = dialog.open && reopenDialog;
     if (dialog.open) dialog.close();
@@ -7175,7 +7180,7 @@
     $("#find-query").focus();
   });
   $("#replace-all").addEventListener("click", () => {
-    if (!findMatches.length || findMatchTotal > FIND_MATCH_LIMIT) return;
+    if (appShell.classList.contains("reading-document") || !findMatches.length || findMatchTotal > FIND_MATCH_LIMIT) return;
     const matches = [...findMatches];
     const replacement = $("#replace-query").value;
     const dialog = $("#find-dialog");
@@ -7271,8 +7276,11 @@
     }
     const mod = event.ctrlKey || event.metaKey;
     if (!mod || event.altKey) return;
-    if ($("#toggle-reading-view").getAttribute?.("aria-pressed") === "true") return;
     const key = event.key.toLowerCase();
+    if (appShell.classList.contains("reading-document")) {
+      if (key === "f") { event.preventDefault(); openFindDialog(); }
+      return;
+    }
     if (key === "enter" && !event.shiftKey) {
       const selection = window.getSelection();
       if (editor.contentEditable === "true" && !$("#editor-card").classList.contains("landing") && selection?.rangeCount && editor.contains(selection.anchorNode)) {
