@@ -1,4 +1,5 @@
 import { openPdfRaster, renderPdfPage } from "./pdf-render.js";
+import { parsePages } from "./pdf-pages.js";
 
 function paintMarks(canvas, marks) {
   const context = canvas.getContext("2d");
@@ -12,7 +13,7 @@ function paintMarks(canvas, marks) {
 
 export function bindPdfRedaction(sources, currentSourcePreview) {
   const dialog = document.querySelector("#pdf-redact-dialog");
-  const { source, page, left, top, width, height } = dialog.querySelector("form").elements;
+  const { source, page, left, top, width, height, markPages } = dialog.querySelector("form").elements;
   const canvas = dialog.querySelector("canvas");
   const status = dialog.querySelector("[role=status]");
   const undo = dialog.querySelector("[data-undo]");
@@ -89,6 +90,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
     const preview = currentSourcePreview();
     source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
     source.selectedIndex = preview.index;
+    markPages.value = "";
     dialog.showModal();
     void loadSource(preview.page);
   });
@@ -102,6 +104,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
   });
   source.addEventListener("change", () => {
     marks.clear();
+    markPages.value = "";
     void loadSource();
   });
   page.addEventListener("change", () => void preview());
@@ -114,25 +117,33 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
     });
   });
 
-  function addMark(rect) {
+  function addMark(rect, indices = [page.selectedIndex]) {
     if (busy || canvas.hidden) return;
-    const index = page.selectedIndex;
-    const regions = [...(marks.get(index) || []), rect];
-    marks.set(index, regions);
-    updatePageLabel(index);
-    paintMarks(canvas, [rect]);
-    status.textContent = `${regions.length} marked areas on page ${page.value}.`;
+    for (const index of indices) {
+      marks.set(index, [...(marks.get(index) || []), rect]);
+      updatePageLabel(index);
+    }
+    if (indices.includes(page.selectedIndex)) paintMarks(canvas, [rect]);
+    status.textContent = indices.length === 1 && indices[0] === page.selectedIndex ?
+      `${marks.get(page.selectedIndex).length} marked areas on page ${page.value}.` :
+      `Area marked on ${indices.length} ${indices.length === 1 ? "page" : "pages"}. Review each marked page before downloading.`;
     setBusy(false);
   }
 
   dialog.querySelector("form").addEventListener("submit", (event) => {
     event.preventDefault();
+    if (busy || !pdf || canvas.hidden) return;
     const [x, y, w, h] = [left, top, width, height].map((field) => Number(field.value) / 100);
     if (x + w > 1 || y + h > 1) {
       status.textContent = "The area must fit inside the page.";
       return;
     }
-    addMark([x, y, x + w, y + h]);
+    try {
+      const indices = markPages.value.trim() ? parsePages(markPages.value, pdf.numPages) : undefined;
+      addMark([x, y, x + w, y + h], indices);
+    } catch (error) {
+      status.textContent = error.message;
+    }
   });
   function point(event) {
     const box = canvas.getBoundingClientRect();
