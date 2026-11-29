@@ -1,7 +1,7 @@
 import { openPdfRaster, renderPdfPage } from "./pdf-render.js";
 import { parsePages } from "./pdf-pages.js";
 
-export function bindPdfNavigation(sources, preview) {
+export function bindPdfNavigation(sources, preview, currentSourcePreview) {
   const $ = (id) => document.getElementById(id);
   const panel = $("pdf-navigation");
   const paneWidth = $("pdf-navigation-width");
@@ -326,7 +326,7 @@ export function bindPdfNavigation(sources, preview) {
     $("pdf-bookmark-section").hidden = !bookmarks.children.length;
   }
 
-  async function load() {
+  async function load(initialPage = 1) {
     stop();
     const request = generation;
     thumbnails.replaceChildren();
@@ -371,7 +371,7 @@ export function bindPdfNavigation(sources, preview) {
         }
       }, { root: thumbnails });
       for (const row of thumbnails.children) view.observer.observe(row);
-      showPage(0);
+      showPage(initialPage >= 1 && initialPage <= view.document.numPages ? initialPage - 1 : 0);
       status.textContent = `${view.document.numPages} ${view.document.numPages === 1 ? "page" : "pages"}`;
       void listBookmarks(view).catch(() => {});
     } catch (error) {
@@ -392,10 +392,12 @@ export function bindPdfNavigation(sources, preview) {
   }
   toggle.addEventListener("click", () => {
     if (!panel.hidden) { close(); return; }
+    const current = currentSourcePreview();
     source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
+    source.selectedIndex = current.index;
     panel.hidden = false;
     toggle.setAttribute("aria-expanded", "true");
-    void load();
+    void load(current.page);
     source.focus();
   });
   $("pdf-navigation-close").addEventListener("click", () => { close(); toggle.focus(); });

@@ -14,7 +14,7 @@ const sources = [];
 bindPdfOcr(sources, currentSourcePreview);
 bindPdfRedaction(sources, currentSourcePreview);
 bindPdfForms(sources, showPreview, currentSourcePreview);
-const { close: closeNavigation, currentPage: currentNavigationPage } = bindPdfNavigation(sources, showPreview);
+const { close: closeNavigation, currentPage: currentNavigationPage } = bindPdfNavigation(sources, showPreview, currentSourcePreview);
 bindPdfComments(sources, showPreview, currentSourcePreview);
 bindPdfOrganizer(sources, () => { render(); status("Page arrangement applied to the output."); }, currentSourcePreview);
 bindPdfText(sources, showPreview, currentSourcePreview);

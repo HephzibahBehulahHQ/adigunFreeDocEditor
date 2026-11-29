@@ -430,6 +430,12 @@ try {
   searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
   assert.equal(document.activeElement, searchForm.elements.pages);
   assert.match(document.querySelector("#pdf-navigation-status").textContent, /Choose pages between 1 and 2/);
+  lastPageButton.click();
+  document.querySelector("#pdf-navigation-close").click();
+  document.querySelector("#pdf-navigation-toggle").click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(pageNumber.value, "2");
+  assert.equal(document.querySelector("#pdf-thumbnails [aria-current=page]").textContent, "Page 2");
 } finally {
   delete globalThis.window;
   delete globalThis.document;
