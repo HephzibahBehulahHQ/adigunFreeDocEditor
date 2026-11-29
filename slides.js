@@ -746,6 +746,8 @@
     $("slide-object-heading").textContent = grouped ? "Grouped objects" : multiple ? "Align objects" : "Object properties";
     drawObjects(objectLayer, objects, true);
     $("slide-object-selection-count").textContent = multiple ? `${selectedObjects.size} objects selected` : "Align to slide";
+    $("slide-align-to-canvas-option").hidden = !multiple || grouped;
+    if (!multiple) $("slide-align-to-canvas").checked = false;
     $("slide-group-objects").hidden = !multiple || grouped || [...selectedObjects].some((index) => ["table", "chart"].includes(objects[index]?.kind));
     $("slide-ungroup-objects").hidden = !grouped;
     for (const control of document.querySelectorAll("[data-align-objects]")) {
@@ -834,8 +836,9 @@
       const entries = [...selectedObjects].map((index) => ({
         index, axis: objectAxis(objects[index], horizontal, bounds.width / bounds.height),
       }));
-      const first = entries.length === 1 ? 0 : Math.min(...entries.map(({ axis }) => axis.start));
-      const last = entries.length === 1 ? 100 : Math.max(...entries.map(({ axis }) => axis.end));
+      const alignToCanvas = entries.length === 1 || $("slide-align-to-canvas").checked;
+      const first = alignToCanvas ? 0 : Math.min(...entries.map(({ axis }) => axis.start));
+      const last = alignToCanvas ? 100 : Math.max(...entries.map(({ axis }) => axis.end));
       const edge = ["left", "top"].includes(mode) ? "start" : ["right", "bottom"].includes(mode) ? "end" : "center";
       const coordinate = { start: first, end: last, center: (first + last) / 2 }[edge];
       const objectSize = ({ axis }) => axis.end - axis.start;

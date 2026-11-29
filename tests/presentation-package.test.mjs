@@ -368,6 +368,15 @@ try {
   assert.equal(duplicated.objects.length, 2);
   assert.deepEqual(duplicated.animations.map(({ target, effect }) => [target, effect]),
     [["object:0", "pulse"], ["object:1", "pulse"]]);
+  const pair = query("#slide-object-layer").querySelectorAll(".slide-object");
+  pair[0].click();
+  pair[1].dispatchEvent(new browser.MouseEvent("click", { shiftKey: true }));
+  assert.equal(query("#slide-align-to-canvas-option").hidden, false);
+  query("#slide-align-to-canvas").checked = true;
+  query('[data-align-objects="center"]').click();
+  const centeredPair = JSON.parse(browser.localStorage.getItem("adigun-slides-v1")).slides[1].objects;
+  assert.deepEqual(centeredPair.map(object => object.x + object.width / 2), [50, 50]);
+  query("#slide-object-layer .slide-object").click();
   for (let count = 2; count < 16; count++) query("#slide-object-duplicate").click();
   query("#slide-object-duplicate").click();
   const full = JSON.parse(browser.localStorage.getItem("adigun-slides-v1")).slides[1];
