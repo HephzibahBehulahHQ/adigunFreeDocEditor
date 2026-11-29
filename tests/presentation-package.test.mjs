@@ -228,6 +228,12 @@ try {
   assert.equal(snapped.x % 5, 0);
   assert.equal(snapped.y % 5, 0);
   assert.notEqual(drag(true).x % 5, 0);
+  query("#slide-object-layer .slide-object").click();
+  const printObjectForm = query("#slide-object-form");
+  printObjectForm.elements.text.value = "Reference link";
+  printObjectForm.elements.link.value = "https://example.com/reference";
+  printObjectForm.elements.textSize.value = "22";
+  printObjectForm.dispatchEvent(new browser.Event("submit", { cancelable: true }));
   query("#slide-add").click();
   query("#slide-sorter-toggle").click();
   assert.ok(query("#slide-work-area").hidden);
@@ -267,6 +273,10 @@ try {
   assert.deepEqual([...browser.document.querySelectorAll("#slide-print-layout section h2")].map(node => node.textContent), ["Animated title"]);
   query("#slide-print-deck").click();
   assert.equal(browser.document.querySelectorAll("#slide-print-layout section").length, 2);
+  const printableLink = query("#slide-print-layout a.slide-object");
+  assert.equal(printableLink?.href, "https://example.com/reference");
+  assert.equal(printableLink.textContent, "Reference link");
+  assert.equal(printableLink.style.fontSize, "22pt");
   query("#slide-animate").click();
   assert.equal(query("#slide-animation-empty").hidden, false);
   query("#slide-animation-add").click();
