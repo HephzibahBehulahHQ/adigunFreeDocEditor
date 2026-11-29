@@ -2375,6 +2375,7 @@
     const selected = conversionSourceFile;
     $("#conversion-source-name").textContent = selected ? selected.name : "No source selected";
     $("#conversion-source-type").textContent = selected ? selected.name.split(".").pop().toUpperCase() : "Choose PDF, DOCX, TXT, Markdown, HTML, or an image";
+    $("#conversion-open-ocr").hidden = !selected || !/\.pdf$/i.test(selected.name);
     renderConversionTargets(selected);
     $("#conversion-run").disabled = !selected;
     $("#conversion-progress").textContent = selected ? "Ready to convert." : "Select a local file to begin.";
@@ -2425,7 +2426,7 @@
       pages.push(line);
     }
     const text = pages.join("\n\n").trim();
-    if (!text) throw new Error("No selectable text was found. Scanned or image-only PDFs need OCR, which is not available yet.");
+    if (!text) throw new Error("No selectable text was found. Open the file in Adigun PDF, choose Recognize text, then download the result as TXT.");
     return { text, pageCount: pdf.numPages };
   }
 

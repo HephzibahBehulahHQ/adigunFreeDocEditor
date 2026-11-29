@@ -420,9 +420,25 @@ try {
   assert.match(wordXml, /Heading2/);
   assert.match(wordXml, /<w:b\/>[\s\S]*Important/);
   assert.doesNotMatch(wordXml, /color:red/);
+  const scannedPdf = { name: "scan.pdf", size: 100, arrayBuffer: async () => new ArrayBuffer(0) };
+  window.pdfjsLib = { GlobalWorkerOptions: {}, getDocument: () => ({ promise: Promise.resolve({
+    numPages: 1, getPage: async () => ({ getTextContent: async () => ({ items: [] }) }),
+  }) }) };
+  Object.defineProperty(conversionInput, "files", { configurable: true, value: [scannedPdf] });
+  conversionInput.dispatchEvent(new window.Event("change", { bubbles: true }));
+  const ocrLink = window.document.querySelector("#conversion-open-ocr");
+  assert.equal(ocrLink.hidden, false);
+  assert.equal(ocrLink.querySelector("a").getAttribute("href"), "./pdf.html");
+  window.document.querySelector("#conversion-run").click();
+  const progress = window.document.querySelector("#conversion-progress");
+  for (let attempt = 0; attempt < 100 && !progress.textContent.includes("Recognize text"); attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+  assert.match(progress.textContent, /No selectable text.*Recognize text/);
   const imageSource = { name: "photo.png", size: 4, type: "image/png" };
   Object.defineProperty(conversionInput, "files", { configurable: true, value: [imageSource] });
   conversionInput.dispatchEvent(new window.Event("change", { bubbles: true }));
+  assert.equal(ocrLink.hidden, true);
   assert.deepEqual([...window.document.querySelectorAll("#conversion-target option")].map((option) => option.value), ["pdf", "png", "jpeg", "webp"], "image sources expose PDF and supported image output formats");
   window.createImageBitmap = async () => ({ width: 1, height: 1, close() {} });
   window.HTMLCanvasElement.prototype.getContext = () => ({ fillStyle: "", fillRect() {}, drawImage() {} });
