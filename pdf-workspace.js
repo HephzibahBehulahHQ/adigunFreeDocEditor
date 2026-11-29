@@ -105,7 +105,11 @@ function render() {
     field.placeholder = "All pages";
     field.maxLength = 800;
     field.disabled = busy || Boolean(source.plan);
-    field.addEventListener("input", () => { source.selection = field.value; showOutputCount(); });
+    field.addEventListener("input", () => {
+      field.removeAttribute("aria-invalid");
+      source.selection = field.value;
+      showOutputCount();
+    });
     pages.append(field);
     const rotations = document.createElement("label");
     rotations.textContent = "Rotation";
@@ -175,6 +179,17 @@ $("pdf-reset-pages").addEventListener("click", () => {
 
 async function outputPages(show) {
   if (busy) return;
+  for (const [index, source] of sources.entries()) {
+    try {
+      sourcePages(source);
+    } catch (error) {
+      const rangeField = $("pdf-source-list").children[index].querySelector("input");
+      rangeField.setAttribute("aria-invalid", "true");
+      rangeField.focus();
+      status(`${source.file.name}: ${error.message}`);
+      return;
+    }
+  }
   const requestedName = $("pdf-output-name").value.trim().replace(/\.pdf$/i, "");
   const baseName = requestedName.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "");
   const reservedName = /^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³]) *(?:\.|$)/i.test(baseName);

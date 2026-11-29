@@ -238,6 +238,18 @@ try {
   assert.equal(exportButton.disabled, false, document.querySelector("#pdf-status").textContent);
   document.querySelector("#pdf-output-name").value = "Quarterly: review.PDF";
   extract = undefined;
+  const range = document.querySelector("#pdf-source-list input");
+  range.value = "3";
+  range.dispatchEvent(new window.Event("input"));
+  exportButton.click();
+  assert.equal(extract, undefined);
+  assert.equal(document.activeElement, range);
+  assert.equal(range.getAttribute("aria-invalid"), "true");
+  assert.match(document.querySelector("#pdf-status").textContent, /Source\.pdf: Choose pages between 1 and 2/);
+  assert.equal(document.querySelector("#pdf-output-name").value, "Quarterly: review.PDF");
+  range.value = "";
+  range.dispatchEvent(new window.Event("input"));
+  assert.equal(range.hasAttribute("aria-invalid"), false);
   exportButton.click();
   assert.equal(document.querySelector("#pdf-status").textContent, "Preparing Quarterly- review.pdf…");
   assert.equal(document.querySelector("#pdf-output-name").disabled, true);
