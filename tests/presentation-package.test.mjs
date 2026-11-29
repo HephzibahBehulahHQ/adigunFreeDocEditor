@@ -488,6 +488,14 @@ try {
   browser.HTMLAnchorElement.prototype.click = function () { imageDownload = this.download; };
   query("[data-slide-object=chart]").click();
   assert.ok(query("#slide-object-layer .slide-chart-baseline"));
+  const chartDeck = JSON.parse(browser.localStorage.getItem("adigun-slides-v1"));
+  const category = chartDeck.slides[chartDeck.active].objects.find(object => object.kind === "chart").cells[0][0];
+  query("#slide-find").click();
+  const findSlideQuery = query("#slide-find-dialog input");
+  findSlideQuery.value = category;
+  findSlideQuery.dispatchEvent(new browser.Event("input"));
+  assert.equal(query("#slide-find-dialog li mark").textContent, category);
+  query("#slide-find-dialog [data-close]").click();
   const filePicker = query("#slide-image-file");
   const pixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jFfsAAAAASUVORK5CYII=";
   const pixelBytes = Uint8Array.from(Buffer.from(pixelPng, "base64"));
