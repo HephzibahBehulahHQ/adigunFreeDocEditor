@@ -10,6 +10,11 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   const stop = dialog.querySelector("[data-stop]");
   const progress = dialog.querySelector("[role=status]");
   const download = dialog.querySelector("[data-download]");
+  const copy = dialog.querySelector("[data-copy]");
+  function updateResultActions() {
+    download.disabled = run.disabled || !result.value.trim();
+    copy.disabled = download.disabled;
+  }
   let stopRequested = false;
   stop.addEventListener("click", () => {
     stopRequested = true;
@@ -22,14 +27,24 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     source.selectedIndex = preview.index;
     pages.value = sources[preview.index].selection || preview.page || "";
     result.value = "";
-    download.disabled = true;
+    updateResultActions();
     progress.textContent = "";
     dialog.showModal();
   });
   source.addEventListener("change", () => { pages.value = sources[source.value].selection; });
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => { if (run.disabled) event.preventDefault(); });
-  result.addEventListener("input", () => { download.disabled = !result.value.trim(); });
+  result.addEventListener("input", updateResultActions);
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(result.value);
+      if (dialog.open && !run.disabled) progress.textContent = "Recognized text copied.";
+    } catch {
+      if (!dialog.open || run.disabled) return;
+      result.select();
+      progress.textContent = "Clipboard unavailable. Use your keyboard to copy the selected text.";
+    }
+  });
   download.addEventListener("click", () => {
     const url = URL.createObjectURL(new Blob([result.value], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
@@ -41,7 +56,8 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (run.disabled) return;
-    for (const control of [source, pages, run, close, result, download]) control.disabled = true;
+    for (const control of [source, pages, run, close, result]) control.disabled = true;
+    updateResultActions();
     let raster;
     let worker;
     const canvas = document.createElement("canvas");
@@ -81,7 +97,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
       canvas.width = canvas.height = 0;
       stop.hidden = true;
       for (const control of [source, pages, run, close, result]) control.disabled = false;
-      download.disabled = !result.value.trim();
+      updateResultActions();
     }
   });
 }
