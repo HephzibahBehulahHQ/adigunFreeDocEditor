@@ -345,6 +345,9 @@ try {
   const previousMatch = document.querySelector("#pdf-search-prev");
   assert.deepEqual([...document.querySelectorAll("#pdf-search-results mark")].map(mark => mark.textContent),
     ["Quarterly report", "quarterly report"]);
+  const moreMatches = document.querySelector("#pdf-search-results details");
+  assert.equal(moreMatches.querySelector("summary").textContent, "Show 1 more match");
+  assert.match(moreMatches.querySelector("li").textContent, /quarterly report/i);
   assert.match(document.querySelector("#pdf-search-results li:first-child").textContent, /Page 1 · 2 matches/);
   assert.equal(document.querySelector("#pdf-navigation-status").textContent, "3 matches on 2 pages.");
   assert.equal(nextMatch.disabled, false);
@@ -358,7 +361,7 @@ try {
   searchForm.elements.matchCase.checked = true;
   searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(document.querySelectorAll("#pdf-search-results li").length, 1);
+  assert.equal(document.querySelectorAll("#pdf-search-results > li").length, 1);
   nextMatch.click();
   assert.equal(pageNumber.value, "1");
   searchForm.elements.matchCase.checked = false;
@@ -381,7 +384,7 @@ try {
   finishPageTwo();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(stopSearch.hidden, true);
-  assert.equal(document.querySelectorAll("#pdf-search-results li").length, 1);
+  assert.equal(document.querySelectorAll("#pdf-search-results > li").length, 1);
   assert.equal(document.querySelector("#pdf-navigation-status").textContent, "Search stopped. 2 matches on 1 page.");
   assert.equal(nextMatch.disabled, false);
   firstPageTextFails = true;

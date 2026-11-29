@@ -498,7 +498,11 @@ export function bindPdfNavigation(sources, preview) {
         const match = occurrences.next().value;
         if (!match) continue;
         let pageMatches = 1;
-        for (const occurrence of occurrences) pageMatches++;
+        const moreMatches = [];
+        for (const occurrence of occurrences) {
+          pageMatches++;
+          if (moreMatches.length < 9) moreMatches.push(occurrence);
+        }
         const row = document.createElement("li");
         row.dataset.index = index;
         const start = match.index;
@@ -508,6 +512,24 @@ export function bindPdfNavigation(sources, preview) {
         highlight.textContent = match[0];
         result.append(highlight, text.slice(end, end + 36) + (end + 36 < text.length ? "…" : ""));
         row.append(result);
+        if (moreMatches.length) {
+          const details = document.createElement("details");
+          const heading = document.createElement("summary");
+          heading.textContent = pageMatches > 10 ? "Show 9 more matches (first 10 shown)" :
+            `Show ${pageMatches - 1} more ${pageMatches === 2 ? "match" : "matches"}`;
+          const snippets = document.createElement("ol");
+          for (const occurrence of moreMatches) {
+            const snippet = document.createElement("li");
+            const start = occurrence.index;
+            const end = start + occurrence[0].length;
+            const hit = document.createElement("strong");
+            hit.textContent = occurrence[0];
+            snippet.append(text.slice(Math.max(0, start - 24), start), hit, text.slice(end, end + 36));
+            snippets.append(snippet);
+          }
+          details.append(heading, snippets);
+          row.append(details);
+        }
         if (index === view.index) row.firstElementChild.setAttribute("aria-current", "page");
         results.append(row);
         matchedPages++;
