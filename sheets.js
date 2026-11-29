@@ -246,14 +246,23 @@ removeTable.addEventListener("click", () => {
 const pivotDialog = $("sheet-pivot-dialog");
 const pivotForm = $("sheet-pivot-form");
 const pivotFields = ["range", "group", "measure", "aggregate"];
+const pivotSourcePicker = $("pivot-source-sheet");
 let editingPivot = false;
+function setPivotSourceOptions(source) {
+  const available = workbook.sheets.flatMap((sheet, index) => {
+    if ((!editingPivot && index !== workbook.active) || (editingPivot && index === workbook.active)) return [];
+    return [new Option(sheetName(index) + (sheet.hidden ? " (hidden)" : ""), index)];
+  });
+  pivotSourcePicker.replaceChildren(...available);
+  pivotSourcePicker.value = source;
+}
 $("sheet-pivot").addEventListener("click", () => {
   if (!canChangeStructure()) return;
   if (workbook.sheets.length >= maxSheets) { status("The workbook already contains 12 sheets."); return; }
   editingPivot = false;
   pivotForm.reset();
   $("sheet-pivot-title").textContent = "Create PivotTable";
-  $("pivot-source-sheet").textContent = `Source sheet: ${sheetName(workbook.active)}`;
+  setPivotSourceOptions(workbook.active);
   $("pivot-submit").textContent = "Create on new sheet";
   if (selectedRange && selectedRange.firstRow < selectedRange.lastRow && selectedRange.firstColumn < selectedRange.lastColumn) {
     const { firstRow, lastRow, firstColumn, lastColumn } = selectedRange;
@@ -270,8 +279,7 @@ $("sheet-pivot-edit").addEventListener("click", () => {
   if (!pivot) return;
   editingPivot = true;
   $("sheet-pivot-title").textContent = "Edit PivotTable";
-  $("pivot-source-sheet").textContent = workbook.sheets[pivot.source]
-    ? `Source sheet: ${sheetName(pivot.source)}` : "The source sheet is unavailable.";
+  setPivotSourceOptions(pivot.source);
   $("pivot-submit").textContent = "Apply changes";
   $("pivot-status").textContent = "";
   for (const key of pivotFields) $("pivot-" + key).value = pivot[key];
@@ -282,7 +290,7 @@ pivotForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!canChangeStructure()) return;
   const pivot = Object.fromEntries(pivotFields.map((key) => [key, $("pivot-" + key).value]));
-  pivot.source = editingPivot ? currentSheet().pivot.source : workbook.active;
+  pivot.source = editingPivot ? Number.parseInt(pivotSourcePicker.value, 10) : workbook.active;
   try {
     if (editingPivot) updatePivot(currentSheet(), pivot);
     else {
