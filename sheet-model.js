@@ -518,6 +518,17 @@ function dateSerial(values, date1904) {
   return serial;
 }
 
+function isoDateSerial(value, date1904) {
+  const iso = typeof value === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!iso) throw new Error("#VALUE!");
+  const parts = iso.slice(1).map(Number);
+  const [year, month, day] = parts;
+  if (year < (date1904 ? 1904 : 1900) || month < 1 || month > 12 || day < 1 || day > 31) throw new Error("#VALUE!");
+  const number = dateSerial(parts, date1904);
+  if (!serialDateParts(number, date1904).every((part, index) => part === parts[index])) throw new Error("#VALUE!");
+  return number;
+}
+
 function validDefinedName(name) {
   if (!/^[A-Za-z_][A-Za-z0-9_.]{0,254}$/.test(name) || /^_xlnm\.|^(?:R(?:\d*)C(?:\d*)|R|C|TRUE|FALSE)$/i.test(name)) return false;
   const possibleCell = /^([A-Z]{1,3})([1-9]\d*)$/i.exec(name);
@@ -722,22 +733,20 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
     }
     if (!take("(")) throw new Error("Unknown formula.");
     if (token === "VLOOKUP") return readLookup();
+    if (token === "DATEVALUE") {
+      const text = comparison();
+      if (!take(")")) throw new Error("#VALUE!");
+      return () => isoDateSerial(text(), date1904);
+    }
     if (token === "DAYS") {
       const end = comparison();
       if (!take(",")) throw new Error("#VALUE!");
       const start = comparison();
       if (!take(")")) throw new Error("#VALUE!");
       const serial = (value) => {
-        if (typeof value !== "string") {
-          const number = numeric(value);
-          if (!serialDateParts(number, date1904)) throw new Error("#NUM!");
-          return number;
-        }
-        const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
-        if (!iso || Number(iso[1]) < (date1904 ? 1904 : 1900)) throw new Error("#VALUE!");
-        const parts = iso.slice(1).map(Number);
-        const number = dateSerial(parts, date1904);
-        if (!serialDateParts(number, date1904).every((part, index) => part === parts[index])) throw new Error("#VALUE!");
+        if (typeof value === "string") return isoDateSerial(value, date1904);
+        const number = numeric(value);
+        if (!serialDateParts(number, date1904)) throw new Error("#NUM!");
         return number;
       };
       return () => serial(end()) - serial(start());
