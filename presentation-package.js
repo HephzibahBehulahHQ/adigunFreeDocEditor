@@ -108,7 +108,11 @@
       if (object.kind === "table") normalized.cells = normalizeTableCells(object.cells);
       if (object.kind === "chart") normalized.cells = normalizeChartCells(object.cells);
       const textSize = normalizeBodySize(object.textSize);
-      if (textSize && ["text", "rectangle", "ellipse"].includes(object.kind)) normalized.textSize = textSize;
+      const textFont = normalizeBodyFont(object.textFont);
+      if (["text", "rectangle", "ellipse"].includes(object.kind)) {
+        if (textSize) normalized.textSize = textSize;
+        if (textFont) normalized.textFont = textFont;
+      }
       const link = normalizeObjectLink(object.link);
       if (link) normalized.link = link;
       if (!["table", "chart"].includes(object.kind) && Number.isInteger(object.group) && object.group >= 1 && object.group <= 25) normalized.group = object.group;
@@ -135,8 +139,9 @@
     const kind = object.kind === "ellipse" ? "ellipse" : "rect";
     const fill = object.kind === "text" ? "<a:noFill/>" : `<a:solidFill><a:srgbClr val="${object.fill}"/></a:solidFill>`;
     const textColor = object.kind === "text" ? palette.text : themes.paper.text;
+    const font = object.textFont ? `<a:latin typeface="${object.textFont}"/>` : "";
     const text = object.text.split(/\r?\n/).map((line) =>
-      `<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="${(object.textSize ?? 14) * 100}"><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill></a:rPr><a:t xml:space="preserve">${xmlText(line)}</a:t></a:r></a:p>`).join("");
+      `<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="${(object.textSize ?? 14) * 100}"><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill>${font}</a:rPr><a:t xml:space="preserve">${xmlText(line)}</a:t></a:r></a:p>`).join("");
     return `<p:sp><p:nvSpPr><p:cNvPr id="${index + 4}" name="Adigun ${object.kind} ${index + 1}">${link}</p:cNvPr><p:cNvSpPr${object.kind === "text" ? ' txBox="1"' : ""}/><p:nvPr/></p:nvSpPr>
       <p:spPr>${objectTransform(object, size)}
       <a:prstGeom prst="${kind}"><a:avLst/></a:prstGeom>${fill}<a:ln><a:noFill/></a:ln></p:spPr>
@@ -516,14 +521,17 @@
     function authoredObject(shape, name) {
       const match = /^Adigun (text|rectangle|ellipse) \d+$/.exec(name ?? "");
       if (!match) return null;
-      const textSizes = new Set([...shape.getElementsByTagNameNS("*", "rPr")].map(run => run.getAttribute("sz")));
+      const properties = [...shape.getElementsByTagNameNS("*", "rPr")];
+      const textSizes = new Set(properties.map(run => run.getAttribute("sz")));
       const textSize = textSizes.size === 1 ? normalizeBodySize(Number([...textSizes][0]) / 100) : undefined;
+      const fonts = new Set(properties.map(run => run.getElementsByTagNameNS("*", "latin")[0]?.getAttribute("typeface")));
       return {
         ...readObjectTransform(shape),
         kind: match[1],
         fill: shape.getElementsByTagNameNS("*", "srgbClr")[0]?.getAttribute("val"),
         text: paragraphs(shape),
         textSize: textSize === 14 ? undefined : textSize,
+        textFont: fonts.size === 1 ? normalizeBodyFont([...fonts][0]) : undefined,
       };
     }
     function readTable(frame) {

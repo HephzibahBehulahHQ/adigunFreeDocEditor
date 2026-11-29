@@ -472,6 +472,7 @@
     }
     node.style.transform = `rotate(${object.rotation}deg)`;
     if (object.textSize) node.style.fontSize = `${object.textSize}pt`;
+    if (object.textFont) node.style.fontFamily = `"${object.textFont}"`;
   }
 
   function drawColumnChart(node, cells) {
@@ -722,9 +723,12 @@
     const chart = object.kind === "chart";
     const hasCells = chart || object.kind === "table";
     objectForm.elements.text.closest("label").hidden = hasCells;
-    objectForm.elements.textSize.closest("label").hidden = hasCells || object.kind === "image";
-    objectForm.elements.textSize.disabled = hasCells || object.kind === "image";
-    objectForm.elements.textSize.value = object.textSize ?? "";
+    for (const key of ["textSize", "textFont"]) {
+      const field = objectForm.elements[key];
+      field.disabled = hasCells || object.kind === "image";
+      field.closest("label").hidden = field.disabled;
+      field.value = object[key] ?? "";
+    }
     objectForm.elements.rotation.disabled = hasCells;
     tableFields.hidden = tableFields.disabled = !hasCells;
     objectForm.elements.tableColumns.closest("label").hidden = chart;
@@ -910,7 +914,7 @@
     event.preventDefault();
     const objects = deck.slides[deck.active].objects;
     const changes = Object.fromEntries(["x", "y", "width", "height", "rotation"].map((key) => [key, objectForm.elements[key].valueAsNumber]));
-    const { fill, text, link, textSize } = objectForm.elements;
+    const { fill, text, link, textSize, textFont } = objectForm.elements;
     const address = normalizeObjectLink(link.value);
     if (link.value.trim() && !address) {
       link.setCustomValidity("Enter a complete HTTP or HTTPS URL without credentials.");
@@ -921,7 +925,7 @@
     const previousCells = ["table", "chart"].includes(object.kind) ? readTableFields() : null;
     const cells = previousCells && Array.from({ length: objectForm.elements.tableRows.valueAsNumber }, (_, row) =>
       Array.from({ length: objectForm.elements.tableColumns.valueAsNumber }, (_, column) => previousCells[row]?.[column] ?? ""));
-    [objects[selectedObject]] = normalizeObjects([{ ...object, ...changes, fill: fill.value.slice(1), text: text.value, textSize: textSize.valueAsNumber, link: address, cells }]);
+    [objects[selectedObject]] = normalizeObjects([{ ...object, ...changes, fill: fill.value.slice(1), text: text.value, textSize: textSize.valueAsNumber, textFont: textFont.value, link: address, cells }]);
     save();
     renderObjects();
   });
