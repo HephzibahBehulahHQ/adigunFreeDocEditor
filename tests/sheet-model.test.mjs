@@ -146,7 +146,7 @@ vm.runInNewContext(fs.readFileSync(new URL("../assets/vendor/fflate.min.js", imp
 const zip = zipContext.fflate;
 const dom = new JSDOM();
 try {
-  const pivotDefinition = { source: 0, range: "A1:B4", group: "A", measure: "B", aggregate: "sum" };
+  const pivotDefinition = { source: 0, range: "A1:B4", group: "A", measure: "B", aggregate: "sum", outputRows: 3 };
   const pivotCells = { A1: "Region", B1: "Units", A2: "North", B2: "4", A3: "South", B3: "7", A4: "North", B4: "2" };
   const tableSettings = { name: "RegionalSales", range: "A1:B4" };
   const tableFilter = { range: "A1:B4", column: "A", value: "North" };
@@ -170,6 +170,11 @@ try {
   assert.match(zip.strFromU8(pivotParts["xl/pivotCache/pivotCacheRecords2.xml"]), /<r><x v="0"\/><n v="4"\/><\/r>/);
   const pivotWorkbook = importWorkbook(pivotBytes, zip, dom.window.DOMParser);
   assert.deepEqual(pivotWorkbook.sheets[1].pivot, pivotDefinition);
+  const nearbyPivot = { ...pivotSheets[1], cells: { ...pivotSheets[1].cells, A4: "Manual label", B4: "42" } };
+  const nearbyWorkbook = importWorkbook(exportWorkbook([pivotSheets[0], nearbyPivot], zip), zip, dom.window.DOMParser);
+  assert.equal(nearbyWorkbook.sheets[1].pivot.outputRows, 3);
+  assert.equal(nearbyWorkbook.sheets[1].cells.A4, "Manual label");
+  assert.equal(nearbyWorkbook.sheets[1].cells.B4, "42");
   for (const aggregate of ["min", "max"]) {
     const pivot = { ...pivotDefinition, aggregate };
     const summary = buildPivot(pivotCells, pivot);

@@ -54,7 +54,9 @@ export function writeWorksheetPivot({ files, overrides, rels, id, sourceName, so
   if (pivot.aggregate === "average" && [...grouped.keys()].some((key) => key !== "" && !numericGroups.has(key))) return "";
   const sameOutput = Object.entries(summary).every(([address, expected]) => sheet.cells[address] === expected);
   const endRow = activeItems.length + 1;
-  if (!sameOutput || Object.keys(sheet.cells).some((cell) => /^[AB]\d+$/.test(cell) && +cell.slice(1) > endRow)) return "";
+  const outputMatches = Number.isInteger(pivot.outputRows) ? pivot.outputRows === endRow :
+    !Object.keys(sheet.cells).some((cell) => /^[AB]\d+$/.test(cell) && +cell.slice(1) > endRow);
+  if (!sameOutput || !outputMatches) return "";
 
   const table = `xl/pivotTables/pivotTable${id}.xml`;
   const definition = `xl/pivotCache/pivotCacheDefinition${id}.xml`;
@@ -103,7 +105,8 @@ export function readWorksheetPivot(files, parse, worksheetPath, sheets, workshee
   const table = parse(tablePath).documentElement;
   const nodes = (root, kind) => [...root.getElementsByTagNameNS(main, kind)];
   const location = nodes(table, "location")[0];
-  if (!/^A1:B(?:[1-9]\d{0,3})$/.test(location?.getAttribute("ref") ?? "") ||
+  const footprint = /^A1:B([1-9]\d{0,3})$/.exec(location?.getAttribute("ref") ?? "");
+  if (!footprint ||
       nodes(table, "colFields").length || nodes(table, "pageFields").length ||
       table.getAttribute("rowGrandTotals") !== "0" || table.getAttribute("colGrandTotals") !== "0") return null;
   const groups = nodes(table, "field");
@@ -126,5 +129,5 @@ export function readWorksheetPivot(files, parse, worksheetPath, sheets, workshee
   const aggregation = values[0].getAttribute("subtotal") ?? "sum";
   if (![group, measure].every((column) => Number.isInteger(column) && column >= left && column <= right) ||
       group === measure || !pivotAggregates.includes(aggregation)) return null;
-  return { source, range, group: String.fromCharCode(group), measure: String.fromCharCode(measure), aggregate: aggregation };
+  return { source, range, group: String.fromCharCode(group), measure: String.fromCharCode(measure), aggregate: aggregation, outputRows: Number(footprint[1]) };
 }
