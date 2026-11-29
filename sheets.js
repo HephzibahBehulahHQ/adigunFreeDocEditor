@@ -1715,11 +1715,15 @@ const functionQuery = $("sheet-function-query");
 const functionCopy = $("sheet-function-copy");
 let matchingExample;
 function filterFunctions() {
-  const terms = functionQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const query = functionQuery.value.trim().toLowerCase();
+  const terms = query.split(/\s+/).filter(Boolean);
+  const examples = [...$("sheet-function-examples").children];
+  const name = query.replace(/^=/, "").replace(/\($/, "");
+  const exact = name && examples.find(example => example.querySelector("code").textContent.toLowerCase().startsWith(`=${name}(`));
   let count = 0;
-  for (const example of $("sheet-function-examples").children) {
+  for (const example of examples) {
     const description = example.textContent.toLowerCase();
-    example.hidden = !terms.every((term) => description.includes(term));
+    example.hidden = exact ? example !== exact : !terms.every((term) => description.includes(term));
     if (!example.hidden) {
       matchingExample = example.querySelector("code");
       count++;

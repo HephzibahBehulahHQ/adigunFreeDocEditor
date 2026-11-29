@@ -32,12 +32,12 @@ test("workbook links select valid destinations and explain inaccessible ones", a
       if (index === 0) {
         document.getElementById("sheet-function-dialog").open = true;
         const functionQuery = document.getElementById("sheet-function-query");
-        functionQuery.value = "median";
+        functionQuery.value = "=sum(";
         functionQuery.dispatchEvent(new window.Event("input"));
         const copyExample = document.getElementById("sheet-function-copy");
         assert.equal(copyExample.disabled, false);
         copyExample.click();
-        assert.equal(window.getSelection().toString(), "=MEDIAN(A1:A10)");
+        assert.equal(window.getSelection().toString(), "=SUM(A1:A5)");
         window.getSelection().removeAllRanges();
         document.getElementById("sheet-function-dialog").open = false;
         const errorMessage = document.getElementById("sheet-formula-error");
