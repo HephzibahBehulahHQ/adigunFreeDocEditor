@@ -4156,6 +4156,11 @@
           { label: "Normal", action: "style-preset", style: "p", icon: "Normal" },
           { label: "Heading 1", action: "style-preset", style: "h1", icon: "Heading 1" },
           { label: "Heading 2", action: "style-preset", style: "h2", icon: "Heading 2" },
+        ], [
+          { label: "Heading 3", action: "style-preset", style: "h3", icon: "Heading 3" },
+          { label: "Heading 4", action: "style-preset", style: "h4", icon: "Heading 4" },
+          { label: "Heading 5", action: "style-preset", style: "h5", icon: "Heading 5" },
+          { label: "Heading 6", action: "style-preset", style: "h6", icon: "Heading 6" },
         ],
       ] },
       { label: "Editing", rows: [[{ label: "Find and replace", action: "find", icon: "⌕ Find & replace" }], [{ label: "Fit to page width", action: "zoom-fit", icon: "↔ Fit width" }]] },
