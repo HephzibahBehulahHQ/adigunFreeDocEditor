@@ -107,6 +107,8 @@
       if (object.kind === "image") normalized.src = object.src;
       if (object.kind === "table") normalized.cells = normalizeTableCells(object.cells);
       if (object.kind === "chart") normalized.cells = normalizeChartCells(object.cells);
+      const textSize = normalizeBodySize(object.textSize);
+      if (textSize && ["text", "rectangle", "ellipse"].includes(object.kind)) normalized.textSize = textSize;
       const link = normalizeObjectLink(object.link);
       if (link) normalized.link = link;
       if (!["table", "chart"].includes(object.kind) && Number.isInteger(object.group) && object.group >= 1 && object.group <= 25) normalized.group = object.group;
@@ -134,7 +136,7 @@
     const fill = object.kind === "text" ? "<a:noFill/>" : `<a:solidFill><a:srgbClr val="${object.fill}"/></a:solidFill>`;
     const textColor = object.kind === "text" ? palette.text : themes.paper.text;
     const text = object.text.split(/\r?\n/).map((line) =>
-      `<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="1400"><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill></a:rPr><a:t xml:space="preserve">${xmlText(line)}</a:t></a:r></a:p>`).join("");
+      `<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="${(object.textSize ?? 14) * 100}"><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill></a:rPr><a:t xml:space="preserve">${xmlText(line)}</a:t></a:r></a:p>`).join("");
     return `<p:sp><p:nvSpPr><p:cNvPr id="${index + 4}" name="Adigun ${object.kind} ${index + 1}">${link}</p:cNvPr><p:cNvSpPr${object.kind === "text" ? ' txBox="1"' : ""}/><p:nvPr/></p:nvSpPr>
       <p:spPr>${objectTransform(object, size)}
       <a:prstGeom prst="${kind}"><a:avLst/></a:prstGeom>${fill}<a:ln><a:noFill/></a:ln></p:spPr>
@@ -514,11 +516,14 @@
     function authoredObject(shape, name) {
       const match = /^Adigun (text|rectangle|ellipse) \d+$/.exec(name ?? "");
       if (!match) return null;
+      const textSizes = new Set([...shape.getElementsByTagNameNS("*", "rPr")].map(run => run.getAttribute("sz")));
+      const textSize = textSizes.size === 1 ? normalizeBodySize(Number([...textSizes][0]) / 100) : undefined;
       return {
         ...readObjectTransform(shape),
         kind: match[1],
         fill: shape.getElementsByTagNameNS("*", "srgbClr")[0]?.getAttribute("val"),
         text: paragraphs(shape),
+        textSize: textSize === 14 ? undefined : textSize,
       };
     }
     function readTable(frame) {
