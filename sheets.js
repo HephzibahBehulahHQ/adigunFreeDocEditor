@@ -1197,13 +1197,22 @@ $("sheet-open-cell-link").addEventListener("click", (event) => {
   event.preventDefault();
   const { index, target } = linkedWorksheet(link);
   const sheet = workbook.sheets[index];
-  if (!sheet || sheet.hidden) {
-    status("The linked worksheet or named range is missing or hidden.");
+  if (!sheet) {
+    status("The linked worksheet or defined name no longer exists.");
+    return;
+  }
+  if (sheet.hidden) {
+    status(`Show the worksheet "${sheetName(index)}" before opening this link.`);
     return;
   }
   const [address, last = address] = target.range.split(":");
+  if (sheet.hiddenRows?.includes(Number(address.slice(1))) || sheet.hiddenColumns?.includes(address.charCodeAt(0) - 64)) {
+    status(`The linked cell ${address} is in a hidden row or column. Unhide it to open this link.`);
+    return;
+  }
   expandNamedSheet(workbook.sheets, target);
   workbook.active = index;
+  selectedRange = null;
   selectedAddress = address;
   save();
   render();
@@ -1212,7 +1221,7 @@ $("sheet-open-cell-link").addEventListener("click", (event) => {
     field.focus();
     selectRange(address, last);
   }
-  else status("The linked cell is hidden by a filter.");
+  else status(`The linked cell ${address} is hidden by a filter.`);
 });
 linkForm.addEventListener("submit", (event) => {
   event.preventDefault();
