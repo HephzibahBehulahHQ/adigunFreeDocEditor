@@ -485,6 +485,7 @@
     });
   }
   window.addEventListener("scroll", scheduleCurrentPageNavigation, { passive: true });
+  $(".workspace").addEventListener("scroll", scheduleCurrentPageNavigation, { passive: true });
   window.addEventListener("resize", scheduleCurrentPageNavigation);
   function scheduleEditorPagination() {
     clearTimeout(editorPaginationTimer);
