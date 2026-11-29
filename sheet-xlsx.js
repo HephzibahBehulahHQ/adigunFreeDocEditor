@@ -2,7 +2,7 @@ import { calculateWorkbook, cellAddress, conditionalColors, hiddenFilterRows, ma
 import { readWorksheetChart, writeWorksheetChart } from "./sheet-chart-xlsx.js";
 import { readWorksheetPivot, writeWorksheetPivot } from "./sheet-pivot-xlsx.js";
 import { readWorksheetNotes, writeWorksheetNotes } from "./sheet-notes-xlsx.js";
-import { normalizeSheetTable, normalizeSheetTables, sheetTableHeaders, sheetTablesOverlap } from "./sheet-model.js";
+import { normalizeSheetTable, normalizeSheetTables, sheetTableHeaders, sheetTablesOverlap, shiftCellFormula } from "./sheet-model.js";
 
 const mainNs = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const officeNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -449,9 +449,25 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
     const hideGridlines = ["0", "false"].includes(view?.getAttribute("showGridLines"));
     const zoom = Number(view?.getAttribute("zoomScale"));
     const zoomPercent = Number.isInteger(zoom) && zoom >= 50 && zoom <= 200 ? zoom : 100;
-    for (const node of worksheet.getElementsByTagNameNS("*", "c")) {
+    const worksheetCells = worksheet.getElementsByTagNameNS(mainNs, "c");
+    const sharedFormulas = new Map();
+    for (const node of worksheetCells) {
+      const formula = node.getElementsByTagNameNS(mainNs, "f")[0];
       const address = node.getAttribute("r");
-      const formula = node.getElementsByTagNameNS("*", "f")[0]?.textContent;
+      if (formula?.getAttribute("t") === "shared" && formula.textContent && /^[A-Z][1-9]\d{0,3}$/.test(address)) {
+        sharedFormulas.set(formula.getAttribute("si"), { address, formula: "=" + formula.textContent });
+      }
+    }
+    for (const node of worksheetCells) {
+      const address = node.getAttribute("r");
+      const formulaNode = node.getElementsByTagNameNS(mainNs, "f")[0];
+      let formula = formulaNode?.textContent;
+      if (!formula && formulaNode?.getAttribute("t") === "shared") {
+        const anchor = sharedFormulas.get(formulaNode.getAttribute("si"));
+        if (!anchor || !/^[A-Z][1-9]\d{0,3}$/.test(address)) throw new Error("A shared formula is missing its source cell.");
+        formula = shiftCellFormula(anchor.formula, Number(address.slice(1)) - Number(anchor.address.slice(1)),
+          address.charCodeAt(0) - anchor.address.charCodeAt(0)).slice(1);
+      }
       const value = node.getElementsByTagNameNS("*", "v")[0]?.textContent;
       let raw = value ?? "";
       const type = node.getAttribute("t");

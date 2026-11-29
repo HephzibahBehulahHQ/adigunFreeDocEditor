@@ -284,6 +284,17 @@ try {
   assert.deepEqual(importWorkbook(textBytes, zip, dom.window.DOMParser).sheets[0].cells, textSheets[0].cells);
   const lookupCells = { A1: "Bolt", B1: "8", C1: '=VLOOKUP("bolt",A1:B1,2,FALSE)', C2: '=VLOOKUP("nut",A1:B1,2,FALSE)' };
   const lookupBytes = exportWorkbook([{ name: "Inventory", cells: lookupCells }], zip);
+  const sharedSource = { A1: "2", A2: "5", B1: "=A1*$A$1", B2: "=A2*$A$1" };
+  const sharedParts = zip.unzipSync(exportWorkbook([{ name: "Shared", cells: sharedSource }], zip));
+  const sharedPath = "xl/worksheets/sheet1.xml";
+  const sharedXml = zip.strFromU8(sharedParts[sharedPath]);
+  sharedParts[sharedPath] = zip.strToU8(sharedXml
+    .replace("<f>A1*$A$1</f>", '<f t="shared" si="0" ref="B1:B2">A1*$A$1</f>')
+    .replace("<f>A2*$A$1</f>", '<f t="shared" si="0"/>'));
+  const [sharedSheet] = importWorkbook(zip.zipSync(sharedParts), zip, dom.window.DOMParser).sheets;
+  assert.deepEqual(sharedSheet.cells, sharedSource);
+  sharedSheet.cells.A2 = "7";
+  assert.equal(calculateWorkbook([sharedSheet], 0)("B2"), 14);
   const lookupXml = zip.strFromU8(zip.unzipSync(lookupBytes)["xl/worksheets/sheet1.xml"]);
   assert.match(lookupXml, /<c r="C1"><f>[^<]+<\/f><v>8<\/v><\/c>/);
   assert.match(lookupXml, /<c r="C2" t="e"><f>[^<]+<\/f><v>#N\/A<\/v><\/c>/);
