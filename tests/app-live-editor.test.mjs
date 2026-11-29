@@ -361,12 +361,16 @@ try {
   window.eval(fs.readFileSync(path.join(root, "assets/vendor/mammoth.browser.min.js"), "utf8"));
   const reopenedSymbol = await window.mammoth.convertToHtml({ arrayBuffer: symbolDocx });
   assert.match(reopenedSymbol.value, /🚀Symbol anchor/);
+  window.__testEditor.commands.setContent("<p>Figure description</p><p>Next paragraph</p>");
+  window.__testEditor.commands.setTextSelection({ from: 1, to: 7 });
   window.document.querySelector("#ribbon-tab-references").click();
   window.document.querySelector('#ribbon-tools [data-action="caption"]').click();
   const captionForm = window.document.querySelector("#caption-dialog form");
   captionForm.elements.caption.value = "Figure 1. Project timeline";
   captionForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
   assert.equal(liveRoot.querySelector('p[data-caption="true"]').textContent, "Figure 1. Project timeline");
+  assert.deepEqual([...liveRoot.querySelectorAll("p")].map(paragraph => paragraph.textContent),
+    ["Figure description", "Figure 1. Project timeline", "Next paragraph"]);
   window.document.querySelector("#export-docx").click();
   const captionDocx = await new Promise((resolve, reject) => {
     const reader = new window.FileReader();

@@ -4786,8 +4786,12 @@
     event.preventDefault();
     const text = captionForm.elements.caption.value.trim();
     if (!text || !liveEditor?.isEditable) return;
+    const { $to } = liveEditor.state.selection;
+    let blockDepth = $to.depth;
+    while (blockDepth > 1 && $to.node(blockDepth - 1).type.name !== "documentSheet") blockDepth--;
+    const position = blockDepth && $to.node(blockDepth).type.name !== "documentSheet" ? $to.after(blockDepth) : $to.pos;
     captionDialog.close();
-    liveEditor.chain().focus().insertContent({ type: "paragraph", attrs: { caption: true },
+    liveEditor.chain().focus().insertContentAt(position, { type: "paragraph", attrs: { caption: true },
       content: [{ type: "text", text }] }).run();
   });
 
