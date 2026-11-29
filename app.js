@@ -337,6 +337,7 @@
       : `${characterCount.toLocaleString()} ${characterCount === 1 ? "character" : "characters"}`;
     const pageCount = Math.max(1, editor.querySelectorAll(".document-sheet").length);
     $("#page-count").textContent = `${pageCount} ${pageCount === 1 ? "page" : "pages"}`;
+    scheduleCurrentPageNavigation();
     $("#insight-words").textContent = isEditableDocument ? words.toLocaleString() : "—";
     $("#insight-characters").textContent = isEditableDocument ? plainText.length.toLocaleString() : "—";
     $("#insight-reading").textContent = isEditableDocument ? (words < 180 ? "<1 min" : `${Math.ceil(words / 180)} min`) : "—";
@@ -454,7 +455,7 @@
   function updateCurrentPageNavigation() {
     const sheets = [...editor.querySelectorAll(".document-sheet")];
     const output = $("#current-page-indicator");
-    output.hidden = !sheets.length || activeWorkspaceMode !== "document";
+    output.hidden = activeWorkspaceMode !== "document";
     if (output.hidden) return;
     const viewportCenter = window.innerHeight / 2;
     let currentIndex = 0;
@@ -464,7 +465,7 @@
       const distance = Math.abs((rect.top + rect.bottom) / 2 - viewportCenter);
       if (distance < closestDistance) { closestDistance = distance; currentIndex = index; }
     });
-    output.textContent = `Page ${currentIndex + 1} of ${sheets.length}`;
+    output.textContent = `Page ${currentIndex + 1} of ${Math.max(1, sheets.length)}`;
     $("#break-navigation-list").querySelectorAll("[data-page-index]").forEach((button, index) => {
       if (index === currentIndex) {
         button.classList.add("active");
