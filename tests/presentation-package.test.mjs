@@ -502,6 +502,15 @@ try {
   const categoryField = query('#slide-object-form input[aria-label="Category 1"]');
   assert.equal(browser.document.activeElement, categoryField);
   assert.equal(categoryField.value.slice(categoryField.selectionStart, categoryField.selectionEnd), category);
+  categoryField.value = "Updated category after search";
+  query("#slide-object-form").dispatchEvent(new browser.Event("submit", { cancelable: true }));
+  const updatedDeck = JSON.parse(browser.localStorage.getItem("adigun-slides-v1"));
+  const updatedParts = window.AdigunPresentation.createParts(
+    updatedDeck.slides.map(slide => ({ ...slide, lines: slide.content.split("\n") })), updatedDeck.size,
+  );
+  const reopenedDeck = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(updatedParts), browser.DOMParser);
+  const reopenedChart = reopenedDeck[updatedDeck.active].objects.find(object => object.kind === "chart");
+  assert.equal(reopenedChart.cells[0][0], "Updated category after search");
   const speakerNotes = query("#slide-notes");
   speakerNotes.value = "Discuss Q4 (draft) tomorrow.";
   speakerNotes.dispatchEvent(new browser.Event("input"));
