@@ -71,6 +71,10 @@
           <header><h2 id="pdf-navigation-title">Page navigation</h2><button id="pdf-navigation-close" type="button" class="button button-outline">Close</button></header>
           <label>Source <select id="pdf-navigation-source"></select></label>
           <form id="pdf-jump"><label>Page <input name="page" type="number" min="1" step="1" required></label><button class="button button-outline">Go</button></form>
+          <div class="slides-actions">
+            <button id="pdf-first-page" class="button button-outline" type="button" disabled>First page</button>
+            <button id="pdf-last-page" class="button button-outline" type="button" disabled>Last page</button>
+          </div>
           <form id="pdf-search">
             <label>Find text <input name="query" type="search" maxlength="120" required></label>
             <label>Pages to search <input name="pages" maxlength="800" placeholder="All pages"></label>

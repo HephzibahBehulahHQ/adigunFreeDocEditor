@@ -10,6 +10,15 @@ export function bindPdfNavigation(sources, preview) {
   const results = $("pdf-search-results");
   const status = $("pdf-navigation-status");
   const pageForms = [$("pdf-jump"), $("pdf-reader-jump")];
+  const firstPage = $("pdf-first-page");
+  const lastPage = $("pdf-last-page");
+  firstPage.addEventListener("click", () => jumpToBoundary(0));
+  lastPage.addEventListener("click", () => jumpToBoundary(session?.document?.numPages - 1));
+  function jumpToBoundary(index) {
+    if (!session?.document) return;
+    showPage(index);
+    pageForms[0].elements.page.focus({ preventScroll: true });
+  }
   const search = $("pdf-search");
   const stopSearch = $("pdf-search-stop");
   const previousMatch = $("pdf-search-prev");
@@ -116,6 +125,7 @@ export function bindPdfNavigation(sources, preview) {
 
   function stop() {
     stopSearch.hidden = true;
+    firstPage.disabled = lastPage.disabled = true;
     generation++;
     clearPages();
     if (!session) return;
@@ -180,6 +190,8 @@ export function bindPdfNavigation(sources, preview) {
     }
     $("pdf-reader-page").textContent = `of ${session.document.numPages}`;
     $("pdf-reader-prev").disabled = index === 0;
+    firstPage.disabled = index === 0;
+    lastPage.disabled = index === session.document.numPages - 1;
     $("pdf-reader-next").disabled = index + 1 >= session.document.numPages;
     showReaderStatus();
   }

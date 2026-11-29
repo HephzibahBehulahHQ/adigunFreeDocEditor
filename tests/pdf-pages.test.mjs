@@ -317,6 +317,15 @@ try {
     await new Promise(resolve => setTimeout(resolve, 25));
   }
   assert.equal(pageNumber.value, "1");
+  const firstPageButton = document.querySelector("#pdf-first-page");
+  const lastPageButton = document.querySelector("#pdf-last-page");
+  assert.equal(firstPageButton.disabled, true);
+  lastPageButton.click();
+  assert.equal(pageNumber.value, "2");
+  assert.equal(lastPageButton.disabled, true);
+  firstPageButton.click();
+  assert.equal(pageNumber.value, "1");
+  assert.equal(firstPageButton.disabled, true);
   const readerScroll = document.querySelector("#pdf-reader-scroll");
   readerScroll.focus();
   for (const [key, modifiers, expected] of [["End", { ctrlKey: true }, "2"], ["Home", { metaKey: true }, "1"]]) {
