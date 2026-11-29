@@ -1251,7 +1251,11 @@
   function playAnimation() {
     const queue = currentEffects("manual");
     if (!queue.length) { stopAnimation(); automaticEffects(); return; }
-    if (manualEffect === queue.length) { stopAnimation(); manualEffect = 0; }
+    if (manualEffect === queue.length) {
+      stopAnimation();
+      manualEffect = 0;
+      automaticEffects();
+    }
     animateEffect(queue[manualEffect++]);
     $("present-play").textContent = manualEffect === queue.length ? "Replay effects" : "Play next effect";
   }
