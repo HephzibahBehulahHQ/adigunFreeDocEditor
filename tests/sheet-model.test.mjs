@@ -300,6 +300,9 @@ try {
     C1: "=XLOOKUP(10,A1:A3,B1:B3)", C2: "=XLOOKUP(10,A1:A3,B1:B3,,, -1)",
     C3: '=XLOOKUP(20,A1:A3,B1:B3,"Missing")', C4: "=XLOOKUP(20,A1:A3,B1:B3,,1)",
     C5: '=XLOOKUP("Hi*",B1:B3,A1:A3,,2)', C6: '=IF(TRUE,"XLOOKUP(",0)',
+    D1: "10", D2: "20", D3: "30", E1: "30", E2: "20", E3: "10",
+    F1: "=XLOOKUP(20,D1:D3,B1:B3,,,2)", F2: "=XLOOKUP(25,E1:E3,B1:B3,,-1,-2)",
+    F3: "=XLOOKUP(25,D1:D3,B1:B3,,1,2)", F4: "=XLOOKUP(40,D1:D3,B1:B3,,,2)",
   };
   const xlookupBytes = exportWorkbook([{ name: "Lookup", cells: xlookupCells }], zip);
   const [xlookupSheet] = importWorkbook(xlookupBytes, zip, dom.window.DOMParser).sheets;
@@ -307,6 +310,7 @@ try {
   assert.equal(xlookupSheet.cells.C6, xlookupCells.C6);
   assert.deepEqual(["C1", "C2", "C3", "C4", "C5"].map(calculateWorkbook([xlookupSheet], 0)),
     ["First", "Last", "Missing", "Higher", 30]);
+  assert.deepEqual(["F1", "F2", "F3", "F4"].map(calculateWorkbook([xlookupSheet], 0)), ["Higher", "Higher", "Last", "#N/A"]);
   const horizontalCells = {
     B2: "West", C2: "East", B3: "26", C3: "37",
     B5: "10", C5: "20", D5: "30", B6: "Early", C6: "Middle", D6: "Late",

@@ -754,24 +754,46 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
         const sought = lookup();
         const mode = numeric(options[1]());
         const direction = numeric(options[2]());
-        if (![0, -1, 1, 2].includes(mode) || ![1, -1].includes(direction)) throw new Error("#VALUE!");
+        if (![0, -1, 1, 2].includes(mode) || ![1, -1, 2, -2].includes(direction)) throw new Error("#VALUE!");
         const matchesText = mode === 2 && typeof sought === "string" ? lookupPattern(sought) : null;
         const last = height + width;
-        let best;
         let found = -1;
-        for (let offset = direction === 1 ? 0 : last; offset >= 0 && offset <= last; offset += direction) {
+        const keyAt = (offset) => {
           const row = height ? offset : 0;
           const column = width ? offset : 0;
-          const candidate = scalarAt(cellAddress(keys.top + row, keys.left + column), keys.sheet);
-          const order = compareFormulaValues(candidate, sought);
-          if (matchesText ? matchesText(candidate) : order === 0) {
-            found = offset;
-            break;
+          return scalarAt(cellAddress(keys.top + row, keys.left + column), keys.sheet);
+        };
+        if (Math.abs(direction) === 2) {
+          if (mode === 2) throw new Error("#VALUE!");
+          let low = 0;
+          let high = last;
+          while (low <= high) {
+            const middle = Math.floor((low + high) / 2);
+            const offset = direction > 0 ? middle : last - middle;
+            const candidate = keyAt(offset);
+            const order = compareFormulaValues(candidate, sought);
+            if (order === 0) {
+              found = offset;
+              break;
+            }
+            if (order === mode && typeof candidate === typeof sought) found = offset;
+            if (order < 0) low = middle + 1;
+            else high = middle - 1;
           }
-          if ((mode === -1 || mode === 1) && typeof candidate === typeof sought && order === mode &&
-              (found < 0 || compareFormulaValues(candidate, best) === -mode)) {
-            best = candidate;
-            found = offset;
+        } else {
+          let best;
+          for (let offset = direction === 1 ? 0 : last; offset >= 0 && offset <= last; offset += direction) {
+            const candidate = keyAt(offset);
+            const order = compareFormulaValues(candidate, sought);
+            if (matchesText ? matchesText(candidate) : order === 0) {
+              found = offset;
+              break;
+            }
+            if ((mode === -1 || mode === 1) && typeof candidate === typeof sought && order === mode &&
+                (found < 0 || compareFormulaValues(candidate, best) === -mode)) {
+              best = candidate;
+              found = offset;
+            }
           }
         }
         if (found < 0) return options[0]();
