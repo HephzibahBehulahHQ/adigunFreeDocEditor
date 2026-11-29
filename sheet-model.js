@@ -1036,7 +1036,7 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
         return token === "LEFT" ? value.slice(0, count) : value.slice(Math.max(0, value.length - count));
       };
     }
-    if (!["SUM", "AVERAGE", "MIN", "MAX", "COUNT", "MEDIAN", "PRODUCT", "ABS", "ROUND", "ROUNDUP", "ROUNDDOWN", "MOD"].includes(token)) {
+    if (!["SUM", "AVERAGE", "MIN", "MAX", "COUNT", "MEDIAN", "PRODUCT", "ABS", "ROUND", "ROUNDUP", "ROUNDDOWN", "TRUNC", "MOD"].includes(token)) {
       if (!/^[A-Z_][\w.]*$/.test(token)) throw new Error("Unexpected formula token.");
       let depth = 1;
       while (depth && index < tokens.length) {
@@ -1047,7 +1047,7 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
       if (depth) throw new Error("Unclosed function.");
       return () => { throw new Error("#NAME?"); };
     }
-    const scalar = ["ABS", "ROUND", "ROUNDUP", "ROUNDDOWN", "MOD"].includes(token);
+    const scalar = ["ABS", "ROUND", "ROUNDUP", "ROUNDDOWN", "TRUNC", "MOD"].includes(token);
     const numericReferencesOnly = token === "MEDIAN" || token === "PRODUCT";
     const argumentsFor = [];
     do {
@@ -1095,15 +1095,16 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
       const [number, divisor] = values;
       return number - divisor * Math.floor(number / divisor);
     }
-    if (["ROUND", "ROUNDUP", "ROUNDDOWN"].includes(token) && values.length === 2) {
-      const [number, places] = values;
+    if ((["ROUND", "ROUNDUP", "ROUNDDOWN", "TRUNC"].includes(token) && values.length === 2) ||
+        (token === "TRUNC" && values.length === 1)) {
+      const [number, places = 0] = values;
       const digits = Math.trunc(places);
       if (digits > 308) return number;
       if (digits < -308) return 0;
       const [coefficient, exponent = 0] = Math.abs(number).toString().split("e");
       const scaled = Number(`${coefficient}e${Number(exponent) + digits}`);
       if (!Number.isFinite(scaled)) return number;
-      const round = token === "ROUNDUP" ? Math.ceil : token === "ROUNDDOWN" ? Math.floor : Math.round;
+      const round = token === "ROUNDUP" ? Math.ceil : token === "ROUND" ? Math.round : Math.floor;
       const magnitude = scaled === 0 && number !== 0 && token === "ROUNDUP" ? 1 : round(scaled);
       const [rounded, roundedExponent = 0] = magnitude.toString().split("e");
       return Math.sign(number) * Number(`${rounded}e${Number(roundedExponent) - digits}`);
