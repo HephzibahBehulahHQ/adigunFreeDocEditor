@@ -243,12 +243,14 @@ removeTable.addEventListener("click", () => {
 });
 
 const pivotDialog = $("sheet-pivot-dialog");
+const pivotForm = $("sheet-pivot-form");
 const pivotFields = ["range", "group", "measure", "aggregate"];
 let editingPivot = false;
 $("sheet-pivot").addEventListener("click", () => {
   if (!canChangeStructure()) return;
   if (workbook.sheets.length >= maxSheets) { status("The workbook already contains 12 sheets."); return; }
   editingPivot = false;
+  pivotForm.reset();
   $("sheet-pivot-title").textContent = "Create PivotTable";
   $("pivot-submit").textContent = "Create on new sheet";
   if (selectedRange && selectedRange.firstRow < selectedRange.lastRow && selectedRange.firstColumn < selectedRange.lastColumn) {
@@ -272,7 +274,7 @@ $("sheet-pivot-edit").addEventListener("click", () => {
   pivotDialog.showModal();
 });
 $("pivot-cancel").addEventListener("click", () => pivotDialog.close());
-$("sheet-pivot-form").addEventListener("submit", (event) => {
+pivotForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!canChangeStructure()) return;
   const pivot = Object.fromEntries(pivotFields.map((key) => [key, $("pivot-" + key).value]));
