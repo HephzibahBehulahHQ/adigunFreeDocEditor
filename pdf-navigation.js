@@ -26,14 +26,14 @@ export function bindPdfNavigation(sources, preview) {
 
   scroll.addEventListener("keydown", (event) => {
     if (event.target !== scroll || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        !session?.document || layout.value === "continuous") return;
+        !session?.document || layout.value === "continuous" || !scroll.firstElementChild?.style.height) return;
     const direction = event.key === "PageDown" ? 1 : event.key === "PageUp" ? -1 : 0;
     if (!direction) return;
     const atEdge = direction < 0 ? scroll.scrollTop <= 1 : scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1;
     const index = session.index + direction;
     if (!atEdge || index < 0 || index >= session.document.numPages) return;
     event.preventDefault();
-    showPage(index);
+    showPage(index, direction < 0);
   });
 
   function showReaderStatus() {
@@ -104,7 +104,7 @@ export function bindPdfNavigation(sources, preview) {
     surface.style.height = height + "px";
   }
 
-  async function drawPage(view, index, pageSurface) {
+  async function drawPage(view, index, pageSurface, startAtBottom = false) {
     const job = {};
     jobs.set(pageSurface, job);
     const active = () => jobs.get(pageSurface) === job;
@@ -117,6 +117,7 @@ export function bindPdfNavigation(sources, preview) {
       const scale = pageScale(original.width, original.height);
       const viewport = page.getViewport({ scale, rotation });
       setSurfaceSize(pageSurface, viewport.width, viewport.height);
+      if (startAtBottom) scroll.scrollTop = scroll.scrollHeight;
       pageSurface.style.setProperty("--scale-factor", viewport.scale);
       const canvas = document.createElement("canvas");
       const density = Math.min(window.devicePixelRatio || 1, 3000 / Math.max(viewport.width, viewport.height));
@@ -147,7 +148,7 @@ export function bindPdfNavigation(sources, preview) {
     showReaderStatus();
   }
 
-  function buildReader(view) {
+  function buildReader(view, startAtBottom = false) {
     clearPages();
     const continuous = layout.value === "continuous";
     scroll.classList.toggle("pdf-reader-continuous", continuous);
@@ -156,7 +157,7 @@ export function bindPdfNavigation(sources, preview) {
       surface.className = "pdf-reader-page";
       scroll.append(surface);
       scroll.scrollTo(0, 0);
-      void drawPage(view, view.index, surface);
+      void drawPage(view, view.index, surface, startAtBottom);
       return;
     }
     const fallback = view.pageSizes.get(view.index) ?? (view.rotation % 180 ? { width: 792, height: 612 } : { width: 612, height: 792 });
@@ -213,7 +214,7 @@ export function bindPdfNavigation(sources, preview) {
     });
   }, { passive: true });
 
-  function showPage(index) {
+  function showPage(index, startAtBottom = false) {
     if (!session?.document || index < 0 || index >= session.document.numPages) return;
     updatePageIndex(index);
     preview(session.item.file, index + 1);
@@ -221,7 +222,7 @@ export function bindPdfNavigation(sources, preview) {
     reader.hidden = false;
     showReaderStatus();
     if (continuousObserver) goToSurface(index);
-    else buildReader(session);
+    else buildReader(session, startAtBottom);
   }
 
   function pageLink(text, index) {
