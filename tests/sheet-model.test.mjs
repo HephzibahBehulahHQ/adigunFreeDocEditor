@@ -84,10 +84,12 @@ const math = calculateSheet({
   B2: "=ABS(A1)", B3: "=MOD(-5,3)", B4: "=COUNT(A1:A3,A2,A4,2E-2)",
   B5: "=ROUND(125,-1)", B6: "=MOD(2,0)", B7: "=ABS(A1:A2)",
   B8: "=ROUNDUP(A1,2)", B9: "=ROUNDDOWN(A1,2)", B10: "=ROUNDUP(125,-1)", B11: "=ROUNDDOWN(125,-1)",
+  B12: "=MEDIAN(4,1,2)", B13: "=MEDIAN(A1:A3,5)", B14: "=MEDIAN(A2:A3)",
 });
 assert.deepEqual(["B1", "B2", "B3", "B4", "B5", "B6", "B7"].map(math),
   [-1.01, 1.005, 1, 2, 130, "#DIV/0!", "#VALUE!"]);
 assert.deepEqual(["B8", "B9", "B10", "B11"].map(math), [-1.01, -1, 130, 120]);
+assert.deepEqual(["B12", "B13", "B14"].map(math), [2, 1.9975, "#NUM!"]);
 const linked = [
   { name: "Totals", cells: { A1: "=SUM('Q1 data'!$A$1:$A$2)", A2: "=missing!A1", A3: "='Q1 data'!B3" } },
   { name: "Q1 data", cells: { A1: "6", A2: "8", B3: "=Totals!A3" } },
@@ -293,6 +295,7 @@ try {
     A1: "-1.005",
     B1: "=ROUNDUP(A1,2)",
     B2: "=ROUNDDOWN(A1,2)",
+    B3: "=MEDIAN(A1,5)",
   };
   const roundingBytes = exportWorkbook([{ name: "Rounding", cells: roundingCells }], zip);
   const roundingXml = zip.strFromU8(zip.unzipSync(roundingBytes)["xl/worksheets/sheet1.xml"]);
@@ -301,6 +304,7 @@ try {
   const reopenedRounding = importWorkbook(roundingBytes, zip, dom.window.DOMParser).sheets;
   assert.deepEqual(reopenedRounding[0].cells, roundingCells);
   assert.deepEqual(["B1", "B2"].map(calculateWorkbook(reopenedRounding, 0)), [-1.01, -1]);
+  assert.equal(calculateWorkbook(reopenedRounding, 0)("B3"), 1.9975);
   const segmentCells = {
     A1: "AB-123", B1: "=LEFT(A1)", B2: "=RIGHT(A1,3)", B3: "=MID(A1,2,3)",
     B4: "=RIGHT(A1,0)", B5: "=MID(A1,0,1)", B6: "=LEFT(A1,-1)", B7: "=MID(A1,99,2)",
