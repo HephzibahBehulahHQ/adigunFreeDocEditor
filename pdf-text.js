@@ -1,6 +1,6 @@
 import { openPdfRaster, renderPdfPage } from "./pdf-render.js";
 
-export function bindPdfText(sources, preview) {
+export function bindPdfText(sources, preview, currentSourcePreview) {
   const dialog = document.querySelector("#pdf-text-dialog");
   const form = dialog.querySelector("form");
   const { source, page, left, top, size, text } = form.elements;
@@ -50,7 +50,7 @@ export function bindPdfText(sources, preview) {
     } finally { setBusy(false); }
   }
 
-  async function load() {
+  async function load(initialPage = 1) {
     setBusy(true);
     viewport = undefined;
     canvas.hidden = true;
@@ -65,6 +65,7 @@ export function bindPdfText(sources, preview) {
       task = openPdfRaster(new Uint8Array(await item.file.arrayBuffer()));
       raster = await task.promise;
       page.replaceChildren(...Array.from({ length: raster.numPages }, (_, index) => new Option(index + 1)));
+      page.selectedIndex = Math.min(initialPage, raster.numPages) - 1;
       await draw();
     } catch (error) {
       page.replaceChildren();
@@ -73,6 +74,7 @@ export function bindPdfText(sources, preview) {
   }
 
   function open(signing) {
+    const active = currentSourcePreview();
     signature = signing;
     saved = false;
     text.value = "";
@@ -82,8 +84,9 @@ export function bindPdfText(sources, preview) {
     dialog.querySelector("h2").textContent = signing ? "Place a visible signature" : "Add text to PDF";
     dialog.querySelector("[data-signature-info]").hidden = !signing;
     source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
+    source.selectedIndex = active.index;
     dialog.showModal();
-    void load();
+    void load(active.page);
   }
   document.querySelector("#pdf-text-open").addEventListener("click", () => open(false));
   document.querySelector("#pdf-sign-open").addEventListener("click", () => open(true));

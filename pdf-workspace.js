@@ -14,13 +14,13 @@ bindPdfOcr(sources, currentSourcePreview);
 bindPdfRedaction(sources, currentSourcePreview);
 bindPdfForms(sources, showPreview, currentSourcePreview);
 const { close: closeNavigation, currentPage: currentNavigationPage } = bindPdfNavigation(sources, showPreview);
-bindPdfComments(sources, showPreview);
+bindPdfComments(sources, showPreview, currentSourcePreview);
 bindPdfOrganizer(sources, () => { render(); status("Page arrangement applied to the output."); }, currentSourcePreview);
-bindPdfText(sources, showPreview);
+bindPdfText(sources, showPreview, currentSourcePreview);
 bindPdfCrop(sources, (file, page) => {
   closeNavigation();
   showPreview(file, page);
-});
+}, currentSourcePreview);
 const preview = $("pdf-preview");
 let previewUrl;
 let previewFile;

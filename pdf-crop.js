@@ -6,7 +6,7 @@ export function cropBoxFromMargins(viewport, { left, top, right, bottom }) {
   return [Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)];
 }
 
-export function bindPdfCrop(sources, showPreview) {
+export function bindPdfCrop(sources, showPreview, currentSourcePreview) {
   const dialog = document.querySelector("#pdf-crop-dialog");
   const form = dialog.querySelector("form");
   const { source, page } = form.elements;
@@ -50,7 +50,7 @@ export function bindPdfCrop(sources, showPreview) {
     return Object.fromEntries(edges.map((edge) => [edge, form.elements[edge].valueAsNumber]));
   }
 
-  async function draw(loadSource) {
+  async function draw(loadSource, initialPage = 1) {
     busy = true;
     viewport = undefined;
     canvas.hidden = true;
@@ -67,6 +67,7 @@ export function bindPdfCrop(sources, showPreview) {
         task = openPdfRaster(new Uint8Array(await item.file.arrayBuffer()));
         raster = await task.promise;
         page.replaceChildren(...Array.from({ length: raster.numPages }, (_, index) => new Option(index + 1)));
+        page.selectedIndex = Math.min(initialPage, raster.numPages) - 1;
       }
       viewport = await renderPdfPage(raster, page.selectedIndex, original, 0, 1200);
       canvas.width = original.width;
@@ -81,10 +82,12 @@ export function bindPdfCrop(sources, showPreview) {
   }
 
   document.querySelector("#pdf-crop-open").addEventListener("click", () => {
+    const active = currentSourcePreview();
     source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
+    source.selectedIndex = active.index;
     for (const edge of edges) form.elements[edge].value = 0;
     dialog.showModal();
-    void draw(true);
+    void draw(true, active.page);
   });
   source.addEventListener("change", () => void draw(true));
   page.addEventListener("change", () => void draw(false));

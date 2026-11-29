@@ -194,7 +194,7 @@ export function addPdfComments(pdf, entries, lib) {
   }
 }
 
-export function bindPdfComments(sources, preview) {
+export function bindPdfComments(sources, preview, currentSourcePreview) {
   const dialog = document.querySelector("#pdf-comments-dialog");
   const form = dialog.querySelector("form");
   const { source, page, kind, stamp, left, top, width, height, text } = form.elements;
@@ -448,7 +448,7 @@ export function bindPdfComments(sources, preview) {
     }
   }
 
-  async function load() {
+  async function load(initialPage = 1) {
     busy = true;
     viewport = undefined;
     canvas.hidden = true;
@@ -467,6 +467,7 @@ export function bindPdfComments(sources, preview) {
       task = openPdfRaster(new Uint8Array(await sources[source.value].file.arrayBuffer()));
       raster = await task.promise;
       page.replaceChildren(...Array.from({ length: raster.numPages }, (_, index) => new Option(index + 1)));
+      page.selectedIndex = Math.min(initialPage, raster.numPages) - 1;
       for (const entry of readPdfComments(pdf, lib)) entries.push(entry);
       renderEntries();
       await draw();
@@ -477,9 +478,12 @@ export function bindPdfComments(sources, preview) {
   }
 
   document.querySelector("#pdf-comments-open").addEventListener("click", () => {
+    const active = currentSourcePreview();
     source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
+    source.selectedIndex = active.index;
+    source.dataset.selected = source.value;
     dialog.showModal();
-    void load();
+    void load(active.page);
   });
   source.addEventListener("change", () => {
     if (discard()) void load();
