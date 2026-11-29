@@ -4781,6 +4781,22 @@
 
   const captionDialog = $("#caption-dialog");
   const captionForm = captionDialog.querySelector("form");
+  for (const button of captionForm.querySelectorAll("[data-caption-prefix]")) {
+    button.addEventListener("click", () => {
+      const label = button.dataset.captionPrefix;
+      const prefix = new RegExp(`^${label} (\\d{1,6})[.:](?:\\s|$)`, "i");
+      let highest = 0;
+      for (const paragraph of editor.querySelectorAll('p[data-caption="true"]')) {
+        const match = prefix.exec(paragraph.textContent.trim());
+        if (match) highest = Math.max(highest, Number(match[1]));
+      }
+      const field = captionForm.elements.caption;
+      const description = field.value.trim().replace(/^(?:Figure|Table) \d{1,6}[.:](?:\s+|$)/i, "");
+      field.value = (`${label} ${highest + 1}. ` + description).slice(0, field.maxLength);
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    });
+  }
   captionForm.querySelector("[data-close]").addEventListener("click", () => captionDialog.close());
   captionForm.addEventListener("submit", (event) => {
     event.preventDefault();
