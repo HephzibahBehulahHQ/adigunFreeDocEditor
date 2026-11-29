@@ -507,6 +507,11 @@ try {
   for (let attempt = 0; openForm.disabled && attempt < 40; attempt++) {
     await new Promise(resolve => setTimeout(resolve, 25));
   }
+  document.querySelector("#pdf-navigation-toggle").click();
+  for (let attempt = 0; document.querySelector("#pdf-reader").hidden && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(document.querySelector("#pdf-reader").hidden, false);
   openForm.click();
   const fillDialog = document.querySelector("#pdf-form-dialog");
   const approval = fillDialog.querySelector("[data-fields] input");
@@ -526,6 +531,9 @@ try {
     await new Promise(resolve => setTimeout(resolve, 25));
   }
   assert.equal(extract?.name, "Approval form-filled.pdf");
+  assert.equal(document.querySelector("#pdf-reader").hidden, true);
+  assert.equal(pdfPreview.hidden, false);
+  assert.match(pdfPreview.title, /Approval form-filled\.pdf/);
   const reopenedForm = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
   assert.equal(reopenedForm.getForm().getTextField("Approval").getText(), "Approved by QA");
   assert.equal(widgetSource.getForm().getTextField("Approval").getText(), "Operations");

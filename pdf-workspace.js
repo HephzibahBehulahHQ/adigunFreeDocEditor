@@ -13,7 +13,7 @@ const $ = (id) => document.getElementById(id);
 const sources = [];
 bindPdfOcr(sources, currentSourcePreview);
 bindPdfRedaction(sources, currentSourcePreview);
-bindPdfForms(sources, showPreview, currentSourcePreview);
+bindPdfForms(sources, showGeneratedPreview, currentSourcePreview);
 const { close: closeNavigation, currentPage: currentNavigationPage, syncSourceOrder } =
   bindPdfNavigation(sources, showPreview, currentSourcePreview);
 bindPdfComments(sources, showPreview, currentSourcePreview);
@@ -22,10 +22,11 @@ bindPdfOrganizer(sources, () => {
   status("Page arrangement applied to the output.");
 }, currentSourcePreview);
 bindPdfText(sources, showPreview, currentSourcePreview);
-bindPdfCrop(sources, (file, page) => {
+bindPdfCrop(sources, showGeneratedPreview, currentSourcePreview);
+function showGeneratedPreview(file, page) {
   closeNavigation();
   showPreview(file, page);
-}, currentSourcePreview);
+}
 const preview = $("pdf-preview");
 let previewUrl;
 let previewFile;
