@@ -10,7 +10,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   window.addEventListener("hashchange", openLinkedMenu);
   const dialog = document.querySelector("#pdf-ocr-dialog");
   const form = dialog.querySelector("form");
-  const { source, pages, rotation, arranged, result } = form.elements;
+  const { source, pages, rotation, arranged, layout, result } = form.elements;
   const run = dialog.querySelector("[type=submit]");
   const close = dialog.querySelector("[data-close]");
   const stop = dialog.querySelector("[data-stop]");
@@ -87,7 +87,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     event.preventDefault();
     if (run.disabled) return;
     const moveFocus = dialog.contains(document.activeElement);
-    const controls = [source, pages, rotation, run, close, result];
+    const controls = [source, pages, rotation, layout, run, close, result];
     if (moveFocus) progress.focus();
     for (const control of controls) control.disabled = true;
     updatePageActions();
@@ -124,6 +124,9 @@ export function bindPdfOcr(sources, currentSourcePreview) {
         workerBlobURL: false,
         errorHandler: () => {},
       });
+      if (!stopRequested && layout.value !== "default") {
+        await worker.setParameters({ tessedit_pageseg_mode: layout.value });
+      }
       if (stopRequested) {
         progress.textContent = "Recognition cancelled before the first page.";
         return;

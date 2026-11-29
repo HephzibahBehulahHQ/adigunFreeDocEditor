@@ -65,14 +65,18 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
     scan.plan = [{ index: 0, rotation: 180 }, { index: null, rotation: 0 }, { index: 0, rotation: 90 }];
     launcher.click();
     const arrangedRotations = [];
+    let segmentationMode;
     window.Tesseract.createWorker = async () => ({
+      setParameters: async ({ tessedit_pageseg_mode }) => { segmentationMode = tessedit_pageseg_mode; },
       recognize: async () => {
+        assert.equal(segmentationMode, "3");
         arrangedRotations.push(renderedRotation);
         return { data: { text: "Arranged page" } };
       },
       terminate: async () => {},
     });
     form.elements.arranged.checked = true;
+    form.elements.layout.value = "3";
     form.elements.arranged.dispatchEvent(new window.Event("change"));
     assert.equal(form.elements.pages.disabled, true);
     form.dispatchEvent(new window.Event("submit", { cancelable: true }));
