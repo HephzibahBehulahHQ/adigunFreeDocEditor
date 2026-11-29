@@ -1966,12 +1966,6 @@
     } else if (help.nextElementSibling !== helpAnchor) {
       helpAnchor.before(help);
     }
-    const groupPicker = $("#studio-ribbon-groups");
-    const pickerContainer = wideEditor ? $("#studio-format-strip") : $("#document-command-actions");
-    if (groupPicker.parentElement !== pickerContainer) {
-      if (wideEditor) pickerContainer.append(groupPicker);
-      else pickerContainer.prepend(groupPicker);
-    }
   }
   desktopStudio.addEventListener("change", placeStudioControls);
 
