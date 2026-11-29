@@ -262,6 +262,11 @@ try {
   const title = query("#slide-title");
   title.value = "Animated title";
   title.dispatchEvent(new browser.Event("input"));
+  browser.print = () => browser.dispatchEvent(new browser.Event("beforeprint"));
+  query("#slide-print-current").click();
+  assert.deepEqual([...browser.document.querySelectorAll("#slide-print-layout section h2")].map(node => node.textContent), ["Animated title"]);
+  query("#slide-print-deck").click();
+  assert.equal(browser.document.querySelectorAll("#slide-print-layout section").length, 2);
   query("#slide-animate").click();
   assert.equal(query("#slide-animation-empty").hidden, false);
   query("#slide-animation-add").click();

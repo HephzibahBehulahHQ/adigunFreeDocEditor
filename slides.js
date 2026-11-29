@@ -1484,6 +1484,7 @@
     render();
     $("deck-title").focus();
   });
+  let printCurrentSlide = false;
   function buildPrintDeck() {
     const printLayout = $("slide-print-layout");
     const { width, height, type } = window.AdigunPresentation.getSlideDimensions(deck.size);
@@ -1496,7 +1497,8 @@
         .slide-print-layout .slides-paper { page: adigun-slide-custom; width: ${w - 0.01}in; height: ${h - 0.01}in; padding: ${Math.min(0.6, w / 12, h / 12)}in }
       }`;
     }
-    printLayout.replaceChildren(pageStyle, ...deck.slides.filter((slide) => !slide.hidden).map((slide) => {
+    const printableSlides = printCurrentSlide ? [deck.slides[deck.active]] : deck.slides.filter(slide => !slide.hidden);
+    printLayout.replaceChildren(pageStyle, ...printableSlides.map((slide) => {
       const paper = document.createElement("section");
       paper.className = "slides-paper";
       const heading = document.createElement("h2");
@@ -1514,6 +1516,11 @@
   }
   window.addEventListener("beforeprint", buildPrintDeck);
   $("slide-print-deck").addEventListener("click", () => window.print());
+  $("slide-print-current").addEventListener("click", () => {
+    printCurrentSlide = true;
+    try { window.print(); }
+    finally { printCurrentSlide = false; }
+  });
   $("slide-file").addEventListener("change", async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
