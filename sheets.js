@@ -30,6 +30,8 @@ const gridViewport = grid.parentElement;
 const renderedRows = new Map();
 let visibleRows = [];
 let rowOffsets = [];
+let displayedFrozenColumns = 0;
+let frozenColumnWidth = 0;
 let rowValueAt;
 let pendingGridFrame;
 let workbook = { name: defaultWorkbookName, active: 0, sheets: [blankSheet()] };
@@ -354,12 +356,7 @@ function refreshValues(valueAt = workbookValues()) {
   syncRows(true);
   paintRows(valueAt);
   if (grid.tHead) grid.style.setProperty("--sheet-heading-height", grid.tHead.offsetHeight + "px");
-  const headingCells = grid.tHead.rows[0].cells;
-  let frozenLeft = headingCells[0].offsetWidth;
-  for (let col = 1; col < headingCells.length && col <= frozenColumnCount(sheet); col++) {
-    grid.style.setProperty(`--sheet-frozen-left-${col}`, `${frozenLeft}px`);
-    frozenLeft += headingCells[col].offsetWidth;
-  }
+  refreshFrozenColumns(sheet);
   $("sheet-filter-clear").disabled = Boolean(sheet.protection) || !sheet.filter;
   refreshSelection(valueAt);
   refreshChart(valueAt);
@@ -723,13 +720,11 @@ function render() {
   const header = document.createElement("thead");
   const heading = header.insertRow();
   heading.append(document.createElement("td"));
-  heading.cells[0].toggleAttribute("data-frozen-corner", frozenColumnCount(sheet) > 0);
   for (let column = 0; column < sheet.columns; column++) {
     const label = document.createElement("th");
     label.scope = "col";
     label.hidden = Boolean(sheet.hiddenColumns?.includes(column + 1));
     label.textContent = String.fromCharCode(65 + column);
-    markFrozenColumn(label, column, sheet);
     heading.append(label);
   }
   const body = document.createElement("tbody");
@@ -768,10 +763,30 @@ function frozenRowCount(sheet) {
   return firstOverflow < 0 ? requested : Math.min(requested, visibleRows[firstOverflow]);
 }
 
-function markFrozenColumn(cell, column, sheet) {
-  if (column >= frozenColumnCount(sheet) || cell.hidden) return;
-  cell.dataset.frozenColumn = "";
-  cell.style.setProperty("--sheet-frozen-left", `var(--sheet-frozen-left-${column + 1})`);
+function markFrozenColumn(cell, column) {
+  const pinned = column < displayedFrozenColumns && !cell.hidden;
+  cell.toggleAttribute("data-frozen-column", pinned);
+  if (pinned) cell.style.setProperty("--sheet-frozen-left", `var(--sheet-frozen-left-${column + 1})`);
+}
+
+function refreshFrozenColumns(sheet) {
+  const heading = grid.tHead.rows[0];
+  const firstRow = grid.tBodies[0].querySelector("tr:not([data-row-spacer])");
+  const cells = firstRow?.cells ?? heading.cells;
+  const available = gridViewport.clientWidth - 44;
+  displayedFrozenColumns = 0;
+  frozenColumnWidth = cells[0].offsetWidth;
+  for (let col = 1; col < cells.length && col <= frozenColumnCount(sheet); col++) {
+    const width = cells[col].offsetWidth;
+    if (frozenColumnWidth + width > available) break;
+    grid.style.setProperty(`--sheet-frozen-left-${col}`, `${frozenColumnWidth}px`);
+    frozenColumnWidth += width;
+    displayedFrozenColumns = col;
+  }
+  heading.cells[0].toggleAttribute("data-frozen-corner", displayedFrozenColumns > 0);
+  for (const row of [heading, ...renderedRows.values()]) {
+    for (let col = 1; col < row.cells.length; col++) markFrozenColumn(row.cells[col], col - 1);
+  }
 }
 
 function createGridRow(row, sheet) {
@@ -783,7 +798,7 @@ function createGridRow(row, sheet) {
   for (let column = 0; column < sheet.columns; column++) {
     const cell = line.insertCell();
     cell.hidden = Boolean(sheet.hiddenColumns?.includes(column + 1));
-    markFrozenColumn(cell, column, sheet);
+    markFrozenColumn(cell, column);
     const field = document.createElement("input");
     const address = cellAddress(row, column);
     field.dataset.cell = address;
@@ -889,12 +904,9 @@ function revealField(address) {
   }
   if (!gridField(address)) repaintWindow();
   const field = gridField(address);
-  const frozenColumns = frozenColumnCount(currentSheet());
-  if (field && address.charCodeAt(0) - 65 >= frozenColumns) {
-    const headings = [...grid.tHead.rows[0].cells].slice(0, frozenColumns + 1);
+  if (field && address.charCodeAt(0) - 65 >= displayedFrozenColumns) {
     const viewport = gridViewport.getBoundingClientRect();
-    const pinnedWidth = headings.reduce((width, cell) => width + cell.offsetWidth, 0);
-    const left = viewport.left + gridViewport.clientLeft + pinnedWidth;
+    const left = viewport.left + gridViewport.clientLeft + frozenColumnWidth;
     const right = viewport.left + gridViewport.clientLeft + gridViewport.clientWidth;
     const cell = field.getBoundingClientRect();
     if (cell.left < left || cell.width > right - left) gridViewport.scrollLeft += cell.left - left;
@@ -1609,7 +1621,7 @@ for (const [id, property] of [["sheet-gridlines", "hideGridlines"], ["sheet-head
     const sheet = currentSheet();
     sheet[property] = !sheet[property];
     applyGridVisibility(sheet);
-    grid.style.setProperty("--sheet-heading-height", grid.tHead.offsetHeight + "px");
+    refreshValues();
     save();
   });
 }
@@ -1973,8 +1985,8 @@ $("workbook-file").addEventListener("change", async (event) => {
     };
     save();
     render();
-    status(sheets.some(({ frozenRows }) => frozenRows)
-      ? "Imported. Frozen rows are pinned where they fit. The full freeze is kept in Excel downloads."
+    status(sheets.some(({ frozenRows, frozenColumns }) => frozenRows || frozenColumns)
+      ? "Imported. Frozen panes are pinned where they fit. The full freeze is kept in Excel downloads."
       : "Excel data and supported workbook settings imported.");
   } catch (error) {
     status(error.message || "This Excel file could not be opened.");
