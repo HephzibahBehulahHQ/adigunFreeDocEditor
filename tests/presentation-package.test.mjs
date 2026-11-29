@@ -370,6 +370,18 @@ try {
   const transitioned = JSON.parse(browser.localStorage.getItem("adigun-slides-v1"));
   assert.equal(transitioned.slides[0].transition.effect, "fade");
   assert.deepEqual(transitioned.slides[1].transition, JSON.parse(beforeTransition).slides[1].transition);
+  const transitionParts = window.AdigunPresentation.createParts(
+    transitioned.slides.map(slide => ({ ...slide, lines: slide.content.split("\n") })), transitioned.size,
+  );
+  const reopenedTransitions = window.AdigunPresentation.importTextSlides(
+    window.fflate.zipSync(transitionParts), browser.DOMParser,
+  );
+  assert.equal(reopenedTransitions[0].transition.effect, "fade");
+  assert.equal(reopenedTransitions[1].transition, undefined);
+  query("#slide-undo").click();
+  assert.equal(browser.localStorage.getItem("adigun-slides-v1"), beforeTransition);
+  query("#slide-redo").click();
+  assert.deepEqual(JSON.parse(browser.localStorage.getItem("adigun-slides-v1")), transitioned);
   let imageMarkup;
   let imageDownload;
   browser.Image = class {
