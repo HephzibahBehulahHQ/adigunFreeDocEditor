@@ -637,10 +637,27 @@ function refreshSelection(valueAt = workbookValues()) {
   $("sheet-selection-statistics").textContent = `Count ${values.length} · Sum ${format.format(sum)} · Average ${numbers.length ? format.format(sum / numbers.length) : "—"}`;
 }
 
+const formulaErrorMessages = {
+  "#DIV/0!": "Check for a zero divisor or an empty input.",
+  "#REF!": "Check for a missing or invalid cell or sheet reference.",
+  "#NAME?": "Check the function or named range spelling.",
+  "#VALUE!": "Check the types and number of arguments.",
+  "#N/A": "Check whether the lookup value exists.",
+  "#NUM!": "Check for a number outside the supported range.",
+  "#NULL!": "Check the ranges referenced by the formula.",
+  "#CYCLE!": "This formula refers to itself through one or more cells.",
+};
+
 function refreshFormula() {
   $("sheet-selected").value = selectedRange?.label || selectedAddress;
   $("sheet-freeze-active").disabled = selectedAddress === "A1";
-  $("sheet-formula").value = currentSheet().cells[selectedAddress] ?? "";
+  const expression = currentSheet().cells[selectedAddress] ?? "";
+  $("sheet-formula").value = expression;
+  const result = expression.startsWith("=") ? workbookValues() : null;
+  const error = result?.isError(selectedAddress) ? result(selectedAddress) : "";
+  const errorStatus = $("sheet-formula-error");
+  errorStatus.hidden = !error;
+  errorStatus.textContent = error ? `${selectedAddress} ${error} ${formulaErrorMessages[error] ?? "Check the formula syntax."}` : "";
   const picker = $("sheet-validation-picker");
   const options = currentSheet().validation?.[selectedAddress] || [];
   const sheet = currentSheet();

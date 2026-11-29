@@ -24,12 +24,13 @@ test("workbook links select valid destinations and explain inaccessible ones", a
     try {
       const book = {
         active: 0,
-        sheets: [{ name: "Origin", links: { A1: link } }, { name: "Target", ...target }],
+        sheets: [{ name: "Origin", links: { A1: link }, cells: index === 0 ? { A1: "=1/0" } : {} }, { name: "Target", ...target }],
         namedRanges: [{ name: "Sales", sheet: "Target", range: "B2:C3" }],
       };
       localStorage.setItem("adigun-sheets-v1", JSON.stringify(book));
       await import(`../sheets.js?link-case=${index}`);
       if (index === 0) {
+        assert.match(document.getElementById("sheet-formula-error").textContent, /A1 #DIV\/0!.*zero divisor/);
         const picker = document.getElementById("workbook-file");
         const before = localStorage.getItem("adigun-sheets-v1");
         Object.defineProperty(picker, "files", { value: [new window.File([], "Budget.XLS")] });
