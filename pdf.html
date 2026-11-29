@@ -80,13 +80,15 @@
         <iframe id="pdf-preview" title="PDF preview" hidden></iframe>
         <section id="pdf-reader" class="pdf-reader" aria-label="PDF page reader" hidden>
           <header>
-            <button id="pdf-reader-prev" class="button button-outline" type="button">Previous</button>
+            <div class="pdf-reader-pagination" role="group" aria-label="Page navigation">
+            <button id="pdf-reader-prev" class="button button-outline" type="button" aria-label="Previous page" title="Previous page">‹</button>
             <form id="pdf-reader-jump">
-              <label>Page <input name="page" type="number" inputmode="numeric" min="1" step="1" aria-describedby="pdf-reader-page" required></label>
+              <label><span class="sr-only">Page</span><input name="page" type="number" inputmode="numeric" min="1" step="1" aria-describedby="pdf-reader-page" required></label>
               <span id="pdf-reader-page"></span>
               <button class="button button-outline" type="submit">Go</button>
             </form>
-            <button id="pdf-reader-next" class="button button-outline" type="button">Next</button>
+            <button id="pdf-reader-next" class="button button-outline" type="button" aria-label="Next page" title="Next page">›</button>
+            </div>
             <button id="pdf-reader-hand" class="button button-outline" type="button" aria-pressed="false" title="Switch between selecting text and dragging the page">Hand tool</button>
             <label>Layout <select id="pdf-reader-layout"><option value="single">Single page</option><option value="continuous">Continuous</option></select></label>
             <button id="pdf-reader-rotate" class="button button-outline" type="button" title="Rotate the reader clockwise by 90 degrees">Rotate view</button>

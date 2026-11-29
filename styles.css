@@ -778,9 +778,13 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
   body[data-pdf-print-page]>.pdf-print-page{display:block;width:100%;height:auto;object-fit:contain}
 }
 #pdf-reader-jump{display:flex;align-items:center;gap:6px}
+.pdf-reader-pagination{display:flex;align-items:center;gap:6px}
+.pdf-reader-pagination>button{min-width:36px;padding-inline:6px;font-size:20px;line-height:1}
+#pdf-reader-page{white-space:nowrap}
 #pdf-reader-jump input{width:5ch;min-height:32px;font:inherit}
 @media(max-width:700px){
-  #pdf-reader-jump :is(input,button){min-width:44px;min-height:44px}
+  .pdf-reader-pagination{flex-basis:100%}
+  .pdf-reader-pagination :is(input,button){min-width:44px;min-height:44px}
 }
 .pdf-reader-scroll{position:relative;height:68vh;overflow:auto;scrollbar-gutter:stable;padding:14px;background:#e6e9f1}
 .pdf-reader-page{position:relative;margin-inline:auto;background:white;box-shadow:0 2px 9px #10182b26}
