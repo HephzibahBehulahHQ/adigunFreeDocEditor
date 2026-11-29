@@ -286,6 +286,23 @@ try {
   assert.match(lookupXml, /<c r="C1"><f>[^<]+<\/f><v>8<\/v><\/c>/);
   assert.match(lookupXml, /<c r="C2" t="e"><f>[^<]+<\/f><v>#N\/A<\/v><\/c>/);
   assert.deepEqual(importWorkbook(lookupBytes, zip, dom.window.DOMParser).sheets[0].cells, lookupCells);
+  const conditionalFormulas = {
+    A1: '=COUNTIF(Orders!A1:A3,"Open")',
+    A2: '=SUMIF(Orders!A1:A3,"Open",Orders!B1:B3)',
+    A3: '=AVERAGEIF(Orders!A1:A3,"Open",Orders!B1:B3)',
+  };
+  const conditionalBytes = exportWorkbook([
+    { name: "Summary", cells: conditionalFormulas },
+    { name: "Orders", cells: { A1: "Open", A2: "Closed", A3: "open", B1: "12", B2: "40", B3: "18" } },
+  ], zip);
+  const conditionalXml = zip.strFromU8(zip.unzipSync(conditionalBytes)["xl/worksheets/sheet1.xml"]);
+  const parsedSummary = new dom.window.DOMParser().parseFromString(conditionalXml, "application/xml");
+  assert.deepEqual([...parsedSummary.getElementsByTagName("c")].map(cell => cell.getElementsByTagName("v")[0].textContent),
+    ["2", "30", "15"]);
+  const reopenedConditional = importWorkbook(conditionalBytes, zip, dom.window.DOMParser).sheets;
+  assert.deepEqual(reopenedConditional[0].cells, conditionalFormulas);
+  reopenedConditional[1].cells.A2 = "Open";
+  assert.deepEqual(["A1", "A2", "A3"].map(calculateWorkbook(reopenedConditional, 0)), [3, 70, 70 / 3]);
   const dateBytes = exportWorkbook(dateSheets, zip, true);
   const dateWorkbook = importWorkbook(dateBytes, zip, dom.window.DOMParser);
   assert.equal(dateWorkbook.date1904, true);
