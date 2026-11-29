@@ -36,6 +36,24 @@ form.append(consentLabel, question, send);
 panel.append(header, intro, history, status, form);
 document.body.append(launcher, panel);
 
+const overview = document.querySelector("#product-overview");
+const overviewLauncherSlot = overview?.querySelector("#overview-bot-slot");
+if (overviewLauncherSlot) {
+  const mobile = window.matchMedia("(max-width:600px)");
+  const placeLauncher = () => {
+    const inline = mobile.matches && !overview.hidden;
+    const destination = inline ? overviewLauncherSlot : document.body;
+    if (launcher.parentElement === destination) return;
+    const focused = document.activeElement === launcher;
+    if (inline) destination.append(launcher);
+    else panel.before(launcher);
+    if (focused) launcher.focus({ preventScroll: true });
+  };
+  placeLauncher();
+  mobile.addEventListener("change", placeLauncher);
+  new MutationObserver(placeLauncher).observe(overview, { attributes: true, attributeFilter: ["hidden"] });
+}
+
 function setLanguage(value) {
   language = copy[value] ? value : "en";
   sessionStorage.setItem(langKey, language);

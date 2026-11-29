@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
-const html = "<!doctype html><body><main>PRIVATE OPEN DOCUMENT CONTENT</main></body>";
+const html = "<!doctype html><body><div id='product-overview'><div id='overview-bot-slot'></div></div><main>PRIVATE OPEN DOCUMENT CONTENT</main></body>";
 const dom = new JSDOM(html, { url: "https://freedoc.example.test/", runScripts: "outside-only" });
 const { window } = dom;
+window.matchMedia = () => ({ matches: true, addEventListener() {} });
 let request;
 window.fetch = async (url, options) => {
   request = { url, options, body: JSON.parse(options.body) };
@@ -15,6 +16,10 @@ window.eval(await readFile(new URL("../assistant-chat.js", import.meta.url), "ut
 const launcher = window.document.querySelector(".fd-bot-launcher");
 const panel = window.document.querySelector(".fd-bot-panel");
 assert.equal(launcher.textContent, "Open Adigun BOT");
+assert.equal(launcher.parentElement.id, "overview-bot-slot");
+window.document.querySelector("#product-overview").hidden = true;
+await new Promise(resolve => setImmediate(resolve));
+assert.equal(launcher.parentElement, window.document.body);
 assert.equal(panel.hidden, true);
 launcher.click();
 assert.equal(panel.hidden, false);
