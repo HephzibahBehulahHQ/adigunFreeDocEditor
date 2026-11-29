@@ -239,12 +239,15 @@ try {
   document.querySelector("#pdf-output-name").value = "Quarterly: review.PDF";
   extract = undefined;
   exportButton.click();
+  assert.equal(document.querySelector("#pdf-status").textContent, "Preparing Quarterly- review.pdf…");
+  assert.equal(document.querySelector("#pdf-output-name").disabled, true);
   for (let attempt = 0; !extract && attempt < 40; attempt++) {
     await new Promise(resolve => setTimeout(resolve, 25));
   }
   assert.ok(extract, document.querySelector("#pdf-status").textContent);
   assert.equal(extract.name, "Quarterly- review.pdf");
   assert.equal(document.querySelector("#pdf-status").textContent, "Download started for Quarterly- review.pdf");
+  assert.equal(document.querySelector("#pdf-output-name").disabled, false);
   const namedPdf = await pdf.PDFDocument.load(await extract.blob.arrayBuffer());
   assert.deepEqual(namedPdf.getPages().map(page => page.getWidth()), [200, 300]);
   document.querySelector("#pdf-output-name").value = "COM¹.notes.pdf";

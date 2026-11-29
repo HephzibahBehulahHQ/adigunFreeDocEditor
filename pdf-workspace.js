@@ -91,6 +91,7 @@ function render() {
   $("pdf-export").disabled = busy || sources.length === 0;
   $("pdf-preview-output").disabled = busy || sources.length === 0;
   $("pdf-reset-pages").disabled = busy || sources.length === 0;
+  for (const id of ["pdf-output-name", "pdf-page-numbers", "pdf-footer-text"]) $(id).disabled = busy;
   $("pdf-source-list").replaceChildren(...sources.map((source, index) => {
     const item = document.createElement("li");
     item.className = "pdf-source";
@@ -180,6 +181,7 @@ async function outputPages(show) {
   const outputName = (reservedName ? "_" : "") + (baseName || "adigun-selected-pages") + ".pdf";
   busy = true;
   render();
+  status(`Preparing ${outputName}…`);
   try {
     const bytes = await buildPdf(sources, window.PDFLib, {
       numberPages: $("pdf-page-numbers").checked,
