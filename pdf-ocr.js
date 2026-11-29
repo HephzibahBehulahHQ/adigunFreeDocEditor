@@ -62,7 +62,8 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     const url = URL.createObjectURL(new Blob([result.value], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "recognized-text.txt";
+    const name = sources[source.value].file.name.replace(/\.pdf$/i, "").trim();
+    link.download = (name || "scan") + "-recognized.txt";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
