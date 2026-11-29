@@ -1553,11 +1553,11 @@
     paper.setAttribute("aria-hidden", "true");
     try {
       document.body.append(paper);
-      await document.fonts?.ready;
+      await Promise.all([document.fonts?.ready, ...Array.from(paper.querySelectorAll("img"), image => image.decode())]);
       const copy = paper.cloneNode(true);
       const originals = [paper, ...paper.querySelectorAll("*")];
       const copies = [copy, ...copy.querySelectorAll("*")];
-      const properties = ["display", "position", "inset", "width", "height", "min-width", "min-height", "box-sizing",
+      const properties = ["display", "position", "top", "right", "bottom", "left", "width", "height", "min-width", "min-height", "box-sizing",
         "overflow", "overflow-wrap", "padding", "margin", "border", "border-radius", "background-color", "color",
         "font-family", "font-size", "font-weight", "font-style", "line-height", "text-align", "text-decoration", "white-space",
         "text-overflow", "grid-template-rows", "grid-template-columns", "place-items", "justify-items",
