@@ -28,6 +28,7 @@ function showGeneratedPreview(file, page) {
   showPreview(file, page);
 }
 const preview = $("pdf-preview");
+const addPreview = $("pdf-add-preview");
 let previewUrl;
 let previewFile;
 let previewPage;
@@ -40,6 +41,7 @@ function clearPreview() {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = undefined;
   previewFile = previewPage = undefined;
+  addPreview.hidden = true;
   $("pdf-view-status").textContent = "No PDF open";
 }
 
@@ -57,7 +59,13 @@ function showPreview(file, page) {
   preview.title = "PDF preview: " + file.name;
   preview.src = page ? previewUrl + "#page=" + page : previewUrl;
   preview.hidden = false;
+  updatePreviewAction();
   $("pdf-view-status").textContent = "Browser preview";
+}
+
+function updatePreviewAction() {
+  addPreview.hidden = !previewFile || sources.some(({ file }) => file === previewFile);
+  addPreview.disabled = busy;
 }
 
 function showOutputCount() {
@@ -83,6 +91,7 @@ function button(label, handler, disabled = false) {
 function render({ keepNavigation = false } = {}) {
   if (keepNavigation) syncSourceOrder();
   else closeNavigation();
+  updatePreviewAction();
   $("pdf-organize").disabled = busy || sources.length === 0;
   $("pdf-text-open").disabled = busy || sources.length === 0;
   $("pdf-crop-open").disabled = busy || sources.length === 0;
@@ -177,6 +186,14 @@ $("pdf-files").addEventListener("change", (event) => {
   const files = [...event.target.files];
   event.target.value = "";
   void addPdfFiles(files);
+});
+addPreview.addEventListener("click", async () => {
+  if (addPreview.hidden || busy) return;
+  const restoreFocus = document.activeElement === addPreview;
+  await addPdfFiles([previewFile]);
+  if (restoreFocus && addPreview.hidden && [addPreview, document.body].includes(document.activeElement)) {
+    $("pdf-navigation-toggle").focus();
+  }
 });
 
 async function addPdfFiles(files) {

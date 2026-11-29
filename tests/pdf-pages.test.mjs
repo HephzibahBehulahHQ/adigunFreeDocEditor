@@ -563,6 +563,18 @@ try {
   assert.equal(document.querySelector("#pdf-reader").hidden, true);
   assert.equal(pdfPreview.hidden, false);
   assert.match(pdfPreview.title, /Approval form-with-text\.pdf/);
+  const addPreviewButton = document.querySelector("#pdf-add-preview");
+  assert.equal(addPreviewButton.hidden, false);
+  addPreviewButton.click();
+  for (let attempt = 0; !addPreviewButton.hidden && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(addPreviewButton.hidden, true);
+  assert.match(sourcesList.children[1].textContent, /Approval form-with-text\.pdf/);
+  document.querySelector("#pdf-navigation-toggle").click();
+  assert.equal(navigationSource.selectedOptions[0].textContent, "Approval form-with-text.pdf");
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(document.querySelector("#pdf-reader").hidden, false);
 } finally {
   delete globalThis.window;
   delete globalThis.document;
