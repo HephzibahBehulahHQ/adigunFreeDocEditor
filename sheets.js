@@ -546,9 +546,10 @@ function refreshSelection(valueAt = workbookValues()) {
     field.parentElement.classList.toggle("sheet-range-cell", selected.has(field.dataset.cell));
     field.parentElement.classList.toggle("sheet-active-cell", field.dataset.cell === selectedAddress);
   }
-  const active = gridField(selectedAddress);
-  if (selectedRange || !active || cellLocked(currentSheet(), selectedAddress)) fillHandle.remove();
-  else if (fillHandle.parentElement !== active.parentElement) active.parentElement.append(fillHandle);
+  const corner = selectedRange ? cellAddress(selectedRange.lastRow, selectedRange.lastColumn) : selectedAddress;
+  const field = gridField(corner);
+  if (!field || cellLocked(currentSheet(), corner)) fillHandle.remove();
+  else if (fillHandle.parentElement !== field.parentElement) field.parentElement.append(fillHandle);
   const values = addresses.map(valueAt).filter((value) => value !== "");
   const numbers = values.filter((value) => typeof value === "number" ||
     (typeof value === "string" && /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value.trim()))).map(Number).filter(Number.isFinite);
@@ -1361,15 +1362,15 @@ function clearSelection(addresses = selectionAddresses()) {
 }
 $("sheet-clear-cells").addEventListener("click", () => clearSelection());
 
-function fillSelection(down) {
+function fillSelection(down, sourceSize = 1) {
   if (!selectedRange) return;
   const { firstRow, lastRow, firstColumn, lastColumn } = selectedRange;
   const cells = currentSheet().cells;
   const changes = [];
   for (let row = firstRow; row <= lastRow; row++) {
     for (let column = firstColumn; column <= lastColumn; column++) {
-      const rowDelta = down ? row - firstRow : 0;
-      const columnDelta = down ? 0 : column - firstColumn;
+      const rowDelta = down ? row - firstRow - (row - firstRow) % sourceSize : 0;
+      const columnDelta = down ? 0 : column - firstColumn - (column - firstColumn) % sourceSize;
       if (!rowDelta && !columnDelta) continue;
       const source = cells[cellAddress(row - rowDelta, column - columnDelta)] ?? "";
       changes.push([cellAddress(row, column), shiftCellFormula(source, rowDelta, columnDelta)]);
@@ -1388,20 +1389,25 @@ let fillOrigin;
 fillHandle.addEventListener("pointerdown", (event) => {
   if (!event.isPrimary || event.button !== 0) return;
   event.preventDefault();
-  fillOrigin = selectedAddress;
+  fillOrigin = { address: selectedAddress, range: selectedRange, sheet: currentSheet() };
   fillHandle.setPointerCapture(event.pointerId);
 });
 fillHandle.addEventListener("lostpointercapture", () => { fillOrigin = undefined; });
 fillHandle.addEventListener("pointerup", (event) => {
-  if (!fillOrigin || fillOrigin !== selectedAddress) return;
+  if (!fillOrigin || fillOrigin.address !== selectedAddress || fillOrigin.range !== selectedRange || fillOrigin.sheet !== currentSheet()) return;
   const field = document.elementFromPoint(event.clientX, event.clientY)?.closest("td")?.querySelector("[data-cell]");
   if (!field || !grid.contains(field)) return;
   const end = field.dataset.cell;
-  const down = end[0] === fillOrigin[0] && Number(end.slice(1)) > Number(fillOrigin.slice(1));
-  const right = end.slice(1) === fillOrigin.slice(1) && end[0] > fillOrigin[0];
+  const originRow = Number(fillOrigin.address.slice(1)) - 1;
+  const originColumn = fillOrigin.address.charCodeAt(0) - 65;
+  const { firstRow = originRow, lastRow = originRow, firstColumn = originColumn, lastColumn = originColumn } = fillOrigin.range ?? {};
+  const row = Number(end.slice(1)) - 1;
+  const column = end.charCodeAt(0) - 65;
+  const down = row > lastRow && column >= firstColumn && column <= lastColumn;
+  const right = column > lastColumn && row >= firstRow && row <= lastRow;
   if (!down && !right) return;
-  selectRange(fillOrigin, end);
-  fillSelection(down);
+  selectRange(cellAddress(firstRow, firstColumn), cellAddress(down ? row : lastRow, right ? column : lastColumn));
+  fillSelection(down, down ? lastRow - firstRow + 1 : lastColumn - firstColumn + 1);
 });
 $("sheet-formula").addEventListener("change", (event) => updateCell(selectedAddress, event.target.value));
 $("sheet-selected").addEventListener("keydown", (event) => {
