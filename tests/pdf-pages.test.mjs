@@ -292,7 +292,7 @@ try {
           getViewport: ({ scale }) => ({ width: 200 * scale, height: 300 * scale, scale }),
           render: () => ({ promise: Promise.resolve(), cancel() {} }),
           streamTextContent: () => page,
-          getTextContent: async () => ({ items: [{ str: "Quarterly report " + page }] }),
+          getTextContent: async () => ({ items: [{ str: page === 1 ? "Quarterly" : "quarterly" }, { str: "report " + page }] }),
         }),
       }),
     }),
@@ -320,7 +320,7 @@ try {
     assert.equal(readerScroll.querySelector(".pdf-reader-text")?.textContent, "Rendered page " + expected);
   }
   const searchForm = document.querySelector("#pdf-search");
-  searchForm.elements.query.value = "report";
+  searchForm.elements.query.value = "Quarterly   report";
   searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
   await new Promise(resolve => setImmediate(resolve));
   const nextMatch = document.querySelector("#pdf-search-next");
@@ -333,6 +333,12 @@ try {
   assert.equal(pageNumber.value, "1");
   previousMatch.click();
   assert.equal(pageNumber.value, "2");
+  searchForm.elements.matchCase.checked = true;
+  searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(document.querySelectorAll("#pdf-search-results li").length, 1);
+  nextMatch.click();
+  assert.equal(pageNumber.value, "1");
 } finally {
   delete globalThis.window;
   delete globalThis.document;

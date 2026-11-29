@@ -431,9 +431,11 @@ export function bindPdfNavigation(sources, preview) {
   search.addEventListener("submit", async (event) => {
     event.preventDefault();
     const view = session;
-    const query = search.elements.query.value.trim().toLowerCase();
+    const query = search.elements.query.value.trim().replace(/\s+/g, " ");
     if (!view?.document || !query) return;
     const run = search.querySelector("button");
+    const matchCase = search.elements.matchCase.checked;
+    const needle = matchCase ? query : query.toLowerCase();
     run.disabled = true;
     clearSearchResults();
     try {
@@ -445,7 +447,7 @@ export function bindPdfNavigation(sources, preview) {
         const data = await page.getTextContent();
         if (session !== view) return;
         const text = data.items.map((item) => item.str ?? "").join(" ").replace(/\s+/g, " ");
-        const start = text.toLowerCase().indexOf(query);
+        const start = (matchCase ? text : text.toLowerCase()).indexOf(needle);
         if (start < 0) continue;
         const row = document.createElement("li");
         row.dataset.index = index;
