@@ -974,6 +974,20 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
       if (!take(")")) throw new Error("#VALUE!");
       return () => { throw new Error("#N/A"); };
     }
+    if (["ISERROR", "ISERR", "ISNA"].includes(token)) {
+      const value = comparison();
+      if (!take(")")) throw new Error("#VALUE!");
+      return () => {
+        try {
+          value();
+          return false;
+        } catch (error) {
+          if (!formulaError.test(error.message) || error.message === "#CYCLE!") throw error;
+          if (token === "ISERROR") return true;
+          return (error.message === "#N/A") === (token === "ISNA");
+        }
+      };
+    }
     if (token === "IF") {
       const condition = comparison();
       if (!take(",")) throw new Error("#VALUE!");
