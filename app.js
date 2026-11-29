@@ -462,7 +462,7 @@
     let closestDistance = Infinity;
     sheets.forEach((sheet, index) => {
       const rect = sheet.getBoundingClientRect();
-      const distance = Math.abs((rect.top + rect.bottom) / 2 - viewportCenter);
+      const distance = Math.max(rect.top - viewportCenter, viewportCenter - rect.bottom, 0);
       if (distance < closestDistance) { closestDistance = distance; currentIndex = index; }
     });
     output.textContent = `Page ${currentIndex + 1} of ${Math.max(1, sheets.length)}`;
