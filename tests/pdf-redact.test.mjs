@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { JSDOM } from "jsdom";
+import { bindPdfRedaction } from "../pdf-redact.js";
+
+test("redaction preview and export use the same source rotation and mask", async () => {
+  const html = await readFile(new URL("../pdf.html", import.meta.url), "utf8");
+  const { window } = new JSDOM(html);
+  const { document } = window;
+  Object.assign(globalThis, { window, document, Option: window.Option });
+  try {
+    const rotations = [];
+    const masks = [];
+    const outputSizes = [];
+    window.HTMLCanvasElement.prototype.getContext = () => ({ fillRect: (...rect) => masks.push(rect) });
+    window.HTMLCanvasElement.prototype.toBlob = callback => callback(new Blob(["fake PNG"]));
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    window.HTMLAnchorElement.prototype.click = function () {};
+    window.pdfjsLib = { GlobalWorkerOptions: {}, getDocument: () => ({
+      promise: Promise.resolve({ numPages: 1, getPage: async () => ({
+        rotate: 0,
+        getViewport: ({ scale, rotation }) => ({ rotation, width: 200 * scale, height: 100 * scale }),
+        render: ({ viewport }) => { rotations.push(viewport.rotation); return { promise: Promise.resolve() }; },
+        cleanup() {},
+      }) }),
+    }) };
+    window.PDFLib = { PDFDocument: { create: async () => ({
+      embedPng: async () => ({}),
+      addPage: size => { outputSizes.push(size); return { drawImage() {} }; },
+      save: async () => new Uint8Array(),
+    }) } };
+    bindPdfRedaction([{ rotation: 90, file: { name: "scan.pdf", arrayBuffer: async () => new ArrayBuffer(0) } }],
+      () => ({ index: 0, page: 1 }));
+    const launcher = document.querySelector("#pdf-redact");
+    launcher.disabled = false;
+    launcher.click();
+    await new Promise(resolve => setImmediate(resolve));
+    const dialog = document.querySelector("#pdf-redact-dialog");
+    dialog.querySelector("form").dispatchEvent(new window.Event("submit", { cancelable: true }));
+    dialog.querySelector("[data-export]").click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(rotations, [90, 90]);
+    assert.deepEqual(masks, [[0, 0, 100, 25], [0, 0, 100, 25]]);
+    assert.deepEqual(outputSizes, [[200, 100]]);
+    assert.match(dialog.querySelector("[role=status]").textContent, /downloaded/);
+  } finally {
+    window.close();
+    delete globalThis.window;
+    delete globalThis.document;
+    delete globalThis.Option;
+  }
+});
