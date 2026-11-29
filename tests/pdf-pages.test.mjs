@@ -277,12 +277,54 @@ try {
     await new Promise(resolve => setTimeout(resolve, 25));
   }
   assert.equal(extract?.name, "_COM¹.notes.pdf");
+  window.HTMLElement.prototype.scrollTo = () => {};
+  window.HTMLCanvasElement.prototype.getContext = () => ({});
+  globalThis.IntersectionObserver = class { observe() {} disconnect() {} };
+  window.pdfjsLib = {
+    GlobalWorkerOptions: {},
+    getDocument: () => ({
+      destroy: async () => {},
+      promise: Promise.resolve({
+        numPages: namedPdf.getPageCount(),
+        getOutline: async () => [],
+        getPage: async (page) => ({
+          rotate: 0,
+          getViewport: ({ scale }) => ({ width: 200 * scale, height: 300 * scale, scale }),
+          render: () => ({ promise: Promise.resolve(), cancel() {} }),
+          streamTextContent: () => page,
+        }),
+      }),
+    }),
+    renderTextLayer: ({ textContentSource, container }) => {
+      container.textContent = "Rendered page " + textContentSource;
+      return { promise: Promise.resolve(), cancel() {} };
+    },
+  };
+  document.querySelector("#pdf-reader-layout").value = "single";
+  document.querySelector("#pdf-navigation-toggle").click();
+  const pageNumber = document.querySelector("#pdf-reader-jump").elements.page;
+  for (let attempt = 0; pageNumber.value !== "1" && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(pageNumber.value, "1");
+  const readerScroll = document.querySelector("#pdf-reader-scroll");
+  readerScroll.focus();
+  for (const [key, modifiers, expected] of [["End", { ctrlKey: true }, "2"], ["Home", { metaKey: true }, "1"]]) {
+    const event = new window.KeyboardEvent("keydown", { key, ...modifiers, bubbles: true, cancelable: true });
+    assert.equal(readerScroll.dispatchEvent(event), false);
+    assert.equal(pageNumber.value, expected);
+    assert.equal(document.querySelector("#pdf-thumbnails [aria-current=page]").textContent, "Page " + expected);
+    assert.equal(document.activeElement, readerScroll);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(readerScroll.querySelector(".pdf-reader-text")?.textContent, "Rendered page " + expected);
+  }
 } finally {
   delete globalThis.window;
   delete globalThis.document;
   delete globalThis.Option;
   delete globalThis.ResizeObserver;
   delete globalThis.cancelAnimationFrame;
+  delete globalThis.IntersectionObserver;
   organizer.window.close();
 }
 console.log("PDF organizer preserved page order and rotation in extract and split downloads.");
