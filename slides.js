@@ -1281,7 +1281,8 @@
     $("present-play").hidden = !slide.animations?.length || reducedMotion.matches;
     $("present-play").textContent = manual.length ? "Play effect" : "Replay effects";
     if (!reducedMotion.matches) automaticEffects();
-    if (!slideShow.contains(document.activeElement) || document.activeElement.disabled) {
+    const focused = document.activeElement;
+    if (!slideShow.contains(focused) || focused.disabled || focused.closest("[hidden]")) {
       $("present-title").closest(".slides-paper").focus({ preventScroll: true });
     }
   }

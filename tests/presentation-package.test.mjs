@@ -239,6 +239,13 @@ try {
   assert.equal(query("#present-count").textContent, "1 / 2");
   space();
   assert.equal(query("#present-count").textContent, "2 / 2");
+  paper.dispatchEvent(new browser.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+  const play = query("#present-play");
+  play.focus();
+  assert.equal(browser.document.activeElement, play);
+  play.dispatchEvent(new browser.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+  assert.equal(play.hidden, true);
+  assert.equal(browser.document.activeElement, paper);
 } finally {
   layout.window.close();
 }
