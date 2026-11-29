@@ -459,6 +459,8 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
         raw = shared[Number(raw)];
       } else if (type === "inlineStr") raw = textRuns(node);
       else if (type === "b") raw = value === "1" ? "TRUE" : "FALSE";
+      else if ((!type || type === "n") && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw) &&
+          Number.isFinite(Number(raw))) raw = String(Number(raw));
       const format = savedFormats[Number(node.getAttribute("s"))];
       const style = savedStyles[Number(node.getAttribute("s"))];
       const hasStyle = style && Object.keys(style).length;

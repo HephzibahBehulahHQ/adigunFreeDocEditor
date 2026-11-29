@@ -303,6 +303,15 @@ try {
   assert.deepEqual(reopenedConditional[0].cells, conditionalFormulas);
   reopenedConditional[1].cells.A2 = "Open";
   assert.deepEqual(["A1", "A2", "A3"].map(calculateWorkbook(reopenedConditional, 0)), [3, 70, 70 / 3]);
+  const numericParts = zip.unzipSync(conditionalBytes);
+  const ordersPath = "xl/worksheets/sheet2.xml";
+  const ordersXml = zip.strFromU8(numericParts[ordersPath]);
+  numericParts[ordersPath] = zip.strToU8(ordersXml.replace("<v>12</v>", "<v>1.20E+01</v>")
+    .replace("<v>18</v>", "<v>18.000</v>"));
+  const importedNumbers = importWorkbook(zip.zipSync(numericParts), zip, dom.window.DOMParser).sheets;
+  assert.equal(importedNumbers[1].cells.B1, "12");
+  assert.equal(importedNumbers[1].cells.B3, "18");
+  assert.deepEqual(["A1", "A2", "A3"].map(calculateWorkbook(importedNumbers, 0)), [2, 30, 15]);
   const dateBytes = exportWorkbook(dateSheets, zip, true);
   const dateWorkbook = importWorkbook(dateBytes, zip, dom.window.DOMParser);
   assert.equal(dateWorkbook.date1904, true);
