@@ -162,6 +162,15 @@ try {
   const outlineItems = [...window.document.querySelectorAll("#outline-list .outline-item")];
   assert.deepEqual(outlineItems.map((item) => item.textContent), ["Chapter", "Footnote"], "the document outline renders real heading text");
   assert.deepEqual(outlineItems.map((item) => item.getAttribute("aria-label")), ["Heading 1: Chapter", "Heading 6: Footnote"], "assistive technology can distinguish heading levels in the outline");
+  const outlineTextSearch = window.document.querySelector("#outline-text-search");
+  outlineTextSearch.closest("details").open = true;
+  outlineTextSearch.value = "footnote";
+  outlineTextSearch.dispatchEvent(new window.Event("input"));
+  assert.equal(window.document.querySelector("#outline-text-count").textContent, "1 match.");
+  window.document.querySelector("#outline-text-results button").click();
+  assert.equal(window.getSelection().toString(), "Footnote");
+  outlineTextSearch.value = "";
+  outlineTextSearch.dispatchEvent(new window.Event("input"));
   outlineToggle.click();
   window.__testEditor.commands.setContent("<p>Live text</p>");
   window.__testEditor.commands.setTextSelection({ from: 1, to: 10 });

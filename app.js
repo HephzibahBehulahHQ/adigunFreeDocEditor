@@ -397,6 +397,35 @@
     const empty = $("#outline-empty");
     empty.hidden = visibleHeadings.length > 0;
     empty.textContent = headings.length && query ? "No headings match this filter." : "Add a heading from the Home ribbon to build an outline.";
+    renderOutlineTextResults();
+  }
+
+  function renderOutlineTextResults() {
+    const query = $("#outline-text-search").value.trim();
+    const list = $("#outline-text-results");
+    const count = $("#outline-text-count");
+    list.replaceChildren();
+    const { matches, total } = findTextMatches(query, false);
+    count.textContent = !query ? "" : total > 30 ? `Showing 30 of ${total} matches.` :
+      `${total} ${total === 1 ? "match" : "matches"}.`;
+    if (!matches.length) return;
+    const text = editorText();
+    for (const [index, { start, end }] of matches.slice(0, 30).entries()) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "break-navigation-item";
+      const snippet = text.slice(start, Math.min(end, start + 60)) + text.slice(end, end + 25);
+      button.textContent = `${index + 1}. ${snippet.trim()}`;
+      button.addEventListener("click", () => {
+        const range = rangeAtTextOffsets(start, end);
+        if (!range) return;
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        range.endContainer.parentElement?.scrollIntoView({ block: "center" });
+      });
+      list.append(button);
+    }
   }
 
   function renderPageNavigation() {
@@ -6607,6 +6636,7 @@
     if (!replacingAllMatches && $("#find-dialog").open) refreshFindMatches(false);
   });
   $("#outline-search").addEventListener("input", renderOutline);
+  $("#outline-text-search").addEventListener("input", renderOutlineTextResults);
   $("#toggle-outline").addEventListener("click", () => {
     const panel = $("#document-outline");
     showOutlinePanel(!panel.classList.contains("mobile-open"));
