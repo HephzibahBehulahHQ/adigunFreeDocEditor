@@ -439,11 +439,12 @@ export function bindPdfNavigation(sources, preview) {
     const wordCharacter = "[\\p{L}\\p{M}\\p{N}\\p{Pc}]";
     const expression = search.elements.wholeWords.checked
       ? `(?<!${wordCharacter})${literal}(?!${wordCharacter})` : literal;
-    const pattern = new RegExp(expression, matchCase ? "u" : "iu");
+    const pattern = new RegExp(expression, matchCase ? "gu" : "giu");
     run.disabled = true;
     clearSearchResults();
     try {
-      let matches = 0;
+      let matchedPages = 0;
+      let totalMatches = 0;
       for (let index = 0; index < view.document.numPages; index++) {
         if (session !== view) return;
         status.textContent = `Searching page ${index + 1} of ${view.document.numPages}…`;
@@ -451,23 +452,29 @@ export function bindPdfNavigation(sources, preview) {
         const data = await page.getTextContent();
         if (session !== view) return;
         const text = data.items.map((item) => item.str ?? "").join(" ").replace(/\s+/g, " ");
-        const match = pattern.exec(text);
+        const occurrences = text.matchAll(pattern);
+        const match = occurrences.next().value;
         if (!match) continue;
+        let pageMatches = 1;
+        for (const occurrence of occurrences) pageMatches++;
         const row = document.createElement("li");
         row.dataset.index = index;
         const start = match.index;
         const end = start + match[0].length;
-        const result = pageLink(`Page ${index + 1} · ${start > 24 ? "…" : ""}${text.slice(Math.max(0, start - 24), start)}`, index);
+        const result = pageLink(`Page ${index + 1} · ${pageMatches} ${pageMatches === 1 ? "match" : "matches"} · ${start > 24 ? "…" : ""}${text.slice(Math.max(0, start - 24), start)}`, index);
         const highlight = document.createElement("mark");
         highlight.textContent = match[0];
         result.append(highlight, text.slice(end, end + 36) + (end + 36 < text.length ? "…" : ""));
         row.append(result);
         if (index === view.index) row.firstElementChild.setAttribute("aria-current", "page");
         results.append(row);
-        matches++;
+        matchedPages++;
+        totalMatches += pageMatches;
       }
-      status.textContent = matches ? `Text found on ${matches} ${matches === 1 ? "page" : "pages"}.` : "No matches in the PDF text layer.";
-      previousMatch.disabled = nextMatch.disabled = !matches;
+      status.textContent = totalMatches
+        ? `${totalMatches} ${totalMatches === 1 ? "match" : "matches"} on ${matchedPages} ${matchedPages === 1 ? "page" : "pages"}.`
+        : "No matches in the PDF text layer.";
+      previousMatch.disabled = nextMatch.disabled = !matchedPages;
     } catch (error) {
       if (session === view) status.textContent = error.message || "PDF text search failed.";
     } finally { if (session === view) run.disabled = false; }

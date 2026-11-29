@@ -294,7 +294,7 @@ try {
           streamTextContent: () => page,
           getTextContent: async () => ({ items: [
             { str: page === 1 ? "Quarterly" : "quarterly" },
-            { str: page === 1 ? "report 1" : "reporting 2" },
+            { str: page === 1 ? "report 1, next quarterly report" : "reporting 2" },
           ] }),
         }),
       }),
@@ -330,6 +330,8 @@ try {
   const previousMatch = document.querySelector("#pdf-search-prev");
   assert.deepEqual([...document.querySelectorAll("#pdf-search-results mark")].map(mark => mark.textContent),
     ["Quarterly report", "quarterly report"]);
+  assert.match(document.querySelector("#pdf-search-results li:first-child").textContent, /Page 1 · 2 matches/);
+  assert.equal(document.querySelector("#pdf-navigation-status").textContent, "3 matches on 2 pages.");
   assert.equal(nextMatch.disabled, false);
   nextMatch.click();
   assert.equal(pageNumber.value, "2");
