@@ -1514,15 +1514,23 @@
   const findQuery = findDialog.querySelector("input");
   const findResults = findDialog.querySelector("ol");
   function findSlides() {
-    const query = findQuery.value.trim().toLowerCase();
+    const query = findQuery.value.trim();
+    const pattern = query ? new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "iu") : null;
     const results = [];
     if (query) deck.slides.forEach((slide, index) => {
-      const text = [slide.title, slide.content, slide.notes].map(value => ({ value }));
+      const text = [
+        { value: slide.title, field: "slide-title" },
+        { value: slide.content, field: "slide-content" },
+        { value: slide.notes, field: "slide-notes" },
+      ];
       for (const [objectIndex, object] of (slide.objects ?? []).entries()) {
         for (const value of [object.text, ...(object.cells?.flat() ?? [])]) text.push({ value, objectIndex });
       }
-      const match = text.find(({ value }) => value?.toLowerCase().includes(query));
+      const match = text.find(({ value }) => value && pattern.test(value));
       if (!match) return;
+      const { value } = match;
+      const { index: offset, 0: matchedText } = pattern.exec(value);
+      const matchEnd = offset + matchedText.length;
       const item = document.createElement("li");
       const button = document.createElement("button");
       button.type = "button";
@@ -1534,19 +1542,21 @@
         render();
         findDialog.close();
         if (slideLayout.hasAttribute("data-sorter")) showSorter(false);
-        if (match.objectIndex === undefined) $("slide-title").focus();
-        else selectObject(match.objectIndex, true);
+        if (match.field) {
+          if (match.field === "slide-notes") notesPanel.open = true;
+          const field = $(match.field);
+          field.focus();
+          field.setSelectionRange(offset, matchEnd);
+        } else selectObject(match.objectIndex, true);
       });
       item.append(button);
-      const { value } = match;
-      const offset = value.toLowerCase().indexOf(query);
       const snippet = document.createElement("p");
       const start = Math.max(0, offset - 24);
-      const end = Math.min(value.length, offset + query.length + 36);
+      const end = Math.min(value.length, matchEnd + 36);
       const highlight = document.createElement("mark");
-      highlight.textContent = value.slice(offset, offset + query.length);
+      highlight.textContent = matchedText;
       snippet.append((start ? "…" : "") + value.slice(start, offset), highlight,
-        value.slice(offset + query.length, end) + (end < value.length ? "…" : ""));
+        value.slice(matchEnd, end) + (end < value.length ? "…" : ""));
       item.append(snippet);
       results.push(item);
     });

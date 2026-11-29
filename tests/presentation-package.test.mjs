@@ -500,6 +500,17 @@ try {
   assert.equal(query("#slide-find-dialog").open, false);
   assert.equal(query("#slide-object-layer .slide-object-chart").getAttribute("aria-pressed"), "true");
   assert.equal(browser.document.activeElement, query("#slide-object-layer .slide-object-chart"));
+  const speakerNotes = query("#slide-notes");
+  speakerNotes.value = "Discuss Q4 (draft) tomorrow.";
+  speakerNotes.dispatchEvent(new browser.Event("input"));
+  query("#slide-notes-panel").open = false;
+  query("#slide-find").click();
+  findSlideQuery.value = "q4 (draft)";
+  findSlideQuery.dispatchEvent(new browser.Event("input"));
+  query("#slide-find-dialog li button").click();
+  assert.equal(query("#slide-notes-panel").open, true);
+  assert.equal(browser.document.activeElement, speakerNotes);
+  assert.equal(speakerNotes.value.slice(speakerNotes.selectionStart, speakerNotes.selectionEnd), "Q4 (draft)");
   const filePicker = query("#slide-image-file");
   const pixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jFfsAAAAASUVORK5CYII=";
   const pixelBytes = Uint8Array.from(Buffer.from(pixelPng, "base64"));
