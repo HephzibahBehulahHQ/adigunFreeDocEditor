@@ -400,6 +400,26 @@ try {
   assert.match(window.document.querySelector("#conversion-result-name").textContent, /notes\.md$/);
   window.document.querySelector("#conversion-download").click();
   assert.equal(window.__downloads.at(-1), "notes.md", "Markdown conversion enables a downloadable .md result");
+  const htmlSource = { name: "report.html", size: 100, text: async () => "<h2>Report</h2><p><strong>Important</strong></p><style>p {color:red}</style>" };
+  Object.defineProperty(conversionInput, "files", { configurable: true, value: [htmlSource] });
+  conversionInput.dispatchEvent(new window.Event("change", { bubbles: true }));
+  window.document.querySelector("#conversion-target").value = "docx";
+  window.document.querySelector("#conversion-run").click();
+  for (let attempt = 0; attempt < 100 && window.document.querySelector("#conversion-download").disabled; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+  window.document.querySelector("#conversion-download").click();
+  assert.equal(window.__downloads.at(-1), "report.docx");
+  const htmlWord = await new Promise((resolve, reject) => {
+    const reader = new window.FileReader();
+    reader.onload = () => resolve(new Uint8Array(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(window.__lastDownloadedBlob);
+  });
+  const wordXml = window.fflate.strFromU8(window.fflate.unzipSync(htmlWord)["word/document.xml"]);
+  assert.match(wordXml, /Heading2/);
+  assert.match(wordXml, /<w:b\/>[\s\S]*Important/);
+  assert.doesNotMatch(wordXml, /color:red/);
   const imageSource = { name: "photo.png", size: 4, type: "image/png" };
   Object.defineProperty(conversionInput, "files", { configurable: true, value: [imageSource] });
   conversionInput.dispatchEvent(new window.Event("change", { bubbles: true }));

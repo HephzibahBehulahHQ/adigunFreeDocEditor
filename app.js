@@ -2878,10 +2878,14 @@
       } else {
         if (file.size > 12 * 1024 * 1024) throw new Error("Text and HTML sources must be 12 MB or smaller.");
         const text = await file.text();
-        const plain = ["html", "htm"].includes(extension) ? new DOMParser().parseFromString(text, "text/html").body.innerText : text;
-        html = conversionHTMLFromText(plain);
-        if (["md", "markdown"].includes(extension)) warnings.push("Markdown is preserved as plain text; its formatting is not rendered.");
-        else if (["html", "htm"].includes(extension)) warnings.push("HTML is converted to plain text; source formatting is not preserved.");
+        if (["html", "htm"].includes(extension)) {
+          const sanitized = sanitizeDocxHtml(text, { fullPage: true });
+          html = sanitized.html || "<p><br></p>";
+          warnings.push("HTML conversion preserves supported structure. External images and page styles are omitted.");
+        } else {
+          html = conversionHTMLFromText(text);
+          if (["md", "markdown"].includes(extension)) warnings.push("Markdown is preserved as plain text; its formatting is not rendered.");
+        }
       }
       $("#conversion-progress").textContent = "Building a preview and downloadable output…";
       await new Promise((resolve) => requestAnimationFrame(resolve));
