@@ -105,12 +105,25 @@ function render() {
     field.placeholder = "All pages";
     field.maxLength = 800;
     field.disabled = busy || Boolean(source.plan);
+    const rangeError = document.createElement("span");
+    rangeError.id = `pdf-source-range-error-${index}`;
+    rangeError.hidden = true;
+    field.setAttribute("aria-describedby", rangeError.id);
     field.addEventListener("input", () => {
-      field.removeAttribute("aria-invalid");
       source.selection = field.value;
       showOutputCount();
+      if (rangeError.hidden) return;
+      try {
+        sourcePages(source);
+        rangeError.hidden = true;
+        rangeError.textContent = "";
+        field.removeAttribute("aria-invalid");
+        status(`Page range corrected for ${source.file.name}.`);
+      } catch (error) {
+        rangeError.textContent = error.message;
+      }
     });
-    pages.append(field);
+    pages.append(field, rangeError);
     const rotations = document.createElement("label");
     rotations.textContent = "Rotation";
     const select = document.createElement("select");
@@ -184,6 +197,9 @@ async function outputPages(show) {
       sourcePages(source);
     } catch (error) {
       const rangeField = $("pdf-source-list").children[index].querySelector("input");
+      const rangeError = $(rangeField.getAttribute("aria-describedby"));
+      rangeError.textContent = error.message;
+      rangeError.hidden = false;
       rangeField.setAttribute("aria-invalid", "true");
       rangeField.focus();
       status(`${source.file.name}: ${error.message}`);
