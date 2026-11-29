@@ -620,6 +620,17 @@ try {
     await new Promise(resolve => setTimeout(resolve, 25));
   }
   assert.equal(unload(), true, "successful autosave removes the exit warning");
+  await navigateHash("#studio");
+  choose({ name: "Formatted.html", text: async () => "<!doctype html><html><head><title>Page metadata</title><style>p {color:red}</style></head><body><main><h2>Report</h2><p><strong>Bold text</strong></p><ul><li>One item</li></ul></main><p><a href='https://example.org/'>Source</a><img src='https://example.org/picture.png'></p></body></html>" });
+  for (let attempt = 0; !host.querySelector("h2") && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(host.querySelector("h2").textContent, "Report");
+  assert.equal(host.querySelector("strong").textContent, "Bold text");
+  assert.equal(host.querySelector("li").textContent, "One item");
+  assert.equal(host.querySelector("a").getAttribute("href"), "https://example.org/");
+  assert.equal(host.querySelector("img"), null);
+  assert.doesNotMatch(host.textContent, /Page metadata|color:red/);
 } finally {
   dom.window.close();
 }

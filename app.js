@@ -3766,16 +3766,27 @@
     return parsed.body.innerHTML;
   }
 
-  function sanitizeDocxHtml(source) {
+  function sanitizeDocxHtml(source, { fullPage = false } = {}) {
     const allowedTags = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "strong", "b", "em", "i", "u", "s", "strike", "del", "ul", "ol", "li", "a", "br", "hr", "blockquote", "pre", "code", "table", "thead", "tbody", "tfoot", "tr", "th", "td", "img"]);
-    const parsed = new DOMParser().parseFromString(`<main>${source}</main>`, "text/html");
-    const root = parsed.querySelector("main");
+    let root;
+    if (fullPage) {
+      const template = document.createElement("template");
+      template.innerHTML = source;
+      root = template.content;
+    } else {
+      const parsed = new DOMParser().parseFromString(`<main>${source}</main>`, "text/html");
+      root = parsed.querySelector("main");
+    }
     let removed = 0;
 
     function copy(node) {
       if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.nodeValue);
       if (node.nodeType !== Node.ELEMENT_NODE) return null;
       const tag = node.tagName.toLowerCase();
+      if (fullPage && ["script", "style", "title", "noscript", "template", "iframe", "object", "embed", "svg", "math"].includes(tag)) {
+        removed++;
+        return null;
+      }
       if (tag === "img") {
         const src = node.getAttribute("src") || "";
         if (!/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/]+={0,2}$/i.test(src) || src.length > 11 * 1024 * 1024) { removed++; return null; }
@@ -3836,7 +3847,7 @@
       }
       if (tag === "a") {
         const href = node.getAttribute("href") || "";
-        try { const url = new URL(href, location.href); if (["http:", "https:", "mailto:"].includes(url.protocol)) element.setAttribute("href", url.href); else removed++; } catch { removed++; }
+        try { const url = new URL(href, fullPage ? undefined : location.href); if (["http:", "https:", "mailto:"].includes(url.protocol)) element.setAttribute("href", url.href); else removed++; } catch { removed++; }
       }
       if (["th", "td"].includes(tag)) {
         for (const dimension of ["colspan", "rowspan"]) { const value = Number(node.getAttribute(dimension)); if (Number.isInteger(value) && value > 0 && value <= 50) element.setAttribute(dimension, String(value)); }
@@ -4074,6 +4085,7 @@
       return;
     }
     const isPdf = extension === "pdf" || file.type === "application/pdf";
+    const isHtml = extension === "html" || extension === "htm";
     let importedText = "";
     if (!isPdf) {
       try { importedText = await file.text(); }
@@ -4094,7 +4106,7 @@
     registerOpenDocumentTab(activeDocumentKind === "pdf"
       ? { id: activeId, title: title(), kind: "pdf", file }
       : { id: activeId, title: title(), kind: "document" });
-    $("#file-kind").textContent = isPdf ? "PDF preview · original file" : `${extension.toUpperCase()} imported as editable text`;
+    $("#file-kind").textContent = isPdf ? "PDF preview · original file" : isHtml ? "HTML imported as editable content" : `${extension.toUpperCase()} imported as editable text`;
     $("#editor-card").classList.remove("pdf-preview");
     $("#editor-card").classList.remove("landing");
     editor.hidden = false;
@@ -4124,11 +4136,12 @@
     }
     setWorkspaceMode("document");
     $("#export-html").lastElementChild.textContent = "Export HTML";
-    const plain = extension === "html" || extension === "htm" ? new DOMParser().parseFromString(importedText, "text/html").body.innerText : importedText;
-    setDocumentContent(plain.split(/\r?\n/).map((line) => `<p>${escapeHTML(line) || "<br>"}</p>`).join("") || "<p><br></p>");
+    const html = isHtml ? sanitizeDocxHtml(importedText, { fullPage: true }).html :
+      importedText.split(/\r?\n/).map((line) => `<p>${escapeHTML(line) || "<br>"}</p>`).join("");
+    setDocumentContent(html || "<p><br></p>");
     countWords();
     saveDocument();
-    notify("File opened. Imported text is saved in this browser.");
+    notify(isHtml ? "HTML opened. Supported formatting is saved in this browser." : "File opened. Imported text is saved in this browser.");
   }
 
   function setZoom(next) {
