@@ -763,6 +763,11 @@ try {
   await new Promise(resolve => setTimeout(resolve, 50));
   assert.equal(titleField.value, "Notes");
   assert.equal(host.querySelector(".ProseMirror").textContent, "# Markdown notes");
+  Object.defineProperty(filePicker, "files", { configurable: true, value: [{ name: "Budget.XLS" }] });
+  filePicker.dispatchEvent(new window.Event("change"));
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.match(window.document.querySelector("#toast").textContent, /save this legacy excel workbook as xlsx/i);
+  assert.equal(titleField.value, "Notes");
   Object.defineProperty(filePicker, "files", { configurable: true, value: [{ name: "Missing.txt", text: async () => { throw new Error("Not readable"); } }] });
   filePicker.dispatchEvent(new window.Event("change"));
   await new Promise(resolve => setTimeout(resolve, 0));

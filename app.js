@@ -4083,12 +4083,14 @@
   async function openImportedFile(file) {
     await workspaceStartup;
     if (!file) return;
-    const extension = file.name.split(".").pop().toLowerCase();
+    const extension = /\.([^.]+)$/.exec(file.name)?.[1].toLowerCase() ?? "";
     if (!(["txt", "md", "markdown", "html", "htm", "pdf", "docx"].includes(extension))) {
       const guidance = {
         xlsx: "Open XLSX workbooks from the Sheets editor.",
         csv: "Import CSV files from the Sheets editor.",
         pptx: "Open PPTX presentations from the Slides editor.",
+        xls: "Save this legacy Excel workbook as XLSX, then open it in Sheets.",
+        ppt: "Save this legacy PowerPoint presentation as PPTX, then open it in Slides.",
         doc: "Save this legacy Word document as DOCX, then open it in Docs.",
       };
       notify(Object.hasOwn(guidance, extension) ? guidance[extension] : "Docs opens DOCX, TXT, Markdown, HTML, and PDF.");
