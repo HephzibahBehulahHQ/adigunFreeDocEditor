@@ -436,7 +436,10 @@ export function bindPdfNavigation(sources, preview) {
     const run = search.querySelector("button");
     const matchCase = search.elements.matchCase.checked;
     const literal = query.replace(/[.*+?^{}()|[\]\\]/g, character => "\\" + character);
-    const pattern = new RegExp(literal, matchCase ? "u" : "iu");
+    const wordCharacter = "[\\p{L}\\p{M}\\p{N}\\p{Pc}]";
+    const expression = search.elements.wholeWords.checked
+      ? `(?<!${wordCharacter})${literal}(?!${wordCharacter})` : literal;
+    const pattern = new RegExp(expression, matchCase ? "u" : "iu");
     run.disabled = true;
     clearSearchResults();
     try {

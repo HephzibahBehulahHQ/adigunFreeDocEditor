@@ -292,7 +292,10 @@ try {
           getViewport: ({ scale }) => ({ width: 200 * scale, height: 300 * scale, scale }),
           render: () => ({ promise: Promise.resolve(), cancel() {} }),
           streamTextContent: () => page,
-          getTextContent: async () => ({ items: [{ str: page === 1 ? "Quarterly" : "quarterly" }, { str: "report " + page }] }),
+          getTextContent: async () => ({ items: [
+            { str: page === 1 ? "Quarterly" : "quarterly" },
+            { str: page === 1 ? "report 1" : "reporting 2" },
+          ] }),
         }),
       }),
     }),
@@ -341,6 +344,11 @@ try {
   assert.equal(document.querySelectorAll("#pdf-search-results li").length, 1);
   nextMatch.click();
   assert.equal(pageNumber.value, "1");
+  searchForm.elements.matchCase.checked = false;
+  searchForm.elements.wholeWords.checked = true;
+  searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual([...document.querySelectorAll("#pdf-search-results mark")].map(mark => mark.textContent), ["Quarterly report"]);
   searchForm.elements.query.value = "report .";
   searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
   await new Promise(resolve => setImmediate(resolve));
