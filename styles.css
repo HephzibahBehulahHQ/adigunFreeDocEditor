@@ -1277,7 +1277,7 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 :is(.studio-route,.suite-navigation) [data-editor="slides"]{--editor-accent:#ffc466}
 :is(.studio-route,.suite-navigation) [data-editor="pdf"]{--editor-accent:#ff81bf}
 :is(.studio-route,.suite-navigation) [data-editor]>.nav-icon{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;color:var(--editor-accent);border:1px solid currentColor;border-radius:5px;line-height:1}
-.suite-navigation nav>a:has(>.nav-icon){display:flex;align-items:center;gap:10px}
+.suite-navigation nav>:is(a,[aria-current]):has(>.nav-icon){display:flex;align-items:center;gap:10px}
 .suite-navigation nav>a:not([data-editor])>.nav-icon{flex:none;width:22px}
 :is(.studio-route .workspace-menu-group,.suite-navigation details)>summary{
   display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none
