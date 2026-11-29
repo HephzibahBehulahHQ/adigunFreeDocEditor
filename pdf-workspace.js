@@ -151,11 +151,11 @@ function render({ keepNavigation = false } = {}) {
       button("Down", () => move(1), index === sources.length - 1),
       button("Remove", () => {
         const removedPreview = (currentNavigationPage()?.file ?? previewFile) === source.file;
-        closeNavigation();
+        if (removedPreview) closeNavigation();
         sources.splice(index, 1);
         if (removedPreview && sources.length) showPreview(sources[Math.min(index, sources.length - 1)].file);
         else if (removedPreview || !sources.length) clearPreview();
-        render();
+        render({ keepNavigation: !removedPreview && sources.length > 0 });
         const neighboringRow = $("pdf-source-list").children[Math.min(index, sources.length - 1)];
         (neighboringRow?.querySelector("button") ?? $("pdf-add")).focus();
       }),

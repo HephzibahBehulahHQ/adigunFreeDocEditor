@@ -457,6 +457,9 @@ try {
   assert.equal(navigationSource.selectedOptions[0].textContent, "Second source.pdf");
   assert.equal(pageNumber.value, "2");
   sourcesList.children[1].querySelector("button:last-child").click();
+  assert.equal(document.querySelector("#pdf-navigation").hidden, false);
+  assert.equal(navigationSource.options.length, 1);
+  assert.equal(pageNumber.value, "2");
   const pdfPreview = document.querySelector("#pdf-preview");
   assert.match(pdfPreview.title, /Second source\.pdf/);
   assert.match(pdfPreview.getAttribute("src"), /#page=2$/);
