@@ -1248,6 +1248,44 @@
       transition.effect !== "none" || transition.advance);
   }
   $("slide-import").addEventListener("click", () => $("slide-file").click());
+  const findDialog = $("slide-find-dialog");
+  const findQuery = findDialog.querySelector("input");
+  const findResults = findDialog.querySelector("ol");
+  function findSlides() {
+    const query = findQuery.value.trim().toLowerCase();
+    const results = [];
+    if (query) deck.slides.forEach((slide, index) => {
+      const text = [slide.title, slide.content, slide.notes, ...(slide.objects ?? []).map(object => object.text)];
+      if (!text.some(value => value?.toLowerCase().includes(query))) return;
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "button button-outline";
+      button.textContent = `Slide ${index + 1}${slide.hidden ? " (hidden)" : ""} · ${slide.title || "Untitled"}`;
+      button.addEventListener("click", () => {
+        deck.active = index;
+        save();
+        render();
+        findDialog.close();
+        $("slide-title").focus();
+      });
+      item.append(button);
+      results.push(item);
+    });
+    findResults.replaceChildren(...results);
+    findDialog.querySelector("[role=status]").textContent = query ? `${results.length} matching ${results.length === 1 ? "slide" : "slides"}` : "";
+  }
+  findQuery.addEventListener("input", findSlides);
+  findDialog.querySelector("form").addEventListener("submit", event => {
+    event.preventDefault();
+    findResults.querySelector("button")?.click();
+  });
+  findDialog.querySelector("[data-close]").addEventListener("click", () => findDialog.close());
+  $("slide-find").addEventListener("click", () => {
+    findSlides();
+    findDialog.showModal();
+    findQuery.select();
+  });
   $("slide-save-deck").addEventListener("click", () => save());
   $("slide-new-deck").addEventListener("click", () => {
     if (!isBlankDeck() && !window.confirm("Start a new presentation? Download a PowerPoint copy first if you want to keep this one.")) return;

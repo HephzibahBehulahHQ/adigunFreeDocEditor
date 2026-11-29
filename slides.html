@@ -42,6 +42,7 @@
         <button id="slide-copy-objects" type="button" disabled>Copy objects</button>
         <button id="slide-cut-objects" type="button" disabled>Cut objects</button>
         <button id="slide-paste-objects" type="button" disabled>Paste objects</button>
+        <button id="slide-find" type="button" aria-haspopup="dialog">Find in presentation</button>
       </div></details>
       <details name="slide-commands" class="command-menu"><summary>Insert</summary><div>
         <button type="button" data-slide-object="text">Text box</button>
@@ -207,6 +208,15 @@
         <button class="button button-outline" type="submit">Add comment</button>
         <button class="button button-outline" type="button" data-close>Close</button>
       </div>
+    </form>
+  </dialog>
+  <dialog id="slide-find-dialog" class="pdf-tool-dialog" aria-labelledby="slide-find-title">
+    <h2 id="slide-find-title">Find in presentation</h2>
+    <form method="dialog">
+      <label>Search slides and speaker notes <input name="query" type="search" maxlength="160" autofocus></label>
+      <p role="status"></p>
+      <ol aria-label="Matching slides"></ol>
+      <button class="button button-outline" type="button" data-close>Close</button>
     </form>
   </dialog>
   <dialog id="slide-animation-dialog" class="pdf-tool-dialog" aria-labelledby="slide-animation-title">
