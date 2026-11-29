@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { JSDOM } from "jsdom";
+
+test("workbook links explain inaccessible destinations without switching sheets", async () => {
+  const html = await readFile(new URL("../sheets.html", import.meta.url), "utf8");
+  const cases = [
+    ["#MissingName", {}, /defined name no longer exists/],
+    ["#Target!A1", { hidden: true }, /Show the worksheet "Target"/],
+    ["#Target!B2", { hiddenRows: [2] }, /B2 is in a hidden row or column/],
+    ["#Target!B2", { hiddenColumns: [2] }, /B2 is in a hidden row or column/],
+  ];
+  for (const [index, [link, target, message]] of cases.entries()) {
+    const { window } = new JSDOM(html, { url: "https://example.test/sheets" });
+    const { document, localStorage, Option } = window;
+    const globals = { window, document, localStorage, Option, matchMedia: () => ({ matches: false }),
+      ResizeObserver: class { observe() {} }, getComputedStyle: window.getComputedStyle.bind(window) };
+    const saved = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]));
+    Object.assign(globalThis, globals);
+    try {
+      const book = { active: 0, sheets: [{ name: "Origin", links: { A1: link } }, { name: "Target", ...target }] };
+      localStorage.setItem("adigun-sheets-v1", JSON.stringify(book));
+      await import(`../sheets.js?link-case=${index}`);
+      document.getElementById("sheet-open-cell-link").click();
+      assert.match(document.getElementById("sheet-save").textContent, message);
+      assert.equal(JSON.parse(localStorage.getItem("adigun-sheets-v1")).active, 0);
+    } finally {
+      window.close();
+      for (const [key, value] of Object.entries(saved)) {
+        if (value === undefined) delete globalThis[key];
+        else globalThis[key] = value;
+      }
+    }
+  }
+});
