@@ -62,6 +62,25 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
     assert.ok(terminated && destroyed);
     assert.equal(renderedRotation, 180);
     assert.equal(scan.rotation, 180);
+    scan.plan = [{ index: 0, rotation: 180 }, { index: null, rotation: 0 }, { index: 0, rotation: 90 }];
+    launcher.click();
+    const arrangedRotations = [];
+    window.Tesseract.createWorker = async () => ({
+      recognize: async () => {
+        arrangedRotations.push(renderedRotation);
+        return { data: { text: "Arranged page" } };
+      },
+      terminate: async () => {},
+    });
+    form.elements.arranged.checked = true;
+    form.elements.arranged.dispatchEvent(new window.Event("change"));
+    assert.equal(form.elements.pages.disabled, true);
+    form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(arrangedRotations, [90, 0]);
+    assert.equal(form.elements.result.value, "Arranged page\n\nArranged page");
+    form.elements.arranged.checked = false;
+    form.elements.arranged.dispatchEvent(new window.Event("change"));
     form.elements.result.value = "Corrected first page text";
     form.elements.pages.value = "2";
     form.dispatchEvent(new window.Event("submit", { cancelable: true }));

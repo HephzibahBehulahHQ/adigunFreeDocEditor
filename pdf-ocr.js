@@ -1,4 +1,4 @@
-import { parsePages } from "./pdf-pages.js";
+import { parsePages, sourcePages } from "./pdf-pages.js";
 import { openPdfRaster, renderPdfPage } from "./pdf-render.js";
 
 export function bindPdfOcr(sources, currentSourcePreview) {
@@ -10,7 +10,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   window.addEventListener("hashchange", openLinkedMenu);
   const dialog = document.querySelector("#pdf-ocr-dialog");
   const form = dialog.querySelector("form");
-  const { source, pages, rotation, result } = form.elements;
+  const { source, pages, rotation, arranged, result } = form.elements;
   const run = dialog.querySelector("[type=submit]");
   const close = dialog.querySelector("[data-close]");
   const stop = dialog.querySelector("[data-stop]");
@@ -21,9 +21,12 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   const outputPages = dialog.querySelector("[data-output-pages]");
   function updatePageActions() {
     const preview = currentSourcePreview();
-    currentPage.disabled = run.disabled || preview.index !== source.selectedIndex || !preview.page;
-    outputPages.disabled = run.disabled || !sources[source.selectedIndex]?.selection?.trim();
+    arranged.disabled = run.disabled || !sources[source.selectedIndex]?.plan;
+    pages.disabled = run.disabled || arranged.checked;
+    currentPage.disabled = pages.disabled || preview.index !== source.selectedIndex || !preview.page;
+    outputPages.disabled = pages.disabled || !sources[source.selectedIndex]?.selection?.trim();
   }
+  arranged.addEventListener("change", updatePageActions);
   currentPage.addEventListener("click", () => { pages.value = currentSourcePreview().page; });
   outputPages.addEventListener("click", () => { pages.value = sources[source.selectedIndex].selection; });
   function updateResultActions() {
@@ -40,6 +43,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     const preview = currentSourcePreview();
     source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
     source.selectedIndex = preview.index;
+    arranged.checked = false;
     pages.value = sources[preview.index].selection || preview.page || "";
     updatePageActions();
     rotation.value = sources[preview.index].rotation || 0;
@@ -49,6 +53,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     dialog.showModal();
   });
   source.addEventListener("change", () => {
+    arranged.checked = false;
     pages.value = sources[source.value].selection;
     updatePageActions();
     rotation.value = sources[source.value].rotation || 0;
@@ -94,8 +99,11 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     const canvas = document.createElement("canvas");
     try {
       const item = sources[source.value];
-      const indices = parsePages(pages.value, item.document.getPageCount());
-      if (indices.length > 10) throw new Error("Select up to 10 pages per recognition run.");
+      const entries = arranged.checked
+        ? sourcePages(item).filter(({ index }) => index !== null)
+        : parsePages(pages.value, item.document.getPageCount()).map(index => ({ index, rotation: 0 }));
+      if (!entries.length) throw new Error("The arrangement has no source pages to recognize.");
+      if (entries.length > 10) throw new Error("Select up to 10 pages per recognition run.");
       stopRequested = false;
       stop.disabled = false;
       stop.hidden = false;
@@ -121,21 +129,21 @@ export function bindPdfOcr(sources, currentSourcePreview) {
         return;
       }
       stop.textContent = "Stop after current page";
-      if (indices.length === 1) {
+      if (entries.length === 1) {
         if (document.activeElement === stop) progress.focus();
         stop.hidden = true;
       }
-      for (const index of indices) {
+      for (const { index, rotation: pageRotation } of entries) {
         activePage = index + 1;
-        progress.textContent = `Recognizing page ${index + 1} (${recognized.length + 1} of ${indices.length})…`;
-        await renderPdfPage(pdf, index, canvas, Number(rotation.value));
+        progress.textContent = `Recognizing page ${index + 1} (${recognized.length + 1} of ${entries.length})…`;
+        await renderPdfPage(pdf, index, canvas, Number(rotation.value) + pageRotation);
         const { data } = await worker.recognize(canvas);
         recognized.push(data.text.trim());
         if (stopRequested) break;
       }
       result.value = recognized.join("\n\n").trim();
       const summary = result.value ? "Review the recognized text before downloading." : "No text was recognized.";
-      progress.textContent = stopRequested ? `Stopped after ${recognized.length} of ${indices.length} pages. ${summary}` : summary;
+      progress.textContent = stopRequested ? `Stopped after ${recognized.length} of ${entries.length} pages. ${summary}` : summary;
     } catch (error) {
       const hasPartialText = recognized.some(Boolean);
       if (hasPartialText) result.value = recognized.join("\n\n").trim();
