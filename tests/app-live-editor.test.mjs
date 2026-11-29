@@ -97,8 +97,14 @@ try {
   assert.equal(window.document.querySelector("#redo").disabled, true, "Redo is disabled when the new document has no redo history");
 
   let clipboardText = "";
+  let clipboardHtml = "";
   let failClipboardWrite = false;
   Object.defineProperty(window.navigator, "clipboard", { value: {
+    async read() {
+      return clipboardHtml ? [{ types: ["text/html", "text/plain"], async getType(type) {
+        return { size: clipboardHtml.length, text: async () => type === "text/html" ? clipboardHtml : clipboardText };
+      } }] : [];
+    },
     async writeText(text) {
       if (failClipboardWrite) throw new Error("Permission denied");
       clipboardText = text;
@@ -124,6 +130,12 @@ try {
   clipboardButton("paste").click();
   await new Promise((resolve) => setTimeout(resolve, 10));
   assert.equal(window.__testEditor.getText().trim(), "New word");
+  window.__testEditor.commands.setContent("<p></p>");
+  clipboardText = "Rich text";
+  clipboardHtml = '<strong>Rich</strong> <em>text</em>';
+  clipboardButton("paste").click();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.match(window.__testEditor.getHTML(), /<strong>Rich<\/strong> <em>text<\/em>/);
 
   window.__testEditor.commands.setContent('<p data-line-spacing="1.5"><strong>Source</strong></p><p><em>Target</em></p>');
   const painter = window.document.querySelector('[data-action="format-painter"]');

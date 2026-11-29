@@ -3979,7 +3979,13 @@
     if (!file) return;
     const extension = file.name.split(".").pop().toLowerCase();
     if (!(["txt", "md", "html", "htm", "pdf", "docx"].includes(extension))) {
-      notify("Supported files: Word DOCX, TXT, Markdown, HTML, and PDF.");
+      const guidance = {
+        xlsx: "Open XLSX workbooks from the Sheets editor.",
+        csv: "Import CSV files from the Sheets editor.",
+        pptx: "Open PPTX presentations from the Slides editor.",
+        doc: "Save this legacy Word document as DOCX, then open it in Docs.",
+      };
+      notify(Object.hasOwn(guidance, extension) ? guidance[extension] : "Docs opens DOCX, TXT, Markdown, HTML, and PDF.");
       return;
     }
     if (extension === "docx") {
@@ -5040,11 +5046,27 @@
       view.state.doc === doc && view.state.selection.eq(selection);
     try {
       if (action === "clipboard-paste") {
-        const value = await navigator.clipboard.readText();
-        if (!stillSelected() || !value) return;
+        let html = "";
+        let value;
+        if (!trackChangesEnabled && navigator.clipboard.read) {
+          try {
+            const items = await navigator.clipboard.read();
+            const rich = items.find((item) => item.types.includes("text/html"));
+            if (rich) {
+              const markup = await rich.getType("text/html");
+              if (markup.size <= 12 * 1024 * 1024) html = sanitizeDocxHtml(await markup.text()).html;
+              if (rich.types.includes("text/plain")) value = await (await rich.getType("text/plain")).text();
+            }
+          } catch { /* Use the text clipboard when rich clipboard access is unavailable. */ }
+        }
+        if (value === undefined && !html) value = await navigator.clipboard.readText();
+        if (!stillSelected() || (!value && !html)) return;
         view.focus();
-        const event = new InputEvent("beforeinput", { bubbles: true, cancelable: true, inputType: "insertFromPaste", data: value });
-        if (view.dom.dispatchEvent(event)) view.pasteText(value);
+        const event = new InputEvent("beforeinput", { bubbles: true, cancelable: true, inputType: "insertFromPaste", data: value || "" });
+        if (view.dom.dispatchEvent(event)) {
+          if (html && !trackChangesEnabled) view.pasteHTML(html);
+          else if (value) view.pasteText(value);
+        }
         return;
       }
       if (selection.empty) return;
