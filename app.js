@@ -403,6 +403,9 @@
     if (!list) return;
     const sheets = [...editor.querySelectorAll(".document-sheet")];
     $("#break-navigation-count").textContent = `${sheets.length} ${sheets.length === 1 ? "page" : "pages"}`;
+    const jump = $("#document-page-jump");
+    jump.hidden = sheets.length === 0;
+    jump.elements.page.max = sheets.length;
     list.replaceChildren();
     sheets.forEach((sheet, index) => {
       const button = document.createElement("button");
@@ -6548,21 +6551,31 @@
     }
     updateRibbonSelection();
   });
-  $("#break-navigation-list").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-page-index]");
-    if (!button || activeWorkspaceMode !== "document") return;
-    const sheet = editor.querySelectorAll(".document-sheet")[Number(button.dataset.pageIndex)];
+  function goToDocumentPage(index) {
+    if (activeWorkspaceMode !== "document") return;
+    const sheet = editor.querySelectorAll(".document-sheet")[index];
     if (!sheet) return;
-    const target = sheet.firstElementChild || sheet;
-    editor.focus({ preventScroll: true });
-    const range = document.createRange();
-    range.selectNodeContents(target);
-    range.collapse(true);
-    const selection = window.getSelection();
-    selection?.removeAllRanges();
-    selection?.addRange(range);
+    if (!appShell.classList.contains("reading-document")) {
+      const target = sheet.firstElementChild || sheet;
+      editor.focus({ preventScroll: true });
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      range.collapse(true);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
     sheet.scrollIntoView({ block: "center", behavior: "auto" });
     scheduleCurrentPageNavigation();
+  }
+  $("#break-navigation-list").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-page-index]");
+    if (button) goToDocumentPage(Number(button.dataset.pageIndex));
+  });
+  $("#document-page-jump").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const page = event.currentTarget.elements.page;
+    if (page.reportValidity()) goToDocumentPage(page.valueAsNumber - 1);
   });
   $("#outline-list").addEventListener("click", (event) => {
     const button = event.target.closest("[data-outline-index]");

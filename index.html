@@ -159,6 +159,10 @@
               <p class="outline-empty" id="outline-empty">Add a heading from the Home ribbon to build an outline.</p>
               <section class="page-break-navigation" aria-labelledby="break-navigation-title">
                 <div class="break-navigation-heading"><h3 id="break-navigation-title">Pages</h3><span id="break-navigation-count" class="outline-count">0 pages</span></div>
+                <form id="document-page-jump" hidden>
+                  <label>Page <input name="page" type="number" min="1" step="1" required></label>
+                  <button class="button button-outline" type="submit">Go</button>
+                </form>
                 <nav class="break-navigation-list" id="break-navigation-list" aria-label="Document pages"></nav>
                 <p class="outline-empty" id="break-navigation-empty">Pages are created as document content grows.</p>
               </section>

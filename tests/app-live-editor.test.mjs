@@ -221,6 +221,15 @@ try {
   assert.equal(readingToggle.getAttribute("aria-pressed"), "true");
   assert.equal(window.document.activeElement, readingToggle);
   assert.equal(window.__testEditor.isEditable, false);
+  const pageJump = window.document.querySelector("#document-page-jump");
+  const firstPage = liveRoot.querySelector(".document-sheet");
+  let jumped = false;
+  firstPage.scrollIntoView = () => { jumped = true; };
+  pageJump.elements.page.value = "1";
+  pageJump.elements.page.focus();
+  pageJump.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  assert.equal(jumped, true);
+  assert.equal(window.document.activeElement, pageJump.elements.page);
   assert.equal(readingFindButton.hidden, false);
   assert.equal(readingPrint.hidden, false);
   window.document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "f", ctrlKey: true, cancelable: true }));
@@ -258,7 +267,7 @@ try {
   paragraphSpacing.dispatchEvent(new window.Event("change", { bubbles: true }));
   assert.equal(window.__testEditor.getJSON().content[0].attrs.paragraphSpacing, "12", "Paragraph spacing updates the structured paragraph attributes");
   assert.match(window.__testEditor.getHTML(), /margin-bottom:\s*12pt/, "paragraph spacing remains visible on the live editor surface");
-  for (let attempt = 0; !window.__savedDocuments.length && attempt < 40; attempt++) {
+  for (let attempt = 0; window.__savedDocuments.at(-1)?.content.content[0].attrs?.["data-paragraph-spacing"] !== "12" && attempt < 40; attempt++) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   const saved = window.__savedDocuments.at(-1);
