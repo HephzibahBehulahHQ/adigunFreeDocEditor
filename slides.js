@@ -37,6 +37,19 @@
   const editViewport = $("slide-edit-viewport");
   const slideLayout = $("slide-layout");
   const sorterToggle = $("slide-sorter-toggle");
+  const thumbnailsToggle = $("slide-thumbnails-toggle");
+  function syncThumbnails() {
+    const sorter = slideLayout.hasAttribute("data-sorter");
+    const expanded = sorter || !slideLayout.hasAttribute("data-thumbnails-hidden");
+    thumbnailsToggle.hidden = sorter;
+    thumbnailsToggle.setAttribute("aria-expanded", String(expanded));
+    thumbnailsToggle.textContent = expanded ? "Hide thumbnails" : "Show thumbnails";
+    $("slide-list").hidden = !expanded;
+  }
+  thumbnailsToggle.addEventListener("click", () => {
+    slideLayout.toggleAttribute("data-thumbnails-hidden");
+    syncThumbnails();
+  });
   const statusView = $("slide-status-view");
   const statusNotes = $("slide-status-notes");
   const notesPanel = $("slide-notes-panel");
@@ -46,6 +59,7 @@
   statusZoom.value = ribbonZoom.value;
   function showSorter(open) {
     slideLayout.toggleAttribute("data-sorter", open);
+    syncThumbnails();
     sorterToggle.setAttribute("aria-pressed", String(open));
     statusView.setAttribute("aria-pressed", String(open));
     statusView.textContent = open ? "Edit slides" : "Slide sorter";

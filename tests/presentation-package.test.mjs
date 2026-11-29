@@ -258,7 +258,12 @@ try {
   printObjectForm.elements.textSize.value = "22";
   printObjectForm.dispatchEvent(new browser.Event("submit", { cancelable: true }));
   query("#slide-add").click();
+  const thumbnailsToggle = query("#slide-thumbnails-toggle");
+  thumbnailsToggle.click();
+  assert.equal(thumbnailsToggle.getAttribute("aria-expanded"), "false");
+  assert.equal(query("#slide-list").hidden, true);
   query("#slide-sorter-toggle").click();
+  assert.equal(query("#slide-list").hidden, false);
   assert.ok(query("#slide-work-area").hidden);
   assert.equal(browser.document.querySelectorAll("#slide-list li").length, 2);
   assert.ok(query("#slide-list .slide-thumbnail .slide-object"));
@@ -285,6 +290,9 @@ try {
   assert.equal(browser.document.activeElement, query("#slide-list li:first-child button"));
   assert.deepEqual(reapplied.slides.map(slide => slide.objects ?? []), reordered.slides.map(slide => slide.objects ?? []));
   query("#slide-sorter-edit").click();
+  assert.equal(query("#slide-list").hidden, true);
+  thumbnailsToggle.click();
+  assert.equal(query("#slide-list").hidden, false);
   assert.equal(query("#slide-work-area").hidden, false);
   assert.equal(browser.document.activeElement.id, "slide-title");
 
