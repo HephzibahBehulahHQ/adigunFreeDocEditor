@@ -114,6 +114,8 @@
         if (textFont) normalized.textFont = textFont;
         const textColor = normalizeSlideBackground(object.textColor);
         if (textColor) normalized.textColor = textColor;
+        if (object.textBold === true) normalized.textBold = true;
+        if (object.textItalic === true) normalized.textItalic = true;
       }
       const link = normalizeObjectLink(object.link);
       if (link) normalized.link = link;
@@ -142,8 +144,9 @@
     const fill = object.kind === "text" ? "<a:noFill/>" : `<a:solidFill><a:srgbClr val="${object.fill}"/></a:solidFill>`;
     const textColor = object.textColor || (object.kind === "text" ? palette.text : themes.paper.text);
     const font = object.textFont ? `<a:latin typeface="${object.textFont}"/>` : "";
+    const emphasis = (object.textBold ? ' b="1"' : "") + (object.textItalic ? ' i="1"' : "");
     const text = object.text.split(/\r?\n/).map((line) =>
-      `<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="${(object.textSize ?? 14) * 100}"><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill>${font}</a:rPr><a:t xml:space="preserve">${xmlText(line)}</a:t></a:r></a:p>`).join("");
+      `<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="${(object.textSize ?? 14) * 100}"${emphasis}><a:solidFill><a:srgbClr val="${textColor}"/></a:solidFill>${font}</a:rPr><a:t xml:space="preserve">${xmlText(line)}</a:t></a:r></a:p>`).join("");
     return `<p:sp><p:nvSpPr><p:cNvPr id="${index + 4}" name="Adigun ${object.kind} ${index + 1}">${link}</p:cNvPr><p:cNvSpPr${object.kind === "text" ? ' txBox="1"' : ""}/><p:nvPr/></p:nvSpPr>
       <p:spPr>${objectTransform(object, size)}
       <a:prstGeom prst="${kind}"><a:avLst/></a:prstGeom>${fill}<a:ln><a:noFill/></a:ln></p:spPr>
@@ -524,6 +527,7 @@
       const match = /^Adigun (text|rectangle|ellipse) \d+$/.exec(name ?? "");
       if (!match) return null;
       const properties = [...shape.getElementsByTagNameNS("*", "rPr")];
+      const emphasized = attribute => properties.length > 0 && properties.every(run => ["1", "true"].includes(run.getAttribute(attribute)));
       const textSizes = new Set(properties.map(run => run.getAttribute("sz")));
       const textSize = textSizes.size === 1 ? normalizeBodySize(Number([...textSizes][0]) / 100) : undefined;
       const fonts = new Set(properties.map(run => run.getElementsByTagNameNS("*", "latin")[0]?.getAttribute("typeface")));
@@ -539,6 +543,8 @@
         textSize: textSize === 14 ? undefined : textSize,
         textFont: fonts.size === 1 ? normalizeBodyFont([...fonts][0]) : undefined,
         textColor: colors.size === 1 ? [...colors][0] : undefined,
+        textBold: emphasized("b"),
+        textItalic: emphasized("i"),
       };
     }
     function readTable(frame) {
