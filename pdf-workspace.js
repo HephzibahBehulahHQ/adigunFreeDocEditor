@@ -87,6 +87,7 @@ function render() {
   $("pdf-ocr").disabled = busy || sources.length === 0;
   $("pdf-compress-open").disabled = busy || sources.length === 0;
   $("pdf-add").disabled = busy;
+  $("pdf-ocr-open").disabled = busy;
   $("pdf-export").disabled = busy || sources.length === 0;
   $("pdf-preview-output").disabled = busy || sources.length === 0;
   $("pdf-reset-pages").disabled = busy || sources.length === 0;
@@ -135,7 +136,9 @@ function render() {
   showOutputCount();
 }
 
-$("pdf-add").addEventListener("click", () => $("pdf-files").click());
+for (const id of ["pdf-add", "pdf-ocr-open"]) {
+  $(id).addEventListener("click", () => $("pdf-files").click());
+}
 $("pdf-files").addEventListener("change", async (event) => {
   const files = [...event.target.files];
   event.target.value = "";
