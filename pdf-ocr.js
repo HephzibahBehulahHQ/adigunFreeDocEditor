@@ -60,6 +60,8 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     updateResultActions();
     let raster;
     let worker;
+    let activePage;
+    const recognized = [];
     const canvas = document.createElement("canvas");
     try {
       const item = sources[source.value];
@@ -79,8 +81,8 @@ export function bindPdfOcr(sources, currentSourcePreview) {
       stopRequested = false;
       stop.disabled = false;
       stop.hidden = indices.length < 2;
-      const recognized = [];
       for (const index of indices) {
+        activePage = index + 1;
         progress.textContent = `Recognizing page ${index + 1} (${recognized.length + 1} of ${indices.length})…`;
         await renderPdfPage(pdf, index, canvas, item.rotation);
         const { data } = await worker.recognize(canvas);
@@ -91,7 +93,10 @@ export function bindPdfOcr(sources, currentSourcePreview) {
       const summary = result.value ? "Review the recognized text before downloading." : "No text was recognized.";
       progress.textContent = stopRequested ? `Stopped after ${recognized.length} of ${indices.length} pages. ${summary}` : summary;
     } catch (error) {
-      progress.textContent = error.message || "Recognition failed.";
+      result.value = recognized.join("\n\n").trim();
+      const reason = error.message || "Recognition failed.";
+      progress.textContent = activePage === undefined ? reason :
+        `Could not recognize page ${activePage}. ${reason}${result.value ? " Text from earlier pages is available below." : ""}`;
     } finally {
       await Promise.allSettled([worker?.terminate(), raster?.destroy()]);
       canvas.width = canvas.height = 0;

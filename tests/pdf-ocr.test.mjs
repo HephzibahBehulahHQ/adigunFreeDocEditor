@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { JSDOM } from "jsdom";
+import { bindPdfOcr } from "../pdf-ocr.js";
+
+test("OCR keeps completed pages when a later page cannot render", async () => {
+  const html = await readFile(new URL("../pdf.html", import.meta.url), "utf8");
+  const { window } = new JSDOM(html);
+  const { document } = window;
+  const globals = { window, document, Option: window.Option };
+  const savedGlobals = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]));
+  Object.assign(globalThis, globals);
+  try {
+    window.HTMLCanvasElement.prototype.getContext = () => ({});
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    let terminated = false;
+    let destroyed = false;
+    window.Tesseract = { createWorker: async () => ({
+      recognize: async () => ({ data: { text: "First page text" } }),
+      terminate: async () => { terminated = true; },
+    }) };
+    window.pdfjsLib = { GlobalWorkerOptions: {}, getDocument: () => ({
+      destroy: async () => { destroyed = true; },
+      promise: Promise.resolve({ getPage: async (page) => {
+        if (page === 2) throw new Error("Unreadable page");
+        return { rotate: 0, getViewport: () => ({ width: 20, height: 20 }),
+          render: () => ({ promise: Promise.resolve() }), cleanup() {} };
+      } }),
+    }) };
+    bindPdfOcr([{
+      file: { name: "scan.pdf", arrayBuffer: async () => new ArrayBuffer(0) },
+      document: { getPageCount: () => 2 }, selection: "1-2",
+    }], () => ({ index: 0, page: 1 }));
+    const launcher = document.querySelector("#pdf-ocr");
+    launcher.disabled = false;
+    launcher.click();
+    const dialog = document.querySelector("#pdf-ocr-dialog");
+    dialog.querySelector("form").dispatchEvent(new window.Event("submit", { cancelable: true }));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(dialog.querySelector("textarea").value, "First page text");
+    assert.match(dialog.querySelector('[role="status"]').textContent, /page 2.*Text from earlier pages/);
+    assert.equal(dialog.querySelector("[data-download]").disabled, false);
+    assert.ok(terminated && destroyed);
+  } finally {
+    window.close();
+    for (const [key, value] of Object.entries(savedGlobals)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  }
+});
