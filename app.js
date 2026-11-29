@@ -4797,7 +4797,10 @@
       }
       const field = captionForm.elements.caption;
       const description = field.value.trim().replace(/^(?:Figure|Table) \d{1,6}[.:](?:\s+|$)/i, "");
-      field.value = (`${label} ${highest + 1}. ` + description).slice(0, field.maxLength);
+      const existing = selectedCaption();
+      const existingNumber = existing && prefix.exec(existing.node.textContent.trim());
+      const number = existingNumber?.[1] ?? highest + 1;
+      field.value = (`${label} ${number}. ` + description).slice(0, field.maxLength);
       field.focus();
       field.setSelectionRange(field.value.length, field.value.length);
     });

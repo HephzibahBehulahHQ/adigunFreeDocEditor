@@ -406,7 +406,9 @@ try {
   window.document.querySelector('#ribbon-tools [data-action="caption"]').click();
   assert.equal(window.document.querySelector("#caption-title").textContent, "Edit caption");
   assert.equal(captionForm.elements.caption.value, "Figure 1. Project timeline");
-  captionForm.elements.caption.value = "Figure 1. Revised timeline";
+  captionForm.elements.caption.value = "Revised timeline";
+  captionForm.querySelector('[data-caption-prefix="Figure"]').click();
+  assert.equal(captionForm.elements.caption.value, "Figure 1. Revised timeline");
   captionForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
   assert.deepEqual([...liveRoot.querySelectorAll('p[data-caption="true"]')].map(node => node.textContent),
     ["Figure 1. Revised timeline"]);
