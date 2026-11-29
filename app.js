@@ -1175,7 +1175,7 @@
     let node;
     while ((node = walker.nextNode())) {
       const next = total + node.nodeValue.length;
-      if (!startPoint && start <= next) startPoint = { node, offset: Math.max(0, start - total) };
+      if (!startPoint && start < next) startPoint = { node, offset: Math.max(0, start - total) };
       if (end <= next) { endPoint = { node, offset: Math.max(0, end - total) }; break; }
       total = next;
     }
@@ -1190,15 +1190,29 @@
     if (!query) return { matches: [], total: 0 };
     const escaped = [...query].map((character) => "\\^$.*+?()[]{}|".includes(character) ? "\\" + character : character).join("");
     const matcher = new RegExp(escaped, matchCase ? "g" : "gi");
-    const text = editorText();
     const matches = [];
     let total = 0;
-    let result;
-    while ((result = matcher.exec(text)) !== null) {
-      total++;
-      if (matches.length < FIND_MATCH_LIMIT) matches.push({ start: result.index, end: result.index + result[0].length });
-      if (!result[0].length) matcher.lastIndex++;
+    let offset = 0;
+    let text = "";
+    let block;
+    function collectMatches() {
+      matcher.lastIndex = 0;
+      for (const result of text.matchAll(matcher)) {
+        total++;
+        const start = offset + result.index;
+        if (matches.length < FIND_MATCH_LIMIT) matches.push({ start, end: start + result[0].length });
+      }
+      offset += text.length;
+      text = "";
     }
+    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const nextBlock = node.parentElement?.closest("p,h1,h2,h3,h4,h5,h6,pre") ?? node.parentElement;
+      if (block !== nextBlock) collectMatches();
+      block = nextBlock;
+      text += node.nodeValue;
+    }
+    collectMatches();
     return { matches, total };
   }
 

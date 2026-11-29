@@ -169,6 +169,9 @@ try {
   assert.equal(window.document.querySelector("#outline-text-count").textContent, "1 match.");
   window.document.querySelector("#outline-text-results button").click();
   assert.equal(window.getSelection().toString(), "Footnote");
+  outlineTextSearch.value = "chapterfootnote";
+  outlineTextSearch.dispatchEvent(new window.Event("input"));
+  assert.equal(window.document.querySelector("#outline-text-count").textContent, "0 matches.");
   outlineTextSearch.value = "";
   outlineTextSearch.dispatchEvent(new window.Event("input"));
   outlineToggle.click();
