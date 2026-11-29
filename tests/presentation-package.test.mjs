@@ -232,8 +232,18 @@ try {
   assert.equal(query("#slide-object-alignment").hidden, false);
   assert.equal(query('[data-align-objects="distribute-x"]').hidden, true);
   query('[data-align-objects="center"]').click();
+  query('[data-align-objects="middle"]').click();
   const centeredObject = JSON.parse(browser.localStorage.getItem("adigun-slides-v1")).slides[0].objects[0];
   assert.equal(centeredObject.x + centeredObject.width / 2, 50);
+  assert.equal(centeredObject.y + centeredObject.height / 2, 50);
+  const centeredParts = window.AdigunPresentation.createParts([
+    { title: "Centered object", lines: [], objects: [centeredObject] },
+  ]);
+  const [reopenedCentered] = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(centeredParts), browser.DOMParser);
+  const reopenedObject = reopenedCentered.objects[0];
+  assert.equal(reopenedObject.x + reopenedObject.width / 2, 50);
+  assert.equal(reopenedObject.y + reopenedObject.height / 2, 50);
+  query("#slide-undo").click();
   query("#slide-undo").click();
   query("#slide-object-layer .slide-object").click();
   const printObjectForm = query("#slide-object-form");
