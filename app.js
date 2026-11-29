@@ -438,7 +438,7 @@
     jump.elements.page.max = sheets.length;
     $("#break-navigation-empty").hidden = sheets.length > 0;
     list.replaceChildren();
-    if (!$("#outline-pages").open) {
+    if (!$("#document-outline").classList.contains("visible") || !$("#outline-pages").open) {
       updateCurrentPageNavigation();
       return;
     }
@@ -1446,6 +1446,7 @@
       if (window.matchMedia("(max-width: 1050px)").matches) toggleAssistant(false);
       renderOutline();
     }
+    renderPageNavigation();
     $("#toggle-outline").setAttribute("aria-expanded", String(open));
   }
 

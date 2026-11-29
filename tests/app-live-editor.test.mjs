@@ -248,6 +248,10 @@ try {
   const firstPage = liveRoot.querySelector(".document-sheet");
   const outlinePages = window.document.querySelector("#outline-pages");
   const pageThumbnails = window.document.querySelector("#break-navigation-list");
+  if (outlineToggle.getAttribute("aria-expanded") === "true") outlineToggle.click();
+  assert.equal(pageThumbnails.children.length, 0);
+  outlineToggle.click();
+  assert.ok(pageThumbnails.querySelector("[data-page-index]"));
   outlinePages.open = false;
   outlinePages.dispatchEvent(new window.Event("toggle"));
   assert.equal(pageThumbnails.children.length, 0);
