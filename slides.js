@@ -12,7 +12,7 @@
   const animationList = $("slide-animation-list");
   const transitionDialog = $("slide-transition-dialog");
   const transitionForm = transitionDialog.querySelector("form");
-  const { normalizeTransition, transitionFrames, normalizeObjects, normalizeObjectLink, normalizeSlideBackground, slidePalette, tableLimit, tableCellLimit, imageLimit, imageData } = window.AdigunPresentation;
+  const { normalizeTransition, transitionFrames, normalizeObjects, normalizeObjectLink, normalizeSlideBackground, normalizeBodySize, slidePalette, tableLimit, tableCellLimit, imageLimit, imageData } = window.AdigunPresentation;
   const effects = {
     fade: [{ opacity: 0 }, { opacity: 1 }],
     rise: [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "translateY(0)" }],
@@ -109,6 +109,7 @@
         content: typeof slide?.content === "string" ? slide.content.slice(0, 1500) : "",
         layout: slide?.layout === "centered" ? "centered" : undefined,
         bodyAlignment: ["left", "center", "right"].includes(slide?.bodyAlignment) ? slide.bodyAlignment : undefined,
+        bodySize: normalizeBodySize(slide?.bodySize),
         theme: Object.hasOwn(window.AdigunPresentation.themes, slide?.theme) ? slide.theme : "paper",
         background: normalizeSlideBackground(slide?.background),
         animations: (Array.isArray(slide?.animations) ? slide.animations : [slide?.animation]).slice(0, 16)
@@ -275,6 +276,7 @@
     $("slide-layout-picker").value = slide.layout || "";
     $("slide-layout-reset").disabled = !slide.layout;
     $("slide-body-alignment").value = slide.bodyAlignment || "";
+    $("slide-body-size").value = slide.bodySize ?? "";
     $("deck-title").value = deck.name;
     $("slide-title").value = slide.title;
     $("slide-content").value = slide.content;
@@ -306,6 +308,8 @@
   function applyTheme(paper, slide) {
     paper.classList.toggle("slide-centered-title", slide.layout === "centered");
     paper.style.setProperty("--slide-body-alignment", slide.bodyAlignment || (slide.layout === "centered" ? "center" : "left"));
+    if (slide.bodySize) paper.style.setProperty("--slide-body-size", `${slide.bodySize}pt`);
+    else paper.style.removeProperty("--slide-body-size");
     const palette = slidePalette(slide.theme, slide.background);
     paper.style.setProperty("--slide-background", "#" + palette.background);
     paper.style.setProperty("--slide-text", "#" + palette.text);
@@ -320,6 +324,13 @@
   $("slide-body-alignment").addEventListener("change", event => {
     const slide = deck.slides[deck.active];
     slide.bodyAlignment = event.currentTarget.value || undefined;
+    save();
+    render();
+  });
+  $("slide-body-size").addEventListener("change", event => {
+    const field = event.currentTarget;
+    if (!field.reportValidity()) return;
+    deck.slides[deck.active].bodySize = normalizeBodySize(field.valueAsNumber);
     save();
     render();
   });
@@ -1281,7 +1292,7 @@
     const [slide] = deck.slides;
     const transition = normalizeTransition(slide.transition);
     return !(slide.title || slide.content || slide.notes || slide.comments?.length || slide.objects?.length ||
-      slide.animations?.length || slide.hidden || slide.background || slide.layout || slide.bodyAlignment || (slide.theme && slide.theme !== "paper") ||
+      slide.animations?.length || slide.hidden || slide.background || slide.layout || slide.bodyAlignment || slide.bodySize || (slide.theme && slide.theme !== "paper") ||
       transition.effect !== "none" || transition.advance);
   }
   $("slide-import").addEventListener("click", () => $("slide-file").click());
