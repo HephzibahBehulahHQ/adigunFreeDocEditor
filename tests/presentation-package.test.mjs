@@ -357,6 +357,26 @@ try {
   assert.equal(full.animations.length, 16);
   assert.equal(full.objects.length, 16, "duplication must not silently drop an object's animation");
   assert.match(query("#slides-save").textContent, /up to 16 animation effects/);
+  let imageMarkup;
+  let imageDownload;
+  browser.Image = class {
+    async decode() { imageMarkup = decodeURIComponent(this.src.split(",")[1]); }
+  };
+  browser.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {} });
+  browser.HTMLCanvasElement.prototype.toBlob = function (callback, mime) {
+    assert.equal(mime, "image/png");
+    assert.equal(this.width, 1600);
+    assert.equal(this.height, 900);
+    callback(new browser.Blob([], { type: mime }));
+  };
+  browser.URL.createObjectURL = () => "blob:https://example.test/slide";
+  browser.URL.revokeObjectURL = () => {};
+  browser.HTMLAnchorElement.prototype.click = function () { imageDownload = this.download; };
+  query("#slide-export-image").click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(imageDownload, "Untitled presentation-slide-2.png");
+  assert.match(imageMarkup, /<foreignObject/);
+  assert.equal(query(".slide-image-export"), null);
 } finally {
   layout.window.close();
 }

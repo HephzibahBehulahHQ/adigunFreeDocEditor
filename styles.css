@@ -598,6 +598,9 @@ button.slide-object[aria-pressed="true"],button.slide-object:focus-visible{outli
 .slide-object-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
 @media(max-width:900px){.slide-work-area:has(.slide-object-panel:not([hidden])){grid-template-columns:minmax(0,1fr)}}
 .slide-print-layout{display:none}
+.slides-paper.slide-image-export{position:fixed;left:-20000px;top:0;display:block;max-width:none;min-height:0;margin:0;padding:5%;border:0;border-radius:0;box-shadow:none;box-sizing:border-box}
+.slide-image-export h2{font-size:28pt;margin:0 0 .3in}
+.slide-image-export .slide-print-content{white-space:pre-wrap;overflow-wrap:anywhere}
 @page adigun-slide{size:13.333in 7.5in;margin:0}
 @page adigun-slide-standard{size:10in 7.5in;margin:0}
 @page adigun-slide-notes{size:portrait;margin:.65in}

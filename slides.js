@@ -1517,22 +1517,82 @@
       }`;
     }
     const printableSlides = printMode === "current" ? [deck.slides[deck.active]] : deck.slides.filter(slide => !slide.hidden);
-    printLayout.replaceChildren(pageStyle, ...printableSlides.map((slide) => {
-      const paper = document.createElement("section");
-      paper.className = "slides-paper";
-      const heading = document.createElement("h2");
-      heading.textContent = slide.title;
-      const text = document.createElement("div");
-      text.className = "slide-print-content";
-      text.textContent = slide.content;
-      const objects = document.createElement("div");
-      objects.className = "slide-object-layer";
-      drawObjects(objects, slide.objects);
-      applyTheme(paper, slide);
-      paper.append(heading, text, objects);
-      return paper;
-    }));
+    printLayout.replaceChildren(pageStyle, ...printableSlides.map(buildStaticSlide));
   }
+  function buildStaticSlide(slide) {
+    const paper = document.createElement("section");
+    paper.className = "slides-paper";
+    const heading = document.createElement("h2");
+    heading.textContent = slide.title;
+    const text = document.createElement("div");
+    text.className = "slide-print-content";
+    text.textContent = slide.content;
+    const objects = document.createElement("div");
+    objects.className = "slide-object-layer";
+    drawObjects(objects, slide.objects);
+    applyTheme(paper, slide);
+    paper.append(heading, text, objects);
+    return paper;
+  }
+  async function downloadSlideImage() {
+    const button = $("slide-export-image");
+    button.disabled = true;
+    const { width, height } = window.AdigunPresentation.getSlideDimensions(deck.size);
+    const scale = Math.min(1600 / width, 1600 / height);
+    const pixelsWide = Math.round(width * scale);
+    const pixelsHigh = Math.round(height * scale);
+    const paper = buildStaticSlide(deck.slides[deck.active]);
+    const filename = (deck.name.trim().replace(/[\\/:*?"<>|]/g, "-") || "Untitled presentation") + `-slide-${deck.active + 1}.png`;
+    paper.classList.add("slide-image-export");
+    paper.style.width = pixelsWide + "px";
+    paper.style.height = pixelsHigh + "px";
+    paper.style.padding = Math.round(Math.min(pixelsWide, pixelsHigh) * .08) + "px";
+    paper.setAttribute("aria-hidden", "true");
+    try {
+      document.body.append(paper);
+      await document.fonts?.ready;
+      const copy = paper.cloneNode(true);
+      const originals = [paper, ...paper.querySelectorAll("*")];
+      const copies = [copy, ...copy.querySelectorAll("*")];
+      const properties = ["display", "position", "inset", "width", "height", "min-width", "min-height", "box-sizing",
+        "overflow", "overflow-wrap", "padding", "margin", "border", "border-radius", "background-color", "color",
+        "font-family", "font-size", "font-weight", "font-style", "line-height", "text-align", "text-decoration", "white-space",
+        "text-overflow", "grid-template-rows", "grid-template-columns", "place-items", "justify-items",
+        "transform", "object-fit"];
+      for (const [index, element] of originals.entries()) {
+        const style = getComputedStyle(element);
+        for (const property of properties) copies[index].style.setProperty(property, style.getPropertyValue(property));
+      }
+      copy.style.position = "relative";
+      copy.style.inset = "auto";
+      copy.style.width = pixelsWide + "px";
+      copy.style.height = pixelsHigh + "px";
+      const markup = new XMLSerializer().serializeToString(copy);
+      const image = new Image();
+      image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${pixelsWide}" height="${pixelsHigh}"><foreignObject width="100%" height="100%">${markup}</foreignObject></svg>`,
+      );
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = pixelsWide;
+      canvas.height = pixelsHigh;
+      canvas.getContext("2d").drawImage(image, 0, 0);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("PNG encoding failed.");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      status(`Download started for ${filename}`);
+    } catch {
+      status("The slide could not be downloaded as a PNG in this browser.");
+    } finally {
+      paper.remove();
+      button.disabled = false;
+    }
+  }
+  $("slide-export-image").addEventListener("click", downloadSlideImage);
   window.addEventListener("beforeprint", buildPrintDeck);
   $("slide-print-deck").addEventListener("click", () => window.print());
   function printSlides(mode) {
