@@ -276,6 +276,18 @@ try {
   assert.deepEqual(["A1", "A2", "A3"].map(calculateWorkbook(namedFile.sheets, 0, false, namedFile.namedRanges)), [20, 12, 8]);
   const textSheets = [{ name: "Text", cells: { A1: "  Case ", A2: '=UPPER(TRIM(A1))&" & notes"', A3: '="#REF!"', A4: "=missing!A1", A5: "=NOT(FALSE())", A6: "=1/0", A7: "=A7+1" } }];
   const textBytes = exportWorkbook(textSheets, zip);
+  const roundingCells = {
+    A1: "-1.005",
+    B1: "=ROUNDUP(A1,2)",
+    B2: "=ROUNDDOWN(A1,2)",
+  };
+  const roundingBytes = exportWorkbook([{ name: "Rounding", cells: roundingCells }], zip);
+  const roundingXml = zip.strFromU8(zip.unzipSync(roundingBytes)["xl/worksheets/sheet1.xml"]);
+  assert.match(roundingXml, /<c r="B1"><f>ROUNDUP\(A1,2\)<\/f><v>-1\.01<\/v><\/c>/);
+  assert.match(roundingXml, /<c r="B2"><f>ROUNDDOWN\(A1,2\)<\/f><v>-1<\/v><\/c>/);
+  const reopenedRounding = importWorkbook(roundingBytes, zip, dom.window.DOMParser).sheets;
+  assert.deepEqual(reopenedRounding[0].cells, roundingCells);
+  assert.deepEqual(["B1", "B2"].map(calculateWorkbook(reopenedRounding, 0)), [-1.01, -1]);
   const segmentCells = {
     A1: "AB-123", B1: "=LEFT(A1)", B2: "=RIGHT(A1,3)", B3: "=MID(A1,2,3)",
     B4: "=RIGHT(A1,0)", B5: "=MID(A1,0,1)", B6: "=LEFT(A1,-1)", B7: "=MID(A1,99,2)",
