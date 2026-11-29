@@ -16,6 +16,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
   const canvas = dialog.querySelector("canvas");
   const status = dialog.querySelector("[role=status]");
   const undo = dialog.querySelector("[data-undo]");
+  const nextMark = dialog.querySelector("[data-next-mark]");
   const mark = dialog.querySelector("button[type=submit]");
   const download = dialog.querySelector("[data-export]");
   const close = dialog.querySelector("[data-close]");
@@ -34,6 +35,7 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
       mark.disabled = canvas.hidden;
       page.disabled = !page.options.length;
       undo.disabled = !marks.get(page.selectedIndex)?.length;
+      nextMark.disabled = ![...marks.keys()].some(index => index !== page.selectedIndex);
       download.disabled = !marks.size;
     }
   }
@@ -99,6 +101,14 @@ export function bindPdfRedaction(sources, currentSourcePreview) {
     void loadSource();
   });
   page.addEventListener("change", () => void preview());
+  nextMark.addEventListener("click", () => {
+    const otherPages = [...marks.keys()].filter(index => index !== page.selectedIndex).sort((a, b) => a - b);
+    if (!otherPages.length || busy) return;
+    page.selectedIndex = otherPages.find(index => index > page.selectedIndex) ?? otherPages[0];
+    void preview().then(() => {
+      if (dialog.open && document.activeElement === document.body) (nextMark.disabled ? page : nextMark).focus();
+    });
+  });
 
   function addMark(rect) {
     if (busy || canvas.hidden) return;

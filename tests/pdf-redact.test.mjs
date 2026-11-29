@@ -19,7 +19,7 @@ test("redaction preview and export use the same source rotation and mask", async
     let downloads = 0;
     window.HTMLAnchorElement.prototype.click = function () { downloads++; };
     window.pdfjsLib = { GlobalWorkerOptions: {}, getDocument: () => ({
-      promise: Promise.resolve({ numPages: 1, getPage: async () => ({
+      promise: Promise.resolve({ numPages: 2, getPage: async () => ({
         rotate: 0,
         getViewport: ({ scale, rotation }) => ({ rotation, width: 200 * scale, height: 100 * scale }),
         render: ({ viewport }) => { rotations.push(viewport.rotation); return { promise: Promise.resolve() }; },
@@ -41,9 +41,9 @@ test("redaction preview and export use the same source rotation and mask", async
     dialog.querySelector("form").dispatchEvent(new window.Event("submit", { cancelable: true }));
     dialog.querySelector("[data-export]").click();
     await new Promise(resolve => setImmediate(resolve));
-    assert.deepEqual(rotations, [90, 90]);
+    assert.deepEqual(rotations, [90, 90, 90]);
     assert.deepEqual(masks, [[0, 0, 100, 25], [0, 0, 100, 25]]);
-    assert.deepEqual(outputSizes, [[200, 100]]);
+    assert.deepEqual(outputSizes, [[200, 100], [200, 100]]);
     assert.match(dialog.querySelector("[role=status]").textContent, /downloaded/);
     window.HTMLCanvasElement.prototype.toBlob = callback => callback(null);
     dialog.querySelector("[data-export]").click();
@@ -51,6 +51,16 @@ test("redaction preview and export use the same source rotation and mask", async
     assert.equal(downloads, 1);
     assert.match(dialog.querySelector("[role=status]").textContent, /Could not flatten page 1\. No file was downloaded\./);
     assert.equal(dialog.querySelector("[data-export]").disabled, false);
+    const page = dialog.querySelector('[name="page"]');
+    const nextMark = dialog.querySelector("[data-next-mark]");
+    assert.equal(nextMark.disabled, true);
+    page.value = "2";
+    page.dispatchEvent(new window.Event("change"));
+    await new Promise(resolve => setImmediate(resolve));
+    nextMark.click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(page.value, "1");
+    assert.match(dialog.querySelector("[role=status]").textContent, /1 marked areas/);
   } finally {
     window.close();
     delete globalThis.window;
