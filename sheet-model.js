@@ -722,6 +722,25 @@ function evaluateFormula(expression, scalarAt, numeric, valueAt, date1904, named
     }
     if (!take("(")) throw new Error("Unknown formula.");
     if (token === "VLOOKUP") return readLookup();
+    if (token === "EDATE" || token === "EOMONTH") {
+      const start = comparison();
+      if (!take(",")) throw new Error("#VALUE!");
+      const months = comparison();
+      if (!take(")")) throw new Error("#VALUE!");
+      return () => {
+        const parts = serialDateParts(numeric(start()), date1904);
+        if (!parts) throw new Error("#NUM!");
+        const [year, month, day] = parts;
+        const offset = month - 1 + Math.trunc(numeric(months()));
+        const targetYear = year + Math.floor(offset / 12);
+        const targetMonth = ((offset % 12) + 12) % 12 + 1;
+        if (targetYear < (date1904 ? 1904 : 1900) || targetYear > 9999) throw new Error("#NUM!");
+        const lastDay = !date1904 && targetYear === 1900 && targetMonth === 2
+          ? 29 : new Date(Date.UTC(targetYear, targetMonth, 0)).getUTCDate();
+        const targetDay = token === "EOMONTH" ? lastDay : Math.min(day, lastDay);
+        return dateSerial([targetYear, targetMonth, targetDay], date1904);
+      };
+    }
     if (["COUNTIF", "SUMIF", "AVERAGEIF"].includes(token)) {
       const range = readRange();
       if (!take(",")) throw new Error("#VALUE!");
