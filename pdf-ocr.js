@@ -10,7 +10,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
   window.addEventListener("hashchange", openLinkedMenu);
   const dialog = document.querySelector("#pdf-ocr-dialog");
   const form = dialog.querySelector("form");
-  const { source, pages, rotation, arranged, layout, result } = form.elements;
+  const { source, pages, rotation, arranged, layout, result, pageLabels } = form.elements;
   const run = dialog.querySelector("[type=submit]");
   const close = dialog.querySelector("[data-close]");
   const stop = dialog.querySelector("[data-stop]");
@@ -87,7 +87,7 @@ export function bindPdfOcr(sources, currentSourcePreview) {
     event.preventDefault();
     if (run.disabled) return;
     const moveFocus = dialog.contains(document.activeElement);
-    const controls = [source, pages, rotation, layout, run, close, result];
+    const controls = [source, pages, rotation, layout, run, close, result, pageLabels];
     if (moveFocus) progress.focus();
     for (const control of controls) control.disabled = true;
     updatePageActions();
@@ -141,7 +141,8 @@ export function bindPdfOcr(sources, currentSourcePreview) {
         progress.textContent = `Recognizing page ${index + 1} (${recognized.length + 1} of ${entries.length})…`;
         await renderPdfPage(pdf, index, canvas, Number(rotation.value) + pageRotation);
         const { data } = await worker.recognize(canvas);
-        recognized.push(data.text.trim());
+        const text = data.text.trim();
+        recognized.push(pageLabels.checked && text ? `Source page ${activePage}\n${text}` : text);
         if (stopRequested) break;
       }
       result.value = recognized.join("\n\n").trim();

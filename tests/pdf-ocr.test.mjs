@@ -77,12 +77,13 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
     });
     form.elements.arranged.checked = true;
     form.elements.layout.value = "3";
+    form.elements.pageLabels.checked = true;
     form.elements.arranged.dispatchEvent(new window.Event("change"));
     assert.equal(form.elements.pages.disabled, true);
     form.dispatchEvent(new window.Event("submit", { cancelable: true }));
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(arrangedRotations, [90, 0]);
-    assert.equal(form.elements.result.value, "Arranged page\n\nArranged page");
+    assert.equal(form.elements.result.value, "Source page 1\nArranged page\n\nSource page 1\nArranged page");
     form.elements.arranged.checked = false;
     form.elements.arranged.dispatchEvent(new window.Event("change"));
     form.elements.result.value = "Corrected first page text";
