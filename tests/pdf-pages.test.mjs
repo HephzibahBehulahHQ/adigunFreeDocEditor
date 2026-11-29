@@ -166,12 +166,16 @@ try {
   assert.deepEqual(pageOrder(), [1, 2]);
   arrangement.querySelector('button[aria-label="Up, output page 2"]').click();
   assert.deepEqual(pageOrder(), [2, 1]);
+  const splitInput = arrangement.querySelector("[data-split-size]");
+  assert.equal(splitInput.dispatchEvent(new window.KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true, cancelable: true })), true);
+  assert.deepEqual(pageOrder(), [2, 1]);
   arrangement.querySelector("[data-undo]").click();
   assert.deepEqual(pageOrder(), [1, 2]);
   arrangement.querySelector("[data-redo]").dispatchEvent(new window.KeyboardEvent("keydown", { key: "y", ctrlKey: true, bubbles: true }));
   assert.deepEqual(pageOrder(), [2, 1]);
   arrangement.querySelector('li:first-child button[aria-label^="Rotate"]').click();
   arrangement.querySelector("li:first-child input").click();
+  assert.equal(arrangement.querySelector("[data-selection]").textContent, "Selected for extract (1): 1");
   document.querySelector("#pdf-organize-dialog [data-extract]").click();
   const status = document.querySelector("#pdf-organize-dialog [role=status]");
   for (let attempt = 0; !extract && attempt < 40; attempt++) {

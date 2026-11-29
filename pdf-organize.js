@@ -5,6 +5,7 @@ export function bindPdfOrganizer(sources, onSave) {
   const list = dialog.querySelector("ol");
   const sourcePicker = dialog.querySelector("select");
   const notice = dialog.querySelector("[role=status]");
+  const selection = dialog.querySelector("[data-selection]");
   const apply = dialog.querySelector("[data-apply]");
   const undo = dialog.querySelector("[data-undo]");
   const redo = dialog.querySelector("[data-redo]");
@@ -33,7 +34,9 @@ export function bindPdfOrganizer(sources, onSave) {
     apply.disabled = busy || !plan.length;
     undo.disabled = busy || !history.length;
     redo.disabled = busy || !future.length;
-    download.disabled = busy || !plan.some((entry) => entry.selected);
+    const selected = plan.flatMap((entry, index) => entry.selected ? [index + 1] : []);
+    download.disabled = busy || !selected.length;
+    selection.textContent = selected.length ? `Selected for extract (${selected.length}): ${selected.join(", ")}` : "No pages selected for extract";
     split.disabled = busy || plan.length < 2;
     splitSize.disabled = split.disabled;
     splitSize.max = String(Math.max(1, plan.length - 1));
@@ -122,7 +125,7 @@ export function bindPdfOrganizer(sources, onSave) {
   undo.addEventListener("click", () => restore(history, future, "Page arrangement change undone."));
   redo.addEventListener("click", () => restore(future, history, "Page arrangement change redone."));
   dialog.addEventListener("keydown", (event) => {
-    if (event.altKey || !(event.ctrlKey || event.metaKey) || event.target.closest("select")) return;
+    if (event.altKey || !(event.ctrlKey || event.metaKey) || event.target.closest('select, input:not([type="checkbox"])')) return;
     const key = event.key.toLowerCase();
     if (key !== "z" && key !== "y") return;
     event.preventDefault();
