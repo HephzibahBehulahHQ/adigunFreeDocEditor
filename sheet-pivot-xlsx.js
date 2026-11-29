@@ -1,4 +1,4 @@
-import { buildPivot } from "./sheet-model.js";
+import { buildPivot, pivotAggregates } from "./sheet-model.js";
 
 const main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -125,6 +125,6 @@ export function readWorksheetPivot(files, parse, worksheetPath, sheets, workshee
   const measure = Number(values[0].getAttribute("fld") ?? NaN) + left;
   const aggregation = values[0].getAttribute("subtotal") ?? "sum";
   if (![group, measure].every((column) => Number.isInteger(column) && column >= left && column <= right) ||
-      group === measure || !["sum", "count", "average"].includes(aggregation)) return null;
+      group === measure || !pivotAggregates.includes(aggregation)) return null;
   return { source, range, group: String.fromCharCode(group), measure: String.fromCharCode(measure), aggregate: aggregation };
 }

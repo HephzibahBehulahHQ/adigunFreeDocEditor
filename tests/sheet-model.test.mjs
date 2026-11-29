@@ -29,6 +29,10 @@ const pivotConfig = { range: "A1:B4", group: "A", measure: "B", aggregate: "sum"
 assert.deepEqual(buildPivot(pivotSource, pivotConfig).cells, { A1: "Region", B1: "SUM of Sales", A2: "North", B2: "10", A3: "South", B3: "3" });
 assert.equal(buildPivot(pivotSource, { ...pivotConfig, aggregate: "average" }).cells.B2, "5");
 assert.equal(buildPivot(pivotSource, { ...pivotConfig, aggregate: "count" }).cells.B2, "2");
+for (const [aggregate, expected] of [["min", "-6"], ["max", "-2"]]) {
+  const source = { A1: "Region", B1: "Sales", A2: "North", B2: "-6", A3: "North", B3: "-2", A4: "North", B4: "Pending" };
+  assert.equal(buildPivot(source, { ...pivotConfig, aggregate }).cells.B2, expected);
+}
 assert.throws(() => buildPivot(pivotSource, { ...pivotConfig, group: "C" }), /within/);
 assert.equal(displayCell(0.375, "percent", "en-US"), "37.50%");
 assert.equal(displayCell(1234.5, "decimal", "en-US"), "1234.50");
@@ -166,6 +170,16 @@ try {
   assert.match(zip.strFromU8(pivotParts["xl/pivotCache/pivotCacheRecords2.xml"]), /<r><x v="0"\/><n v="4"\/><\/r>/);
   const pivotWorkbook = importWorkbook(pivotBytes, zip, dom.window.DOMParser);
   assert.deepEqual(pivotWorkbook.sheets[1].pivot, pivotDefinition);
+  for (const aggregate of ["min", "max"]) {
+    const pivot = { ...pivotDefinition, aggregate };
+    const summary = buildPivot(pivotCells, pivot);
+    const bytes = exportWorkbook([pivotSheets[0], { ...pivotSheets[1], ...summary, pivot }], zip);
+    const parts = zip.unzipSync(bytes);
+    assert.ok(zip.strFromU8(parts["xl/pivotTables/pivotTable2.xml"]).includes(`subtotal="${aggregate}"`));
+    const reopened = importWorkbook(bytes, zip, dom.window.DOMParser).sheets[1];
+    assert.deepEqual(reopened.pivot, pivot);
+    assert.equal(reopened.cells.B2, summary.cells.B2);
+  }
   assert.deepEqual(pivotWorkbook.sheets[1].chart, pivotSheets[1].chart);
   const target = "https://example.com/?a=1&b=2";
   const linkedPivot = { ...pivotSheets[1], links: { A2: target, L24: target, B2: "javascript:alert(1)" } };

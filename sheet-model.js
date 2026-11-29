@@ -381,6 +381,8 @@ export function renameSheetReferences(value, names) {
   });
 }
 
+export const pivotAggregates = ["sum", "count", "average", "min", "max"];
+
 export function buildPivot(cells, { range, group, measure, aggregate }, valueAt = calculateSheet(cells)) {
   const match = /^([A-Z])([1-9]\d{0,3}):([A-Z])([1-9]\d{0,3})$/.exec(range.toUpperCase().trim());
   if (!match) throw new Error("Enter a source range such as A1:D20, including the header row.");
@@ -388,7 +390,7 @@ export function buildPivot(cells, { range, group, measure, aggregate }, valueAt 
   const groupColumn = group.toUpperCase().trim();
   const valueColumn = measure.toUpperCase().trim();
   const inRange = (column) => /^[A-Z]$/.test(column) && column >= left && column <= right;
-  if (+first >= +last || !inRange(groupColumn) || !inRange(valueColumn) || !["sum", "count", "average"].includes(aggregate)) {
+  if (+first >= +last || !inRange(groupColumn) || !inRange(valueColumn) || !pivotAggregates.includes(aggregate)) {
     throw new Error("Choose a header row, data rows, and columns within the source range.");
   }
   const groups = new Map();
@@ -396,7 +398,7 @@ export function buildPivot(cells, { range, group, measure, aggregate }, valueAt 
     const label = valueAt(groupColumn + row);
     const value = valueAt(valueColumn + row);
     if (label === "") continue;
-    if (!groups.has(label)) groups.set(label, { sum: 0, count: 0 });
+    if (!groups.has(label)) groups.set(label, { sum: 0, count: 0, min: Infinity, max: -Infinity });
     const bucket = groups.get(label);
     if (aggregate === "count") { if (value !== "") bucket.count++; continue; }
     if (value === "" || !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(String(value).trim())) continue;
@@ -404,6 +406,8 @@ export function buildPivot(cells, { range, group, measure, aggregate }, valueAt 
     if (!Number.isFinite(number)) continue;
     bucket.sum += number;
     bucket.count++;
+    bucket.min = Math.min(bucket.min, number);
+    bucket.max = Math.max(bucket.max, number);
   }
   const literal = (value) => /^[=']/.test(String(value)) ? "'" + value : String(value);
   const result = {
@@ -411,9 +415,10 @@ export function buildPivot(cells, { range, group, measure, aggregate }, valueAt 
     B1: literal(aggregate.toUpperCase() + " of " + (valueAt(valueColumn + first) || valueColumn)),
   };
   let row = 2;
-  for (const [label, { sum, count }] of groups) {
+  for (const [label, { sum, count, min, max }] of groups) {
     result["A" + row] = literal(label);
-    const value = aggregate === "count" ? count : aggregate === "average" && count ? sum / count : sum;
+    const values = { sum, count, average: count ? sum / count : 0, min: count ? min : 0, max: count ? max : 0 };
+    const value = values[aggregate];
     result["B" + row++] = Number.isFinite(value) ? String(value) : "#VALUE!";
   }
   return { cells: result, rows: Math.max(20, row - 1), columns: 8 };
