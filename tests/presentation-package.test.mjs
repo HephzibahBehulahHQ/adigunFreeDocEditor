@@ -22,6 +22,16 @@ assert.throws(() => window.AdigunPresentation.createParts(Array(81).fill({ title
 const dom = new JSDOM();
 try {
   const slides = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(parts), dom.window.DOMParser);
+  const wipeDirections = [["wipeLeft", "l"], ["wipeRight", "r"], ["wipeUp", "u"], ["wipeDown", "d"]];
+  const wipeParts = window.AdigunPresentation.createParts(wipeDirections.map(([effect]) => ({
+    title: effect, lines: [], transition: { effect, duration: 1200, advance: 3500 },
+  })));
+  for (const [index, [, direction]] of wipeDirections.entries()) {
+    assert.ok(window.fflate.strFromU8(wipeParts[`ppt/slides/slide${index + 1}.xml`]).includes(`<p:wipe dir="${direction}"/>`));
+  }
+  const reopenedWipes = window.AdigunPresentation.importTextSlides(window.fflate.zipSync(wipeParts), dom.window.DOMParser);
+  assert.deepEqual(JSON.parse(JSON.stringify(reopenedWipes.map(slide => slide.transition))),
+    wipeDirections.map(([effect]) => ({ effect, duration: 1200, advance: 3500 })));
   assert.deepEqual(JSON.parse(JSON.stringify(slides)), [
     { title: "First <slide>", content: "A & B\nSecond line", theme: "midnight", notes: "Private <notes>\nSpeaker & team" },
     { title: "Blank", content: "", hidden: true, transition: { effect: "fade", duration: 1500, advance: 3000 },
