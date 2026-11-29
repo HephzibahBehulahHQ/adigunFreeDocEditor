@@ -287,6 +287,13 @@ try {
   assert.equal(query(".slide-print-notes h2").textContent, "Slide 1: Animated title");
   assert.equal(query(".slide-print-notes p").textContent, notesField.value);
   assert.equal(query("#slide-print-layout .slides-paper"), null);
+  query("#slide-hide").click();
+  assert.equal(notesPrint.disabled, true);
+  query("#slide-hide").click();
+  assert.equal(notesPrint.disabled, false);
+  query("#slide-print-deck").click();
+  assert.equal(query(".slide-print-notes"), null);
+  assert.equal(browser.document.querySelectorAll("#slide-print-layout .slides-paper").length, 2);
   notesField.value = "";
   notesField.dispatchEvent(new browser.Event("input"));
   query("#slide-animate").click();
