@@ -26,7 +26,15 @@ const ribbon = document.querySelector(".suite-ribbon");
 if (ribbon) {
   const menuTabs = [...ribbon.querySelectorAll(".command-menu > summary")];
   ribbon.addEventListener("keydown", event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "Escape") {
+      const group = event.target.closest(".command-menu[open]");
+      if (!group) return;
+      event.preventDefault();
+      group.open = false;
+      group.querySelector("summary").focus();
+      return;
+    }
     const current = menuTabs.indexOf(event.target);
     if (current < 0) return;
     const destinations = {
