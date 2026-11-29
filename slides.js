@@ -110,6 +110,7 @@
         layout: slide?.layout === "centered" ? "centered" : undefined,
         bodyAlignment: ["left", "center", "right"].includes(slide?.bodyAlignment) ? slide.bodyAlignment : undefined,
         bodySize: normalizeBodySize(slide?.bodySize),
+        bodyFont: window.AdigunPresentation.normalizeBodyFont(slide?.bodyFont),
         bodyBold: slide?.bodyBold === true,
         bodyItalic: slide?.bodyItalic === true,
         bodyColor: normalizeSlideBackground(slide?.bodyColor),
@@ -280,6 +281,7 @@
     $("slide-layout-reset").disabled = !slide.layout;
     $("slide-body-alignment").value = slide.bodyAlignment || "";
     $("slide-body-size").value = slide.bodySize ?? "";
+    $("slide-body-font").value = slide.bodyFont || "";
     $("slide-body-color").value = "#" + (slide.bodyColor || slidePalette(slide.theme, slide.background).text);
     $("slide-body-color-reset").disabled = !slide.bodyColor;
     for (const button of document.querySelectorAll("[data-body-emphasis]")) {
@@ -318,6 +320,8 @@
     paper.style.setProperty("--slide-body-alignment", slide.bodyAlignment || (slide.layout === "centered" ? "center" : "left"));
     if (slide.bodySize) paper.style.setProperty("--slide-body-size", `${slide.bodySize}pt`);
     else paper.style.removeProperty("--slide-body-size");
+    if (slide.bodyFont) paper.style.setProperty("--slide-body-font", `"${slide.bodyFont}"`);
+    else paper.style.removeProperty("--slide-body-font");
     paper.toggleAttribute("data-body-bold", Boolean(slide.bodyBold));
     paper.toggleAttribute("data-body-italic", Boolean(slide.bodyItalic));
     if (slide.bodyColor) paper.style.setProperty("--slide-body-color", `#${slide.bodyColor}`);
@@ -362,6 +366,11 @@
   }
   $("slide-body-color").addEventListener("change", event => setBodyColor(event.currentTarget.value));
   $("slide-body-color-reset").addEventListener("click", () => setBodyColor(""));
+  $("slide-body-font").addEventListener("change", event => {
+    deck.slides[deck.active].bodyFont = window.AdigunPresentation.normalizeBodyFont(event.currentTarget.value);
+    save();
+    render();
+  });
 
   for (const button of document.querySelectorAll("[data-slide-theme]")) {
     button.addEventListener("click", () => {
@@ -1320,7 +1329,7 @@
     const [slide] = deck.slides;
     const transition = normalizeTransition(slide.transition);
     return !(slide.title || slide.content || slide.notes || slide.comments?.length || slide.objects?.length ||
-      slide.animations?.length || slide.hidden || slide.background || slide.layout || slide.bodyAlignment || slide.bodySize || slide.bodyBold || slide.bodyItalic || slide.bodyColor || (slide.theme && slide.theme !== "paper") ||
+      slide.animations?.length || slide.hidden || slide.background || slide.layout || slide.bodyAlignment || slide.bodySize || slide.bodyBold || slide.bodyItalic || slide.bodyColor || slide.bodyFont || (slide.theme && slide.theme !== "paper") ||
       transition.effect !== "none" || transition.advance);
   }
   $("slide-import").addEventListener("click", () => $("slide-file").click());

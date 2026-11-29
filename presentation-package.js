@@ -30,6 +30,7 @@
   const slideSizes = { wide: { width: slideWidth, height: slideHeight, type: "screen16x9" }, standard: { width: 9144000, height: slideHeight, type: "screen4x3" } };
   const paragraphAlignments = { left: "l", center: "ctr", right: "r" };
   const normalizeBodySize = value => Number.isInteger(value) && value >= 8 && value <= 72 ? value : undefined;
+  const normalizeBodyFont = value => ["Arial", "Calibri", "Georgia", "Times New Roman", "Verdana"].includes(value) ? value : undefined;
   function getSlideDimensions(size) {
     if (Object.hasOwn(slideSizes, size)) return slideSizes[size];
     const match = typeof size === "string" && /^(\d{6,8})x(\d{6,8})$/.exec(size);
@@ -334,16 +335,18 @@
     const pns = "http://schemas.openxmlformats.org/presentationml/2006/main";
     const ans = "http://schemas.openxmlformats.org/drawingml/2006/main";
     const rns = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    const slideXml = ({ title: slideTitle, lines, layout, bodyAlignment, bodySize, bodyBold, bodyItalic, bodyColor }, palette) => {
+    const slideXml = ({ title: slideTitle, lines, layout, bodyAlignment, bodySize, bodyBold, bodyItalic, bodyColor, bodyFont }, palette) => {
       const textFill = '<a:solidFill><a:srgbClr val="' + palette.text + '"/></a:solidFill>';
       const bodyFill = '<a:solidFill><a:srgbClr val="' + (normalizeSlideBackground(bodyColor) || palette.text) + '"/></a:solidFill>';
+      const font = normalizeBodyFont(bodyFont);
+      const bodyFontXml = font ? `<a:latin typeface="${font}"/>` : "";
       const background = '<p:bg><p:bgPr><a:solidFill><a:srgbClr val="' + palette.background + '"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>';
       const title = xmlText(slideTitle);
       const centered = layout === 'centered';
       const alignment = Object.hasOwn(paragraphAlignments, bodyAlignment) ? paragraphAlignments[bodyAlignment] : centered ? "ctr" : "l";
       const fontSize = (normalizeBodySize(bodySize) ?? 18) * 100;
       const emphasis = (bodyBold === true ? ' b="1"' : "") + (bodyItalic === true ? ' i="1"' : "");
-      const paragraphs = (lines.length ? lines : [""]).map((line) => "<a:p><a:pPr algn=\"" + alignment + "\"/><a:r><a:rPr lang=\"en-US\" sz=\"" + fontSize + "\"" + emphasis + ">" + bodyFill + "</a:rPr><a:t xml:space=\"preserve\">" + xmlText(line) + "</a:t></a:r></a:p>").join("");
+      const paragraphs = (lines.length ? lines : [""]).map((line) => "<a:p><a:pPr algn=\"" + alignment + "\"/><a:r><a:rPr lang=\"en-US\" sz=\"" + fontSize + "\"" + emphasis + ">" + bodyFill + bodyFontXml + "</a:rPr><a:t xml:space=\"preserve\">" + xmlText(line) + "</a:t></a:r></a:p>").join("");
       return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:a="' + ans + '" xmlns:r="' + rns + '" xmlns:p="' + pns + '"><p:cSld' + (centered ? ' name="Adigun Centered Title"' : '') + '>' + background + '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id="2" name="Title"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="' + scaleX(800000) + '" y="' + scaleY(centered ? 2400000 : 350000) + '"/><a:ext cx="' + scaleX(10500000) + '" cy="' + scaleY(900000) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p>' + (centered ? '<a:pPr algn="ctr"/>' : '') + '<a:r><a:rPr lang="en-US" sz="2800" b="1">' + textFill + '</a:rPr><a:t xml:space="preserve">' + title + '</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id="3" name="Content"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="' + scaleX(900000) + '" y="' + scaleY(centered ? 3429000 : 1450000) + '"/><a:ext cx="' + scaleX(10300000) + '" cy="' + scaleY(centered ? 2800000 : 5000000) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/>' + paragraphs + '</p:txBody></p:sp></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
     };
     const files = Object.create(null);
@@ -659,6 +662,8 @@
         const properties = [...shape.getElementsByTagNameNS("*", "r")].map(run =>
           [...run.children].find(child => child.localName === "rPr"));
         const sizes = new Set(properties.map(node => node?.getAttribute("sz")));
+        const fonts = new Set(properties.map(node => node?.getElementsByTagNameNS("*", "latin")[0]?.getAttribute("typeface")));
+        const bodyFont = fonts.size === 1 ? normalizeBodyFont([...fonts][0]) : undefined;
         const colors = new Set(properties.map(node => {
           const rgb = node?.getElementsByTagNameNS("*", "srgbClr")[0];
           return rgb && !rgb.children.length ? normalizeSlideBackground(rgb.getAttribute("val")) : "";
@@ -666,7 +671,7 @@
         const bodyColor = colors.size === 1 ? [...colors][0] : "";
         const emphasized = attribute => properties.length > 0 && properties.every(node => ["1", "true"].includes(node?.getAttribute(attribute)));
         const bodySize = sizes.size === 1 ? normalizeBodySize(Number([...sizes][0]) / 100) : undefined;
-        return [{ text: paragraphs(shape), alignment, bodySize, bodyColor, bold: emphasized("b"), italic: emphasized("i"), id: shape.getElementsByTagNameNS("*", "cNvPr")[0]?.getAttribute("id"),
+        return [{ text: paragraphs(shape), alignment, bodySize, bodyColor, bodyFont, bold: emphasized("b"), italic: emphasized("i"), id: shape.getElementsByTagNameNS("*", "cNvPr")[0]?.getAttribute("id"),
           isTitle: ["title", "ctrTitle"].includes(placeholder) || name === "Title", isContent: name === "Content" }];
       });
       const titleIndex = shapes.findIndex((shape) => shape.isTitle);
@@ -685,6 +690,7 @@
       if (titleIndex >= 0) shapeTargets.set(shapes[titleIndex].id, "title");
       const contentShape = shapes.find((shape) => shape.isContent && !shape.isTitle);
       if (contentShape?.bodySize && contentShape.bodySize !== 18) result.bodySize = contentShape.bodySize;
+      if (contentShape?.bodyFont) result.bodyFont = contentShape.bodyFont;
       if (contentShape?.bold) result.bodyBold = true;
       if (contentShape?.italic) result.bodyItalic = true;
       if (contentShape?.bodyColor && contentShape.bodyColor !== slidePalette(result.theme, result.background).text) result.bodyColor = contentShape.bodyColor;
@@ -719,5 +725,5 @@
     return slides;
   }
 
-  window.AdigunPresentation = { createParts, createBlob, importTextSlides, getSlideDimensions, themes, slidePalette, normalizeSlideBackground, normalizeBodySize, normalizeTransition, transitionFrames, normalizeObjects, normalizeObjectLink, tableLimit, tableCellLimit, imageLimit, imageData };
+  window.AdigunPresentation = { createParts, createBlob, importTextSlides, getSlideDimensions, themes, slidePalette, normalizeSlideBackground, normalizeBodySize, normalizeBodyFont, normalizeTransition, transitionFrames, normalizeObjects, normalizeObjectLink, tableLimit, tableCellLimit, imageLimit, imageData };
 })();
