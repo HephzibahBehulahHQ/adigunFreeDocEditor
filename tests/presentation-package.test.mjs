@@ -377,6 +377,25 @@ try {
   const centeredPair = JSON.parse(browser.localStorage.getItem("adigun-slides-v1")).slides[1].objects;
   assert.deepEqual(centeredPair.map(object => object.x + object.width / 2), [50, 50]);
   query("#slide-object-layer .slide-object").click();
+  query("#slide-object-duplicate").click();
+  const triple = layer.querySelectorAll(".slide-object");
+  triple[0].click();
+  triple[1].dispatchEvent(new browser.MouseEvent("click", { shiftKey: true }));
+  triple[2].dispatchEvent(new browser.MouseEvent("click", { shiftKey: true }));
+  query("#slide-align-to-canvas").checked = true;
+  query('[data-align-objects="distribute-x"]').click();
+  const distributed = JSON.parse(browser.localStorage.getItem("adigun-slides-v1")).slides[1];
+  const distributionParts = window.AdigunPresentation.createParts([{ ...distributed, lines: distributed.content.split("\n") }]);
+  const [reopenedDistribution] = window.AdigunPresentation.importTextSlides(
+    window.fflate.zipSync(distributionParts), browser.DOMParser,
+  );
+  const [left, middle, right] = reopenedDistribution.objects.sort((a, b) => a.x - b.x);
+  assert.equal(left.x, 0);
+  assert.equal(right.x + right.width, 100);
+  assert.ok(Math.abs((middle.x - left.x - left.width) - (right.x - middle.x - middle.width)) < 0.11);
+  query("#slide-undo").click();
+  query("#slide-undo").click();
+  query("#slide-object-layer .slide-object").click();
   for (let count = 2; count < 16; count++) query("#slide-object-duplicate").click();
   query("#slide-object-duplicate").click();
   const full = JSON.parse(browser.localStorage.getItem("adigun-slides-v1")).slides[1];
