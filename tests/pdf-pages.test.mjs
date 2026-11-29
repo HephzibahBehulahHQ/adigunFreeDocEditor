@@ -281,6 +281,7 @@ try {
   window.HTMLCanvasElement.prototype.getContext = () => ({});
   globalThis.IntersectionObserver = class { observe() {} disconnect() {} };
   let pageTwoSearchGate;
+  let firstPageTextFails = false;
   window.pdfjsLib = {
     GlobalWorkerOptions: {},
     getDocument: () => ({
@@ -294,6 +295,7 @@ try {
           render: () => ({ promise: Promise.resolve(), cancel() {} }),
           streamTextContent: () => page,
           getTextContent: async () => {
+            if (page === 1 && firstPageTextFails) throw new Error("Unreadable text layer");
             if (page === 2) await pageTwoSearchGate;
             return { items: [
               { str: page === 1 ? "Quarterly" : "quarterly" },
@@ -373,6 +375,11 @@ try {
   assert.equal(document.querySelectorAll("#pdf-search-results li").length, 1);
   assert.equal(document.querySelector("#pdf-navigation-status").textContent, "Search stopped. 2 matches on 1 page.");
   assert.equal(nextMatch.disabled, false);
+  firstPageTextFails = true;
+  searchForm.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(document.querySelector("#pdf-navigation-status").textContent, "1 match on 1 page. Could not search 1 page.");
+  assert.match(document.querySelector("#pdf-search-results li").textContent, /^Page 2/);
 } finally {
   delete globalThis.window;
   delete globalThis.document;

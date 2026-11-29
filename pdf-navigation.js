@@ -456,11 +456,20 @@ export function bindPdfNavigation(sources, preview) {
     try {
       let matchedPages = 0;
       let totalMatches = 0;
+      let unreadablePages = 0;
       for (let index = 0; index < view.document.numPages; index++) {
         if (session !== view) return;
         status.textContent = `Searching page ${index + 1} of ${view.document.numPages}…`;
-        const page = await view.document.getPage(index + 1);
-        const data = await page.getTextContent();
+        let data;
+        try {
+          const page = await view.document.getPage(index + 1);
+          data = await page.getTextContent();
+        } catch (error) {
+          if (session !== view) return;
+          if (view.stopSearch) break;
+          unreadablePages++;
+          continue;
+        }
         if (session !== view) return;
         if (view.stopSearch) break;
         const text = data.items.map((item) => item.str ?? "").join(" ").replace(/\s+/g, " ");
@@ -486,9 +495,12 @@ export function bindPdfNavigation(sources, preview) {
       const summary = totalMatches
         ? `${totalMatches} ${totalMatches === 1 ? "match" : "matches"} on ${matchedPages} ${matchedPages === 1 ? "page" : "pages"}.`
         : "No matches in the PDF text layer.";
-      status.textContent = view.stopSearch
+      const outcome = view.stopSearch
         ? "Search stopped. " + (totalMatches ? summary : "No matches found before stopping.")
         : summary;
+      status.textContent = unreadablePages
+        ? outcome + ` Could not search ${unreadablePages} ${unreadablePages === 1 ? "page" : "pages"}.`
+        : outcome;
       previousMatch.disabled = nextMatch.disabled = !matchedPages;
     } catch (error) {
       if (session === view) status.textContent = error.message || "PDF text search failed.";
