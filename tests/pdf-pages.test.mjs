@@ -463,6 +463,16 @@ try {
   const pdfPreview = document.querySelector("#pdf-preview");
   assert.match(pdfPreview.title, /Second source\.pdf/);
   assert.match(pdfPreview.getAttribute("src"), /#page=2$/);
+  Object.defineProperty(input, "files", { value: [new File([sourceBytes], "Third source.pdf", { type: "application/pdf" })] });
+  input.dispatchEvent(new window.Event("change"));
+  for (let attempt = 0; navigationSource.options.length < 2 && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.equal(navigationSource.options[1].textContent, "Third source.pdf");
+  assert.equal(navigationSource.selectedOptions[0].textContent, "Second source.pdf");
+  assert.equal(pageNumber.value, "2");
+  assert.equal(document.querySelector("#pdf-reader").hidden, false);
+  sourcesList.children[1].querySelector("button:last-child").click();
   sourcesList.children[0].querySelector("button:last-child").click();
   assert.equal(pdfPreview.hidden, true);
   assert.equal(pdfPreview.hasAttribute("src"), false);

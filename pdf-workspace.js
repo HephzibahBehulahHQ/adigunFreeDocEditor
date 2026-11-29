@@ -178,7 +178,7 @@ $("pdf-files").addEventListener("change", (event) => {
 async function addPdfFiles(files) {
   if (busy || !files.length) return;
   busy = true;
-  render();
+  render({ keepNavigation: true });
   let added = 0;
   const rejected = [];
   for (const file of files) {
@@ -195,8 +195,8 @@ async function addPdfFiles(files) {
     } catch { rejected.push(`Could not open ${file.name}. Use an unencrypted PDF with up to 200 pages.`); }
   }
   busy = false;
-  render();
-  if (added && preview.hidden) showPreview(sources[0].file);
+  render({ keepNavigation: true });
+  if (added && preview.hidden && !currentNavigationPage()) showPreview(sources[0].file);
   status(rejected[0] || `${added} ${added === 1 ? "PDF" : "PDFs"} added`);
 }
 
