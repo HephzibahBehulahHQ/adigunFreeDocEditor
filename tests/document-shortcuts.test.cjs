@@ -13,15 +13,17 @@ const selectedText = {};
 const editor = { contentEditable: "true", contains: (node) => node === selectedText };
 const selection = { rangeCount: 1, anchorNode: selectedText };
 const actions = [];
-const api = new Function("window", "document", "editor", "$", "runTool", "saveDocument", "notify", "openFindDialog", "setMobileMenu", source.slice(start, end) + "\nreturn handleKeyboardShortcut;")(
+let reading = false;
+const api = new Function("window", "document", "editor", "$", "appShell", "runTool", "saveDocument", "notify", "openFindDialog", "setMobileMenu", source.slice(start, end) + "\nreturn handleKeyboardShortcut;")(
   { getSelection: () => selection },
   { activeElement: null },
   editor,
   () => ({ classList: { contains: () => false } }),
+  { classList: { contains: (name) => name === "reading-document" && reading } },
   (action) => actions.push(action),
   () => {},
   () => {},
-  () => {},
+  (replacement) => actions.push(replacement ? "replace" : "find"),
   () => {}
 );
 
@@ -41,4 +43,9 @@ assert.equal(press(), false, "the shortcut does not act on a selection outside t
 selection.anchorNode = selectedText;
 editor.contentEditable = "false";
 assert.equal(press(), false, "the shortcut is ignored when the editor is read-only");
+reading = true;
+assert.equal(press({ key: "f" }), true);
+assert.equal(actions.at(-1), "find");
+assert.equal(press({ key: "h" }), false);
+assert.equal(actions.includes("replace"), false);
 console.log("Document keyboard shortcuts checks passed");

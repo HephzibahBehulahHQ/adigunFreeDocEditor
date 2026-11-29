@@ -25,10 +25,10 @@ const shortcutCalls = [];
 const nodes = {
   "#workspace-nav": { classList: { contains: () => false } },
   "#mobile-menu": { focus() {} },
-  "#toggle-reading-view": { getAttribute: () => "false" },
 };
-const shortcutFactory = new Function("$", "setMobileMenu", "saveDocument", "notify", "openFindDialog", `${shortcutSource}; return handleKeyboardShortcut;`);
-const handleShortcut = shortcutFactory((selector) => nodes[selector], () => {}, () => shortcutCalls.push("save"), () => {}, (replace) => shortcutCalls.push(replace ? "replace" : "find"));
+const appShell = { classList: { contains: () => false } };
+const shortcutFactory = new Function("$", "appShell", "setMobileMenu", "saveDocument", "notify", "openFindDialog", `${shortcutSource}; return handleKeyboardShortcut;`);
+const handleShortcut = shortcutFactory((selector) => nodes[selector], appShell, () => {}, () => shortcutCalls.push("save"), () => {}, (replace) => shortcutCalls.push(replace ? "replace" : "find"));
 function shortcutEvent(key, { ctrlKey = false, metaKey = false, altKey = false } = {}) {
   return { key, ctrlKey, metaKey, altKey, prevented: false, preventDefault() { this.prevented = true; } };
 }
