@@ -1996,13 +1996,14 @@
     filePicker.click();
   }
 
+  const meetingText = (text, accent = false) => `<span data-font-family="Arial" style="font-family:Arial${accent ? ";color:#4472C4" : ""}"${accent ? ' data-text-color="#4472C4"' : ""}>${text}</span>`;
   const documentTemplates = {
     meeting: {
       title: "Meeting notes",
       name: "Meeting notes",
-      content: '<h1>Meeting Notes</h1><hr><p><strong>Date:</strong> [Date]<br><strong>Attendees:</strong> [Names]<br><strong>Topic:</strong> [Meeting topic]</p>' +
-        '<h2><span data-text-color="#4472C4" style="color:#4472C4">1. Key Takeaways</span></h2><ul><li>[Main discussion point]</li><li>[Decision and context]</li><li>[Open question or blocker]</li></ul>' +
-        '<h2><span data-text-color="#4472C4" style="color:#4472C4">2. Next Steps</span></h2><ul data-type="taskList"><li data-type="taskItem" data-checked="false"><p>[Action, owner, and due date]</p></li><li data-type="taskItem" data-checked="false"><p>[Follow-up item]</p></li><li data-type="taskItem" data-checked="false"><p>[Prepare for the next meeting]</p></li></ul>',
+      content: `<h1>${meetingText("Meeting Notes")}</h1><hr><p><strong>${meetingText("Date:")}</strong>${meetingText(" [Date]")}<br><strong>${meetingText("Attendees:")}</strong>${meetingText(" [Names]")}<br><strong>${meetingText("Topic:")}</strong>${meetingText(" [Meeting topic]")}</p>` +
+        `<h2>${meetingText("1. Key Takeaways", true)}</h2><ul>${["Main discussion point", "Decision and context", "Open question or blocker"].map((text) => `<li>${meetingText("[" + text + "]")}</li>`).join("")}</ul>` +
+        `<h2>${meetingText("2. Next Steps", true)}</h2><ul data-type="taskList">${["Action, owner, and due date", "Follow-up item", "Prepare for the next meeting"].map((text) => `<li data-type="taskItem" data-checked="false"><p>${meetingText("[" + text + "]")}</p></li>`).join("")}</ul>`,
     },
     project: {
       title: "Project brief",
