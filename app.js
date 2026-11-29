@@ -2001,6 +2001,7 @@
     meeting: {
       title: "Meeting notes",
       name: "Meeting notes",
+      layout: { margins: "narrow" },
       content: `<h1>${meetingText("Meeting Notes")}</h1><hr><p><strong>${meetingText("Date:")}</strong>${meetingText(" [Date]")}<br><strong>${meetingText("Attendees:")}</strong>${meetingText(" [Names]")}<br><strong>${meetingText("Topic:")}</strong>${meetingText(" [Meeting topic]")}</p>` +
         `<h2>${meetingText("1. Key Takeaways", true)}</h2><ul>${["Main discussion point", "Decision and context", "Open question or blocker"].map((text) => `<li>${meetingText("[" + text + "]")}</li>`).join("")}</ul>` +
         `<h2>${meetingText("2. Next Steps", true)}</h2><ul data-type="taskList">${["Action, owner, and due date", "Follow-up item", "Prepare for the next meeting"].map((text) => `<li data-type="taskItem" data-checked="false"><p>${meetingText("[" + text + "]")}</p></li>`).join("")}</ul>`,
@@ -2040,7 +2041,7 @@
     $("#pdf-frame")?.remove();
     activeId = crypto.randomUUID();
     activeDocumentKind = "document";
-    applyPageLayout();
+    applyPageLayout(template?.layout ? { ...defaultPageLayout, ...template.layout } : undefined);
     reviewComments = [];
     trackChangesEnabled = false;
     updateRibbonSelection();
