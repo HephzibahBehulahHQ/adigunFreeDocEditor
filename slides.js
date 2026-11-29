@@ -322,6 +322,7 @@
     $("slide-present").disabled = allHidden;
     $("slide-present-start").disabled = allHidden;
     $("slide-print-deck").disabled = allHidden;
+    $("slide-print-notes").disabled = !deck.slides.some(slide => !slide.hidden && slide.notes?.trim());
     const visibility = allHidden ? " · Show a slide to start the slideshow" : slide.hidden ? " · Hidden in slideshow" : "";
     $("slide-status-index").textContent = `Slide ${deck.active + 1} of ${deck.slides.length}${visibility}`;
     renderList();
@@ -432,7 +433,11 @@
   $("deck-title").addEventListener("input", (event) => { deck.name = event.target.value; save("deck-title"); });
   $("slide-title").addEventListener("input", (event) => { deck.slides[deck.active].title = event.target.value; save("slide-title"); renderList(); });
   $("slide-content").addEventListener("input", (event) => { deck.slides[deck.active].content = event.target.value; save("slide-content"); renderList(); });
-  $("slide-notes").addEventListener("input", (event) => { deck.slides[deck.active].notes = event.target.value; save("slide-notes"); });
+  $("slide-notes").addEventListener("input", (event) => {
+    deck.slides[deck.active].notes = event.target.value;
+    $("slide-print-notes").disabled = !deck.slides.some(slide => !slide.hidden && slide.notes?.trim());
+    save("slide-notes");
+  });
   $("slide-add").addEventListener("click", () => addSlide(blank()));
   $("slide-duplicate").addEventListener("click", () => addSlide(structuredClone(deck.slides[deck.active])));
   $("slide-earlier").addEventListener("click", () => moveSlideTo(deck.active, deck.active - 1));
@@ -1484,9 +1489,23 @@
     render();
     $("deck-title").focus();
   });
-  let printCurrentSlide = false;
+  let printMode = "deck";
   function buildPrintDeck() {
     const printLayout = $("slide-print-layout");
+    if (printMode === "notes") {
+      printLayout.replaceChildren(...deck.slides.flatMap((slide, index) => {
+        if (slide.hidden || !slide.notes?.trim()) return [];
+        const page = document.createElement("section");
+        page.className = "slide-print-notes";
+        const title = document.createElement("h2");
+        title.textContent = `Slide ${index + 1}: ${slide.title.trim() || "Untitled slide"}`;
+        const notes = document.createElement("p");
+        notes.textContent = slide.notes;
+        page.append(title, notes);
+        return [page];
+      }));
+      return;
+    }
     const { width, height, type } = window.AdigunPresentation.getSlideDimensions(deck.size);
     const pageStyle = document.createElement("style");
     if (type === "custom") {
@@ -1497,7 +1516,7 @@
         .slide-print-layout .slides-paper { page: adigun-slide-custom; width: ${w - 0.01}in; height: ${h - 0.01}in; padding: ${Math.min(0.6, w / 12, h / 12)}in }
       }`;
     }
-    const printableSlides = printCurrentSlide ? [deck.slides[deck.active]] : deck.slides.filter(slide => !slide.hidden);
+    const printableSlides = printMode === "current" ? [deck.slides[deck.active]] : deck.slides.filter(slide => !slide.hidden);
     printLayout.replaceChildren(pageStyle, ...printableSlides.map((slide) => {
       const paper = document.createElement("section");
       paper.className = "slides-paper";
@@ -1516,11 +1535,13 @@
   }
   window.addEventListener("beforeprint", buildPrintDeck);
   $("slide-print-deck").addEventListener("click", () => window.print());
-  $("slide-print-current").addEventListener("click", () => {
-    printCurrentSlide = true;
+  function printSlides(mode) {
+    printMode = mode;
     try { window.print(); }
-    finally { printCurrentSlide = false; }
-  });
+    finally { printMode = "deck"; }
+  }
+  $("slide-print-current").addEventListener("click", () => printSlides("current"));
+  $("slide-print-notes").addEventListener("click", () => printSlides("notes"));
   $("slide-file").addEventListener("change", async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";

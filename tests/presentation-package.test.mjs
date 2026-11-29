@@ -277,6 +277,18 @@ try {
   assert.equal(printableLink?.href, "https://example.com/reference");
   assert.equal(printableLink.textContent, "Reference link");
   assert.equal(printableLink.style.fontSize, "22pt");
+  const notesPrint = query("#slide-print-notes");
+  assert.equal(notesPrint.disabled, true);
+  const notesField = query("#slide-notes");
+  notesField.value = "Review the timeline.\nInvite questions.";
+  notesField.dispatchEvent(new browser.Event("input"));
+  assert.equal(notesPrint.disabled, false);
+  notesPrint.click();
+  assert.equal(query(".slide-print-notes h2").textContent, "Slide 1: Animated title");
+  assert.equal(query(".slide-print-notes p").textContent, notesField.value);
+  assert.equal(query("#slide-print-layout .slides-paper"), null);
+  notesField.value = "";
+  notesField.dispatchEvent(new browser.Event("input"));
   query("#slide-animate").click();
   assert.equal(query("#slide-animation-empty").hidden, false);
   query("#slide-animation-add").click();
