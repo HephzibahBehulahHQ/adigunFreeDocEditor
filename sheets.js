@@ -566,6 +566,7 @@ function refreshSelection(valueAt = workbookValues()) {
 
 function refreshFormula() {
   $("sheet-selected").value = selectedRange?.label || selectedAddress;
+  $("sheet-freeze-active").disabled = selectedAddress === "A1";
   $("sheet-formula").value = currentSheet().cells[selectedAddress] ?? "";
   const picker = $("sheet-validation-picker");
   const options = currentSheet().validation?.[selectedAddress] || [];
@@ -739,6 +740,7 @@ function render() {
   $("sheet-freeze-row").setAttribute("aria-pressed", String(Boolean(sheet.freezeFirstRow)));
   $("sheet-unhide-columns").disabled = Boolean(sheet.protection) || !sheet.hiddenColumns?.length;
   $("sheet-freeze-column").setAttribute("aria-pressed", String(Boolean(sheet.freezeFirstColumn)));
+  $("sheet-unfreeze").disabled = !(sheet.freezeFirstRow || sheet.freezeFirstColumn || sheet.frozenRows || sheet.frozenColumns);
   const zoom = $("sheet-zoom");
   zoom.querySelector("[data-custom]")?.remove();
   const percent = sheet.zoomPercent ?? 100;
@@ -1621,6 +1623,20 @@ for (const [id, property, imported] of [["sheet-freeze-row", "freezeFirstRow", "
     render();
   });
 }
+function setFrozenPanes(rows, columns) {
+  const sheet = currentSheet();
+  if (rows === (sheet.frozenRows ?? Number(Boolean(sheet.freezeFirstRow))) && columns === frozenColumnCount(sheet)) return;
+  recordEdit();
+  sheet.freezeFirstRow = rows === 1;
+  sheet.freezeFirstColumn = columns === 1;
+  sheet.frozenRows = normalizeFreezeCount(rows, maxRows);
+  sheet.frozenColumns = normalizeFreezeCount(columns, maxColumns);
+  save();
+  render();
+  status(rows || columns ? `Freeze set at ${cellAddress(rows, columns)}. The rows above and columns to its left are frozen.` : "Panes unfrozen.");
+}
+$("sheet-freeze-active").addEventListener("click", () => setFrozenPanes(Number(selectedAddress.slice(1)) - 1, selectedAddress.charCodeAt(0) - 65));
+$("sheet-unfreeze").addEventListener("click", () => setFrozenPanes(0, 0));
 $("sheet-zoom").addEventListener("change", (event) => {
   const sheet = currentSheet();
   const next = Number(event.target.value);
