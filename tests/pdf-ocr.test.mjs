@@ -68,6 +68,7 @@ test("OCR keeps completed pages when a later page cannot render", async () => {
     assert.equal(dialog.querySelector("[data-download]").disabled, true);
     let finishLoading;
     let recognitionStarted = false;
+    form.elements.pages.value = "1";
     window.Tesseract.createWorker = () => new Promise(resolve => { finishLoading = resolve; });
     form.dispatchEvent(new window.Event("submit", { cancelable: true }));
     await new Promise(resolve => setImmediate(resolve));

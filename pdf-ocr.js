@@ -84,15 +84,19 @@ export function bindPdfOcr(sources, currentSourcePreview) {
       const item = sources[source.value];
       const indices = parsePages(pages.value, item.document.getPageCount());
       if (indices.length > 10) throw new Error("Select up to 10 pages per recognition run.");
+      stopRequested = false;
+      stop.disabled = false;
+      stop.hidden = false;
+      stop.textContent = "Cancel recognition";
+      if (document.activeElement === progress) stop.focus();
       progress.textContent = "Loading English recognition…";
       raster = openPdfRaster(new Uint8Array(await item.file.arrayBuffer()));
       const pdf = await raster.promise;
+      if (stopRequested) {
+        progress.textContent = "Recognition cancelled before the first page.";
+        return;
+      }
       const base = new URL("./assets/vendor/ocr/", import.meta.url).href;
-      stopRequested = false;
-      stop.disabled = false;
-      stop.hidden = indices.length < 2;
-      stop.textContent = "Cancel recognition";
-      if (!stop.hidden && document.activeElement === progress) stop.focus();
       worker = await window.Tesseract.createWorker("eng", 1, {
         corePath: base,
         langPath: base,
@@ -105,6 +109,10 @@ export function bindPdfOcr(sources, currentSourcePreview) {
         return;
       }
       stop.textContent = "Stop after current page";
+      if (indices.length === 1) {
+        if (document.activeElement === stop) progress.focus();
+        stop.hidden = true;
+      }
       for (const index of indices) {
         activePage = index + 1;
         progress.textContent = `Recognizing page ${index + 1} (${recognized.length + 1} of ${indices.length})…`;
