@@ -14,7 +14,8 @@ const sources = [];
 bindPdfOcr(sources, currentSourcePreview);
 bindPdfRedaction(sources, currentSourcePreview);
 bindPdfForms(sources, showPreview, currentSourcePreview);
-const { close: closeNavigation, currentPage: currentNavigationPage } = bindPdfNavigation(sources, showPreview, currentSourcePreview);
+const { close: closeNavigation, currentPage: currentNavigationPage, syncSourceOrder } =
+  bindPdfNavigation(sources, showPreview, currentSourcePreview);
 bindPdfComments(sources, showPreview, currentSourcePreview);
 bindPdfOrganizer(sources, () => { render(); status("Page arrangement applied to the output."); }, currentSourcePreview);
 bindPdfText(sources, showPreview, currentSourcePreview);
@@ -75,8 +76,9 @@ function button(label, handler, disabled = false) {
   return element;
 }
 
-function render() {
-  closeNavigation();
+function render({ keepNavigation = false } = {}) {
+  if (keepNavigation) syncSourceOrder();
+  else closeNavigation();
   $("pdf-organize").disabled = busy || sources.length === 0;
   $("pdf-text-open").disabled = busy || sources.length === 0;
   $("pdf-crop-open").disabled = busy || sources.length === 0;
@@ -140,7 +142,7 @@ function render() {
     const move = (delta) => {
       const destination = index + delta;
       [sources[index], sources[destination]] = [sources[destination], sources[index]];
-      render();
+      render({ keepNavigation: true });
       $("pdf-source-list").children[destination].querySelector("button").focus();
     };
     actions.append(

@@ -390,11 +390,14 @@ export function bindPdfNavigation(sources, preview, currentSourcePreview) {
     toggle.setAttribute("aria-expanded", "false");
     stop();
   }
+  function updateSourceOptions(index) {
+    source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
+    source.selectedIndex = index;
+  }
   toggle.addEventListener("click", () => {
     if (!panel.hidden) { close(); return; }
     const current = currentSourcePreview();
-    source.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
-    source.selectedIndex = current.index;
+    updateSourceOptions(current.index);
     panel.hidden = false;
     toggle.setAttribute("aria-expanded", "true");
     void load(current.page);
@@ -591,5 +594,11 @@ export function bindPdfNavigation(sources, preview, currentSourcePreview) {
     if (!reader.hidden && session?.document) return { file: session.item.file, page: session.index + 1 };
     return null;
   }
-  return { close, currentPage };
+  function syncSourceOrder() {
+    if (panel.hidden) return;
+    const index = sources.indexOf(session?.item);
+    if (index < 0) { close(); return; }
+    updateSourceOptions(index);
+  }
+  return { close, currentPage, syncSourceOrder };
 }
