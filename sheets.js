@@ -330,6 +330,21 @@ $("sheet-pivot-refresh").addEventListener("click", () => {
     status(issue ? `Refreshed as a static export summary. ${issue}` : "PivotTable refreshed.");
   } catch (error) { status(error.message); }
 });
+$("sheet-pivot-source").addEventListener("click", () => {
+  const pivot = currentSheet().pivot;
+  const source = workbook.sheets[pivot?.source];
+  if (!source || source.hidden) {
+    status("The PivotTable source sheet is unavailable or hidden.");
+    return;
+  }
+  workbook.active = pivot.source;
+  save();
+  render();
+  if (!selectGridRange(pivot.range.trim().toUpperCase())) {
+    $("sheet-tabs").children[pivot.source]?.focus();
+    status(`Source range ${pivot.range} is outside the visible grid.`);
+  }
+});
 
 function save() {
   try {
@@ -754,6 +769,7 @@ function render() {
   }
   $("sheet-pivot-refresh").disabled = protectedSheet || !sheet.pivot;
   $("sheet-pivot-edit").disabled = protectedSheet || !sheet.pivot;
+  $("sheet-pivot-source").disabled = !sheet.pivot;
   $("sheet-table").disabled = protectedSheet;
   if (Number(selectedAddress.slice(1)) > sheet.rows || selectedAddress.charCodeAt(0) - 64 > sheet.columns) selectedAddress = "A1";
   if (sheet.hiddenColumns?.includes(selectedAddress.charCodeAt(0) - 64)) {
@@ -1522,20 +1538,24 @@ $("sheet-selected").addEventListener("keydown", (event) => {
       render();
     }
   }
-  const label = named?.range ?? query;
+  if (!selectGridRange(named?.range ?? query)) status("Enter a visible cell, range, or named range.");
+});
+
+function selectGridRange(label) {
   const [first, last = first, extra] = label.split(":");
   const sheet = currentSheet();
   const valid = (address) => validAddress.test(address) && Number(address.slice(1)) <= sheet.rows &&
     address.charCodeAt(0) - 65 < sheet.columns;
-  if (extra !== undefined || !valid(first) || !valid(last) || !visibleRows.includes(Number(first.slice(1)) - 1)) {
-    status("Enter a visible cell, range, or named range.");
-    return;
+  if (extra !== undefined || !valid(first) || !valid(last) || !visibleRows.includes(Number(first.slice(1)) - 1) ||
+      sheet.hiddenColumns?.includes(first.charCodeAt(0) - 64)) {
+    return false;
   }
   selectedAddress = first;
   cellCaretMode = false;
   revealField(first)?.focus();
   selectRange(first, last);
-});
+  return true;
+}
 
 const namesDialog = $("sheet-names-dialog");
 const namesForm = namesDialog.querySelector("form");
