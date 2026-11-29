@@ -1,5 +1,8 @@
 export const maxRows = 9999;
 export const maxColumns = 26;
+export function normalizeFreezeCount(count, axisLimit) {
+  return Number.isInteger(count) && count > 1 && count < axisLimit ? count : undefined;
+}
 export const maxCellLength = 4000;
 export const numberFormats = { general: 0, number: 4, percent: 10, decimal: 2, date: 14, integer: 3, scientific: 11 };
 export const conditionalColors = { yellow: "FFF3B8", green: "D6F3DE", red: "FFDDE3" };

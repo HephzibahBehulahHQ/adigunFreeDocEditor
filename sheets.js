@@ -1,4 +1,4 @@
-import { buildPivot, calculateWorkbook, cellAddress, chartValues, conditionalFill, displayCell, hiddenFilterRows, maxCellLength, maxColumns, maxRows, normalizeCellLink, normalizeCellStyle, normalizeConditionalRule, normalizeNamedRange, normalizeNamedRanges, normalizeHiddenIndices, normalizeSheetSizes, sheetSizeLimits, normalizeSheetProtection, normalizeSheetTable, normalizeSheetTables, normalizeWorkbookProtection, numberFormats, protectionCredentials, parseChartRange, parseCsv, parseSheetFilter, removeDuplicateRecords, renameSheetReferences, sheetTableHeaders, sheetTablesOverlap, shiftCellFormula, sortSheetRange, splitColumnText, spreadsheetFonts, toCsv, validationOptions, workbookLinkTarget, workbookProtectionCredentials } from "./sheet-model.js";
+import { buildPivot, calculateWorkbook, cellAddress, chartValues, conditionalFill, displayCell, hiddenFilterRows, maxCellLength, maxColumns, maxRows, normalizeCellLink, normalizeCellStyle, normalizeConditionalRule, normalizeNamedRange, normalizeNamedRanges, normalizeHiddenIndices, normalizeFreezeCount, normalizeSheetSizes, sheetSizeLimits, normalizeSheetProtection, normalizeSheetTable, normalizeSheetTables, normalizeWorkbookProtection, numberFormats, protectionCredentials, parseChartRange, parseCsv, parseSheetFilter, removeDuplicateRecords, renameSheetReferences, sheetTableHeaders, sheetTablesOverlap, shiftCellFormula, sortSheetRange, splitColumnText, spreadsheetFonts, toCsv, validationOptions, workbookLinkTarget, workbookProtectionCredentials } from "./sheet-model.js";
 import { exportWorkbook, importWorkbook, xlsxMime } from "./sheet-xlsx.js";
 import { bindSheetPrinting } from "./sheet-print.js";
 import { normalizeCellNote } from "./sheet-notes-xlsx.js";
@@ -54,6 +54,8 @@ try {
       styles: Object.fromEntries(Object.entries(item?.styles ?? {}).filter(([key]) => validAddress.test(key))
         .map(([address, value]) => [address, normalizeCellStyle(value)])),
       freezeFirstRow: item?.freezeFirstRow === true,
+      frozenRows: normalizeFreezeCount(item?.frozenRows, maxRows),
+      frozenColumns: normalizeFreezeCount(item?.frozenColumns, maxColumns),
       hideHeadings: item?.hideHeadings === true,
       hideGridlines: item?.hideGridlines === true,
       hiddenRows: normalizeHiddenIndices(item?.hiddenRows, item?.rows),
@@ -104,7 +106,7 @@ function isBlankWorkbook() {
   if (sheet.rows !== defaults.rows || sheet.columns !== defaults.columns) return false;
   const maps = [sheet.cells, sheet.formats, sheet.styles, sheet.validation, sheet.links, sheet.notes, sheet.unlockedCells, sheet.rowHeights, sheet.columnWidths];
   if (maps.some((entries) => entries && Object.keys(entries).length)) return false;
-  return !(sheet.freezeFirstRow || sheet.freezeFirstColumn || sheet.hideHeadings || sheet.hideGridlines ||
+  return !(sheet.freezeFirstRow || sheet.freezeFirstColumn || sheet.frozenRows || sheet.frozenColumns || sheet.hideHeadings || sheet.hideGridlines ||
     (sheet.zoomPercent && sheet.zoomPercent !== 100) || sheet.filter || sheet.chart || sheet.tables?.length ||
     sheet.conditionalRule || sheet.print || sheet.protection || sheet.pivot || sheet.hiddenRows?.length || sheet.hiddenColumns?.length);
 }
@@ -1581,10 +1583,11 @@ for (const [id, property] of [["sheet-gridlines", "hideGridlines"], ["sheet-head
     save();
   });
 }
-for (const [id, property] of [["sheet-freeze-row", "freezeFirstRow"], ["sheet-freeze-column", "freezeFirstColumn"]]) {
+for (const [id, property, imported] of [["sheet-freeze-row", "freezeFirstRow", "frozenRows"], ["sheet-freeze-column", "freezeFirstColumn", "frozenColumns"]]) {
   $(id).addEventListener("click", () => {
     recordEdit();
     const sheet = currentSheet();
+    delete sheet[imported];
     sheet[property] = !sheet[property];
     save();
     render();
@@ -1926,7 +1929,9 @@ $("workbook-file").addEventListener("change", async (event) => {
     };
     save();
     render();
-    status("Excel data and supported workbook settings imported.");
+    status(sheets.some(({ frozenRows, frozenColumns }) => frozenRows || frozenColumns)
+      ? "Imported. Larger frozen panes are kept in Excel downloads. The browser displays only first-row and first-column freezes."
+      : "Excel data and supported workbook settings imported.");
   } catch (error) {
     status(error.message || "This Excel file could not be opened.");
   }

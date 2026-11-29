@@ -1,4 +1,4 @@
-import { calculateWorkbook, cellAddress, conditionalColors, hiddenFilterRows, maxCellLength, maxColumns, maxRows, normalizeCellLink, normalizeCellStyle, normalizeConditionalRule, normalizeNamedRanges, normalizeHiddenIndices, normalizeSheetSizes, sheetSizeLimits, normalizePrintSettings, normalizeSheetProtection, normalizeWorkbookProtection, numberFormats, protectionCredentials, workbookProtectionCredentials, parseSheetFilter, validationOptions } from "./sheet-model.js";
+import { calculateWorkbook, cellAddress, conditionalColors, hiddenFilterRows, maxCellLength, maxColumns, maxRows, normalizeCellLink, normalizeCellStyle, normalizeConditionalRule, normalizeNamedRanges, normalizeHiddenIndices, normalizeFreezeCount, normalizeSheetSizes, sheetSizeLimits, normalizePrintSettings, normalizeSheetProtection, normalizeWorkbookProtection, numberFormats, protectionCredentials, workbookProtectionCredentials, parseSheetFilter, validationOptions } from "./sheet-model.js";
 import { readWorksheetChart, writeWorksheetChart } from "./sheet-chart-xlsx.js";
 import { readWorksheetPivot, writeWorksheetPivot } from "./sheet-pivot-xlsx.js";
 import { readWorksheetNotes, writeWorksheetNotes } from "./sheet-notes-xlsx.js";
@@ -71,7 +71,7 @@ function createStyleBook() {
   return { indexFor, markup, hasCellStyles: () => cellFormats.length > 1 };
 }
 
-function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, freezeFirstRow, freezeFirstColumn, zoomPercent, hideHeadings, hideGridlines, hiddenRows, hiddenColumns, rowHeights = {}, columnWidths = {}, validation = {}, filter, chart: sheetChart, conditionalRule, print, protection }, valueAt, styleBook, links, nativeTables) {
+function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, freezeFirstRow, freezeFirstColumn, frozenRows, frozenColumns, zoomPercent, hideHeadings, hideGridlines, hiddenRows, hiddenColumns, rowHeights = {}, columnWidths = {}, validation = {}, filter, chart: sheetChart, conditionalRule, print, protection }, valueAt, styleBook, links, nativeTables) {
   const rows = new Map();
   for (const address of new Set([...Object.keys(cells), ...Object.keys(formats), ...Object.keys(styles), ...Object.keys(unlockedCells)])) {
     const raw = cells[address] ?? "";
@@ -102,9 +102,11 @@ function makeWorksheet({ cells, formats = {}, styles = {}, unlockedCells = {}, f
   for (const row of hidden) if (!rows.has(row)) rows.set(row, []);
   const data = [...rows].sort(([a], [b]) => a - b).map(([row, cellsInRow]) =>
     `<row r="${row}"${hidden.has(row) ? ' hidden="1"' : ""}${heights[row] ? ` ht="${heights[row] * 0.75}" customHeight="1"` : ""}>${cellsInRow.sort((a, b) => a.address.localeCompare(b.address)).map((cell) => cell.markup).join("")}</row>`).join("");
-  const firstScrollable = (freezeFirstColumn ? "B" : "A") + (freezeFirstRow ? "2" : "1");
-  const activePane = freezeFirstRow ? (freezeFirstColumn ? "bottomRight" : "bottomLeft") : "topRight";
-  const splits = (freezeFirstColumn ? ' xSplit="1"' : "") + (freezeFirstRow ? ' ySplit="1"' : "");
+  const rowSplit = normalizeFreezeCount(frozenRows, maxRows) ?? Number(Boolean(freezeFirstRow));
+  const columnSplit = normalizeFreezeCount(frozenColumns, maxColumns) ?? Number(Boolean(freezeFirstColumn));
+  const firstScrollable = cellAddress(rowSplit, columnSplit);
+  const activePane = rowSplit ? (columnSplit ? "bottomRight" : "bottomLeft") : "topRight";
+  const splits = (columnSplit ? ' xSplit="' + columnSplit + '"' : "") + (rowSplit ? ' ySplit="' + rowSplit + '"' : "");
   const zoom = Number.isInteger(zoomPercent) && zoomPercent >= 50 && zoomPercent <= 200 && zoomPercent !== 100 ? ` zoomScale="${zoomPercent}"` : "";
   const panes = splits ? `<pane${splits} topLeftCell="${firstScrollable}" activePane="${activePane}" state="frozen"/><selection pane="${activePane}" activeCell="${firstScrollable}" sqref="${firstScrollable}"/>` : "";
   const hiddenCols = new Set(normalizeHiddenIndices(hiddenColumns, maxColumns));
@@ -274,7 +276,7 @@ export function exportWorkbook(sheets, zip, date1904 = false, namesInput, onPivo
     overrides.push('<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>');
     files["xl/styles.xml"] = styleBook.markup(hasConditions);
   }
-  const workbookViews = sheets.some((sheet) => sheet.freezeFirstRow || sheet.freezeFirstColumn || sheet.hidden || sheet.hideHeadings || sheet.hideGridlines || (sheet.zoomPercent && sheet.zoomPercent !== 100))
+  const workbookViews = sheets.some((sheet) => sheet.freezeFirstRow || sheet.freezeFirstColumn || sheet.frozenRows || sheet.frozenColumns || sheet.hidden || sheet.hideHeadings || sheet.hideGridlines || (sheet.zoomPercent && sheet.zoomPercent !== 100))
     ? `<bookViews><workbookView activeTab="${Math.max(0, sheets.findIndex((sheet) => !sheet.hidden))}"/></bookViews>`
     : "";
   const namedRanges = normalizeNamedRanges(namesInput).map(({ name, sheet, range }) => {
@@ -435,9 +437,11 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
         color: fills[condition.getAttribute("dxfId")],
       }) : null;
     const pane = worksheet.getElementsByTagNameNS(mainNs, "pane")[0];
-    const frozen = pane?.getAttribute("state") === "frozen";
+    const frozen = ["frozen", "frozenSplit"].includes(pane?.getAttribute("state"));
     const freezeFirstRow = frozen && pane.getAttribute("ySplit") === "1";
     const freezeFirstColumn = frozen && pane.getAttribute("xSplit") === "1";
+    const frozenRows = frozen ? normalizeFreezeCount(Number(pane.getAttribute("ySplit")), maxRows) : undefined;
+    const frozenColumns = frozen ? normalizeFreezeCount(Number(pane.getAttribute("xSplit")), maxColumns) : undefined;
     const view = worksheet.getElementsByTagNameNS(mainNs, "sheetView")[0];
     const hideHeadings = ["0", "false"].includes(view?.getAttribute("showRowColHeaders"));
     const hideGridlines = ["0", "false"].includes(view?.getAttribute("showGridLines"));
@@ -532,7 +536,7 @@ export function importWorkbook(bytes, zip, Parser = DOMParser) {
       ? readProtection(protectionNode, protectionCredentials, normalizeSheetProtection)
       : null;
     return { name, rows: Math.min(rows, maxRows), columns: Math.min(columns, maxColumns), cells, formats, styles: cellStyles,
-      unlockedCells, freezeFirstRow, freezeFirstColumn, zoomPercent, hideHeadings, hideGridlines, hiddenRows, hiddenColumns, rowHeights, columnWidths, validation, filter, chart, tables, hidden, conditionalRule, print, protection, links, notes };
+      unlockedCells, freezeFirstRow, freezeFirstColumn, frozenRows, frozenColumns, zoomPercent, hideHeadings, hideGridlines, hiddenRows, hiddenColumns, rowHeights, columnWidths, validation, filter, chart, tables, hidden, conditionalRule, print, protection, links, notes };
   });
   for (const [index, sheet] of sheets.entries()) {
     try {

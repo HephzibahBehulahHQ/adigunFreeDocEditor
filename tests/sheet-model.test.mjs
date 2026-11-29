@@ -282,6 +282,12 @@ try {
   assert.equal(calculateSheet(imported[0].cells)("A3"), 30);
   assert.equal(imported[0].freezeFirstRow, true);
   assert.equal(imported[0].freezeFirstColumn, true);
+  const largerPanes = exportWorkbook([{ ...sheets[0], frozenRows: 3, frozenColumns: 2 }], zip);
+  const largerPanesSheet = importWorkbook(largerPanes, zip, dom.window.DOMParser).sheets[0];
+  assert.equal(largerPanesSheet.frozenRows, 3);
+  assert.equal(largerPanesSheet.frozenColumns, 2);
+  const panesXml = zip.strFromU8(zip.unzipSync(exportWorkbook([largerPanesSheet], zip))["xl/worksheets/sheet1.xml"]);
+  assert.match(panesXml, /<pane xSplit="2" ySplit="3" topLeftCell="C4" activePane="bottomRight" state="frozen"\/>/);
   assert.equal(imported[0].zoomPercent, 125);
   assert.equal(imported[1].zoomPercent, 100);
   assert.equal(imported[0].hideHeadings, true);
