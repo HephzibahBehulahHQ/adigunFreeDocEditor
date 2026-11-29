@@ -9,6 +9,30 @@ const partType = (path, kind) =>
   `<Override PartName="/${path}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.${kind}+xml"/>`;
 const rangePattern = /^([A-Z])([1-9]\d{0,3}):([A-Z])([1-9]\d{0,3})$/;
 
+function pivotHeaders(fields, first, valueAt) {
+  return fields.map(column => String(valueAt(column + first)));
+}
+
+function headerIssue(headers) {
+  if (headers.some(name => !name.trim())) return "Enter a header for every column in the PivotTable source range.";
+  if (headers.some(name => name.length > 255)) return "Keep PivotTable source headers to 255 characters or fewer.";
+  if (new Set(headers.map(name => name.toUpperCase())).size !== headers.length) return "Give each PivotTable source column a unique header.";
+  return "";
+}
+
+export function pivotSourceIssue(pivot, valueAt) {
+  const bounds = rangePattern.exec(pivot.range.trim().toUpperCase());
+  if (!bounds) return "";
+  if (pivot.group.trim().toUpperCase() === pivot.measure.trim().toUpperCase()) return "Choose different grouping and summary columns for an Excel PivotTable.";
+  const [, left, first, right] = bounds;
+  return headerIssue(pivotHeaders(sourceColumns(left, right), first, valueAt));
+}
+
+function sourceColumns(left, right) {
+  return Array.from({ length: right.charCodeAt(0) - left.charCodeAt(0) + 1 },
+    (_, offset) => String.fromCharCode(left.charCodeAt(0) + offset));
+}
+
 function cacheValue(value, xml) {
   if (value === "") return "<m/>";
   if (typeof value === "boolean") return `<b v="${Number(value)}"/>`;
@@ -22,14 +46,12 @@ export function writeWorksheetPivot({ files, overrides, rels, id, sourceName, so
   const bounds = rangePattern.exec(range);
   if (!bounds || !source || source === sheet || !sourceName) return "";
   const [, left, first, right, last] = bounds;
-  const fields = Array.from({ length: right.charCodeAt(0) - left.charCodeAt(0) + 1 },
-    (_, offset) => String.fromCharCode(left.charCodeAt(0) + offset));
+  const fields = sourceColumns(left, right);
   const group = fields.indexOf(pivot.group?.trim().toUpperCase());
   const measure = fields.indexOf(pivot.measure?.trim().toUpperCase());
   if (group < 0 || measure < 0 || group === measure) return "";
-  const headers = fields.map((column) => String(valueAt(column + first)));
-  if (headers.some((name) => !name.trim() || name.length > 255) ||
-      new Set(headers.map((name) => name.toUpperCase())).size !== headers.length) return "";
+  const headers = pivotHeaders(fields, first, valueAt);
+  if (headerIssue(headers)) return "";
   let summary;
   try { summary = buildPivot(source.cells, pivot, valueAt).cells; }
   catch { return ""; }

@@ -2,6 +2,7 @@ import { buildPivot, calculateWorkbook, cellAddress, chartValues, conditionalFil
 import { exportWorkbook, importWorkbook, xlsxMime } from "./sheet-xlsx.js";
 import { bindSheetPrinting } from "./sheet-print.js";
 import { normalizeCellNote } from "./sheet-notes-xlsx.js";
+import { pivotSourceIssue } from "./sheet-pivot-xlsx.js";
 
 const $ = (id) => document.getElementById(id);
 const storageKey = "adigun-sheets-v1";
@@ -291,6 +292,8 @@ pivotForm.addEventListener("submit", (event) => {
     pivotDialog.close();
     save();
     render();
+    const issue = pivotSourceIssue(pivot, workbookValues(pivot.source));
+    if (issue) status(`This summary exports as static cells. ${issue}`);
   } catch (error) { $("pivot-status").textContent = error.message; }
 });
 function updatePivot(sheet, pivot) {
