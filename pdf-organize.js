@@ -6,6 +6,7 @@ export function bindPdfOrganizer(sources, onSave, currentSourcePreview) {
   const sourcePicker = dialog.querySelector("select");
   const notice = dialog.querySelector("[role=status]");
   const selection = dialog.querySelector("[data-selection]");
+  const selectAll = dialog.querySelector("[data-select-all]");
   const apply = dialog.querySelector("[data-apply]");
   const undo = dialog.querySelector("[data-undo]");
   const redo = dialog.querySelector("[data-redo]");
@@ -35,6 +36,9 @@ export function bindPdfOrganizer(sources, onSave, currentSourcePreview) {
     undo.disabled = busy || !history.length;
     redo.disabled = busy || !future.length;
     const selected = plan.flatMap((entry, index) => entry.selected ? [index + 1] : []);
+    selectAll.disabled = busy || !plan.length;
+    selectAll.checked = plan.length > 0 && selected.length === plan.length;
+    selectAll.indeterminate = selected.length > 0 && selected.length < plan.length;
     download.disabled = busy || !selected.length;
     selection.textContent = selected.length ? `Selected for extract (${selected.length}): ${selected.join(", ")}` : "No pages selected for extract";
     split.disabled = busy || plan.length < 2;
@@ -105,6 +109,10 @@ export function bindPdfOrganizer(sources, onSave, currentSourcePreview) {
   const discard = () => (savedPlan.length === plan.length &&
     plan.every(({ index, rotation }, position) => index === savedPlan[position].index && rotation === savedPlan[position].rotation)) ||
     window.confirm("Discard the unsaved page arrangement?");
+  selectAll.addEventListener("change", () => {
+    for (const entry of plan) entry.selected = selectAll.checked;
+    render();
+  });
   document.querySelector("#pdf-organize").addEventListener("click", () => {
     sourcePicker.replaceChildren(...sources.map((item, index) => new Option(item.file.name, index)));
     sourcePicker.selectedIndex = currentSourcePreview().index;

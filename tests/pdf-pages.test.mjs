@@ -164,6 +164,15 @@ try {
   const arrangement = document.querySelector("#pdf-organize-dialog");
   const pageOrder = () => [...arrangement.querySelectorAll("li > span")].map((label) => Number(label.textContent.match(/Source (\d+)/)[1]));
   assert.deepEqual(pageOrder(), [1, 2]);
+  const selectAll = arrangement.querySelector("[data-select-all]");
+  selectAll.click();
+  assert.equal(arrangement.querySelector("[data-selection]").textContent, "Selected for extract (2): 1, 2");
+  arrangement.querySelector("li:first-child input").click();
+  assert.equal(selectAll.indeterminate, true);
+  selectAll.click();
+  assert.equal(selectAll.checked, true);
+  selectAll.click();
+  assert.equal(arrangement.querySelector("[data-extract]").disabled, true);
   arrangement.querySelector('button[aria-label="Up, output page 2"]').click();
   assert.deepEqual(pageOrder(), [2, 1]);
   const splitInput = arrangement.querySelector("[data-split-size]");
