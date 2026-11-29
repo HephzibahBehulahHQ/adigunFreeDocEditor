@@ -292,7 +292,8 @@ export function exportWorkbook(sheets, zip, date1904 = false, namesInput, onPivo
   const protectionMarkup = workbookProtection ? `<workbookProtection${protectionAttributes(workbookProtection)}/>` : "";
   const workbookProperties = date1904 ? '<workbookPr date1904="1"/>' : "";
   const pivotCacheList = pivotCaches.length ? `<pivotCaches>${pivotCaches.join("")}</pivotCaches>` : "";
-  files["xl/workbook.xml"] = `<workbook xmlns="${mainNs}" xmlns:r="${officeNs}">${workbookProperties}${protectionMarkup}${workbookViews}<sheets>${workbookSheets.join("")}</sheets>${definedNames}${pivotCacheList}</workbook>`;
+  const calculation = '<calcPr calcId="0" calcMode="auto" fullCalcOnLoad="1"/>';
+  files["xl/workbook.xml"] = `<workbook xmlns="${mainNs}" xmlns:r="${officeNs}">${workbookProperties}${protectionMarkup}${workbookViews}<sheets>${workbookSheets.join("")}</sheets>${definedNames}${calculation}${pivotCacheList}</workbook>`;
   files["xl/_rels/workbook.xml.rels"] = `<Relationships xmlns="${packageNs}">${rels.join("")}</Relationships>`;
   files["_rels/.rels"] = `<Relationships xmlns="${packageNs}"><Relationship Id="rId1" Type="${officeNs}/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
   files["[Content_Types].xml"] = `<Types xmlns="${contentNs}"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${workbookType}"/>${overrides.join("")}</Types>`;

@@ -274,7 +274,9 @@ try {
   assert.deepEqual(["A1", "A2", "A3"].map(calculateWorkbook(namedFile.sheets, 0, false, namedFile.namedRanges)), [20, 12, 8]);
   const textSheets = [{ name: "Text", cells: { A1: "  Case ", A2: '=UPPER(TRIM(A1))&" & notes"', A3: '="#REF!"', A4: "=missing!A1", A5: "=NOT(FALSE())", A6: "=1/0", A7: "=A7+1" } }];
   const textBytes = exportWorkbook(textSheets, zip);
-  const textXml = zip.strFromU8(zip.unzipSync(textBytes)["xl/worksheets/sheet1.xml"]);
+  const textParts = zip.unzipSync(textBytes);
+  const textXml = zip.strFromU8(textParts["xl/worksheets/sheet1.xml"]);
+  assert.match(zip.strFromU8(textParts["xl/workbook.xml"]), /<calcPr calcId="0" calcMode="auto" fullCalcOnLoad="1"\/>/);
   assert.match(textXml, /<c r="A2" t="str"><f>[^<]+<\/f><v>CASE &amp; notes<\/v><\/c>/);
   assert.match(textXml, /<c r="A3" t="str"><f>[^<]+<\/f><v>#REF!<\/v><\/c>/);
   assert.match(textXml, /<c r="A4" t="e"><f>missing!A1<\/f><v>#REF!<\/v><\/c>/);
