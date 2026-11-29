@@ -227,7 +227,7 @@ async function outputPages(show) {
   const reservedName = /^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³]) *(?:\.|$)/i.test(baseName);
   const outputName = (reservedName ? "_" : "") + (baseName || "adigun-selected-pages") + ".pdf";
   busy = true;
-  render();
+  render({ keepNavigation: true });
   status(`Preparing ${outputName}…`);
   try {
     const bytes = await buildPdf(sources, window.PDFLib, {
@@ -235,6 +235,7 @@ async function outputPages(show) {
       footer: $("pdf-footer-text").value.trim(),
     });
     if (show) {
+      closeNavigation();
       showPreview(new File([bytes], outputName, { type: "application/pdf" }));
       status(`Previewing ${outputName}`);
       return;
@@ -247,7 +248,11 @@ async function outputPages(show) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     status(`Download started for ${outputName}`);
   } catch (error) { status(error.message || "Could not export the selected pages."); }
-  finally { busy = false; render(); $(show ? "pdf-preview-output" : "pdf-export").focus(); }
+  finally {
+    busy = false;
+    render({ keepNavigation: true });
+    $(show ? "pdf-preview-output" : "pdf-export").focus();
+  }
 }
 $("pdf-export").addEventListener("click", () => void outputPages(false));
 $("pdf-preview-output").addEventListener("click", () => void outputPages(true));

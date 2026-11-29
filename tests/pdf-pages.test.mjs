@@ -472,6 +472,14 @@ try {
   assert.equal(navigationSource.selectedOptions[0].textContent, "Second source.pdf");
   assert.equal(pageNumber.value, "2");
   assert.equal(document.querySelector("#pdf-reader").hidden, false);
+  exportButton.click();
+  for (let attempt = 0; exportButton.disabled && attempt < 40; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  assert.match(document.querySelector("#pdf-status").textContent, /Download started/);
+  assert.equal(document.querySelector("#pdf-navigation").hidden, false);
+  assert.equal(pageNumber.value, "2");
+  assert.equal(navigationSource.selectedOptions[0].textContent, "Second source.pdf");
   sourcesList.children[1].querySelector("button:last-child").click();
   sourcesList.children[0].querySelector("button:last-child").click();
   assert.equal(pdfPreview.hidden, true);
