@@ -380,3 +380,6 @@ test('collapsed selections, read-only documents and invalid modes cannot change 
 test('case context restarts after paragraph boundaries and hard breaks',()=>withEditor('<p>hELLO<br>wORLD</p><p>sECOND</p>',e=>{
  e.commands.selectAll();changeDocsCase(e,'sentence');assert.equal(e.getHTML(),'<p>Hello<br>World</p><p>Second</p>');
 }));
+test('typing after case conversion undoes separately from the conversion',()=>withEditor('<p>Mixed</p>',e=>{
+ e.commands.selectAll();changeDocsCase(e,'upper');e.commands.insertContent('replacement');e.commands.undo();assert.equal(e.getText(),'MIXED');e.commands.undo();assert.equal(e.getText(),'Mixed');
+}));

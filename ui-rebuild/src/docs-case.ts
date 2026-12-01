@@ -42,5 +42,7 @@ export function changeDocsCase(editor:Editor,mode:DocsCaseMode){
  for(const edit of [...edits].reverse()){if(edit.text)tr.replaceWith(edit.from,edit.to,editor.schema.text(edit.text,edit.marks));else tr.delete(edit.from,edit.to)}
  const mappedFrom=tr.mapping.map(from,-1),mappedTo=tr.mapping.map(to,1);
  tr.setSelection(editor.state.selection instanceof AllSelection?new AllSelection(tr.doc):TextSelection.create(tr.doc,anchor<=head?mappedFrom:mappedTo,anchor<=head?mappedTo:mappedFrom));
- editor.view.dispatch(closeHistory(tr));return true;
+ editor.view.dispatch(closeHistory(tr));
+ // Keep immediately following typing in its own undo group as well.
+ editor.view.dispatch(closeHistory(editor.state.tr));return true;
 }
