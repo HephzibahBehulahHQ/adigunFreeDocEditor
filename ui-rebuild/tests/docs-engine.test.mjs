@@ -444,3 +444,26 @@ test('invalid colour, unsupported blocks and read-only documents cannot mutate s
 test('Format Painter and Clear Formatting include paragraph shading',()=>withEditor('<p style="background-color:red">Source</p><p style="background-color:blue">Target</p>',e=>{
  e.commands.setTextSelection(3);const paint=captureDocsPaint(e);e.commands.setTextSelection(11);applyDocsPaint(e,paint);assert.equal(e.getJSON().content[1].attrs.backgroundColor,'red');runDocsCommand(e,'clearFormatting');assert.equal(e.getJSON().content[1].attrs.backgroundColor,null);
 }));
+
+const {readDocsBorders,setDocsBorders}=await import('../src/docs-borders.ts');
+test('borders apply selected edges while preserving text, marks, selection and other edges',()=>withEditor('<p style="border-top:2pt dashed red"><strong>First</strong></p><p>Second</p>',e=>{
+ const untouched=e.getJSON().content[1];e.commands.setTextSelection({from:2,to:4});setDocsBorders(e,'bottom',1,'solid','blue');assert.match(e.getHTML(),/border-top: 2pt dashed red/);assert.match(e.getHTML(),/border-bottom: 1pt solid blue/);assert.match(e.getHTML(),/<strong>First<\/strong>/);assert.deepEqual(e.getJSON().content[1],untouched);assert.equal(e.state.selection.from,2);assert.equal(e.state.selection.to,4);
+}));
+test('all and no borders persist through native reopen and undo independently',()=>withEditor('<p>Text</p>',e=>{
+ e.commands.setTextSelection(2);const original=e.getHTML();setDocsBorders(e,'all',2,'double','#123456');assert.equal(readDocsBorders(e).summary,'top, right, bottom, left');const bordered=e.getHTML();const reopened=createDocsEditor(bordered);assert.equal(reopened.getHTML(),bordered);reopened.destroy();setDocsBorders(e,'none');assert.equal(e.getHTML(),original);e.commands.undo();assert.equal(e.getHTML(),bordered);e.commands.undo();assert.equal(e.getHTML(),original);
+}));
+test('mixed border selections can apply a common edge without overwriting existing edges',()=>withEditor('<p style="border-top:1pt solid red">A</p><p style="border-bottom:1pt solid blue">B</p>',e=>{
+ e.commands.selectAll();assert.equal(readDocsBorders(e).summary,'Mixed');setDocsBorders(e,'left');assert.equal(e.getJSON().content[0].attrs.borderTop,'1pt solid red');assert.equal(e.getJSON().content[1].attrs.borderBottom,'1pt solid blue');assert.ok(e.getJSON().content.every(node=>node.attrs.borderLeft));
+}));
+test('border history is isolated from adjacent typing',()=>withEditor('<p>Text</p>',e=>{
+ e.commands.setTextSelection(5);e.commands.insertContent(' before');const before=e.getHTML();setDocsBorders(e,'all');const bordered=e.getHTML();e.commands.selectAll();e.commands.insertContent('typed');e.commands.undo();assert.equal(e.getHTML(),bordered);e.commands.undo();assert.equal(e.getHTML(),before);e.commands.undo();assert.equal(e.getText(),'Text');
+}));
+test('paragraph borders inside table cells retain table geometry and unselected neighbours',()=>withEditor('<table><tr><td><p>A</p></td><td><p>B</p></td></tr></table>',e=>{
+ let position;e.state.doc.descendants((node,pos)=>{if(node.isText&&node.text==='A')position=pos});const other=e.getJSON().content[0].content[0].content[1];e.commands.setTextSelection(position);setDocsBorders(e,'all');assert.deepEqual(e.getJSON().content[0].content[0].content[1],other);assert.equal(e.getJSON().content[0].type,'table');assert.ok(e.getJSON().content[0].content[0].content[0].content[0].attrs.borderLeft);
+}));
+test('Format Painter copies borders and Clear Formatting removes them',()=>withEditor('<p style="border:1pt solid red">Source</p><p>Target</p>',e=>{
+ e.commands.setTextSelection(3);const paint=captureDocsPaint(e);e.commands.setTextSelection(11);applyDocsPaint(e,paint);assert.ok(e.getJSON().content[1].attrs.borderTop);runDocsCommand(e,'clearFormatting');assert.equal(e.getJSON().content[1].attrs.borderTop,null);
+}));
+test('invalid settings, code blocks and read-only documents cannot mutate borders',()=>withEditor('<p>Text</p><pre><code>Code</code></pre>',e=>{
+ e.commands.setTextSelection(2);const html=e.getHTML();for(const args of [['all',0],['all',13],['all',NaN],['all',1,'invalid'],['all',1,'solid','badcolour'],['invalid']])assert.equal(setDocsBorders(e,...args),false);assert.equal(e.getHTML(),html);e.setEditable(false);assert.equal(setDocsBorders(e,'all'),false);e.setEditable(true);e.commands.setTextSelection(8);assert.equal(setDocsBorders(e,'all'),false);
+}));

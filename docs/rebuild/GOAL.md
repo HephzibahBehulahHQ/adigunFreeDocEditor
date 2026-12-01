@@ -128,3 +128,7 @@ Shading now applies real paragraph/heading fill through a palette or validated c
 ## Paragraph shading delivered — 2026-12-01
 
 PR #376 deployed `b6c07fd71851be828b6ee94da41430641065419a` at `/rebuild/`. Cloudflare run 46619025175 passed exact-source/assets/MIME and capability-code checks including `docs-paragraph-shading`. Seven model tests, 111 editor tests and the compiled UI workflow passed locally and in CI. Actual browser/reference palette and full office-suite acceptance remain open.
+
+## Docs paragraph borders increment
+
+Borders now apply real edge/all/none paragraph rules with width, style and colour settings, preserving marks, history and native content. Build, seven model tests, 118 editor tests and the compiled UI workflow pass. DOCS_BORDERS.md records scope and remaining reference/geometric/grouping checks. Delivery pending; the full goal remains active.
