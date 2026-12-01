@@ -39,3 +39,5 @@
 .docs-word-count{width:520px}.docs-word-count table{border-collapse:collapse;width:100%;margin:18px 0}.docs-word-count th,.docs-word-count td{padding:9px 10px;border-bottom:1px solid #e3e7ed;text-align:right}.docs-word-count th:first-child{text-align:left}.docs-word-count p{font-size:12px;color:#667085;line-height:1.6}.docs-word-count button{padding:9px 16px}.status-bar [aria-label="Word Count"]{padding:0 6px;font-size:inherit}
 
 .formula-bar{height:auto;min-height:29px;align-items:flex-start}.formula-bar>textarea{font:11px 'Segoe UI',sans-serif;line-height:18px;flex:1;min-width:0;min-height:23px;border:1px solid #dbe0e6;border-radius:3px;background:white;padding:2px 8px;resize:vertical}.formula-bar>span{padding-top:3px}
+
+.spreadsheet td.cell-range-selected{background:rgba(33,115,70,.1)}.spreadsheet td.table-header.cell-range-selected{background:#d1e5d7;color:#14532d}.spreadsheet tbody th.row-selected{background:#deecdf;color:#217346}.spreadsheet[role=grid]:focus-visible{outline:2px solid #217346;outline-offset:-2px}

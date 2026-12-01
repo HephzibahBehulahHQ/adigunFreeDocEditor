@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
     "build": "tsc -b && vite build",
-    "test": "node --experimental-strip-types --test src/*.test.ts && node --experimental-strip-types --test tests/docs-engine.test.mjs && node tests/workspace.test.mjs && node tests/workspace-close.test.mjs && node tests/workspace-layout.test.mjs && node --experimental-strip-types tests/workspace-csv.test.mjs && node tests/workspace-sheet-history.test.mjs"
+    "test": "node --experimental-strip-types --test src/*.test.ts && node --experimental-strip-types --test tests/docs-engine.test.mjs && node tests/workspace.test.mjs && node tests/workspace-close.test.mjs && node tests/workspace-layout.test.mjs && node --experimental-strip-types tests/workspace-csv.test.mjs && node tests/workspace-sheet-history.test.mjs && node tests/workspace-ranges.test.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.0",
