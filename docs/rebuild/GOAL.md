@@ -248,3 +248,7 @@ Follow-up CI found the existing range workflow could read the Name Box before Re
 ## Sheets AutoSum and aggregate choices — 2026-12-01
 
 The fixed E2:E7 example command is replaced by real selection/adjacent-source formula planning. Home exposes Sum, Average, Count Numbers, Max and Min; Formulas AutoSum uses the same engine. Result destinations must be empty/in bounds; rectangular changes are atomic and undoable. SHEETS_AUTOSUM.md records the supported detection, destination and coercion rules, round trips and remaining WPS/visual compatibility gaps. Four pure tests and an eighth compiled UI workflow cover the supported operations. Delivery pending; the full goal remains active.
+
+## Sheets AutoSum delivered — 2026-12-01
+
+PR #405 deployed source `605ba8a9ad7c4ff23ee9ca57ce61aa2444acffb6` at `/rebuild/`. Cloudflare run 46663815761 passed build, 211 pure/editor tests, eight compiled UI workflows and independent CSV/DOCX readers. Exact release/entry/assets/capability verification and a separate release fetch confirmed `sheets-autosum` delivery. All five choices, selected/implicit source planning, both ribbon entry points, atomic collision/bounds refusal, batch undo/redo, native/CSV raw formulas and saved reopening are logically tested. Formula preview, subtotal/filtered-cell policies, full formula/coercion compatibility, actual browser/WPS visuals and other suite requirements remain open. The full goal stays active.
