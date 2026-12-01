@@ -1,0 +1,11 @@
+# Sheets plain-text range clipboard
+
+Copy serializes raw cell strings as quoted tab-separated text with CRLF record separators. Quotes, embedded tabs/newlines, Unicode, blanks and formula strings survive; calculated display values are not substituted. Paste expands from a single destination cell or requires an exactly matching rectangular selection. Ragged rows are padded with empty strings. The current A1–Z100 grid, 2 MiB input limit, Unicode and quoting checks apply before mutation. HTML is literal cell text, never inserted into the DOM. Empty clipboard text is refused; quoted empty cells can clear destinations.
+
+Paste, Cut and Delete/Backspace range clearing each create a single cell-history batch. Undo/redo restores all affected raw values. Copy does not dirty data or add history. These values use the existing native persistence and CSV export paths. Cell/formula text fields retain their native text clipboard behaviour.
+
+Toolbar commands use the Clipboard API. Grid keyboard Copy/Paste use the browser clipboard event's plain text. Grid Cut requires a successful Clipboard API write before clearing the model; event data alone is not treated as proof of an OS write. Denied/unavailable access reports an error without clearing cells. Pending writes/reads serialize requests. Cut/Paste cancel if the sheet, selection, cells or captured text-editing context changes, including tab-away-and-back. An already successful copy cannot be retracted when a delayed Cut is cancelled.
+
+Supported text clipboard is a subset: no rich/HTML/image clipboard, relative formula translation, repeated range tiling, cross-workbook reference rewriting or complete WPS clipboard parity. A1–Z100 remains the worksheet bound. Grid keyboard Cut also needs the Clipboard API; if denied, use Copy and clear explicitly. Actual browser/OS permissions, cross-application clipboard and authoritative WPS comparison remain unverified. JSDOM tests mock the OS bridge, not its real permission prompts.
+
+Verification: five pure clipboard tests plus the compiled `workspace-sheet-clipboard.test.mjs` workflow cover raw payloads, rectangular batches/undo, literal text, bounds/shape refusal, field passthrough, denied/delayed Cut, stale Paste and clearing. Existing CSV/native workflows cover the shared cell persistence formats. Runtime delivery pending.
