@@ -178,3 +178,7 @@ Margins (four presets), Portrait/Landscape and A4/Letter/A3 now change real canv
 ## Docs page setup delivered — 2026-12-01
 
 PR #388 deployed source `91f3fb983fa017f36ff9d080979a1a3698a4af44` at `/rebuild/`. Cloudflare run 46637897774 passed build, 166 pure/editor tests, three compiled UI workflows and independent DOCX reader/save/reopen checks including Letter landscape/narrow geometry. Exact release/assets/capability verification and a separate fetch confirmed `docs-page-layout` delivery. This verifies logical settings/persistence/file geometry and source delivery, not actual browser/Word/WPS/print rendering. Pagination, layout undo, multiple sections, remaining Page Layout tools and full office-suite parity remain open; the goal stays active.
+
+## Docs page setup undo/redo — 2026-12-01
+
+Supported layout changes now share per-document editor history with text and stay isolated from adjacent typing. Initial loading is not undoable, repeated settings are no-ops, native saves retain current geometry, and root-attribute changes do not append trailing content. Background undo updates the persisted model and export reads the current geometry. Four editor regressions and the expanded compiled layout workflow cover these paths. Actual browser/visual checks and other suite requirements remain open. Delivery pending; the goal remains active.

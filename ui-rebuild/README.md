@@ -48,4 +48,6 @@ Document-specific dirty markers and a Save/Discard/Cancel close dialog now guard
 
 ## Docs page setup
 
-Margins, Orientation and Size now update project/canvas/ruler settings and supported single-section DOCX geometry. Native saves and discard restore those settings. See ../docs/rebuild/DOCS_PAGE_LAYOUT.md for exact dimensions, supported import/export and unimplemented pagination, layout undo, advanced section and rendering checks.
+Margins, Orientation and Size now update project/canvas/ruler settings and supported single-section DOCX geometry. Native saves and discard restore those settings. See ../docs/rebuild/DOCS_PAGE_LAYOUT.md for exact dimensions, supported import/export and unimplemented pagination, advanced section and rendering checks.
+
+Page setup now participates in the same per-document undo/redo history as typing. Native saves keep current geometry; history is session-local. See DOCS_HISTORY.md for boundaries, background sessions and verification limits.

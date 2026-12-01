@@ -1,3 +1,4 @@
+import {readDocsPageLayout} from './docs-page-history.ts';
 import {pageSectionXml,type DocsPageLayout} from './docs-page-layout.ts';
 import type {Editor,JSONContent} from '@tiptap/core';
 import {zipSync,strToU8} from 'fflate';
@@ -122,7 +123,7 @@ export function exportDocsDocx(editor:Editor,layout?:DocsPageLayout):Uint8Array{
  const parts:Record<string,string>={
   '[Content_Types].xml':xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>'),
   '_rels/.rels':xml(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`),
-  'word/document.xml':xml(`<w:document xmlns:w="${W}" xmlns:r="${R}"><w:body>${body}${pageSectionXml(layout)}</w:body></w:document>`),
+  'word/document.xml':xml(`<w:document xmlns:w="${W}" xmlns:r="${R}"><w:body>${body}${pageSectionXml(layout??readDocsPageLayout(editor))}</w:body></w:document>`),
   'word/styles.xml':xml(`<w:styles xmlns:w="${W}">${themeStyles}</w:styles>`),
   'word/numbering.xml':xml(`<w:numbering xmlns:w="${W}">${abstractNumbers.join('')}${numbers.join('')}</w:numbering>`),
   'word/_rels/document.xml.rels':xml(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${R}/numbering" Target="numbering.xml"/>${relationships.join('')}</Relationships>`),

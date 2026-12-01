@@ -1,14 +1,15 @@
+import type {DocsPageLayout} from './docs-page-layout';
 import {useEffect,useRef} from 'react';
 import {ensureDocsSession,setDocsChangeHandler,type docsOutline} from './docs-engine';
 
 type Heading=ReturnType<typeof docsOutline>[number];
-export function DocsEditor({id,html,onChange,onState}:{id:string;html:string;onChange:(html:string)=>void;onState:()=>void}){
+export function DocsEditor({id,html,pageLayout,onChange,onState}:{id:string;html:string;pageLayout?:DocsPageLayout;onChange:(html:string,pageLayout?:DocsPageLayout)=>void;onState:()=>void}){
  const host=useRef<HTMLDivElement>(null);
  const change=useRef(onChange),state=useRef(onState);change.current=onChange;state.current=onState;
  useEffect(()=>{
-  const editor=ensureDocsSession(id,html);
+  const editor=ensureDocsSession(id,html,pageLayout);
   host.current?.appendChild(editor.view.dom);
-  setDocsChangeHandler(id,html=>change.current(html));
+  setDocsChangeHandler(id,(html,layout)=>change.current(html,layout));
   const selection=()=>state.current();
   editor.on('transaction',selection);state.current();
   return()=>{editor.off('transaction',selection)};
