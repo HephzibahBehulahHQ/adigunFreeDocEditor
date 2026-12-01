@@ -16,6 +16,7 @@ export default {
       headers.set("Cache-Control", "no-store");
       headers.set("X-Adigun-Workspace", "rebuild");
       headers.delete("Content-Length");
+      headers.delete("Content-Encoding");
       headers.delete("ETag");
       if (request.method === "HEAD") return new Response(null, {status: response.status, headers});
       const html = await response.text();
