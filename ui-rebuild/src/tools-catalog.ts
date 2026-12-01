@@ -21,4 +21,5 @@ export const toolCatalog=[
 export type ToolId=typeof toolCatalog[number]['id'];
 export type ToolTab={kind:'tool';id:string;toolId:ToolId;name:string};
 export type WorkspaceTab={kind:'home';id:'home'}|FileDoc|ToolTab;
-export const availableTool=(id:ToolId)=>id==='archive';
+export const toolCopy:Partial<Record<ToolId,{description:string;action:string}>>={archive:{description:'Create ZIP files or extract and inspect archive contents in your browser.',action:'Open Archive Manager'},compare:{description:'Compare text by line or word and export a real comparison report.',action:'Open Compare Documents'}};
+export const availableTool=(id:ToolId)=>Object.hasOwn(toolCopy,id);
