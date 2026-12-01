@@ -200,3 +200,9 @@ The Symbol ribbon control now uses an Omega icon rather than the generic placeho
 ## Live Docs Word Count — 2026-12-01
 
 Review and status-bar entry points now show actual document/selection statistics without modifying content/history. Unicode-aware word totals, character counts and text-paragraph totals cover formatting, tables and selection slices; edits/undo and native/DOCX round trips recompute results. DOCS_WORD_COUNT.md defines the rules and unfinished page/line/region/preference/runtime/WPS-parity checks. Delivery pending; the full goal remains active.
+
+## Live Word Count delivered — 2026-12-01
+
+PR #394 deployed source `625f02e94e097fcffdc46cfc192d7db0099aa139` at `/rebuild/`. Cloudflare run 46644250461 passed build, 183 pure/editor tests, three compiled UI workflows and independent DOCX reader checks. Exact release/assets/capability verification and a separate fetch confirmed `docs-word-count` delivery. Logical document/selection totals, live updates, unchanged saved-document dirty/history state and Unicode separators are tested; real-browser/WPS counting/visual parity remains unverified.
+
+An asynchronous owner question requests the authoritative WPS version/platform for exact behaviour/visual comparison; no reply is recorded yet. The explicit current counting profile is not assumed to be exact WPS behaviour. Other independent implementation continues, and the full goal remains active.
