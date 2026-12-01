@@ -140,3 +140,7 @@ PR #378 deployed `1545274a3950ba9f964bd9aef1897cb32b32fa88` at `/rebuild/`. Clou
 ## First real DOCX export subset
 
 Docs now emits a real OOXML package for an explicit text/list/table subset, with unsupported content refused before download. Build, seven model tests, 130 editor tests and the compiled UI download/refusal workflow pass. A pinned independent python-docx reader opens and saves/reopens the artifact with checked text, styles and tables. DOCX_EXPORT.md and format-support.json distinguish supported export, unperformed rendering checks and still-unsupported fresh DOCX import. Universal Save As is not complete. Delivery pending; the full goal remains active.
+
+## Real DOCX export delivered — 2026-12-01
+
+PR #380 deployed `8c270bd34a11ffbf00a8671c145270a0c7342b7d` at `/rebuild/`. Cloudflare run 46625326328 passed both the pinned independent DOCX package-reader round trip and exact-source/assets/MIME/capability-code checks including `docs-docx-export`. Seven model tests, 130 editor tests and the compiled UI download/refusal workflow passed locally and in CI. DOCX import, unsupported export content, Word/WPS/browser rendering and universal Save As remain open. The integrated office-suite goal remains active.
