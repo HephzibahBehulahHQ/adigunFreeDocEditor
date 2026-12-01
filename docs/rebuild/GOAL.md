@@ -182,3 +182,7 @@ PR #388 deployed source `91f3fb983fa017f36ff9d080979a1a3698a4af44` at `/rebuild/
 ## Docs page setup undo/redo — 2026-12-01
 
 Supported layout changes now share per-document editor history with text and stay isolated from adjacent typing. Initial loading is not undoable, repeated settings are no-ops, native saves retain current geometry, and root-attribute changes do not append trailing content. Background undo updates the persisted model and export reads the current geometry. Four editor regressions and the expanded compiled layout workflow cover these paths. Actual browser/visual checks and other suite requirements remain open. Delivery pending; the goal remains active.
+
+## Page setup history delivered — 2026-12-01
+
+PR #390 deployed source `2aaad08fd950620e26bf99826a3183f9e6129090` at `/rebuild/`. Cloudflare run 46639633129 passed build, 170 pure/editor tests, three compiled UI workflows and independent DOCX reader round trips. Exact-release/asset verification plus a separate fetch confirmed `docs-page-layout-history` code delivery. Logical toolbar/keyboard/background undo, adjacent typing boundaries, loaded native settings and export after undo are tested; actual browser/Word/WPS reference rendering remains unverified. Pagination, multiple sections, remaining tools and the integrated full-suite goal remain open.
