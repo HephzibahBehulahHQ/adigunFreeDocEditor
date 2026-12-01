@@ -186,3 +186,7 @@ Supported layout changes now share per-document editor history with text and sta
 ## Page setup history delivered — 2026-12-01
 
 PR #390 deployed source `2aaad08fd950620e26bf99826a3183f9e6129090` at `/rebuild/`. Cloudflare run 46639633129 passed build, 170 pure/editor tests, three compiled UI workflows and independent DOCX reader round trips. Exact-release/asset verification plus a separate fetch confirmed `docs-page-layout-history` code delivery. Logical toolbar/keyboard/background undo, adjacent typing boundaries, loaded native settings and export after undo are tested; actual browser/Word/WPS reference rendering remains unverified. Pagination, multiple sections, remaining tools and the integrated full-suite goal remain open.
+
+## Editable Docs symbols — 2026-12-01
+
+Insert → Symbol now inserts actual Unicode text through a 48-character picker or validated hexadecimal code field. Formatting, isolated undo/redo, table-cell text, explicit Select All replacement, native/DOCX round trips and independent-reader output are tested. Invalid/read-only/object selections retain content and report failure. Dialog keyboard/focus checks and shortcut suspension are included. DOCS_SYMBOLS.md records missing full catalogues, font mappings, glyph/reference verification and separate Equation scope. Delivery pending; the full goal remains active.
