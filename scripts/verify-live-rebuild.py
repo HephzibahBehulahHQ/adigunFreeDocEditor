@@ -8,6 +8,7 @@ import subprocess
 parser = argparse.ArgumentParser()
 parser.add_argument('--expected-commit', required=True)
 parser.add_argument('--expected-capability', action='append', default=[])
+parser.add_argument('--expected-root-workspace', action='store_true')
 args = parser.parse_args()
 if not re.fullmatch(r'[a-f0-9]{40}', args.expected_commit):
     raise SystemExit('Expected a full source commit SHA')
@@ -55,8 +56,18 @@ for attempt in range(6):
                 raise RuntimeError(f'Empty release asset: {path}')
         if any(capability.encode() not in script_content for capability in args.expected_capability):
             raise RuntimeError('The expected editor marker is absent from the delivered scripts')
+        if args.expected_root_workspace:
+            root_html = get('../?source=' + args.expected_commit).decode()
+            if 'adigun-suite-root' not in root_html or '<base href="/rebuild/">' not in root_html:
+                raise RuntimeError('The main website does not serve the rebuilt workspace')
+            root_assets = re.findall(r'(?:src|href)="\./(assets/[^"?]+)', root_html)
+            if root_assets != assets:
+                raise RuntimeError('The main website serves different rebuild assets')
+            classic_html = get('../?classic=1').decode()
+            if 'product-overview' not in classic_html or 'adigun-suite-root' in classic_html:
+                raise RuntimeError('The previous website entry is not preserved')
         print(json.dumps({'sourceCommit': args.expected_commit, 'url': base,
-                          'entryAndAssetsVerified': True, 'assetCount': len(assets),
+                          'entryAndAssetsVerified': True, 'mainWebsiteVerified': args.expected_root_workspace, 'assetCount': len(assets),
                           'capabilityCodeDelivered': args.expected_capability,
                           'scope': 'delivery verification; complete parity remains an active goal'}))
         break
