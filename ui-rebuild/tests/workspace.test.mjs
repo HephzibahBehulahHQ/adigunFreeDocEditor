@@ -18,6 +18,11 @@ for(const style of styleNames){docsEngine.commands.setTextSelection({from:2,to:8
 await click(d.querySelector('[aria-label="Apply style Title"]'));assert.equal(d.querySelector('.docs-style-gallery').dataset.styleGallery,'docs-named-styles');
 const styleBefore=docsEngine.getHTML();d.querySelector('[aria-label="Apply style Normal"]').focus();d.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));await wait();assert.equal(d.activeElement.getAttribute('aria-label'),'Apply style No Spacing');assert.equal(docsEngine.getHTML(),styleBefore);
 
+
+await click(d.querySelector('[aria-label="Paste options"]'));assert.equal(d.activeElement.textContent,'Keep Source');d.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));await wait();assert.equal(d.activeElement.textContent,'Merge Formatting');d.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await wait();assert.equal(d.querySelector('[role="menu"][aria-label="Paste formatting"]'),null);
+let copiedText;Object.defineProperty(dom.window.navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copiedText=text},readText:async()=>'<safe> clipboard'}});
+docsEngine.commands.setTextSelection({from:2,to:8});await click(d.querySelector('[aria-label="Copy"]'));assert.ok(copiedText);const beforePaste=docsEngine.getHTML();await click(d.querySelector('[aria-label="Paste options"]'));await click([...d.querySelectorAll('[role="menuitem"]')].find(button=>button.textContent==='Keep Text Only'));assert.ok(docsEngine.getText().includes('<safe> clipboard'));await click(d.querySelector('.quick-access [aria-label="Undo"]'));assert.equal(docsEngine.getHTML(),beforePaste);
+
 let selectedText;docsEngine.state.doc.descendants((node,pos)=>{if(node.isText&&node.text.startsWith('This proposal'))selectedText=pos});assert.ok(selectedText);
 docsEngine.commands.setTextSelection({from:selectedText,to:selectedText+4});await click(d.querySelector('[aria-label="bold"]'));assert.equal(docsEngine.isActive('bold'),true);
 await click(d.querySelector('.quick-access [aria-label="Save"]'));let saved=JSON.parse(dom.window.localStorage.getItem('adigun-rebuild-files'));assert.ok(saved.find(f=>f.kind==='docs').html.includes('<strong>This</strong>'));
