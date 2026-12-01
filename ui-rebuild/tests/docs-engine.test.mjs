@@ -9,6 +9,7 @@ for(const key of ['window','document','navigator','HTMLElement','Element','Node'
 globalThis.requestAnimationFrame=dom.window.requestAnimationFrame.bind(dom.window);
 globalThis.cancelAnimationFrame=dom.window.cancelAnimationFrame.bind(dom.window);
 const {readDocsFormat,fontSizePoints}=await import('../src/docs-format.ts');
+const {docsStyleNames,applyDocsStyle,selectedDocsStyle}=await import('../src/docs-styles.ts');
 const {createDocsEditor,runDocsCommand,insertDocsTable,insertDocsLink,ensureDocsSession,setDocsChangeHandler,destroyDocsSessions,docsOutline,docsWordCount}=await import('../src/docs-engine.ts');
 after(()=>{destroyDocsSessions();dom.window.close()});
 function withEditor(html,fn){const editor=createDocsEditor(html);try{fn(editor)}finally{editor.destroy()}}
@@ -143,3 +144,55 @@ test('font controls respect inherited paragraph typography inside bold text',()=
 test('legacy relative font sizes and clamping retain standard HTML size keywords',()=>{
  for(const [size,expected]of[['+1','large'],['-1','small'],['99','xxx-large'],['0','x-small']])withEditor(`<p><font size="${size}">Native</font></p>`,editor=>{assert.equal(editor.getJSON().content[0].content[0].marks.find(m=>m.type==='textStyle').attrs.fontSize,expected)});
 });
+
+test('all seven named styles retain text, inline marks and native style identity',()=>{
+ for(const name of docsStyleNames)withEditor('<p><strong>Styled text</strong></p>',editor=>{
+  editor.commands.setTextSelection({from:2,to:7});const before=editor.state.selection;
+  assert.equal(applyDocsStyle(editor,name),true);assert.equal(editor.getText(),'Styled text');assert.equal(editor.getJSON().content[0].attrs.docStyle,name);assert.equal(selectedDocsStyle(editor),name);assert.equal(editor.state.selection.anchor,before.anchor);assert.equal(editor.state.selection.head,before.head);assert.match(editor.getHTML(),/<strong>Styled text<\/strong>/);
+  withEditor(editor.getHTML(),other=>{other.commands.setTextSelection(3);assert.equal(selectedDocsStyle(other),name);assert.equal(other.getJSON().content[0].attrs.docStyle,name);assert.equal(other.getText(),'Styled text')});
+ });
+});
+
+test('Title and Subtitle remain non-outline styles while Heading 1–3 contribute real levels',()=>withEditor('<p>Document title</p><p>Description</p><p>Section</p>',editor=>{
+ editor.commands.setTextSelection(2);applyDocsStyle(editor,'Title');assert.equal(editor.getJSON().content[0].type,'paragraph');assert.equal(docsOutline(editor).length,0);
+ const second=editor.state.doc.child(0).nodeSize+1;editor.commands.setTextSelection(second);applyDocsStyle(editor,'Subtitle');assert.equal(docsOutline(editor).length,0);
+ const third=editor.state.doc.child(0).nodeSize+editor.state.doc.child(1).nodeSize+1;editor.commands.setTextSelection(third);applyDocsStyle(editor,'Heading 3');assert.deepEqual(docsOutline(editor).map(h=>[h.title,h.level]),[['Section',3]]);
+}));
+
+test('mixed styles report no single gallery selection and a batch style changes all selected blocks',()=>withEditor('<h1>First</h1><p>Second</p>',editor=>{
+ editor.commands.selectAll();assert.equal(selectedDocsStyle(editor),null);applyDocsStyle(editor,'No Spacing');assert.equal(selectedDocsStyle(editor),'No Spacing');assert.ok(editor.getJSON().content.every(n=>n.attrs.docStyle==='No Spacing'));assert.equal(docsOutline(editor).length,0);
+}));
+
+test('style undo/redo restores paragraph type and name without losing selection',()=>withEditor('<p>History</p>',editor=>{
+ editor.commands.setTextSelection({from:2,to:5});applyDocsStyle(editor,'Heading 2');assert.equal(selectedDocsStyle(editor),'Heading 2');runDocsCommand(editor,'undo');assert.equal(selectedDocsStyle(editor),'Normal');assert.equal(editor.state.selection.from,2);assert.equal(editor.state.selection.to,5);runDocsCommand(editor,'redo');assert.equal(selectedDocsStyle(editor),'Heading 2');
+}));
+
+test('styles inside lists retain list structure and accessible heading semantics',()=>withEditor('<ul><li><p>Item</p></li></ul>',editor=>{
+ editor.commands.setTextSelection({from:3,to:7});applyDocsStyle(editor,'Heading 1');assert.equal(editor.getJSON().content[0].type,'bulletList');assert.equal(editor.getJSON().content[0].content[0].content[0].type,'paragraph');assert.equal(selectedDocsStyle(editor),'Heading 1');assert.match(editor.getHTML(),/role="heading"/);assert.match(editor.getHTML(),/aria-level="1"/);assert.equal(docsOutline(editor)[0].title,'Item');
+ withEditor(editor.getHTML(),other=>{assert.equal(other.getJSON().content[0].type,'bulletList');assert.equal(docsOutline(other)[0].level,1)});
+}));
+
+test('styling one table-cell paragraph preserves other cells and table structure',()=>withEditor('<table><tbody><tr><td><p>One</p></td><td><p>Two</p></td></tr></tbody></table>',editor=>{
+ let point;editor.state.doc.descendants((node,pos)=>{if(node.isText&&node.text==='One')point=pos});editor.commands.setTextSelection(point);applyDocsStyle(editor,'Heading 2');const row=editor.getJSON().content[0].content[0];assert.equal(row.content.length,2);assert.equal(row.content[0].content[0].attrs.docStyle,'Heading 2');assert.notEqual(row.content[1].content[0].attrs.docStyle,'Heading 2');
+}));
+
+test('normalising a multiline text block preserves line content and caret offset',()=>withEditor('<pre><code>First\nSecond\nThird</code></pre>',editor=>{
+ editor.commands.setTextSelection(9);applyDocsStyle(editor,'Normal');assert.deepEqual(editor.getJSON().content.map(n=>n.content?.map(c=>c.text).join('')??''),['First','Second','Third']);assert.equal(editor.state.selection.anchor,10);assert.equal(editor.state.selection.$from.parent.textContent,'Second');
+ withEditor(editor.getHTML(),other=>{assert.equal(other.getJSON().content.length,3);assert.equal(other.getJSON().content[1].content[0].text,'Second')});
+}));
+
+test('Ctrl+Alt+3 applies the named heading style rather than an anonymous block',()=>withEditor('<p>Shortcut</p>',editor=>{
+ editor.commands.setTextSelection(3);editor.view.dom.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'3',code:'Digit3',ctrlKey:true,altKey:true,bubbles:true,cancelable:true}));assert.equal(selectedDocsStyle(editor),'Heading 3');assert.equal(editor.getJSON().content[0].attrs.docStyle,'Heading 3');assert.equal(docsOutline(editor)[0].level,3);
+}));
+
+test('unsupported style names cannot mutate the native document',()=>withEditor('<p>Unchanged</p>',editor=>{
+ const html=editor.getHTML();assert.equal(applyDocsStyle(editor,'Invented style'),false);assert.equal(editor.getHTML(),html);
+}));
+
+test('clear formatting returns named styles to Normal rather than leaving stale gallery metadata',()=>withEditor('<p><strong>Clear style</strong></p>',editor=>{
+ editor.commands.selectAll();applyDocsStyle(editor,'Subtitle');runDocsCommand(editor,'clearFormatting');assert.equal(selectedDocsStyle(editor),'Normal');assert.equal(editor.getJSON().content[0].type,'paragraph');assert.doesNotMatch(editor.getHTML(),/<strong>/);
+}));
+
+test('existing imported heading levels outside the required gallery remain in the outline',()=>withEditor('<h4>Custom level</h4>',editor=>{
+ editor.commands.setTextSelection(3);assert.equal(selectedDocsStyle(editor),null);assert.equal(docsOutline(editor)[0].level,4);assert.equal(docsOutline(editor)[0].title,'Custom level');
+}));

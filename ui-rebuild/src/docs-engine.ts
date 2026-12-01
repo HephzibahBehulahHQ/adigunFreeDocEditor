@@ -7,6 +7,7 @@ import {TableKit} from '@tiptap/extension-table';
 import Image from '@tiptap/extension-image';
 import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
+import {DocsStyles,applyDocsStyle,docsHeadingLevel} from './docs-styles.ts';
 import {prepareDocsHtml,changeDocsFontSize} from './docs-format.ts';
 
 const PageBreak=Node.create({
@@ -35,7 +36,7 @@ function indentParagraphs(editor:Editor,delta:number){
 export function createDocsEditor(html:string):Editor{
  return new Editor({
   element:document.createElement('div'),
-  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false}}),TextStyleKit.configure({fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout],
+  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:{notAfter:['paragraph','heading','codeBlock']}}),TextStyleKit.configure({fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles],
   content:prepareDocsHtml(html),
   editorProps:{transformPastedHTML:prepareDocsHtml,attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core',spellcheck:'true'}},
  });
@@ -78,7 +79,8 @@ export function runDocsCommand(editor:Editor,command:string,value?:string):boole
   case 'insertOrderedList':return chain.toggleOrderedList().run();
   case 'indent':return editor.isActive('listItem')?chain.sinkListItem('listItem').run():indentParagraphs(editor,24);
   case 'outdent':return editor.isActive('listItem')?chain.liftListItem('listItem').run():indentParagraphs(editor,-24);
-  case 'formatBlock':return value==='p'?chain.setParagraph().run():chain.setHeading({level:value==='h2'?2:value==='h3'?3:1}).run();
+  case 'formatBlock':return applyDocsStyle(editor,value==='p'?'Normal':value==='h2'?'Heading 2':value==='h3'?'Heading 3':'Heading 1');
+  case 'docStyle':return applyDocsStyle(editor,value);
   case 'clearFormatting':return chain.unsetAllMarks().clearNodes().run();
   case 'insertHTML':return chain.insertContent(prepareDocsHtml(value??'')).run();
   case 'insertText':return value?chain.insertContent({type:'text',text:value}).run():false;
@@ -100,7 +102,7 @@ export function insertDocsLink(editor:Editor,href:string,label?:string){
 }
 export function docsOutline(editor:Editor){
  const result:{title:string;level:number;position:number}[]=[];
- editor.state.doc.descendants((node,position)=>{if(node.type.name==='heading')result.push({title:node.textContent,level:node.attrs.level,position})});
+ editor.state.doc.descendants((node,position)=>{const level=docsHeadingLevel(node);if(level)result.push({title:node.textContent,level,position})});
  return result;
 }
 export function docsWordCount(editor:Editor){const text=editor.getText().trim();return text?text.split(/\s+/).length:0}
