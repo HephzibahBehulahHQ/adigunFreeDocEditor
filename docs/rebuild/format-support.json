@@ -22,7 +22,12 @@
         "ui-rebuild/src/office-package.test.ts",
         "ui-rebuild/tests/fixtures/independent-basic.docx"
       ],
-      "next": "OOXML body/style/numbering conversion, compatibility reporting and Open flow"
+      "next": "OOXML body/style/numbering conversion, compatibility reporting and Open flow",
+      "deliveryEvidence": {
+        "sourceCommit": "45011c968f0afcb627b0fc6c7b3f7b54bf39c5b5",
+        "workflowRun": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/46628114626",
+        "scope": "infrastructure source/CI plus existing workspace/dependency build delivery; DOCX opening still unsupported"
+      }
     }
   },
   "docLegacy": {
