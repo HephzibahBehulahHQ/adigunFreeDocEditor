@@ -35,3 +35,12 @@ assert [[c.text for c in r.cells] for r in import_document.tables[0].rows] == [[
 import_document.save(source.with_name('docx-import-reader-roundtrip.docx'))
 assert Document(source.with_name('docx-import-reader-roundtrip.docx')).paragraphs[-1].text == 'Edited in Adigun'
 print('PASS: independently authored DOCX → editable import → edit → native persistence → DOCX export → independent reader/save/reopen')
+
+layout_document = Document(source.with_name('docx-layout-validation.docx'))
+section = layout_document.sections[0]
+assert section.page_width.twips == 15840 and section.page_height.twips == 12240
+assert section.orientation == 1
+assert all(getattr(section, side + '_margin').twips == 720 for side in ['top', 'right', 'bottom', 'left'])
+layout_document.save(source.with_name('docx-layout-reader-roundtrip.docx'))
+assert Document(source.with_name('docx-layout-reader-roundtrip.docx')).sections[0].page_width.twips == 15840
+print('PASS: independent reader preserves Letter landscape size and narrow margins')

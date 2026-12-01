@@ -170,3 +170,7 @@ Replaced shared dirty state with document IDs and per-tab indicators. Dirty clos
 ## Guarded tab closure delivered — 2026-12-01
 
 PR #386 deployed source `dbcd22378fbef01b9c6209d39fad7fd8e225af87` at `/rebuild/`. Cloudflare run 46635918773 passed build, 161 model/package/editor tests, both compiled UI workflows, independent DOCX reader and exact-release/asset/capability verification. A separate fetch confirmed `workspace-unsaved-close` code delivery at that source. The interaction tests include background edits, cancel/Escape/focus wrap, blocking editor shortcuts behind the dialog, storage failure, saved/new discard, session disposal, saved reopen and two-document download fallback. Actual browser/visual-reference verification and all remaining office-suite acceptance gaps stay open. The goal remains active.
+
+## Docs page setup connected — 2026-12-01
+
+Margins (four presets), Portrait/Landscape and A4/Letter/A3 now change real canvas/ruler geometry, native project settings and Word section XML. Complete recognised single-section DOCX settings survive import/re-export; unsupported layouts are disclosed. Older projects retain their original dimensions/margins. Tests cover all combinations, malformed native settings, compiled controls/persistence/discard and an independent reader's geometry round trip. DOCS_PAGE_LAYOUT.md records continuous-view, undo, pagination, multi-section and visual/print limitations. Delivery pending; the full goal remains active.

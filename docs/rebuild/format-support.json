@@ -34,7 +34,8 @@
       "workflowRun": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/46634038871",
       "capability": "docs-docx-import",
       "scope": "independent DOCX reader/edit/export round trip and exact release/assets/code delivery; not actual browser or Word/WPS rendering"
-    }
+    },
+    "pageGeometry": "supported A4/Letter/A3 single-section size, orientation and margins; see DOCS_PAGE_LAYOUT.md; multi-section/unknown geometry disclosed"
   },
   "docLegacy": {
     "import": "unsupported",
