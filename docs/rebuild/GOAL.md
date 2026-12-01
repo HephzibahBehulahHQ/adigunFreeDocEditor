@@ -56,3 +56,7 @@ The next bounded increment migrates legacy native FONT tags and supported block 
 ## Native formatting increment delivered — 2026-12-01
 
 PR #358 merged and deployed `a3a0a051e9bbf5279a2429abb29cca5af3416613`. Cloudflare run 46603434794 succeeded, including delivery checks for both `docs-structured-core` and `docs-native-formatting`. Seven model tests, 23 editor tests and the built-UI migration/control/save/reopen checks passed locally and in CI. The feature ledger records delivery separately from unperformed browser visual checks. Named style-gallery expansion, clipboard variants, layout/review/references, Office formats and all remaining module work are still open; the end-to-end goal remains active.
+
+## Seven named Docs styles
+
+Normal, No Spacing, Heading 1–3, Title and Subtitle now have persisted identities, selection-aware application, history, keyboard navigation and correct outline roles. Seven model tests, 34 editor tests and compiled-UI workflows pass. See DOCS_NAMED_STYLES.md for compatibility and unperformed visual checks. Delivery is pending; all remaining module and integrated acceptance requirements stay active.
