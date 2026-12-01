@@ -249,3 +249,35 @@ test('cut cannot remove an image when only plain-text clipboard is supported',as
 test('text-only paste extracts safe text from HTML-only clipboard providers',()=>withEditor('<p></p>',e=>{
  pasteDocsPayload(e,{html:'<p><strong>One</strong></p><p>Two<script>bad()</script></p>',text:''},'text');assert.equal(e.getText(),'One\n\nTwo');assert.doesNotMatch(e.getHTML(),/strong|bad/);
 }));
+
+const {captureDocsPaint,applyDocsPaint}=await import('../src/docs-painter.ts');
+test('Format Painter copies selected run formatting and paragraph layout without copying text or links',()=>withEditor('<p style="text-align:center"><a href="https://source.test"><strong><span style="color:red;font-family:Arial">Source</span></strong></a></p><p><a href="https://target.test"><em>Target</em></a></p>',e=>{
+ e.commands.setTextSelection({from:1,to:7});const paint=captureDocsPaint(e);const before=e.getText();e.commands.setTextSelection({from:9,to:15});assert.equal(applyDocsPaint(e,paint),true);assert.equal(e.getText(),before);const target=e.getJSON().content[1];assert.equal(target.attrs.textAlign,'center');assert.ok(target.content[0].marks.some(mark=>mark.type==='bold'));assert.ok(!target.content[0].marks.some(mark=>mark.type==='italic'));assert.ok(target.content[0].marks.some(mark=>mark.type==='link'&&mark.attrs.href==='https://target.test'));assert.equal(e.state.selection.from,9);assert.equal(e.state.selection.to,15);
+}));
+test('unformatted source clears target direct formatting but leaves neighbouring text unchanged',()=>withEditor('<p>Plain</p><p><strong>First Last</strong></p>',e=>{
+ e.commands.setTextSelection(2);const paint=captureDocsPaint(e);e.commands.setTextSelection({from:8,to:13});applyDocsPaint(e,paint);assert.equal(e.getJSON().content[1].content[0].text,'First');assert.ok(!e.getJSON().content[1].content[0].marks);assert.match(e.getHTML(),/<strong> Last<\/strong>/);
+}));
+test('heading painter preserves named style through save/reopen and correct outline',()=>withEditor('<h2 data-doc-style="Heading 2">Source</h2><p>Target</p>',e=>{
+ e.commands.setTextSelection(3);const paint=captureDocsPaint(e);e.commands.setTextSelection({from:9,to:15});applyDocsPaint(e,paint);assert.equal(docsOutline(e)[1].level,2);const reopened=createDocsEditor(e.getHTML());assert.equal(reopened.getJSON().content[1].attrs.docStyle,'Heading 2');assert.equal(reopened.getText(),e.getText());reopened.destroy();
+}));
+test('painter applies in a table cell without modifying its neighbours',()=>withEditor('<p><em>Source</em></p><table><tr><td><p>First</p></td><td><p>Second</p></td></tr></table>',e=>{
+ e.commands.setTextSelection(2);const paint=captureDocsPaint(e);let first;e.state.doc.descendants((node,pos)=>{if(node.isText&&node.text==='First')first=pos});e.commands.setTextSelection({from:first,to:first+5});applyDocsPaint(e,paint);assert.match(e.getHTML(),/<em>First<\/em>/);assert.doesNotMatch(e.getHTML(),/<em>Second/);assert.equal(e.getJSON().content[1].type,'table');
+}));
+test('painter in a list keeps schema-required paragraphs and accessible named heading semantics',()=>withEditor('<h3>Source</h3><ul><li><p>Target</p></li></ul>',e=>{
+ e.commands.setTextSelection(2);const paint=captureDocsPaint(e);let target;e.state.doc.descendants((node,pos)=>{if(node.isText&&node.text==='Target')target=pos});e.commands.setTextSelection({from:target,to:target+6});applyDocsPaint(e,paint);assert.match(e.getHTML(),/<ul><li><p[^>]*aria-level="3"/);assert.equal(docsOutline(e)[1].level,3);
+}));
+test('painter capture uses the first selected text run for a mixed source',()=>withEditor('<p><strong>Bold</strong><em>Italic</em></p>',e=>{
+ e.commands.setTextSelection({from:1,to:11});const paint=captureDocsPaint(e);assert.deepEqual(paint.marks.map(mark=>mark.type.name),['bold']);
+}));
+test('painter undo and redo restore target text formatting and paragraph style',()=>withEditor('<h1>Source</h1><p><em>Target</em></p>',e=>{
+ e.commands.setTextSelection(3);const paint=captureDocsPaint(e);const before=e.getHTML();e.commands.setTextSelection({from:9,to:15});applyDocsPaint(e,paint);const painted=e.getHTML();e.commands.undo();assert.equal(e.getHTML(),before);e.commands.redo();assert.equal(e.getHTML(),painted);
+}));
+test('painter can set typing marks at a collapsed target without modifying existing text',()=>withEditor('<p><strong>Source</strong></p><p>Target</p>',e=>{
+ e.commands.setTextSelection(3);const paint=captureDocsPaint(e);e.commands.setTextSelection(11);applyDocsPaint(e,paint);assert.equal(e.getText(),'Source\n\nTarget');assert.ok(e.state.storedMarks.some(mark=>mark.type.name==='bold'));e.commands.insertContent('X');assert.match(e.getHTML(),/<strong>X<\/strong>/);
+}));
+test('unsupported source and read-only target cannot mutate document formatting',()=>withEditor('<pre><code>Code</code></pre><p>Target</p>',e=>{
+ e.commands.setTextSelection(2);assert.equal(captureDocsPaint(e),null);e.commands.setTextSelection(8);const paint=captureDocsPaint(e);const before=e.getHTML();e.setEditable(false);assert.equal(applyDocsPaint(e,paint),false);assert.equal(e.getHTML(),before);
+}));
+test('successive painted targets have independent undo steps',()=>withEditor('<p><strong>Source</strong></p><p>First</p><p>Second</p>',e=>{
+ e.commands.setTextSelection(3);const paint=captureDocsPaint(e);e.commands.setTextSelection({from:9,to:14});applyDocsPaint(e,paint);const first=e.getHTML();e.commands.setTextSelection({from:16,to:22});applyDocsPaint(e,paint);assert.match(e.getHTML(),/<strong>Second<\/strong>/);e.commands.undo();assert.equal(e.getHTML(),first);e.commands.undo();assert.doesNotMatch(e.getHTML(),/<strong>First<\/strong>/);
+}));

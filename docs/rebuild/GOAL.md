@@ -72,3 +72,7 @@ Rich Copy/Cut and all three Paste modes now operate on actual structured selecti
 ## Clipboard increment delivered — 2026-12-01
 
 PR #362 deployed source `4a790c7d659d2ff2ecb59ab6c566c5659a3b0af9` at `/rebuild/`. Cloudflare run 46608069280 passed exact-source, asset/MIME and capability-code checks including `docs-clipboard`. Build, seven model tests, 48 editor tests and the compiled UI workflow passed locally and in CI. Browser permission prompts, actual OS interoperability and visual comparisons remain unverified. Format Painter and the remaining module/format/service requirements stay active.
+
+## Docs Format Painter increment
+
+The Docs painter now captures source text/paragraph formatting and applies it to selected targets, with one-use or locked operation, independent history and cancellation. Build, seven model tests, 58 editor tests and the compiled UI workflow cover this slice. See DOCS_FORMAT_PAINTER.md for supported formatting and explicit cross-document, object and browser gaps. Delivery pending; the full goal remains active.
