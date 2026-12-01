@@ -26,6 +26,11 @@ jobs:
           npm ci --prefix ui-rebuild
           npm run build --prefix ui-rebuild
           npm test --prefix ui-rebuild
+      - name: Validate DOCX export with an independent Office package reader
+        run: |
+          python3 -m venv /tmp/adigun-docx-validator
+          /tmp/adigun-docx-validator/bin/python -m pip install --disable-pip-version-check -r ui-rebuild/tests/docx-validation-requirements.txt
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx.py
       - name: Install pinned editor schema dependencies
         run: npm ci
       - name: Build the bundled live editor runtime

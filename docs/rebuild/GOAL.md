@@ -136,3 +136,7 @@ Borders now apply real edge/all/none paragraph rules with width, style and colou
 ## Paragraph borders delivered — 2026-12-01
 
 PR #378 deployed `1545274a3950ba9f964bd9aef1897cb32b32fa88` at `/rebuild/`. Cloudflare run 46620562221 passed exact-source/assets/MIME and capability-code checks including `docs-paragraph-borders`. Seven model tests, 118 editor tests and the compiled UI workflow passed locally and in CI. Actual browser/reference menu, joined-border geometry and full office-suite acceptance remain open.
+
+## First real DOCX export subset
+
+Docs now emits a real OOXML package for an explicit text/list/table subset, with unsupported content refused before download. Build, seven model tests, 130 editor tests and the compiled UI download/refusal workflow pass. A pinned independent python-docx reader opens and saves/reopens the artifact with checked text, styles and tables. DOCX_EXPORT.md and format-support.json distinguish supported export, unperformed rendering checks and still-unsupported fresh DOCX import. Universal Save As is not complete. Delivery pending; the full goal remains active.

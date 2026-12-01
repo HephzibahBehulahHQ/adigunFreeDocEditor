@@ -1,0 +1,37 @@
+{
+  "scope": "fresh ui-rebuild only; existing production engines are separate",
+  "nativeJSON": {
+    "extension": ".adigun.json",
+    "import": "tested schema v1",
+    "export": "tested saved application model; not an Office format"
+  },
+  "docx": {
+    "import": "unsupported in fresh workspace",
+    "export": "implemented/tested supported OOXML subset; see DOCX_EXPORT.md",
+    "rendering": "Word/WPS application and visual verification unperformed"
+  },
+  "docLegacy": {
+    "import": "unsupported",
+    "export": "unsupported"
+  },
+  "xlsx": {
+    "import": "unsupported",
+    "export": "unsupported"
+  },
+  "pptx": {
+    "import": "unsupported",
+    "export": "unsupported"
+  },
+  "pdf": {
+    "import": "sample page layout only; no real PDF engine connected",
+    "export": "unsupported"
+  },
+  "csv": {
+    "import": "basic comma/line splitting prototype; quoted-field fidelity unverified",
+    "export": "unsupported"
+  },
+  "html": {
+    "import": "file picker currently inserts literal source text; native JSON HTML fields use the structured editor schema",
+    "export": "no standalone HTML file export"
+  }
+}

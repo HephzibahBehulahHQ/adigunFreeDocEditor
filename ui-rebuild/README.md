@@ -14,13 +14,13 @@ Working local interactions: open/focus/close tabs, edit rich text, structured Do
 
 ## Explicit prototype boundaries
 
-This is the requested first UI/UX mockup, not the finished office suite. Full fidelity to the reference has not been browser-screenshot verified in this environment. Advanced ribbon buttons open a clearly labelled preview panel instead of pretending their engine works. There is no live AI provider, cloud account/sync, native Office-file engine, real PDF renderer, PDF conversion/encryption/redaction, production shape transforms or undo/history outside Docs. PDF pages are a sample visual layout, not a loaded PDF. Native preview saves use `.adigun.json`; do not relabel JSON as DOCX/XLSX/PPTX/PDF. Original sample names/extensions in Recent describe reference fixtures, not a claim of binary-format compatibility.
+This is the requested first UI/UX mockup, not the finished office suite. Full fidelity to the reference has not been browser-screenshot verified in this environment. Advanced ribbon buttons open a clearly labelled preview panel instead of pretending their engine works. There is no live AI provider, cloud account/sync, Office import or complete Office-file engine, real PDF renderer, PDF conversion/encryption/redaction, production shape transforms or undo/history outside Docs. PDF pages are a sample visual layout, not a loaded PDF. Native preview saves use `.adigun.json`; do not relabel JSON as DOCX/XLSX/PPTX/PDF. Original sample names/extensions in Recent describe reference fixtures, not a claim of binary-format compatibility.
 
 The original app's existing capabilities are deliberately not imported into this fresh UI. Remaining integrations require implementation and per-format round-trip validation under the active goal.
 
 ## Verification
 
-TypeScript and Vite production build pass. Seven model tests cover independent documents, genuinely blank Docs and aggregate formulas. 118 structured-editor tests cover selected formatting, history, session isolation, tables, links, sanitisation, headings, lists, alignment, indentation, images, empty documents and native HTML round trips. A DOM-level interaction check opens all five modules in the same shared tab strip, verifies the budget total (12,350, calculated from the actual rows), checks ribbon changes and non-destructive tab closure, and reports no runtime errors. Pixel/layout screenshots remain unverified: the shared browser control tool is unavailable in this chat. No preview server was started for the initial review. Subsequent deployment evidence is recorded in the root rebuild goal.
+TypeScript and Vite production build pass. Seven model tests cover independent documents, genuinely blank Docs and aggregate formulas. 130 structured-editor tests cover selected formatting, history, session isolation, tables, links, sanitisation, headings, lists, alignment, indentation, images, empty documents and native HTML round trips. A DOM-level interaction check opens all five modules in the same shared tab strip, verifies the budget total (12,350, calculated from the actual rows), checks ribbon changes and non-destructive tab closure, and reports no runtime errors. Pixel/layout screenshots remain unverified: the shared browser control tool is unavailable in this chat. No preview server was started for the initial review. Subsequent deployment evidence is recorded in the root rebuild goal.
 
 Owner's two uploaded specifications are copied under `reference/`. `ACCEPTANCE.md` records binding branding, opening behaviour and incremental delivery requirements.
 
@@ -33,3 +33,7 @@ This closes a functional editing slice, not all Docs requirements. Native DOCX/D
 ## Native formatting compatibility
 
 Legacy FONT tags from the first native preview are migrated to supported structured typography. Font controls show mixed or custom font families/point sizes rather than substituting a default, and Grow/Shrink preserves differing text runs. Native HTML/JSON migration and a fresh-app reopen are tested. This is not a binary DOC/DOCX importer or a guarantee of arbitrary HTML/CSS fidelity; browser visual comparison and the full style gallery remain open. See ../docs/rebuild/DOCS_NATIVE_FORMATTING.md.
+
+## Real DOCX export subset
+
+Docs Menu → Export DOCX produces actual OOXML for the supported text/list/table subset, with explicit refusal of unsupported content. DOCX_EXPORT.md and format-support.json in the root rebuild docs record limits. Native JSON saves remain available. DOCX import and Word/WPS rendering verification remain open. An independent pinned Python package-reader check runs in CI before deployment.

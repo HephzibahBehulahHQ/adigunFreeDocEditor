@@ -47,6 +47,11 @@ jobs:
           npm ci --prefix ui-rebuild
           npm run build --prefix ui-rebuild
           npm test --prefix ui-rebuild
+      - name: Validate DOCX export with an independent Office package reader
+        run: |
+          python3 -m venv /tmp/adigun-docx-validator
+          /tmp/adigun-docx-validator/bin/python -m pip install --disable-pip-version-check -r ui-rebuild/tests/docx-validation-requirements.txt
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx.py
       - name: Install locked dependencies
         run: npm ci
       - name: Assemble PDF.js runtime assets
@@ -82,4 +87,4 @@ jobs:
         env:
           EXPECTED_COMMIT: ${{ github.sha }}
         run: |
-          python3 scripts/verify-live-rebuild.py --expected-commit "$EXPECTED_COMMIT" --expected-capability docs-structured-core --expected-capability docs-native-formatting --expected-capability docs-named-styles --expected-capability docs-clipboard --expected-capability docs-format-painter --expected-capability docs-paragraph-spacing --expected-capability docs-find-replace --expected-capability docs-change-case --expected-capability docs-history-boundaries --expected-capability docs-selection-menu --expected-capability docs-paragraph-shading --expected-capability docs-paragraph-borders
+          python3 scripts/verify-live-rebuild.py --expected-commit "$EXPECTED_COMMIT" --expected-capability docs-structured-core --expected-capability docs-native-formatting --expected-capability docs-named-styles --expected-capability docs-clipboard --expected-capability docs-format-painter --expected-capability docs-paragraph-spacing --expected-capability docs-find-replace --expected-capability docs-change-case --expected-capability docs-history-boundaries --expected-capability docs-selection-menu --expected-capability docs-paragraph-shading --expected-capability docs-paragraph-borders --expected-capability docs-docx-export
