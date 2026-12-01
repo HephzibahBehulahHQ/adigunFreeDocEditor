@@ -124,3 +124,7 @@ PR #374 deployed `3b28221d0aecdbf1cf70c03aff9b70a11f14ee9c` at `/rebuild/`. Clou
 ## Docs paragraph shading increment
 
 Shading now applies real paragraph/heading fill through a palette or validated custom CSS colour, preserving marks/highlights, history and native content. Build, seven model tests, 111 editor tests and the compiled UI workflow pass. DOCS_SHADING.md records exact scope and palette/browser/reference gaps. Delivery pending; the full goal remains active.
+
+## Paragraph shading delivered — 2026-12-01
+
+PR #376 deployed `b6c07fd71851be828b6ee94da41430641065419a` at `/rebuild/`. Cloudflare run 46619025175 passed exact-source/assets/MIME and capability-code checks including `docs-paragraph-shading`. Seven model tests, 111 editor tests and the compiled UI workflow passed locally and in CI. Actual browser/reference palette and full office-suite acceptance remain open.
