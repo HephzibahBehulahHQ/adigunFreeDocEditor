@@ -15,7 +15,7 @@ The binding specifications are:
 - [Home, shared chrome and core modules](docs/rebuild/specifications/home.txt).
 - [Detailed internal workspaces, ribbons, submenus and AI workflow](docs/rebuild/specifications/workspaces.txt).
 - [Active goal and implementation gates](docs/rebuild/GOAL.md).
-- [Itemized specification checklist](docs/rebuild/requirements.json).
+- [Itemized specification checklist](docs/rebuild/requirements.jsonl).
 
 Use the supplied visuals and the owner-approved fresh UI as appearance references, with AdigunFreeDocEditor branding. Match page by page, menu by menu, icon by icon, tool by tool and workflow by workflow. Measure/test against references instead of assuming parity. When a reference is missing or ambiguous, record the gap and obtain the needed authoritative detail; do not silently invent behaviour. Never promise zero defects or claim exact parity without evidence.
 
