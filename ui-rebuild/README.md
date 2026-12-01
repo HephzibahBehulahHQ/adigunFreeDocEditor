@@ -14,7 +14,7 @@ Working local interactions: open/focus/close tabs, edit rich text, structured Do
 
 ## Explicit prototype boundaries
 
-This is the requested first UI/UX mockup, not the finished office suite. Full fidelity to the reference has not been browser-screenshot verified in this environment. Advanced ribbon buttons open a clearly labelled preview panel instead of pretending their engine works. There is no live AI provider, cloud account/sync or complete Office-file engine, real PDF renderer, PDF conversion/encryption/redaction, production shape transforms or undo/history outside Docs. PDF pages are a sample visual layout, not a loaded PDF. Native preview saves use `.adigun.json`; do not relabel JSON as DOCX/XLSX/PPTX/PDF. Original sample names/extensions in Recent describe reference fixtures, not a claim of binary-format compatibility.
+This is the requested first UI/UX mockup, not the finished office suite. Full fidelity to the reference has not been browser-screenshot verified in this environment. Advanced ribbon buttons open a clearly labelled preview panel instead of pretending their engine works. There is no live AI provider, cloud account/sync or complete Office-file engine, real PDF renderer, PDF conversion/encryption/redaction, production shape transforms or complete undo/history across all modules. PDF pages are a sample visual layout, not a loaded PDF. Native preview saves use `.adigun.json`; do not relabel JSON as DOCX/XLSX/PPTX/PDF. Original sample names/extensions in Recent describe reference fixtures, not a claim of binary-format compatibility.
 
 The original app's existing capabilities are deliberately not imported into this fresh UI. Remaining integrations require implementation and per-format round-trip validation under the active goal.
 
@@ -63,3 +63,7 @@ Docs Review → Word Count and the status-bar total now show live document/selec
 ## Sheets CSV contents
 
 CSV opening now supports quoted UTF-8 fields, embedded newlines and explicit current-grid bounds. Menu → Export CSV writes actual cell contents; native saves remain separate. Multiline data can be edited in the formula bar. See ../docs/rebuild/SHEETS_CSV.md for limits, exact value/byte semantics, independent reader tests and unimplemented workbook/dialect features.
+
+## Sheets cell undo/redo
+
+Actual grid/formula-bar edits now share per-sheet bounded history through toolbar and keyboard controls. See ../docs/rebuild/SHEETS_HISTORY.md for grouping, session/save/discard semantics, tests and remaining workbook/visual gaps.
