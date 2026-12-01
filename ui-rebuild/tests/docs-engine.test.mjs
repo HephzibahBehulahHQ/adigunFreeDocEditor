@@ -383,3 +383,18 @@ test('case context restarts after paragraph boundaries and hard breaks',()=>with
 test('typing after case conversion undoes separately from the conversion',()=>withEditor('<p>Mixed</p>',e=>{
  e.commands.selectAll();changeDocsCase(e,'upper');e.commands.insertContent('replacement');e.commands.undo();assert.equal(e.getText(),'MIXED');e.commands.undo();assert.equal(e.getText(),'Mixed');
 }));
+
+for(const [name,operate]of [
+ ['named style',e=>applyDocsStyle(e,'Heading 2')],
+ ['spacing',e=>setDocsSpacing(e,'spacingAfter',8)],
+ ['Format Painter',e=>applyDocsPaint(e,{block:'paragraph',attrs:{},marks:[e.schema.marks.bold.create()]})],
+ ['Replace All',e=>replaceDocsText(e,'Text','Changed')],
+ ['source paste',e=>pasteDocsPayload(e,{html:'<p>Paste</p>',text:'Paste'},'source')],
+ ['plain paste',e=>pasteDocsPayload(e,{text:'Paste'},'text')],
+])test(name+' isolates adjacent typing in history',()=>withEditor('<p>Text</p>',e=>{
+ e.commands.setTextSelection(5);e.commands.insertContent(' before');e.commands.setTextSelection({from:1,to:e.state.doc.content.size-1});const original=e.getHTML();operate(e);const operated=e.getHTML();assert.notEqual(operated,original);e.commands.selectAll();e.commands.insertContent('typed');e.commands.undo();assert.equal(e.getHTML(),operated);e.commands.undo();assert.equal(e.getHTML(),original);e.commands.undo();assert.equal(e.getHTML(),'<p>Text</p>');
+}));
+test('cut isolates its history from subsequent typing',async()=>{
+ const e=createDocsEditor('<p>Text</p>');Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{}}});
+ try{e.commands.selectAll();await writeDocsClipboard(e,true);e.commands.insertContent('typed');e.commands.undo();assert.equal(e.getText(),'');e.commands.undo();assert.equal(e.getText(),'Text')}finally{e.destroy()}
+});

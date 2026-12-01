@@ -104,3 +104,7 @@ The Aa action now changes selected text in five modes, retaining marks, structur
 ## Change Case delivered — 2026-12-01
 
 PR #370 deployed source `c91ea5e954b53ff5f2f2237147ec3e52524d5c61` at `/rebuild/`. Cloudflare run 46614596153 passed exact-source/assets/MIME and capability-code verification including `docs-change-case`. Build, seven model tests, 90 editor tests and the compiled UI workflow passed locally and in CI. The history test caught and fixed following-typing grouping for this command. Broader custom-command history boundaries remain an integrated acceptance check. Actual browser/reference and locale-specific capitalization remain open. The integrated office-suite goal remains active.
+
+## Docs custom-action history boundaries
+
+Regression tests reproduced adjacent-typing grouping in styles, spacing, replacement and paste. The shared helper now isolates these discrete actions, Cut, Format Painter and Change Case without empty metadata undo steps. Build, seven model tests, 97 editor tests and the compiled UI workflow pass. DOCS_HISTORY.md records exact scope; exhaustive command/browser parity remains open. Delivery pending; the full goal remains active.

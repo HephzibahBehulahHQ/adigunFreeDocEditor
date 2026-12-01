@@ -1,3 +1,4 @@
+import {dispatchDocsAction} from './docs-history.ts';
 import {Extension,type Editor} from '@tiptap/core';
 import {TextSelection} from '@tiptap/pm/state';
 
@@ -66,7 +67,7 @@ export function applyDocsStyle(editor:Editor,name:unknown){
    };
    tr.setSelection(TextSelection.create(tr.doc,mappedPosition(editor.state.selection.anchor),mappedPosition(editor.state.selection.head)));
   }
-  editor.view.dispatch(tr);
+  dispatchDocsAction(editor,tr);
  }
  return changed;
 }

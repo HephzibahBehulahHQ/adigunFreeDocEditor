@@ -1,6 +1,6 @@
 import type {Editor} from '@tiptap/core';
 import type {Mark} from '@tiptap/pm/model';
-import {closeHistory} from '@tiptap/pm/history';
+import {dispatchDocsAction} from './docs-history.ts';
 import {TextSelection} from '@tiptap/pm/state';
 const formattingMarks=['bold','italic','underline','strike','subscript','superscript','textStyle','highlight'];
 export type DocsPaint={block:'paragraph'|'heading';attrs:Record<string,unknown>;marks:Mark[]};
@@ -34,5 +34,5 @@ export function applyDocsPaint(editor:Editor,paint:DocsPaint){
  });
  if(!changed)return false;
  if(empty){const remaining=(editor.state.storedMarks??editor.state.selection.$from.marks()).filter(mark=>!formattingMarks.includes(mark.type.name));tr.setStoredMarks([...remaining,...paint.marks])}
- editor.view.dispatch(closeHistory(tr).scrollIntoView());return true;
+ dispatchDocsAction(editor,tr.scrollIntoView());return true;
 }

@@ -1,3 +1,4 @@
+import {dispatchDocsAction,runDocsAction} from './docs-history.ts';
 import type {Editor} from '@tiptap/core';
 import {DOMParser as SchemaParser,Fragment,Slice,type Node as SchemaNode} from '@tiptap/pm/model';
 import {prepareDocsHtml} from './docs-format.ts';
@@ -30,7 +31,7 @@ export function pasteDocsPayload(editor:Editor,payload:ClipboardPayload,mode:Pas
     :node.copy(Fragment.fromArray(Array.from({length:node.childCount},(_,index)=>mergeNode(node.child(index)))));
    slice=new Slice(Fragment.fromArray(Array.from({length:slice.content.childCount},(_,index)=>mergeNode(slice.content.child(index)))),slice.openStart,slice.openEnd);
   }
-  editor.view.dispatch(editor.state.tr.replaceSelection(slice).scrollIntoView());return true;
+  dispatchDocsAction(editor,editor.state.tr.replaceSelection(slice).scrollIntoView());return true;
  }
  let text=payload.text;
  if(!text&&payload.html){
@@ -41,7 +42,7 @@ export function pasteDocsPayload(editor:Editor,payload:ClipboardPayload,mode:Pas
  const lines=text.replace(/\r\n?/g,'\n').split('\n');
  // Build nodes directly: clipboard text must never be interpreted as HTML.
  const nodes=lines.map(text=>({type:'paragraph',content:text?[{type:'text',text}]:[]}));
- return editor.chain().insertContent(nodes).run();
+ return runDocsAction(editor,()=>editor.chain().insertContent(nodes).run());
 }
 export async function readDocsClipboard(editor:Editor,mode:PasteMode){
  const state=editor.state,clipboard=navigator.clipboard;
@@ -74,7 +75,7 @@ export async function writeDocsClipboard(editor:Editor,cut=false){
  }catch{throw Error('Clipboard write was denied or unavailable. Use Ctrl+C or Ctrl+X in the document.');}
  if(cut){
   if(!unchanged(editor,state))throw Error('The document or selection changed; cut was cancelled.');
-  editor.commands.deleteSelection();
+  runDocsAction(editor,()=>editor.commands.deleteSelection());
  }
  if(!editor.isDestroyed)editor.view.focus();
  return rich?'rich':'text';
