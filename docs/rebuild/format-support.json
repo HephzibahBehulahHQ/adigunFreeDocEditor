@@ -69,7 +69,16 @@
     "import": "implemented/tested UTF-8 comma-delimited contents profile, including quoting/multiline and explicit refusal beyond 100 rows/26 columns/2 MiB",
     "export": "implemented/tested raw cell-content CSV; CRLF records, no formatting/types/workbook metadata; see SHEETS_CSV.md",
     "limits": "other delimiters/encodings/options, rich workbook fidelity and actual WPS/browser comparison remain open",
-    "delivery": "pending"
+    "delivery": {
+      "sourceCommit": "6fc11677cf1406c1741ee9b65902714dc6e6d8b6",
+      "workflowRun": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/46648399372",
+      "capabilities": [
+        "sheets-csv",
+        "sheets-formula-bounds"
+      ],
+      "scope": "logical CSV/native/multiline/calc-bound tests, independent CSV/DOCX readers and exact release/assets/code delivery; actual browser/WPS compatibility unverified"
+    },
+    "calculationLimits": "both endpoints in A1\u2013Z100; memoized dependencies, 10000 reference visits/256 formula depth; source formula text retained on errors"
   },
   "html": {
     "import": "file picker currently inserts literal source text; native JSON HTML fields use the structured editor schema",
