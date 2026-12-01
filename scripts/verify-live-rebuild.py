@@ -3,8 +3,7 @@ import argparse
 import json
 import re
 import time
-import urllib.error
-import urllib.request
+import subprocess
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--expected-commit', required=True)
@@ -14,15 +13,23 @@ if not re.fullmatch(r'[a-f0-9]{40}', args.expected_commit):
 base = 'https://adigunfreedoceditor.hephzibahbehulah.com/rebuild/'
 
 def get(path):
-    request = urllib.request.Request(base + path, headers={'Cache-Control': 'no-cache'})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        if path.endswith('.js') and response.headers.get_content_type() not in ('application/javascript', 'text/javascript'):
-            raise RuntimeError(f'{path}: wrong script content type')
-        if path.endswith('.css') and response.headers.get_content_type() != 'text/css':
-            raise RuntimeError(f'{path}: wrong stylesheet content type')
-        if response.status != 200:
-            raise RuntimeError(f'{path}: HTTP {response.status}')
-        return response.read()
+    # Use the same HTTPS client as the existing production workflow's route checks.
+    # Keep HTTP status, content type and source-commit validation; do not weaken the gate.
+    result = subprocess.run([
+        'curl', '--fail', '--silent', '--show-error', '--location',
+        '--max-redirs', '3', '--max-time', '30', '--proto', '=https',
+        '--header', 'Cache-Control: no-cache',
+        '--write-out', '\n%{content_type}\n%{http_code}', base + path,
+    ], check=True, capture_output=True)
+    content, content_type, status = result.stdout.rsplit(b'\n', 2)
+    mime = content_type.decode().split(';')[0].strip()
+    if status != b'200':
+        raise RuntimeError(f'{path}: HTTP {status.decode()}')
+    if path.endswith('.js') and mime not in ('application/javascript', 'text/javascript'):
+        raise RuntimeError(f'{path}: wrong script content type')
+    if path.endswith('.css') and mime != 'text/css':
+        raise RuntimeError(f'{path}: wrong stylesheet content type')
+    return content
 
 failure = None
 for attempt in range(6):
@@ -44,7 +51,7 @@ for attempt in range(6):
                           'entryAndAssetsVerified': True, 'assetCount': len(assets),
                           'scope': 'delivery verification; complete parity remains an active goal'}))
         break
-    except (OSError, ValueError, RuntimeError) as error:
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         failure = error
         if attempt == 5:
             raise SystemExit(f'Live delivery verification failed: {failure}')
