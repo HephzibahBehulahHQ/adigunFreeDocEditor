@@ -76,3 +76,7 @@ PR #362 deployed source `4a790c7d659d2ff2ecb59ab6c566c5659a3b0af9` at `/rebuild/
 ## Docs Format Painter increment
 
 The Docs painter now captures source text/paragraph formatting and applies it to selected targets, with one-use or locked operation, independent history and cancellation. Build, seven model tests, 58 editor tests and the compiled UI workflow cover this slice. See DOCS_FORMAT_PAINTER.md for supported formatting and explicit cross-document, object and browser gaps. Delivery pending; the full goal remains active.
+
+## Format Painter delivered — 2026-12-01
+
+PR #364 deployed source `ff29cc6ccfec616c82a263413edb7bc5415245d2` at `/rebuild/`. Cloudflare run 46609391281 passed, including exact-source/assets/MIME and `docs-format-painter` code delivery verification. Build, seven model tests, 58 editor tests and the compiled UI workflow passed locally and in CI. Browser drag-selection, cross-document/object painting and visual comparison remain open. The integrated office-suite goal remains active.
