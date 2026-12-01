@@ -30,3 +30,11 @@ The checklist is extracted from the supplied source text to retain all named con
 ## Completion definition
 
 The specified integrated application is implemented, tested, deployed and verified live. All material gaps have evidence or are explicitly resolved with the owner. Never mark the goal complete merely because one milestone is finished. Service/account/payment configuration requiring owner action is a dependency, not permission to fake functionality.
+
+## Incremental delivery evidence — 2026-12-01
+
+- PR #353 merged the binding AGENTS.md/agent.md owner rules, the two source specifications and 474 named acceptance entries. Documentation milestone complete; this does not implement the listed tools.
+- PR #354 merged the fresh UI foundation and delivery pipeline. Cloudflare published source `6762aae1d99e8191dbede378bf97d95b3ee5226c` at `https://adigunfreedoceditor.hephzibahbehulah.com/rebuild/`. Existing product routes remain available.
+- Full repository CI passed. The rebuild passed its TypeScript/Vite build, six model tests, shared-opening DOM checks for all five modules, native-import validation and HTML sanitisation checks. Six existing product staging tests also passed.
+- The first post-deploy Python HTTP client was rejected with HTTP 403 while the existing production curl checks succeeded. Delivery verification was corrected to use the same curl HTTPS client, retaining source-commit, entry-point, asset and MIME checks. That verifier then successfully checked the exact source SHA and both JS/CSS assets from the live route. The initial workflow's failed verifier is not represented as a successful run.
+- This confirms delivery of an incomplete foundation, not visual/functional parity. Browser screenshot verification and most document engines remain open. Next milestones remain Docs, Sheets, Slides, real PDF, real AI and integrated acceptance; the global goal stays active.
