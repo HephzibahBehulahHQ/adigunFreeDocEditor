@@ -8,7 +8,13 @@
   "docx": {
     "import": "unsupported in fresh workspace",
     "export": "implemented/tested supported OOXML subset; see DOCX_EXPORT.md",
-    "rendering": "Word/WPS application and visual verification unperformed"
+    "rendering": "Word/WPS application and visual verification unperformed",
+    "deliveryEvidence": {
+      "sourceCommit": "8c270bd34a11ffbf00a8671c145270a0c7342b7d",
+      "workflowRun": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/46625326328",
+      "capability": "docs-docx-export",
+      "scope": "independent package/content reader plus exact release/assets/code delivery; not Word/WPS or actual browser rendering"
+    }
   },
   "docLegacy": {
     "import": "unsupported",
