@@ -260,3 +260,9 @@ Gridlines, Formula Bar and Headings checkboxes, Freeze Top Row and actual per-sh
 ## Sheets View controls delivered — 2026-12-01
 
 PR #407 deployed source `21ce8b6ca402920f291eecb4ec08f72cf74f5eaf` at `/rebuild/`. Cloudflare run 46666853454 passed build, 211 pure/editor tests, nine compiled UI workflows and independent CSV/DOCX readers. Exact release/entry/assets/capability verification and a separate release fetch confirmed `sheets-view` delivery. Built-CSS borders/tint/header/sticky offsets, table zoom/bounds, per-document session preferences, hidden-bar keyboard/history focus, multiline recovery and cell-only save/reopen are logically tested. Physical scrolling/sticky stacking, browser focus/accessibility/WPS visuals, full zoom dialog, arbitrary panes, saved workbook view metadata and other suite requirements remain open. The full goal stays active.
+
+## Sheets Find & Select — 2026-12-01
+
+Home now connects literal raw-cell/formula Find & Replace, wrapped selection navigation, Go To and Select All. Ctrl+F/H focus the supported pane; replacements use actual cell batches and undo history. Unicode/literal replacement and source/occurrence/output budgets are explicit; no-op replacements preserve history. SHEETS_FIND.md records supported scope, persistence and unfinished WPS/visual/search modes. Four pure tests plus a tenth compiled workflow cover search, editing, controls, history, tab isolation, raw formula round trips and refusal paths. Delivery pending; the full goal stays active.
+
+Regression verification also exposed fixed-delay assumptions in the existing clipboard workflow. Its Name Box helper now waits for committed grid selection/focus, clipboard assertions await completion, and keyboard grid events establish grid focus. Expected payload/data/cancellation/undo outcomes are unchanged; this is test synchronization, not a clipboard behavior change.
