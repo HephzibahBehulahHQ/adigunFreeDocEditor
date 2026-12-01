@@ -84,3 +84,7 @@ PR #364 deployed source `ff29cc6ccfec616c82a263413edb7bc5415245d2` at `/rebuild/
 ## Docs line and paragraph spacing increment
 
 The paragraph group now applies real line-height and before/after spacing, with mixed-selection reporting, custom values, atomic history/reset and native persistence. Spacing and Paste panels use body portals to escape ribbon overflow clipping. Build, seven model tests, 68 editor tests and the compiled UI workflow cover this slice. See DOCS_PARAGRAPH_SPACING.md for bounds, import units and unverified visual/pagination/reference checks. Delivery pending; the full goal remains active.
+
+## Paragraph spacing delivered — 2026-12-01
+
+PR #366 deployed source `02c2602670ac0ab4481c32dcbe35de34f648635e` at `/rebuild/`. Cloudflare run 46611179555 passed exact-source/assets/MIME and capability-code verification including `docs-paragraph-spacing`. Build, seven model tests, 68 editor tests and the compiled UI workflow passed locally and in CI. Actual browser line geometry, pagination and exact reference menus remain open. The integrated office-suite goal remains active.
