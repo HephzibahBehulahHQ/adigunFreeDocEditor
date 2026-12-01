@@ -7,6 +7,7 @@ import {TableKit} from '@tiptap/extension-table';
 import Image from '@tiptap/extension-image';
 import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
+import {DocsSearch} from './docs-search.ts';
 import {DocsParagraphSpacing} from './docs-spacing.ts';
 import {DocsStyles,applyDocsStyle,docsHeadingLevel} from './docs-styles.ts';
 import {prepareDocsHtml,changeDocsFontSize} from './docs-format.ts';
@@ -37,7 +38,7 @@ function indentParagraphs(editor:Editor,delta:number){
 export function createDocsEditor(html:string):Editor{
  return new Editor({
   element:document.createElement('div'),
-  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:{notAfter:['paragraph','heading','codeBlock']}}),TextStyleKit.configure({fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles,DocsParagraphSpacing],
+  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:{notAfter:['paragraph','heading','codeBlock']}}),TextStyleKit.configure({fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles,DocsParagraphSpacing,DocsSearch],
   content:prepareDocsHtml(html),
   editorProps:{transformPastedHTML:prepareDocsHtml,attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core',spellcheck:'true'}},
  });
