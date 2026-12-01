@@ -21,6 +21,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Build and verify the fresh office workspace
+        run: |
+          npm ci --prefix ui-rebuild
+          npm run build --prefix ui-rebuild
+          npm test --prefix ui-rebuild
       - name: Install pinned editor schema dependencies
         run: npm ci
       - name: Build the bundled live editor runtime

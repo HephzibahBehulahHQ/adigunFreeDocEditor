@@ -1,0 +1,117 @@
+Build a complete, interactive, high-fidelity React (TypeScript) + Vite + Tailwind CSS web application that replicates the exact modern UI, UX, and core functionality of **WPS Office (All-in-One Desktop Suite)**.
+
+### 1. Tech Stack & Architecture
+- **Framework:** React (TypeScript) + Vite + Tailwind CSS.
+- **Icons:** `lucide-react` combined with custom crisp SVG icons for WPS document badges (`W` Blue Docs, `P` Orange Slides, `S` Green Sheets, `PDF` Red PDF, `S` Purple/Coral AI Slides).
+- **Rich Text Engine (Docs):** Custom `contentEditable` or TipTap editor with full formatting, tables, rulers, and A4/Letter page-break simulation.
+- **Spreadsheet Engine (Sheets):** Interactive grid (`A-Z`, `1-100`) with cell selection, formula bar (`fx`), and live evaluation (`=SUM`, `=AVERAGE`, `=COUNT`, `=MIN`, `=MAX`).
+- **Presentation Engine (Slides):** Left slide thumbnail strip + interactive 16:9 widescreen canvas with draggable text boxes and shapes.
+- **PDF Viewer/Editor:** Page renderer with zoom controls, page rotation, highlight tool, and comment annotations.
+- **State Management:** Unified workspace state managing multiple open tabs simultaneously across Home, Docs, Sheets, Slides, and PDF views.
+
+---
+
+### 2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `#F3F4F6` Background)
+Replicate the exact top window bar:
+- **Left Tab Strip:**
+  - **Pinned Home Tab:** Always-present tab on the far left displaying a small red/coral `W` WPS icon and the label `WPS Office` (no close button). Active tab has a clean `#FFFFFF` background with rounded top corners (`rounded-t-lg`).
+  - **Dynamic Document Tabs:** Open files appear next to the Home tab, each displaying its color-coded square badge (`W`, `P`, `S`, `PDF`), file name, and a hover/active close (`×`) button.
+  - **New Tab Button (`+ v`):** Immediately after the last tab, render a `+` button with a tiny dropdown chevron (`v`) that opens a quick-create popover (`New Docs`, `New Sheets`, `New Slides`, `New PDF`) or opens the Home/Templates view.
+- **Right Window Controls:**
+  - Square **Layout/Multitasking icon** (`#6B7280`).
+  - Pill-shaped **"Upgrade Now" CTA Button:** Vibrant blue gradient (`#2563EB` to `#3B82F6`), white bold text, rounded-full (`px-3.5 py-1 text-xs`).
+  - Standard desktop window controls: Minimize (`—`), Maximize (`□`), and Close (`×`).
+
+---
+
+### 3. Exact Home / Start Page Layout (When `WPS Office` Tab is Active)
+#### A. Top Sub-Header Bar (56px Height, `#FFFFFF` with subtle bottom border `#E5E7EB`)
+- **Far Left:** Bold dark brand title **`WPS Office`** (`18px`, font-semibold, `#1F2937`).
+- **Center-Left Search Input:** Wide rounded search bar (`w-[480px]`, `#F3F4F6` background, `rounded-lg`) with magnifying glass icon and placeholder `"Search for documents"` that live-filters the file list below.
+- **Far Right Utility Cluster:**
+  - Notification Bell icon
+  - Grid / App Switcher icon
+  - Support / Headset icon
+  - Settings Gear / Sliders icon
+  - User Profile pill: Circular blue avatar icon + `"Sign In"` text (`#2563EB`).
+
+#### B. Far-Left Vertical App Rail (56px Width, `#F8F9FA`, Right Border `#E5E7EB`)
+Render stacked icon + micro-label (`10px`) buttons from top to bottom:
+1. **Home** (Blue house icon inside soft blue rounded pill when active)
+2. **Templates** (Coral/red template page icon)
+3. **WPS AI** (Blue/purple stylized 'A' sparkle icon)
+4. **Docs** (Blue square `W` badge)
+5. **Slides** (Orange square `P` badge)
+6. **Sheets** (Green square `S` badge)
+7. **PDF** (Red square `PDF` badge)
+8. **AI Slides** (Purple/red gradient `S` badge)
+*(Clicking Docs, Slides, Sheets, PDF, or Templates either filters the view or opens a new creation/template view for that app).*
+
+#### C. Secondary Left Navigation Sidebar (200px Width, `#FFFFFF`, Right Border `#E5E7EB`)
+- **Primary Action Button:** Full-width vibrant blue button **`+ New`** (`#2B6CB0` / `#2563EB`, white text, `rounded-md`, `h-9`). Clicking opens a clean modal/dropdown to create a blank Doc, Sheet, Slide, or PDF.
+- **Secondary Action Button:** Full-width outlined button **`Open`** with folder icon (`border-[#D1D5DB]`, `#374151` text, `rounded-md`, `h-9`).
+- **Quick Filters Section:**
+  - `Recent` (Clock icon — active state has soft blue-gray fill `#EBF3FA` and `#1D4ED8` text)
+  - `Starred` (Star icon)
+  - `Shared` (Network/share nodes icon)
+- **Cloud Section (`Cloud` 11px muted header):**
+  - `WPS Drive` (Expandable caret `▸` + WPS cloud folder icon)
+  - `Google Drive` (Color triangle icon)
+  - `Dropbox` (Blue box icon)
+  - `OneDrive` (Blue cloud icon)
+  - `Terabox` (Blue cloud-box icon)
+- **Local Section (`Local` 11px muted header):**
+  - `Desktop` (Monitor icon)
+  - `Documents` (Blue document folder icon)
+  - `Downloads` (Green down-arrow folder icon)
+  - `Browse` (Gray globe/folder icon)
+- **Bottom Section (`Frequently Used` 11px muted header):**
+  - `+ Drag files here for quick access` dashed/muted placeholder text.
+
+#### D. Main File Workspace (Flexible Width, `#FFFFFF`)
+- **Header Row:** Title **`Recent`** (`18px` bold) paired with a circular refresh icon (`↻`) on the left, and **`Cloud Sync disabled`** with a slashed-cloud icon on the far right.
+- **Filter & Column Header Bar (`36px` height, `12px` muted `#6B7280` text):**
+  - Columns aligned cleanly with the rows below:
+    1. `All Types ▾` (Interactive dropdown filter: All Types, Docs, Slides, Sheets, PDF)
+    2. `All Locations ▾` (Filter: All Locations, Downloads, Desktop, Local)
+    3. `Creator ▾` (Filter: All, Me)
+    4. `Last Modified`
+    5. Right-aligned view icons: Eye/Preview toggle, Folder-open icon, and List/Grid view toggle.
+- **Grouped File List Table:**
+  - Group headers (`Yesterday`, `Within 30 days`) in `12px` medium `#6B7280`.
+  - Pre-loaded interactive file rows (clicking any row opens that file in a new document tab):
+    - `[P]` `REDI_Cybersecurity_Track2_SIT_Complete_11Slides.pptx` + gray `Local` pill | `Downloads` | `Me` | `Yesterday 6:44 PM` | `71 KB`
+    - `[P]` `REDI_Cybersecurity_Track2_SIT_With_Speaker_Notes.pptx` + `Local` pill | `Downloads` | `Me` | `Yesterday 6:38 PM` | `64 KB`
+    - `[P]` `REDI_Cybersecurity_Track2_SIT_Presentation.pptx` + `Local` pill | `Downloads` | `Me` | `Yesterday 6:26 PM` | `61 KB`
+    - `[P]` `Sudwestfalen_IT_Track2_Presentation.pptx` + `Local` pill | `Downloads` | `Me` | `Yesterday 6:24 PM` | `58 KB`
+    - `[PDF]` `Final Project Tracks.pdf` + `Local` pill | `Desktop` | `Me` | `11/19/26` | `73 KB`
+    - `[W]` `WPS Docs Quick Start Guide.docx` + `Local` pill | `C:\Users\isa...` | `Me` | `11/21/26` | `1.5 MB`
+    - `[PDF]` `WPS PDF Quick Start Guide.pdf` + `Local` pill | `C:\Users\isa...` | `Me` | `11/21/26` | `1.3 MB`
+    - `[S]` `WPS Sheets Quick Start Guide.xlsx` + `Local` pill | `C:\Users\isa...` | `Me` | `11/21/26` | `2.1 MB`
+    - `[P]` `WPS Slides Quick Start Guide.pptx` + `Local` pill | `C:\Users\isa...` | `Me` | `11/21/26` | `347 KB`
+  - **Row Interactions:** Subtle `#F3F4F6` hover highlight, hover action icons (Star, Share, More `•••`), and single-click/double-click to launch the file in its corresponding editor tab.
+  - **Bottom-Right Floating Gift/Promo Icon:** Small subtle gift box icon anchored in the bottom right corner.
+
+---
+
+### 4. Document Editor Views (When a File Tab is Opened)
+When any `.docx`, `.xlsx`, `.pptx`, or `.pdf` tab is active, keep the exact same top browser tab bar (`WPS Office` home tab + open file tabs + `+ v` + `Upgrade Now`), and render the corresponding modern WPS editor interface:
+
+#### A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)
+- **Top Ribbon Menu Strip (`32px` height):**
+  - Left: App-colored **`Menu`** button (`#2B579A` for Docs, `#217346` for Sheets, `#D24726` for Slides, `#DC2626` for PDF) that opens a clean file dropdown (`New`, `Open`, `Save`, `Export to PDF`, `Print`).
+  - Quick Access icons: Save, Undo, Redo.
+  - Ribbon Tabs: `Home`, `Insert`, `Page Layout`, `References`, `Review`, `View`, and a glowing purple-blue **`WPS AI`** button on the right.
+- **Context Ribbon Body (`68px` height, `#FFFFFF`):**
+  - **Docs (`W`):** Paste/Cut/Copy, Font Family & Size, `B` `I` `U` `S`, Text Color, Highlight, Alignment, Lists, Line Spacing, and Heading Styles (`Normal`, `Heading 1`, `Heading 2`, `Title`).
+  - **Sheets (`S`):** Font controls, Fill Color, Borders, Number Format (`$`, `%`, `.00`), AutoSum (`Σ`), Sort/Filter, plus a **Formula Bar (`fx`)** directly beneath the ribbon.
+  - **Slides (`P`):** `+ New Slide`, Layout picker, Text Box, Shapes (Rectangle, Circle, Arrow), and `Play Slideshow` button (launches fullscreen presentation mode).
+  - **PDF:** Zoom `-`/`+`, Page Width/Fit, Rotate Page, Highlight Text, Add Note, and `PDF to Word`.
+
+#### B. Editor Canvases & WPS AI Side Panel
+- **Docs Canvas:** Centered white A4 page with drop shadow over `#F3F4F6` workspace, top horizontal ruler, and collapsible left Document Outline sidebar.
+- **Sheets Canvas:** Interactive spreadsheet grid with active blue cell border, drag-fill handle, formula calculation, and bottom sheet switcher (`Sheet1`, `Sheet2`, `+`).
+- **Slides Canvas:** Left vertical slide thumbnail rail + center 16:9 editable slide stage with draggable/editable text and shape elements.
+- **PDF Canvas:** Multi-page scrollable document view with annotation highlights and page counter.
+- **Collapsible `WPS AI` Right Sidebar (`280px`):** Opens when clicking `WPS AI` in the ribbon or left rail, featuring one-click actions (*Summarize*, *Polish & Fix Grammar*, *Continue Writing*, *Generate Outline*) that insert real content into the active document.
+- **Bottom Status Bar (`24px` height):** Page/Slide/Cell indicator + live Word Count or Cell Sum/Avg on the left; Layout toggles and interactive Zoom Slider (`50%–200%`) on the right.

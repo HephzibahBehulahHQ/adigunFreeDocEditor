@@ -1,0 +1,20 @@
+import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+const root=fileURLToPath(new URL('../',import.meta.url));
+export async function stageRebuild(output){
+ const dest=output instanceof URL?fileURLToPath(output):path.resolve(root,output);
+ const source=path.join(root,'ui-rebuild/dist');
+ const html=await readFile(path.join(source,'index.html'),'utf8');
+ if(!html.includes('adigun-suite-root')||!html.includes('AdigunFreeDocEditor'))throw Error('Fresh workspace build is missing or invalid');
+ const target=path.join(dest,'rebuild');await mkdir(target,{recursive:true});
+ await cp(source,target,{recursive:true});
+ await copyFile(path.join(root,'ui-rebuild/README.md'),path.join(target,'README.txt'));
+ await writeFile(path.join(target,'release.json'),JSON.stringify({name:'AdigunFreeDocEditor',stage:'UI foundation; full parity goal remains active',sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),path:'/rebuild/'},null,2)+'\n');
+ console.log('Staged verified UI foundation at /rebuild/; existing product remains available.');
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ if(!process.argv[2])throw Error('Provide the existing site staging directory');
+ await stageRebuild(process.argv[2]);
+}

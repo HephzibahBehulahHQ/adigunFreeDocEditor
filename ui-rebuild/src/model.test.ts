@@ -1,0 +1,8 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import{calculate,makeDoc,meta,seedFiles}from'./model.ts';
+test('all five modules produce independently editable native documents',()=>{for(const kind of ['docs','sheets','slides','pdf','ai'] as const){const a=makeDoc(kind),b=makeDoc(kind);assert.equal(a.kind,kind);assert.notEqual(a.id,b.id);a.slides[0].title='Changed';assert.notEqual(a.slides[0].title,b.slides[0].title);assert.ok(a.name.endsWith(meta[kind].ext));}});
+test('spreadsheet sums the actual budget rows to 12350, not the incorrect illustrative mockup value',()=>{const f=makeDoc('sheets');assert.equal(calculate(f.cells.E8,f.cells,new Set(['E8'])),'12350');});
+test('five aggregate functions handle empty cells and nonnumeric headings',()=>{const cells={A1:'2',A2:'4',A3:'Header',A4:''};for(const[op,value]of[['SUM','6'],['AVERAGE','3'],['COUNT','2'],['MIN','2'],['MAX','4']])assert.equal(calculate(`=${op}(A1:A4)`,cells),value);});
+test('formula cycles and invalid references are diagnosed',()=>{assert.equal(calculate('=SUM(A1:A1)',{A1:'=SUM(A1:A1)'},new Set(['A1'])),'#CYCLE!');assert.equal(calculate('=SUM(A1:A101)',{}),'#REF!');});
+test('samples retain specified grouping and document kinds',()=>{const f=seedFiles();assert.equal(f.length,9);assert.equal(f.filter(x=>x.modified.startsWith('Yesterday')).length,4);assert.ok(f.some(x=>x.kind==='docs')&&f.some(x=>x.kind==='pdf')&&f.some(x=>x.kind==='sheets'));});
