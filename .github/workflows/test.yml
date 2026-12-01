@@ -26,6 +26,7 @@ jobs:
           npm ci --prefix ui-rebuild
           npm run build --prefix ui-rebuild
           npm test --prefix ui-rebuild
+          python3 ui-rebuild/tests/validate-csv.py
       - name: Validate DOCX export with an independent Office package reader
         run: |
           python3 -m venv /tmp/adigun-docx-validator

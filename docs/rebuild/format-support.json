@@ -66,8 +66,10 @@
     "export": "unsupported"
   },
   "csv": {
-    "import": "basic comma/line splitting prototype; quoted-field fidelity unverified",
-    "export": "unsupported"
+    "import": "implemented/tested UTF-8 comma-delimited contents profile, including quoting/multiline and explicit refusal beyond 100 rows/26 columns/2 MiB",
+    "export": "implemented/tested raw cell-content CSV; CRLF records, no formatting/types/workbook metadata; see SHEETS_CSV.md",
+    "limits": "other delimiters/encodings/options, rich workbook fidelity and actual WPS/browser comparison remain open",
+    "delivery": "pending"
   },
   "html": {
     "import": "file picker currently inserts literal source text; native JSON HTML fields use the structured editor schema",

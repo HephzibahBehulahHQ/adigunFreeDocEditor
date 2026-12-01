@@ -59,3 +59,7 @@ Docs Insert → Symbol now inserts actual editable Unicode text with native/DOCX
 ## Live word statistics
 
 Docs Review → Word Count and the status-bar total now show live document/selection statistics. See ../docs/rebuild/DOCS_WORD_COUNT.md for Unicode rules, scope, tests and unverified WPS/page-count parity.
+
+## Sheets CSV contents
+
+CSV opening now supports quoted UTF-8 fields, embedded newlines and explicit current-grid bounds. Menu → Export CSV writes actual cell contents; native saves remain separate. Multiline data can be edited in the formula bar. See ../docs/rebuild/SHEETS_CSV.md for limits, exact value/byte semantics, independent reader tests and unimplemented workbook/dialect features.
