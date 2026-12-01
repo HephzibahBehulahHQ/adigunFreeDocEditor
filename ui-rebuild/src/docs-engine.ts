@@ -1,3 +1,5 @@
+import {isHistoryTransaction} from '@tiptap/pm/history';
+import {Plugin} from '@tiptap/pm/state';
 import {Editor,Extension,Node,mergeAttributes} from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import {TextStyleKit} from '@tiptap/extension-text-style';
@@ -12,6 +14,16 @@ import {DocsParagraphSpacing} from './docs-spacing.ts';
 import {DocsStyles,applyDocsStyle,docsHeadingLevel} from './docs-styles.ts';
 import {prepareDocsHtml,changeDocsFontSize} from './docs-format.ts';
 
+// A selectable caret after a newly edited block object is useful, but merely
+// selecting/searching a loaded document must never append saved content.
+const DocsTrailingParagraph=Extension.create({
+ name:'docsTrailingParagraph',
+ addProseMirrorPlugins(){return [new Plugin({appendTransaction:(transactions,_old,state)=>{
+  if(!this.editor.isEditable||!transactions.some(tr=>tr.docChanged)||transactions.some(isHistoryTransaction))return;
+  if(['paragraph','heading','codeBlock'].includes(state.doc.lastChild?.type.name??''))return;
+  return state.tr.insert(state.doc.content.size,state.schema.nodes.paragraph.create());
+ }})]},
+});
 const PageBreak=Node.create({
  name:'pageBreak',group:'block',atom:true,selectable:true,
  parseHTML(){return [{tag:'div[data-page-break]'}]},
@@ -38,7 +50,7 @@ function indentParagraphs(editor:Editor,delta:number){
 export function createDocsEditor(html:string):Editor{
  return new Editor({
   element:document.createElement('div'),
-  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:{notAfter:['paragraph','heading','codeBlock']}}),TextStyleKit.configure({fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles,DocsParagraphSpacing,DocsSearch],
+  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:false}),TextStyleKit.configure({fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles,DocsParagraphSpacing,DocsSearch,DocsTrailingParagraph],
   content:prepareDocsHtml(html),
   editorProps:{transformPastedHTML:prepareDocsHtml,attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core','data-doc-history':'docs-history-boundaries',spellcheck:'true'}},
  });

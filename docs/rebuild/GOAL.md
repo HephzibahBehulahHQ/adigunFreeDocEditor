@@ -112,3 +112,7 @@ Regression tests reproduced adjacent-typing grouping in styles, spacing, replace
 ## History boundaries delivered — 2026-12-01
 
 PR #372 deployed `de956c0c228d0faebe514752f803d034c0507bb4` at `/rebuild/`. Cloudflare run 46615831705 passed exact-source/assets/MIME and capability-code checks including `docs-history-boundaries`. Seven model tests, 97 editor tests and the compiled UI workflow passed locally and in CI. The scoped regression is fixed; exhaustive command/browser history parity and the full office-suite objective remain active.
+
+## Docs selection increment
+
+Select now offers real whole-document, paragraph, table-cell and clear selections. Regression tests also caught selection/search transactions appending saved trailing paragraphs after imported tables; a content-edit/history guard fixes that mutation. Build, seven model tests, 104 editor tests and the compiled UI workflow cover this slice. See DOCS_SELECTION.md for scope and remaining reference/browser checks. Delivery pending; the full goal remains active.

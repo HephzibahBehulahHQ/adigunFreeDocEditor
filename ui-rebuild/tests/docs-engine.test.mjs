@@ -398,3 +398,26 @@ test('cut isolates its history from subsequent typing',async()=>{
  const e=createDocsEditor('<p>Text</p>');Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{}}});
  try{e.commands.selectAll();await writeDocsClipboard(e,true);e.commands.insertContent('typed');e.commands.undo();assert.equal(e.getText(),'');e.commands.undo();assert.equal(e.getText(),'Text')}finally{e.destroy()}
 });
+
+const {selectDocsContent,canSelectDocs}=await import('../src/docs-selection.ts');
+test('Select All includes text, images and tables without altering native saved content',()=>withEditor('<p>Text</p><img src="data:image/png;base64,abc"><table><tr><td><p>Cell</p></td></tr></table>',e=>{
+ const html=e.getHTML();selectDocsContent(e,'all');assert.equal(e.state.selection.from,0);assert.equal(e.state.selection.to,e.state.doc.content.size);assert.equal(e.getHTML(),html);
+}));
+test('paragraph selection stays inside the current table-cell paragraph',()=>withEditor('<table><tr><td><p>First</p><p>Second</p></td><td><p>Other</p></td></tr></table>',e=>{
+ let position;e.state.doc.descendants((node,pos)=>{if(node.isText&&node.text==='Second')position=pos});e.commands.setTextSelection(position+2);selectDocsContent(e,'paragraph');assert.equal(e.state.doc.textBetween(e.state.selection.from,e.state.selection.to),'Second');
+}));
+test('current table selection selects real cells including merged-cell maps',()=>withEditor('<table><tr><td colspan="2"><p>Merged</p></td></tr><tr><td><p>A</p></td><td><p>B</p></td></tr></table>',e=>{
+ let position;e.state.doc.descendants((node,pos)=>{if(node.isText&&node.text==='A')position=pos});e.commands.setTextSelection(position);assert.equal(canSelectDocs(e,'table'),true);selectDocsContent(e,'table');assert.equal(e.state.selection.constructor.name,'CellSelection');let count=0;e.state.selection.forEachCell(()=>count++);assert.equal(count,3);
+}));
+test('clear selection collapses to a valid caret without deleting text or affecting undo',()=>withEditor('<p>Text</p>',e=>{
+ e.commands.setTextSelection(5);e.commands.insertContent(' changed');const html=e.getHTML();selectDocsContent(e,'all');selectDocsContent(e,'clear');assert.equal(e.state.selection.empty,true);assert.equal(e.getHTML(),html);e.commands.undo();assert.equal(e.getText(),'Text');
+}));
+test('selection actions remain available in read-only documents while unsupported choices are rejected',()=>withEditor('<p>Text</p><img src="data:image/png;base64,abc">',e=>{
+ e.setEditable(false);assert.equal(selectDocsContent(e,'all'),true);assert.equal(selectDocsContent(e,'table'),false);assert.equal(selectDocsContent(e,'invalid'),false);let image;e.state.doc.descendants((node,pos)=>{if(node.type.name==='image')image=pos});e.commands.setNodeSelection(image);assert.equal(canSelectDocs(e,'paragraph'),false);
+}));
+test('search and selection metadata cannot append paragraphs to a table-ending import',()=>withEditor('<table><tr><td><p>Cell</p></td></tr></table>',e=>{
+ const html=e.getHTML();updateDocsSearch(e,'Cell');selectDocsMatch(e,findDocsMatches(e,'Cell')[0]);selectDocsContent(e,'all');selectDocsContent(e,'clear');assert.equal(e.getHTML(),html);
+}));
+test('real table editing adds a trailing caret paragraph but undo restores the exact original import',()=>withEditor('<table><tr><td><p>Cell</p></td></tr></table>',e=>{
+ const html=e.getHTML();let position;e.state.doc.descendants((node,pos)=>{if(node.isText)position=pos});e.commands.setTextSelection(position);e.commands.insertContent('X');assert.equal(e.state.doc.lastChild.type.name,'paragraph');e.commands.undo();assert.equal(e.getHTML(),html);e.commands.redo();assert.equal(e.state.doc.lastChild.type.name,'paragraph');assert.ok(e.getText().includes('XCell'));
+}));

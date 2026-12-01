@@ -19,3 +19,5 @@
 .editor-area{position:relative}.docs-find-replace{position:absolute;right:0;top:0;bottom:0;z-index:20;border-right:0;border-left:1px solid #dfe3e8;box-shadow:-3px 0 12px #0001}
 
 .docs-font-controls .font-top .docs-case-control{width:43px;min-width:43px;padding:3px 1px}.docs-case-control:disabled{opacity:.45}
+
+.docs-select-control{width:85px;border:1px solid #dfe3e8;border-radius:3px;padding:4px;background:white;font-size:11px}
