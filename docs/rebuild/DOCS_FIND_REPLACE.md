@@ -1,0 +1,11 @@
+# Docs Find & Replace increment
+
+The Home Editing group, Outline Search entry and Ctrl/Cmd+F/H open a right-side Find & Replace panel. Literal search has match-case and Unicode whole-word filters, live counts, match highlights, result selection and wrapping previous/next navigation. Enter/Shift+Enter navigates from the Find field. The first 100 matches appear in the list; counts, navigation and replacement include all matches. Escape or Close removes the panel and highlights and returns focus to the editor.
+
+Search joins text across inline formatting within a text block, including table-cell and list paragraphs. It does not join different paragraphs, cross inline objects/hard breaks or search image alternative text. Code-block literal newlines are searchable. Case matching uses JavaScript Unicode regular-expression case folding, not locale-specific linguistic collation or normalization. Query syntax is always literal; wildcards and regular-expression queries are unsupported.
+
+Replace acts on the selected match or next eligible match. Replace All replaces the original snapshot of non-overlapping matches once, preventing self-replacement loops. Replacement text is literal, including dollar signs and angle brackets. Empty replacement deletes; multiline replacements use hard breaks outside code blocks. Replacement adopts the first matched character's marks, so a replacement spanning mixed formatting does not preserve the source mark boundaries within the new word. Paragraph styles, surrounding text, links and table/list structure remain. Each replacement action is an independent undo step. Read-only and stale-target mutations are rejected.
+
+Highlights are view decorations, not document formatting: they track edits and are absent from native saved HTML and history. Search state is transient and scoped to the mounted active Docs workspace, not a persisted project property.
+
+Verification: build; seven model tests; 79 editor tests; compiled UI opening/focus, counts, match navigation, single/all replacement, undo, shortcut opening, Escape and decoration cleanup. Editor tests cover mixed runs, literals, Unicode/combining boundaries, tables/links, native reopen, stale ranges and read-only documents. Actual browser screenshot/reference comparison, very large documents and Office-file compatibility remain unverified or outside this increment.

@@ -88,3 +88,7 @@ The paragraph group now applies real line-height and before/after spacing, with 
 ## Paragraph spacing delivered — 2026-12-01
 
 PR #366 deployed source `02c2602670ac0ab4481c32dcbe35de34f648635e` at `/rebuild/`. Cloudflare run 46611179555 passed exact-source/assets/MIME and capability-code verification including `docs-paragraph-spacing`. Build, seven model tests, 68 editor tests and the compiled UI workflow passed locally and in CI. Actual browser line geometry, pagination and exact reference menus remain open. The integrated office-suite goal remains active.
+
+## Docs Find & Replace increment
+
+Docs now searches actual structured text, highlights and navigates matches and replaces one/all matches with independent history and native persistence. Build, seven model tests, 79 editor tests and the compiled UI workflow cover this slice. See DOCS_FIND_REPLACE.md for literal-search, formatting and scope limits. Delivery pending; visual/reference, performance and the remaining office-suite requirements stay active.

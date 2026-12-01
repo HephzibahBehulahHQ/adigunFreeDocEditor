@@ -313,3 +313,38 @@ test('clear formatting restores paragraph style defaults including spacing',()=>
 test('unsupported blocks and read-only documents cannot accept spacing edits',()=>withEditor('<pre><code>Code</code></pre><p>Target</p>',e=>{
  e.commands.setTextSelection(2);assert.equal(readDocsSpacing(e).enabled,false);assert.equal(setDocsSpacing(e,'spacingAfter',4),false);e.commands.setTextSelection(8);e.setEditable(false);assert.equal(setDocsSpacing(e,'spacingAfter',4),false);
 }));
+
+const {findDocsMatches,replaceDocsText,updateDocsSearch,selectDocsMatch}=await import('../src/docs-search.ts');
+test('literal search finds text across formatting runs without changing saved content',()=>withEditor('<p>hel<strong>lo</strong> hello. a+b aab</p>',e=>{
+ const html=e.getHTML();const matches=findDocsMatches(e,'hello');assert.equal(matches.length,2);assert.equal(matches[0].from,1);assert.equal(matches[0].to,6);assert.equal(findDocsMatches(e,'a+b').length,1);updateDocsSearch(e,'hello');assert.ok(e.view.dom.querySelectorAll('.docs-search-match').length>=2);assert.equal(e.getHTML(),html);updateDocsSearch(e,'');assert.equal(e.view.dom.querySelectorAll('.docs-search-match').length,0);
+}));
+test('case and Unicode whole-word filters respect real word boundaries and offsets',()=>withEditor('<p>Cat cat scatter cat_1 café cafés 𐐀cat</p>',e=>{
+ assert.equal(findDocsMatches(e,'cat').length,5);assert.equal(findDocsMatches(e,'Cat',{matchCase:true}).length,1);assert.equal(findDocsMatches(e,'cat',{wholeWord:true}).length,2);assert.equal(findDocsMatches(e,'café',{wholeWord:true}).length,1);
+}));
+test('search does not join separate paragraphs or cross inline hard breaks',()=>withEditor('<p>one</p><p>two<br>three</p>',e=>{
+ assert.equal(findDocsMatches(e,'onetwo').length,0);assert.equal(findDocsMatches(e,'twothree').length,0);assert.equal(findDocsMatches(e,'three').length,1);assert.equal(findDocsMatches(e,'').length,0);
+}));
+test('replace all uses original matches once and retains first-character marks and paragraph styles',()=>withEditor('<h2 data-doc-style="Heading 2"><strong>cat</strong> cat</h2>',e=>{
+ const original=e.getHTML();assert.equal(replaceDocsText(e,'cat','catcat'),2);assert.equal(e.getText(),'catcat catcat');assert.match(e.getHTML(),/<strong>catcat<\/strong>/);assert.equal(e.getJSON().content[0].attrs.docStyle,'Heading 2');e.commands.undo();assert.equal(e.getHTML(),original);e.commands.redo();assert.equal(e.getText(),'catcat catcat');
+}));
+test('replace one changes only its selected occurrence and rejects stale ranges',()=>withEditor('<p>one one one</p>',e=>{
+ const matches=findDocsMatches(e,'one');selectDocsMatch(e,matches[1]);assert.equal(e.state.selection.from,matches[1].from);assert.equal(replaceDocsText(e,'one','longer',{},matches[1]),1);assert.equal(e.getText(),'one longer one');assert.equal(replaceDocsText(e,'one','X',{},matches[2]),0);
+}));
+test('literal replacement never interprets HTML and empty replacement deletes matches',()=>withEditor('<p>a a</p>',e=>{
+ replaceDocsText(e,'a','<b>$&</b>');assert.equal(e.getText(),'<b>$&</b> <b>$&</b>');assert.doesNotMatch(e.getHTML(),/<strong>/);replaceDocsText(e,'<b>$&</b>','');assert.equal(e.getText(),' ');
+}));
+test('search and replace works independently in table cells and retains links',()=>withEditor('<table><tr><td><p><a href="https://example.test">word</a></p></td><td><p>word</p></td></tr></table>',e=>{
+ assert.equal(findDocsMatches(e,'word').length,2);assert.equal(replaceDocsText(e,'word','text'),2);assert.match(e.getHTML(),/href="https:\/\/example.test"/);assert.equal(e.getJSON().content[0].type,'table');const reopened=createDocsEditor(e.getHTML());assert.equal(reopened.getHTML(),e.getHTML());reopened.destroy();
+}));
+test('search highlights track later edits without polluting native exports or undo history',()=>withEditor('<p>word</p>',e=>{
+ updateDocsSearch(e,'word');e.commands.setTextSelection(5);e.commands.insertContent(' word');assert.equal(findDocsMatches(e,'word').length,2);assert.doesNotMatch(e.getHTML(),/docs-search-match/);e.commands.undo();assert.equal(e.getText(),'word');
+}));
+test('read-only replacement and missing queries do not mutate a document',()=>withEditor('<p>word</p>',e=>{
+ assert.equal(replaceDocsText(e,'','text'),0);e.setEditable(false);assert.equal(replaceDocsText(e,'word','text'),0);assert.equal(e.getText(),'word');
+}));
+test('multiline replacements preserve paragraph structure using hard breaks',()=>withEditor('<p>word</p>',e=>{
+ replaceDocsText(e,'word','one\ntwo');assert.match(e.getHTML(),/one<br>two/);assert.equal(e.getJSON().content.length,1);
+}));
+test('whole-word boundaries include combining Unicode marks',()=>withEditor('<p>café cafe</p>',e=>{
+ assert.equal(findDocsMatches(e,'cafe',{wholeWord:true}).length,1);assert.equal(findDocsMatches(e,'café',{wholeWord:true}).length,1);
+}));
