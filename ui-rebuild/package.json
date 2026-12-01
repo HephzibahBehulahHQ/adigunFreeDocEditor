@@ -6,10 +6,19 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
     "build": "tsc -b && vite build",
-    "test": "node --experimental-strip-types --test src/*.test.ts && node tests/workspace.test.mjs"
+    "test": "node --experimental-strip-types --test src/*.test.ts && node --experimental-strip-types --test tests/docs-engine.test.mjs && node tests/workspace.test.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.0",
+    "@tiptap/core": "3.31.3",
+    "@tiptap/extension-highlight": "3.31.3",
+    "@tiptap/extension-image": "3.31.3",
+    "@tiptap/extension-subscript": "3.31.3",
+    "@tiptap/extension-superscript": "3.31.3",
+    "@tiptap/extension-table": "3.31.3",
+    "@tiptap/extension-text-align": "3.31.3",
+    "@tiptap/extension-text-style": "3.31.3",
+    "@tiptap/starter-kit": "3.31.3",
     "@vitejs/plugin-react": "^4.4.0",
     "dompurify": "^3.3.1",
     "lucide-react": "^0.468.0",

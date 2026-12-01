@@ -8,3 +8,5 @@ test('formula cycles and invalid references are diagnosed',()=>{assert.equal(cal
 test('samples retain specified grouping and document kinds',()=>{const f=seedFiles();assert.equal(f.length,9);assert.equal(f.filter(x=>x.modified.startsWith('Yesterday')).length,4);assert.ok(f.some(x=>x.kind==='docs')&&f.some(x=>x.kind==='pdf')&&f.some(x=>x.kind==='sheets'));});
 
 test('native imports reject unknown modules and malformed component state',()=>{const f=makeDoc('docs');assert.equal(isFileDoc(f),true);assert.equal(isFileDoc({...f,kind:'constructor'}),false);assert.equal(isFileDoc({...f,cells:[]}),false);assert.equal(isFileDoc({...f,slides:[{title:{unsafe:'object'}}]}),false);assert.equal(isFileDoc({...f,page:-1}),false);});
+
+test('a blank document contains no example title or instructional body text',()=>{assert.equal(makeDoc('docs',undefined,true).html,'<p></p>');});
