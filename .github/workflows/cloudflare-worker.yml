@@ -82,4 +82,4 @@ jobs:
         env:
           EXPECTED_COMMIT: ${{ github.sha }}
         run: |
-          python3 scripts/verify-live-rebuild.py --expected-commit "$EXPECTED_COMMIT" --expected-capability docs-structured-core --expected-capability docs-native-formatting --expected-capability docs-named-styles --expected-capability docs-clipboard --expected-capability docs-format-painter --expected-capability docs-paragraph-spacing --expected-capability docs-find-replace
+          python3 scripts/verify-live-rebuild.py --expected-commit "$EXPECTED_COMMIT" --expected-capability docs-structured-core --expected-capability docs-native-formatting --expected-capability docs-named-styles --expected-capability docs-clipboard --expected-capability docs-format-painter --expected-capability docs-paragraph-spacing --expected-capability docs-find-replace --expected-capability docs-change-case

@@ -348,3 +348,38 @@ test('multiline replacements preserve paragraph structure using hard breaks',()=
 test('whole-word boundaries include combining Unicode marks',()=>withEditor('<p>café cafe</p>',e=>{
  assert.equal(findDocsMatches(e,'cafe',{wholeWord:true}).length,1);assert.equal(findDocsMatches(e,'café',{wholeWord:true}).length,1);
 }));
+
+const {changeDocsCase,canChangeDocsCase}=await import('../src/docs-case.ts');
+test('uppercase preserves marked runs and expands Unicode without collapsing selection',()=>withEditor('<p><strong>Straße</strong> <em>ﬃ</em></p>',e=>{
+ e.commands.setTextSelection({from:1,to:9});assert.equal(changeDocsCase(e,'upper'),true);assert.equal(e.getText(),'STRASSE FFI');assert.match(e.getHTML(),/<strong>STRASSE<\/strong>/);assert.match(e.getHTML(),/<em>FFI<\/em>/);assert.equal(e.state.selection.from,1);assert.equal(e.state.selection.to,12);
+}));
+test('lowercase respects contextual final sigma across formatting boundaries',()=>withEditor('<p><strong>Ο</strong><em>Σ</em> İ</p>',e=>{
+ e.commands.selectAll();changeDocsCase(e,'lower');assert.equal(e.getText(),'ος i̇');assert.match(e.getHTML(),/<em>ς<\/em>/);
+}));
+test('sentence case carries punctuation state across text runs',()=>withEditor('<p>hELLO <strong>WORLD. nEXT</strong> SENTENCE! tHIRD?</p>',e=>{
+ e.commands.selectAll();changeDocsCase(e,'sentence');assert.equal(e.getText(),'Hello world. Next sentence! Third?');assert.match(e.getHTML(),/<strong>world. Next<\/strong>/);
+}));
+test('word capitalization keeps apostrophes inside words and treats hyphens as boundaries',()=>withEditor("<p>dON'T STOP. state-of-the-art café</p>",e=>{
+ e.commands.selectAll();changeDocsCase(e,'title');assert.equal(e.getText(),"Don't Stop. State-Of-The-Art Café");
+}));
+test('toggle case changes each cased character and leaves punctuation and numbers intact',()=>withEditor('<p>AbC ß İ 123!</p>',e=>{
+ e.commands.selectAll();changeDocsCase(e,'toggle');assert.equal(e.getText(),'aBc SS i̇ 123!');
+}));
+test('case changes preserve heading, link and table structure through native reopen',()=>withEditor('<h2 data-doc-style="Heading 2"><a href="https://example.test">Head</a></h2><table><tr><td><p>Cell</p></td></tr></table>',e=>{
+ e.commands.selectAll();changeDocsCase(e,'upper');assert.match(e.getHTML(),/href="https:\/\/example.test"/);assert.equal(e.getJSON().content[0].attrs.docStyle,'Heading 2');assert.equal(e.getJSON().content[1].type,'table');assert.ok(e.getText().includes('CELL'));const reopened=createDocsEditor(e.getHTML());assert.equal(reopened.getHTML(),e.getHTML());reopened.destroy();
+}));
+test('case transformation affects only selected characters and retains backward selection',()=>withEditor('<p>ab straße cd</p>',e=>{
+ e.commands.setTextSelection({from:10,to:4});changeDocsCase(e,'upper');assert.equal(e.getText(),'ab STRASSE cd');assert.ok(e.state.selection.anchor>e.state.selection.head);assert.equal(e.state.selection.from,4);assert.equal(e.state.selection.to,11);
+}));
+test('each case operation is independently undoable and redoable',()=>withEditor('<p>MiXeD</p>',e=>{
+ e.commands.selectAll();const original=e.getHTML();changeDocsCase(e,'upper');const upper=e.getHTML();changeDocsCase(e,'lower');assert.equal(e.getText(),'mixed');e.commands.undo();assert.equal(e.getHTML(),upper);e.commands.undo();assert.equal(e.getHTML(),original);e.commands.redo();assert.equal(e.getHTML(),upper);
+}));
+test('collapsed selections, read-only documents and invalid modes cannot change text',()=>withEditor('<p>Text</p>',e=>{
+ e.commands.setTextSelection(2);assert.equal(canChangeDocsCase(e),false);assert.equal(changeDocsCase(e,'upper'),false);e.commands.selectAll();assert.equal(changeDocsCase(e,'invalid'),false);e.setEditable(false);assert.equal(changeDocsCase(e,'upper'),false);assert.equal(e.getText(),'Text');
+}));
+test('case context restarts after paragraph boundaries and hard breaks',()=>withEditor('<p>hELLO<br>wORLD</p><p>sECOND</p>',e=>{
+ e.commands.selectAll();changeDocsCase(e,'sentence');assert.equal(e.getHTML(),'<p>Hello<br>World</p><p>Second</p>');
+}));
+test('typing after case conversion undoes separately from the conversion',()=>withEditor('<p>Mixed</p>',e=>{
+ e.commands.selectAll();changeDocsCase(e,'upper');e.commands.insertContent('replacement');e.commands.undo();assert.equal(e.getText(),'MIXED');e.commands.undo();assert.equal(e.getText(),'Mixed');
+}));
