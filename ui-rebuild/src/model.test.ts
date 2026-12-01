@@ -16,3 +16,10 @@ test('native saves retain validated DOCX conversion notes as part of the editabl
 test('native imports reject malformed or misplaced DOCX compatibility metadata',()=>{
  const doc=makeDoc('docs');for(const info of [null,[],{format:'docx',profile:'unknown',sourceName:'x',warnings:[]},{format:'docx',profile:'docx-subset-v1',sourceName:'x',warnings:[{html:'unsafe'}]}])assert.equal(isFileDoc({...doc,importInfo:info}),false);assert.equal(isFileDoc({...makeDoc('pdf'),importInfo:{format:'docx',profile:'docx-subset-v1',sourceName:'x',warnings:[]}}),false);
 });
+
+// Keep adversarial regressions bounded even if the implementation regresses.
+import {spawnSync} from 'node:child_process';
+function boundedCalculation(body:string){const result=spawnSync(process.execPath,['--experimental-strip-types','--input-type=module','-e','import assert from "node:assert/strict";import {calculate} from '+JSON.stringify(new URL('./model.ts',import.meta.url).href)+';'+body],{encoding:'utf8',timeout:3000});assert.equal(result.error,undefined,result.error?.message);assert.equal(result.status,0,result.stderr)}
+test('range endpoints reject reversed out-of-grid, zero and enormous references without scanning them',()=>boundedCalculation(`for(const range of ['A101:A1','A1000000000000:A1','A1:A0','A0:A1','AA1:A1','A1:AA1'])assert.equal(calculate('=SUM('+range+')',{}),'#REF!');assert.equal(calculate('=SUM(A3:A1)',{A1:'1',A2:'2',A3:'3'}),'6')`));
+test('overlapping acyclic dependencies are memoized and cyclic graphs remain diagnosed',()=>boundedCalculation(`const cells={A100:'1',A99:'1'};for(let r=98;r>=1;r--)cells['A'+r]='=SUM(A'+(r+1)+':A'+(r+2)+')';assert.ok(Number.isFinite(Number(calculate(cells.A1,cells,new Set(['A1'])))));assert.equal(calculate('=SUM(A1:A2)',{A1:'=SUM(A2:A2)',A2:'=SUM(A1:A1)'}),'#CYCLE!')`));
+test('excessive valid dependency work returns a visible limit error instead of unbounded recursion',()=>boundedCalculation(`const cells={};for(let c=0;c<26;c++)for(let r=1;r<=100;r++)cells[String.fromCharCode(65+c)+r]='1';for(let r=1;r<=100;r++)cells['A'+r]='=SUM(B1:Z100)';assert.equal(calculate('=SUM(A1:A100)',cells),'#LIMIT!')`));
