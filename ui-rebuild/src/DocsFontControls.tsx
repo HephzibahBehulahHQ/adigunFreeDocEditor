@@ -1,3 +1,4 @@
+import {DocsCaseControl} from './DocsCaseControl';
 import type {Editor} from '@tiptap/core';
 import {Bold,Italic,Underline,Strikethrough,Highlighter} from 'lucide-react';
 import {docFontFamilies,docPointSizes,readDocsFormat} from './docs-format.ts';
@@ -20,6 +21,7 @@ export function DocsFontControls({editor,onAction}:{editor:Editor|undefined;onAc
    </select>
    <button className="icon-btn font-grow" aria-label="Grow Font" title="Grow Font" disabled={!editor} onMouseDown={e=>e.preventDefault()} onClick={()=>onAction('growFont')}><span>A↑</span></button>
    <button className="icon-btn font-shrink" aria-label="Shrink Font" title="Shrink Font" disabled={!editor} onMouseDown={e=>e.preventDefault()} onClick={()=>onAction('shrinkFont')}><span>A↓</span></button>
+   <DocsCaseControl editor={editor}/>
   </div>
   <div className="format-row">
    {actions.map(([command,Icon])=><button key={command} aria-label={command} title={command} aria-pressed={editor?.isActive(command==='strikeThrough'?'strike':command)??false} disabled={!editor} className={'icon-btn '+(editor?.isActive(command==='strikeThrough'?'strike':command)?'active':'')} onMouseDown={e=>e.preventDefault()} onClick={()=>onAction(command)}><Icon size={14} strokeWidth={1.6}/></button>)}

@@ -96,3 +96,7 @@ Docs now searches actual structured text, highlights and navigates matches and r
 ## Find & Replace delivered — 2026-12-01
 
 PR #368 deployed source `b12fa8fea02f1acbcf3f01b3fb8dd803a4179c03` at `/rebuild/`. Cloudflare run 46612805198 passed exact-source/assets/MIME and capability-code verification including `docs-find-replace`. Build, seven model tests, 79 editor tests and the compiled UI workflow passed locally and in CI. Actual browser/reference and large-document performance checks remain open. The integrated office-suite goal remains active.
+
+## Docs Change Case increment
+
+The Aa action now changes selected text in five modes, retaining marks, structure, expanded Unicode selections and independent history. Build, seven model tests, 89 editor tests and the compiled UI workflow cover this slice. See DOCS_CHANGE_CASE.md for explicit capitalization rules and unverified locale/reference checks. Delivery pending; the full office-suite goal remains active.

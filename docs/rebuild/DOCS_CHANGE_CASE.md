@@ -1,0 +1,9 @@
+# Docs Change Case increment
+
+The font group now has an Aa action dropdown with Sentence case, lowercase, UPPERCASE, Capitalize Each Word and tOGGLE cASE. A nonempty text selection or Select All is required; a collapsed caret does not implicitly modify a word. Read-only and non-text selections are disabled. The supplied specification names Change Case but does not enumerate its submenu, so exact reference menu fidelity remains unverified.
+
+The command changes actual text, retains inline formatting/links and paragraph/table structure, and preserves selection direction and its transformed extent. Unicode length changes such as ß to SS and İ to i plus combining dot are supported. Whole-string lowercase context is retained across mark boundaries, including Greek final sigma. Each action has an independent undo step; unchanged text does not create an undo step. Supported native HTML save/reopen retains the transformed content and formatting.
+
+Case conversion uses default JavaScript Unicode casing, not locale-specific Turkish/Azeri rules or linguistic title casing. Sentence case lowercases then capitalizes the first cased character and one following . ! ? 。 ！ ？. Word capitalization uses letter/number/combining-mark/underscore runs and retains apostrophes inside words; hyphens start a new word. Context restarts at paragraphs and inline object/hard-break boundaries. Only selected text supplies case context. These explicit rules are not a claim of complete natural-language or WPS linguistic parity.
+
+Verification: build; seven model tests; 89 editor tests; compiled UI all five modes, partial selection, collapsed-disabled state, Select All and undo. Engine coverage includes expansions, contextual sigma, backward selections, source marks/links, table/heading structure, native reopen and read-only safeguards. Actual browser/reference menu and visual geometry checks remain unverified.
