@@ -80,3 +80,7 @@ The Docs painter now captures source text/paragraph formatting and applies it to
 ## Format Painter delivered — 2026-12-01
 
 PR #364 deployed source `ff29cc6ccfec616c82a263413edb7bc5415245d2` at `/rebuild/`. Cloudflare run 46609391281 passed, including exact-source/assets/MIME and `docs-format-painter` code delivery verification. Build, seven model tests, 58 editor tests and the compiled UI workflow passed locally and in CI. Browser drag-selection, cross-document/object painting and visual comparison remain open. The integrated office-suite goal remains active.
+
+## Docs line and paragraph spacing increment
+
+The paragraph group now applies real line-height and before/after spacing, with mixed-selection reporting, custom values, atomic history/reset and native persistence. Spacing and Paste panels use body portals to escape ribbon overflow clipping. Build, seven model tests, 68 editor tests and the compiled UI workflow cover this slice. See DOCS_PARAGRAPH_SPACING.md for bounds, import units and unverified visual/pagination/reference checks. Delivery pending; the full goal remains active.

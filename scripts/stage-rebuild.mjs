@@ -11,7 +11,7 @@ export async function stageRebuild(output){
  const target=path.join(dest,'rebuild');await mkdir(target,{recursive:true});
  await cp(source,target,{recursive:true});
  await copyFile(path.join(root,'ui-rebuild/README.md'),path.join(target,'README.txt'));
- await writeFile(path.join(target,'release.json'),JSON.stringify({name:'AdigunFreeDocEditor',stage:'Incremental rebuild: structured Docs core; full parity goal remains active',capabilities:['shared-workspace','docs-structured-core','docs-native-formatting','docs-named-styles','docs-clipboard','docs-format-painter'],sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),path:'/rebuild/'},null,2)+'\n');
+ await writeFile(path.join(target,'release.json'),JSON.stringify({name:'AdigunFreeDocEditor',stage:'Incremental rebuild: structured Docs core; full parity goal remains active',capabilities:['shared-workspace','docs-structured-core','docs-native-formatting','docs-named-styles','docs-clipboard','docs-format-painter','docs-paragraph-spacing'],sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),path:'/rebuild/'},null,2)+'\n');
  console.log('Staged verified incremental workspace at /rebuild/; existing product remains available.');
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

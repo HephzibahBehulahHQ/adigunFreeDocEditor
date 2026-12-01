@@ -1,0 +1,11 @@
+# Docs line and paragraph spacing increment
+
+The Home paragraph group now offers a real spacing panel. Line-height presets are 1, 1.15, 1.5, 2, 2.5 and 3, with custom multiples from 0.5 to 10. Before/after spacing accepts 0–600 points. These are explicit supported editor settings, not a claim that the source specification defines these exact presets or bounds. The supplied specification names the dropdown but does not enumerate its choices. Exact reference geometry and menu fidelity remain acceptance gaps.
+
+Settings act on whole selected paragraphs/headings; a caret affects its paragraph. Mixed selections show no false common value. Blank draft fields leave their properties unchanged. Apply commits the custom line/before/after patch atomically; Use style defaults removes overrides in one undo step. Invalid patches are rejected without partial mutation. Changing line-height removes conflicting inline line-height attributes across affected paragraphs while preserving fonts, links and other marks. Text and selection stay intact.
+
+Native HTML imports retain supported nonnegative pt/px top/bottom margins, converting px to points. Other margin units are not imported as paragraph-spacing values. Existing non-multiple line heights remain in the document and appear as custom field hints; blank custom entry does not replace them. Named styles, Clear Formatting and Format Painter interact with the persisted paragraph attributes. Lists and table cells retain their structure. This is native HTML fidelity, not DOCX compatibility or paginated layout.
+
+Spacing and Paste panels now render in body portals with fixed button anchors, avoiding clipping by the ribbon scroll container. Escape and outside pointer close them; ancestor scrolling/resize dismisses them to avoid stale anchor positions. Keyboard focus reaches the panel controls and Escape returns to the toggle.
+
+Verification: build; seven model tests; 68 editor tests; compiled UI selection, numeric draft/preset interaction, atomic reset/undo, portal placement, scroll/resize dismissal and Escape. CSS/DOM placement is verified logically; actual browser screenshots, line geometry, page flow and exact reference comparison remain unverified.
