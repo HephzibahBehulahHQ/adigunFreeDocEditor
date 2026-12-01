@@ -1,7 +1,7 @@
 import type {Editor} from '@tiptap/core';
 import type {Mark} from '@tiptap/pm/model';
 import {TextSelection,AllSelection} from '@tiptap/pm/state';
-import {closeHistory} from '@tiptap/pm/history';
+import {dispatchDocsAction} from './docs-history.ts';
 export const docsCaseModes=[['sentence','Sentence case'],['lower','lowercase'],['upper','UPPERCASE'],['title','Capitalize Each Word'],['toggle','tOGGLE cASE']] as const;
 export type DocsCaseMode=typeof docsCaseModes[number][0];
 export function canChangeDocsCase(editor:Editor){return editor.isEditable&&(editor.state.selection instanceof TextSelection||editor.state.selection instanceof AllSelection)&&!editor.state.selection.empty&&!!editor.state.doc.textBetween(editor.state.selection.from,editor.state.selection.to)}
@@ -42,7 +42,5 @@ export function changeDocsCase(editor:Editor,mode:DocsCaseMode){
  for(const edit of [...edits].reverse()){if(edit.text)tr.replaceWith(edit.from,edit.to,editor.schema.text(edit.text,edit.marks));else tr.delete(edit.from,edit.to)}
  const mappedFrom=tr.mapping.map(from,-1),mappedTo=tr.mapping.map(to,1);
  tr.setSelection(editor.state.selection instanceof AllSelection?new AllSelection(tr.doc):TextSelection.create(tr.doc,anchor<=head?mappedFrom:mappedTo,anchor<=head?mappedTo:mappedFrom));
- editor.view.dispatch(closeHistory(tr));
- // Keep immediately following typing in its own undo group as well.
- editor.view.dispatch(closeHistory(editor.state.tr));return true;
+ dispatchDocsAction(editor,tr);return true;
 }

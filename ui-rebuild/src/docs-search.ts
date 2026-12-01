@@ -2,7 +2,7 @@ import {Extension,type Editor} from '@tiptap/core';
 import type {Node as DocNode} from '@tiptap/pm/model';
 import {Plugin,PluginKey} from '@tiptap/pm/state';
 import {Decoration,DecorationSet} from '@tiptap/pm/view';
-import {closeHistory} from '@tiptap/pm/history';
+import {dispatchDocsAction} from './docs-history.ts';
 export type SearchOptions={matchCase?:boolean;wholeWord?:boolean};
 export type DocsMatch={from:number;to:number;text:string};
 function matchesInDoc(doc:DocNode,query:string,options:SearchOptions={}):DocsMatch[]{
@@ -42,5 +42,5 @@ export function replaceDocsText(editor:Editor,query:string,replacement:string,op
    const nodes=replacement.replace(/\r\n?/g,'\n').split('\n').flatMap((line,index)=>[...(index?[editor.schema.nodes.hardBreak.create()]:[]),...(line?[editor.schema.text(line,marks)]:[])]);tr.replaceWith(match.from,match.to,nodes);
   }else tr.replaceWith(match.from,match.to,editor.schema.text(replacement,marks));
  }
- editor.view.dispatch(closeHistory(tr));return matches.length;
+ dispatchDocsAction(editor,tr);return matches.length;
 }

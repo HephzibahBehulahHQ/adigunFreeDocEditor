@@ -1,5 +1,5 @@
 import {Extension,type Editor} from '@tiptap/core';
-import {closeHistory} from '@tiptap/pm/history';
+import {dispatchDocsAction} from './docs-history.ts';
 
 export function spacingPoints(value:string):number|null{
  const match=/^([\d.]+)(pt|px)$/i.exec(value.trim());if(!match)return null;
@@ -55,5 +55,5 @@ export function setDocsSpacingBatch(editor:Editor,patch:Partial<Record<SpacingKe
   }
  }
  if(tr.doc.eq(editor.state.doc))return true;
- editor.view.dispatch(closeHistory(tr));return true;
+ dispatchDocsAction(editor,tr);return true;
 }
