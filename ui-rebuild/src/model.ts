@@ -1,6 +1,7 @@
 export type Kind='docs'|'sheets'|'slides'|'pdf'|'ai';
 export type Slide={title:string;subtitle:string;notes:string;theme:string};
-export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number};
+export type DocxImportInfo={format:'docx';profile:'docx-subset-v1';sourceName:string;warnings:string[]};
+export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;importInfo?:DocxImportInfo};
 export const meta:Record<Kind,{label:string;badge:string;color:string;ext:string}>={docs:{label:'Docs',badge:'W',color:'#2b579a',ext:'.docx'},sheets:{label:'Sheets',badge:'S',color:'#217346',ext:'.xlsx'},slides:{label:'Slides',badge:'P',color:'#d24726',ext:'.pptx'},pdf:{label:'PDF',badge:'PDF',color:'#dc2626',ext:'.pdf'},ai:{label:'AI Slides',badge:'S',color:'#7c3aed',ext:'.pptx'}};
 export const letters=Array.from({length:26},(_,i)=>String.fromCharCode(65+i));
 export function calculate(raw:string,cells:Record<string,string>,seen=new Set<string>()):string{
@@ -32,6 +33,7 @@ export function isFileDoc(value:unknown):value is FileDoc{
  const v=value as Record<string,unknown>;
  const stringFields=['id','name','location','modified','size','html'];
  if(!stringFields.every(k=>typeof v[k]==='string')||typeof v.starred!=='boolean'||typeof v.kind!=='string'||!Object.hasOwn(meta,v.kind))return false;
+ if(v.importInfo!==undefined){const info=v.importInfo as Record<string,unknown>;if(v.kind!=='docs'||!info||typeof info!=='object'||Array.isArray(info)||info.format!=='docx'||info.profile!=='docx-subset-v1'||typeof info.sourceName!=='string'||info.sourceName.length>1024||!Array.isArray(info.warnings)||info.warnings.length>64||!info.warnings.every(warning=>typeof warning==='string'&&warning.length<=500))return false}
  if(!Number.isInteger(v.page)||Number(v.page)<1)return false;
  if(!v.cells||typeof v.cells!=='object'||Array.isArray(v.cells)||!Object.values(v.cells).every(x=>typeof x==='string'))return false;
  return Array.isArray(v.slides)&&v.slides.length>0&&v.slides.every(s=>s&&typeof s==='object'&&['title','subtitle','notes','theme'].every(k=>typeof s[k]==='string'));
