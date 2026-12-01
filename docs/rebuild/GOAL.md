@@ -108,3 +108,7 @@ PR #370 deployed source `c91ea5e954b53ff5f2f2237147ec3e52524d5c61` at `/rebuild/
 ## Docs custom-action history boundaries
 
 Regression tests reproduced adjacent-typing grouping in styles, spacing, replacement and paste. The shared helper now isolates these discrete actions, Cut, Format Painter and Change Case without empty metadata undo steps. Build, seven model tests, 97 editor tests and the compiled UI workflow pass. DOCS_HISTORY.md records exact scope; exhaustive command/browser parity remains open. Delivery pending; the full goal remains active.
+
+## History boundaries delivered — 2026-12-01
+
+PR #372 deployed `de956c0c228d0faebe514752f803d034c0507bb4` at `/rebuild/`. Cloudflare run 46615831705 passed exact-source/assets/MIME and capability-code checks including `docs-history-boundaries`. Seven model tests, 97 editor tests and the compiled UI workflow passed locally and in CI. The scoped regression is fixed; exhaustive command/browser history parity and the full office-suite objective remain active.
