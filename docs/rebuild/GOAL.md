@@ -60,3 +60,7 @@ PR #358 merged and deployed `a3a0a051e9bbf5279a2429abb29cca5af3416613`. Cloudfla
 ## Seven named Docs styles
 
 Normal, No Spacing, Heading 1–3, Title and Subtitle now have persisted identities, selection-aware application, history, keyboard navigation and correct outline roles. Seven model tests, 34 editor tests and compiled-UI workflows pass. See DOCS_NAMED_STYLES.md for compatibility and unperformed visual checks. Delivery is pending; all remaining module and integrated acceptance requirements stay active.
+
+## Named styles delivered — 2026-12-01
+
+PR #360 deployed source `cbeea457f2a4a7b9e23fd3731d080b3d37efd6ef` at `/rebuild/`. Cloudflare run 46606762723 passed, including exact-source and all three Docs capability checks. CI passed all 41 model/editor tests and the compiled-UI workflow. This verifies deployed code and assets; browser feature interaction and visual-reference comparison remain open. The full rebuild goal stays active.
