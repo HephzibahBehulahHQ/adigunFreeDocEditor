@@ -222,3 +222,7 @@ CSV quoting/multiline/native/export/refusal flows and current calculation bounds
 ## Sheets cell editing undo/redo — 2026-12-01
 
 Cell-content edits now use bounded per-document delta histories with grouped typing, isolated discrete actions, toolbar/keyboard undo/redo and preserved CSV key extents. Tabs retain independent stacks; closed/reopened sessions start fresh. Saved grouping, discarded snapshots, multiline data, recalculation, dialog isolation and Docs/Sheets stack separation are covered by a fifth compiled UI workflow and six pure tests. SHEETS_HISTORY.md records payload/entry limits and unfinished workbook/formatting/WPS parity. Delivery pending; the full goal remains active.
+
+## Sheets cell history delivered — 2026-12-01
+
+PR #399 deployed source `e19edaebd938f9ec5cb596c4ab3ce65067b815b0` at `/rebuild/`. Cloudflare run 46651327312 passed build, 198 pure/editor tests, five compiled UI workflows and independent CSV/DOCX readers. Exact release/assets/capability verification and a separate fetch confirmed `sheets-cell-history` delivery. Logical grouping, toolbar/keyboard navigation, AutoSum, multiline values, recalculation, modal isolation, per-document stacks and save/discard/reopen semantics are tested. Actual browser/WPS focus/visual parity and non-cell/other-module operations remain open. The full goal stays active.
