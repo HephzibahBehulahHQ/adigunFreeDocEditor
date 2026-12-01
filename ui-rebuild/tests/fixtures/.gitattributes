@@ -1,0 +1,2 @@
+# CSV transport fixture intentionally contains CRLF record/field endings.
+independent-sheet.csv -text whitespace=cr-at-eol
