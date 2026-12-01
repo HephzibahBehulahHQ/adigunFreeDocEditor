@@ -92,3 +92,7 @@ PR #366 deployed source `02c2602670ac0ab4481c32dcbe35de34f648635e` at `/rebuild/
 ## Docs Find & Replace increment
 
 Docs now searches actual structured text, highlights and navigates matches and replaces one/all matches with independent history and native persistence. Build, seven model tests, 79 editor tests and the compiled UI workflow cover this slice. See DOCS_FIND_REPLACE.md for literal-search, formatting and scope limits. Delivery pending; visual/reference, performance and the remaining office-suite requirements stay active.
+
+## Find & Replace delivered — 2026-12-01
+
+PR #368 deployed source `b12fa8fea02f1acbcf3f01b3fb8dd803a4179c03` at `/rebuild/`. Cloudflare run 46612805198 passed exact-source/assets/MIME and capability-code verification including `docs-find-replace`. Build, seven model tests, 79 editor tests and the compiled UI workflow passed locally and in CI. Actual browser/reference and large-document performance checks remain open. The integrated office-suite goal remains active.
