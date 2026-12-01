@@ -132,3 +132,7 @@ PR #376 deployed `b6c07fd71851be828b6ee94da41430641065419a` at `/rebuild/`. Clou
 ## Docs paragraph borders increment
 
 Borders now apply real edge/all/none paragraph rules with width, style and colour settings, preserving marks, history and native content. Build, seven model tests, 118 editor tests and the compiled UI workflow pass. DOCS_BORDERS.md records scope and remaining reference/geometric/grouping checks. Delivery pending; the full goal remains active.
+
+## Paragraph borders delivered — 2026-12-01
+
+PR #378 deployed `1545274a3950ba9f964bd9aef1897cb32b32fa88` at `/rebuild/`. Cloudflare run 46620562221 passed exact-source/assets/MIME and capability-code checks including `docs-paragraph-borders`. Seven model tests, 118 editor tests and the compiled UI workflow passed locally and in CI. Actual browser/reference menu, joined-border geometry and full office-suite acceptance remain open.
