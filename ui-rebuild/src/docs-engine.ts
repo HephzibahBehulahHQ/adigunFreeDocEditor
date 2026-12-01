@@ -1,3 +1,4 @@
+import {documentStatistics} from './docs-statistics.ts';
 import {DocsPageHistory,readDocsPageLayout} from './docs-page-history.ts';
 import {isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
 import {isHistoryTransaction} from '@tiptap/pm/history';
@@ -127,4 +128,4 @@ export function docsOutline(editor:Editor){
  editor.state.doc.descendants((node,position)=>{const level=docsHeadingLevel(node);if(level)result.push({title:node.textContent,level,position})});
  return result;
 }
-export function docsWordCount(editor:Editor){const text=editor.getText().trim();return text?text.split(/\s+/).length:0}
+export function docsWordCount(editor:Editor){return documentStatistics(editor).words}

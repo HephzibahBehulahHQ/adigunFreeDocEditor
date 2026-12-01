@@ -196,3 +196,7 @@ Insert → Symbol now inserts actual Unicode text through a 48-character picker 
 PR #392 deployed source `8eccaac47981c22a92c50354882fa2e52de7975e` at `/rebuild/`. Cloudflare run 46641286980 passed build, 176 pure/editor tests, three compiled UI workflows and independent DOCX reader/save/reopen, including an inserted non-BMP character. Exact release/assets/capability verification and a separate fetch confirmed `docs-symbols` code delivery. Actual browser/Word/WPS glyph rendering, complete symbol catalogues and legacy font mappings remain unverified/incomplete. Equation and other unfinished suite requirements stay separate; the full goal remains active.
 
 The Symbol ribbon control now uses an Omega icon rather than the generic placeholder icon; its compiled insertion workflow checks that icon alongside the actual editing action. This remains short of complete visual-reference verification.
+
+## Live Docs Word Count — 2026-12-01
+
+Review and status-bar entry points now show actual document/selection statistics without modifying content/history. Unicode-aware word totals, character counts and text-paragraph totals cover formatting, tables and selection slices; edits/undo and native/DOCX round trips recompute results. DOCS_WORD_COUNT.md defines the rules and unfinished page/line/region/preference/runtime/WPS-parity checks. Delivery pending; the full goal remains active.

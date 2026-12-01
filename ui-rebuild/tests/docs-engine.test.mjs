@@ -598,3 +598,19 @@ test('symbol insertion works in table text but refuses invalid/read-only/nontext
 }));
 
 test('select-all symbol replacement is explicit and undoable without losing original content',()=>withEditor('<p>First</p><p>Second</p>',e=>{const before=e.getHTML();e.commands.selectAll();assert.equal(insertDocsSymbol(e,'Ω'),true);assert.equal(e.getText(),'Ω');runDocsCommand(e,'undo');assert.equal(e.getHTML(),before)}));
+
+const {readDocsStatistics,documentStatistics}=await import('../src/docs-statistics.ts');
+test('statistics preserve word continuity across formatting and exclude structural breaks from characters',()=>withEditor('<p><strong>Hel</strong>lo world</p><p>Ω &amp; 😀</p><p></p>',e=>{
+ const s=documentStatistics(e);assert.equal(s.words,3);assert.equal(s.characters,16);assert.equal(s.charactersWithoutSpaces,13);assert.equal(s.paragraphs,2);assert.equal(docsWordCount(e),3);assert.equal(Object.isFrozen(s),true);
+}));
+test('statistics distinguish full document and selected text without changing content/history/selection',()=>withEditor('<p>Alpha beta</p><p>Gamma</p>',e=>{
+ e.commands.setTextSelection({from:1,to:6});const before=e.getHTML(),selection=e.state.selection.to;const s=readDocsStatistics(e);assert.equal(s.document.words,3);assert.equal(s.selection.words,1);assert.equal(s.selection.characters,5);assert.equal(s.selection.paragraphs,1);assert.equal(e.getHTML(),before);assert.equal(e.state.selection.to,selection);assert.equal(e.can().undo(),false);e.commands.selectAll();assert.deepEqual(readDocsStatistics(e).selection,s.document);e.commands.setTextSelection(1);assert.equal(readDocsStatistics(e).selection,undefined);
+}));
+test('table selection counts only selected cells, while inline images contribute no alt text or characters',()=>withEditor('<p>A<img src="data:image/png;base64,abc" alt="Not counted">B</p><table><tr><td><p>one</p></td><td><p>two</p></td></tr><tr><td><p>three</p></td><td><p>four</p></td></tr></table>',e=>{
+ assert.equal(documentStatistics(e).words,6);assert.equal(documentStatistics(e).characters,17);const cells=[];e.state.doc.descendants((node,pos)=>{if(node.type.name==='tableCell')cells.push(pos)});e.commands.setCellSelection({anchorCell:cells[0],headCell:cells[2]});const selected=readDocsStatistics(e).selection;assert.equal(selected.words,2);assert.equal(selected.characters,8);assert.equal(selected.paragraphs,2);
+}));
+test('live statistics update on edit/undo and recompute after native/DOCX round trips',()=>withEditor('<p>First</p>',e=>{
+ const first=documentStatistics(e);e.commands.setTextSelection(6);runDocsCommand(e,'insertText',' second');assert.equal(documentStatistics(e).words,2);runDocsCommand(e,'undo');assert.deepEqual(documentStatistics(e),first);runDocsCommand(e,'redo');const reopened=createDocsEditor(e.getHTML());try{assert.deepEqual(documentStatistics(reopened),documentStatistics(e));const imported=importDocsDocx(exportDocsDocx(reopened));withEditor(imported.html,roundtrip=>assert.deepEqual(documentStatistics(roundtrip),documentStatistics(e)))}finally{reopened.destroy()}
+}));
+
+test('hard breaks and Unicode line/paragraph separators separate words without adding character totals',()=>withEditor('<p>A<br>B</p><pre><code>C\nD\u2028E\u2029F</code></pre>',e=>{const s=documentStatistics(e);assert.equal(s.words,6);assert.equal(s.characters,6);assert.equal(s.charactersWithoutSpaces,6);assert.equal(s.paragraphs,2)}));
