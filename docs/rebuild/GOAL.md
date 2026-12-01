@@ -242,3 +242,5 @@ Raw quoted TSV Copy/Cut/Paste and range clearing now connect to the real cell mo
 ## Sheets plain-text clipboard delivered — 2026-12-01
 
 PR #403 deployed source `dbf5617abed75be2192be49c4042e56c0fdd3595` at `/rebuild/`. Cloudflare run 46660302479 passed build, 207 pure/editor tests, seven compiled UI workflows and independent CSV/DOCX readers. Exact release/entry/assets/capability verification and a separate release fetch confirmed `sheets-clipboard` delivery. Raw TSV, undoable rectangular changes, literal text, bounds/shape refusal, field clipboard passthrough, denied/delayed Cut and stale Paste cancellation are logically tested with a mocked Clipboard API. Actual browser/OS permissions, cross-application behaviour, rich clipboard, formula-relative translation, WPS visuals and other suite requirements remain open. The full goal stays active.
+
+Follow-up CI found the existing range workflow could read the Name Box before React committed its derived label. Range/clipboard label assertions now await the expected value with a bounded timeout, without retrying gestures or weakening expected results. No editor behaviour changes.
