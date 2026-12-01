@@ -52,3 +52,7 @@ Ledger delivery evidence is updated without upgrading unperformed browser/visual
 ## Native font fidelity and selection-aware controls
 
 The next bounded increment migrates legacy native FONT tags and supported block typography, reports actual/mixed/custom font selection values, changes font size per text run and fixes overlapping old/new highlight backgrounds. Local build, seven model tests, 23 editor tests and the compiled-UI native migration/save/reopen workflow pass. DOCS_NATIVE_FORMATTING.md records the exact compatibility scope and no-layout test limitations. This is native-format fidelity, not Office-file support or a completed style gallery.
+
+## Native formatting increment delivered — 2026-12-01
+
+PR #358 merged and deployed `a3a0a051e9bbf5279a2429abb29cca5af3416613`. Cloudflare run 46603434794 succeeded, including delivery checks for both `docs-structured-core` and `docs-native-formatting`. Seven model tests, 23 editor tests and the built-UI migration/control/save/reopen checks passed locally and in CI. The feature ledger records delivery separately from unperformed browser visual checks. Named style-gallery expansion, clipboard variants, layout/review/references, Office formats and all remaining module work are still open; the end-to-end goal remains active.
