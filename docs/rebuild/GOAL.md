@@ -150,3 +150,7 @@ PR #380 deployed `8c270bd34a11ffbf00a8671c145270a0c7342b7d` at `/rebuild/`. Clou
 A bounded Office ZIP reader now validates headers, names, expansion/read budgets, CRC and XML encoding before any future document conversion. Twelve package tests pass against an independent Python-written DOCX and malformed archives; all seven model, 130 editor, compiled UI and independent export checks still pass. DOCX_IMPORT.md records bounds and unimplemented stages. This is infrastructure only: the fresh file picker does not yet open DOCX. Delivery pending; the full goal remains active.
 
 The package milestone also updates fflate 0.8.2 → 0.8.3 for GHSA-px8p-9vwx-vf98. The targeted audit no longer reports that advisory; all rebuild and independent DOCX export checks pass with the patch.
+
+## Package foundation and ZIP patch delivered — 2026-12-01
+
+PR #382 merged source `45011c968f0afcb627b0fc6c7b3f7b54bf39c5b5`. Cloudflare run 46628114626 passed exact-source/asset verification and the independent DOCX export reader with fflate 0.8.3. Twelve package tests plus seven model and 130 editor tests and the compiled UI workflow passed locally/in CI. The helper is infrastructure source and is not yet a bundled import UI capability; DOCX body conversion, compatibility reporting and shared opening remain next. The full goal stays active.
