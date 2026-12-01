@@ -256,3 +256,7 @@ PR #405 deployed source `605ba8a9ad7c4ff23ee9ca57ce61aa2444acffb6` at `/rebuild/
 ## Sheets View controls — 2026-12-01
 
 Gridlines, Formula Bar and Headings checkboxes, Freeze Top Row and actual per-sheet table zoom now operate in the fresh Sheets workspace. Session-only view state survives tab switches without cell/history/persistence changes; close/reopen resets it. Hidden-bar editing/history focus and automatic multiline recovery remain usable. SHEETS_VIEW.md documents supported semantics, unavailable preview/arbitrary panes and unverified physical-browser/WPS checks. A ninth compiled UI workflow checks actual built CSS plus state, editing and persistence boundaries. Delivery pending; the full goal stays active.
+
+## Sheets View controls delivered — 2026-12-01
+
+PR #407 deployed source `21ce8b6ca402920f291eecb4ec08f72cf74f5eaf` at `/rebuild/`. Cloudflare run 46666853454 passed build, 211 pure/editor tests, nine compiled UI workflows and independent CSV/DOCX readers. Exact release/entry/assets/capability verification and a separate release fetch confirmed `sheets-view` delivery. Built-CSS borders/tint/header/sticky offsets, table zoom/bounds, per-document session preferences, hidden-bar keyboard/history focus, multiline recovery and cell-only save/reopen are logically tested. Physical scrolling/sticky stacking, browser focus/accessibility/WPS visuals, full zoom dialog, arbitrary panes, saved workbook view metadata and other suite requirements remain open. The full goal stays active.
