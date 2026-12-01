@@ -20,6 +20,6 @@ The original app's existing capabilities are deliberately not imported into this
 
 ## Verification
 
-TypeScript and Vite production build pass. Five model tests cover independent documents and aggregate formulas. A DOM-level interaction check opens all five modules in the same shared tab strip, verifies the budget total (12,350, calculated from the actual rows), checks ribbon changes and non-destructive tab closure, and reports no runtime errors. Pixel/layout screenshots remain unverified: the shared browser control tool is unavailable in this chat. No preview server or deployment was started.
+TypeScript and Vite production build pass. Six model tests cover independent documents and aggregate formulas. A DOM-level interaction check opens all five modules in the same shared tab strip, verifies the budget total (12,350, calculated from the actual rows), checks ribbon changes and non-destructive tab closure, and reports no runtime errors. Pixel/layout screenshots remain unverified: the shared browser control tool is unavailable in this chat. No preview server was started for the initial review. Subsequent deployment evidence is recorded in the root rebuild goal.
 
 Owner's two uploaded specifications are copied under `reference/`. `ACCEPTANCE.md` records binding branding, opening behaviour and no-merge/no-deploy requirements.

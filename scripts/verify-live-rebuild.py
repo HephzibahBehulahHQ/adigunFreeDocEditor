@@ -1,6 +1,5 @@
 """Verify delivery of the exact rebuild release; this does not assert full UI parity."""
 import argparse
-import hashlib
 import json
 import re
 import time
@@ -17,6 +16,10 @@ base = 'https://adigunfreedoceditor.hephzibahbehulah.com/rebuild/'
 def get(path):
     request = urllib.request.Request(base + path, headers={'Cache-Control': 'no-cache'})
     with urllib.request.urlopen(request, timeout=30) as response:
+        if path.endswith('.js') and response.headers.get_content_type() not in ('application/javascript', 'text/javascript'):
+            raise RuntimeError(f'{path}: wrong script content type')
+        if path.endswith('.css') and response.headers.get_content_type() != 'text/css':
+            raise RuntimeError(f'{path}: wrong stylesheet content type')
         if response.status != 200:
             raise RuntimeError(f'{path}: HTTP {response.status}')
         return response.read()

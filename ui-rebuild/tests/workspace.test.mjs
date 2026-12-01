@@ -20,5 +20,8 @@ await click(d.querySelector('[aria-label="New document"]'));
 await click([...d.querySelectorAll('.creation-cards>button')].find(x=>x.textContent.includes('AI Slides')));assert.ok(d.querySelector('.ai-workspace'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,5);
 await click([...d.querySelectorAll('.ribbon-menu nav button')][1]);assert.ok(d.querySelector('.ribbon-body'));
 await click(d.querySelector('.document-tabs .tab-close'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,4);
+const native={format:'adigun-native-preview',version:1,document:{id:'import',name:'Imported.adigun.json',kind:'docs',location:'Local',modified:'Just now',size:'1 KB',starred:false,html:'<h1>Imported content</h1><img src="x" onerror="window.nativeImportExecuted=true"><a href="javascript:alert(1)">Link</a>',cells:{},slides:[{title:'Title',subtitle:'Subtitle',notes:'',theme:'Corporate Blue'}],page:1}};
+const input=d.querySelector('input[type="file"]');Object.defineProperty(input,'files',{configurable:true,value:[{name:'Imported.adigun.json',text:async()=>JSON.stringify(native)}]});input.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await wait();
+assert.equal(d.querySelector('.document-editor h1').textContent,'Imported content');assert.equal(d.querySelector('.document-editor [onerror]'),null);assert.equal(d.querySelector('.document-editor a').getAttribute('href'),null);
 assert.equal(errors.length,0,errors.join('\n'));
 console.log('PASS: Home list, own branding, Docs/Sheets/Slides/PDF/AI Slides open identically in shared tabs, budget formula, ribbon switching and non-destructive tab closure. No DOM runtime errors.');dom.window.close();
