@@ -41,6 +41,12 @@
       "workflowRun": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/46637897774",
       "capability": "docs-page-layout",
       "scope": "logical UI/native/DOCX round trips and independent package reader; exact release/assets/code delivery; not actual browser/Word/WPS rendering"
+    },
+    "pageGeometryHistoryDeliveryEvidence": {
+      "sourceCommit": "2aaad08fd950620e26bf99826a3183f9e6129090",
+      "workflowRun": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/46639633129",
+      "capability": "docs-page-layout-history",
+      "scope": "logical toolbar/keyboard/background undo checks, native/DOCX round trips and exact live release/assets/code delivery; actual browser/Word/WPS comparison unperformed"
     }
   },
   "docLegacy": {
