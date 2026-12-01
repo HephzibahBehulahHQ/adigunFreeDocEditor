@@ -174,3 +174,7 @@ PR #386 deployed source `dbcd22378fbef01b9c6209d39fad7fd8e225af87` at `/rebuild/
 ## Docs page setup connected — 2026-12-01
 
 Margins (four presets), Portrait/Landscape and A4/Letter/A3 now change real canvas/ruler geometry, native project settings and Word section XML. Complete recognised single-section DOCX settings survive import/re-export; unsupported layouts are disclosed. Older projects retain their original dimensions/margins. Tests cover all combinations, malformed native settings, compiled controls/persistence/discard and an independent reader's geometry round trip. DOCS_PAGE_LAYOUT.md records continuous-view, undo, pagination, multi-section and visual/print limitations. Delivery pending; the full goal remains active.
+
+## Docs page setup delivered — 2026-12-01
+
+PR #388 deployed source `91f3fb983fa017f36ff9d080979a1a3698a4af44` at `/rebuild/`. Cloudflare run 46637897774 passed build, 166 pure/editor tests, three compiled UI workflows and independent DOCX reader/save/reopen checks including Letter landscape/narrow geometry. Exact release/assets/capability verification and a separate fetch confirmed `docs-page-layout` delivery. This verifies logical settings/persistence/file geometry and source delivery, not actual browser/Word/WPS/print rendering. Pagination, layout undo, multiple sections, remaining Page Layout tools and full office-suite parity remain open; the goal stays active.
