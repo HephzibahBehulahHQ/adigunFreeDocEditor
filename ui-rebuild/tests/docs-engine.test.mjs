@@ -8,6 +8,7 @@ for(const key of ['window','document','navigator','HTMLElement','Element','Node'
 }
 globalThis.requestAnimationFrame=dom.window.requestAnimationFrame.bind(dom.window);
 globalThis.cancelAnimationFrame=dom.window.cancelAnimationFrame.bind(dom.window);
+const {readDocsFormat,fontSizePoints}=await import('../src/docs-format.ts');
 const {createDocsEditor,runDocsCommand,insertDocsTable,insertDocsLink,ensureDocsSession,setDocsChangeHandler,destroyDocsSessions,docsOutline,docsWordCount}=await import('../src/docs-engine.ts');
 after(()=>{destroyDocsSessions();dom.window.close()});
 function withEditor(html,fn){const editor=createDocsEditor(html);try{fn(editor)}finally{editor.destroy()}}
@@ -99,3 +100,46 @@ test('background document changes still notify the native model while its view i
 test('native Ctrl+B uses the structured editor keymap on the selected text',()=>withEditor('<p>Keyboard</p>',editor=>{
  editor.commands.selectAll();editor.view.dom.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'b',code:'KeyB',ctrlKey:true,bubbles:true,cancelable:true}));assert.equal(editor.isActive('bold'),true);
 }));
+
+test('legacy native FONT tags migrate without losing family, colour or relative size intent',()=>withEditor('<p><font face="Arial" color="#e11d48" size="4">Legacy <b>formatting</b></font></p>',editor=>{
+ const html=editor.getHTML();assert.doesNotMatch(html,/<font\b/i);assert.match(html,/font-family: Arial/);assert.match(html,/font-size: large/);assert.match(html,/<strong>formatting<\/strong>/);
+ const span=editor.getJSON().content[0].content[0];assert.equal(span.marks.find(m=>m.type==='textStyle').attrs.fontFamily,'Arial');assert.equal(span.marks.find(m=>m.type==='textStyle').attrs.fontSize,'large');
+ withEditor(html,other=>{assert.equal(other.getJSON().content[0].content[0].marks.find(m=>m.type==='textStyle').attrs.fontSize,'large')});
+}));
+
+test('block typography and legacy paragraph alignment survive native reopen',()=>withEditor('<div align="center" style="font-family: Courier New; font-size: 24pt; color: rgb(10,20,30)">Native block</div>',editor=>{
+ const node=editor.getJSON().content[0];assert.equal(node.type,'paragraph');assert.equal(node.attrs.textAlign,'center');assert.equal(node.attrs.fontFamily,'Courier New');assert.equal(node.attrs.fontSize,'24pt');
+ withEditor(editor.getHTML(),other=>{assert.equal(other.getJSON().content[0].attrs.textAlign,'center');assert.equal(other.getJSON().content[0].attrs.fontSize,'24pt')});
+}));
+
+test('new highlight colours replace legacy span background colour instead of being hidden by it',()=>withEditor('<p><span style="background-color: blue">Old highlight</span></p>',editor=>{
+ editor.commands.selectAll();runDocsCommand(editor,'hiliteColor','#ff0000');assert.equal(editor.getAttributes('textStyle').backgroundColor??null,null);assert.equal(editor.getAttributes('highlight').color,'#ff0000');assert.doesNotMatch(editor.getHTML(),/background-color:\s*(?:blue|rgb\(0,\s*0,\s*255\))/);
+}));
+
+test('font controls report mixed selection and grow each run without flattening its font family or size',()=>withEditor('<p><span style="font-family: Arial; font-size: 12pt; color: red">One</span><span style="font-family: Courier New; font-size: 24pt">Two</span></p>',editor=>{
+ editor.commands.selectAll();const before=readDocsFormat(editor);assert.equal(before.fontFamily,null);assert.equal(before.fontSizePt,null);
+ runDocsCommand(editor,'growFont');const text=editor.getJSON().content[0].content;
+ assert.equal(text[0].marks.find(m=>m.type==='textStyle').attrs.fontSize,'14pt');assert.equal(text[1].marks.find(m=>m.type==='textStyle').attrs.fontSize,'26pt');assert.equal(text[0].marks.find(m=>m.type==='textStyle').attrs.fontFamily,'Arial');assert.equal(text[1].marks.find(m=>m.type==='textStyle').attrs.fontFamily,'Courier New');
+ runDocsCommand(editor,'shrinkFont');const restored=editor.getJSON().content[0].content;assert.equal(restored[0].marks.find(m=>m.type==='textStyle').attrs.fontSize,'12pt');assert.equal(restored[1].marks.find(m=>m.type==='textStyle').attrs.fontSize,'24pt');
+}));
+
+test('custom font fields and pixel point conversion reflect the selected native formatting',()=>withEditor('<p><span style="font-family: Courier New; font-size: 32px; color: #ff0000">Custom</span></p>',editor=>{
+ editor.commands.selectAll();const state=readDocsFormat(editor);assert.equal(state.fontFamily,'Courier New');assert.equal(state.fontSizePt,24);assert.equal(state.color,'#ff0000');assert.equal(fontSizePoints('16px'),12);assert.equal(fontSizePoints('14pt'),14);
+}));
+
+test('font size bounds never reverse the requested direction for imported out-of-menu sizes',()=>withEditor('<p><span style="font-size:120pt">Large</span><span style="font-size:6pt">Small</span></p>',editor=>{
+ editor.commands.setTextSelection({from:1,to:6});runDocsCommand(editor,'growFont');assert.equal(editor.getAttributes('textStyle').fontSize,'120pt');
+ editor.commands.setTextSelection({from:6,to:11});runDocsCommand(editor,'shrinkFont');assert.equal(editor.getAttributes('textStyle').fontSize,'6pt');
+}));
+
+test('inline CSS overrides legacy FONT attributes and unsafe handlers stay removed',()=>withEditor('<p><font face="Arial" size="4" color="red" onclick="alert(1)" style="font-family:Inter; font-size:18pt; color:green">Priority</font></p>',editor=>{
+ editor.commands.selectAll();const state=readDocsFormat(editor);assert.equal(state.fontFamily,'Inter');assert.equal(state.fontSizePt,18);assert.equal(state.color,'#008000');assert.doesNotMatch(editor.getHTML(),/onclick|<font\b/i);
+}));
+
+test('font controls respect inherited paragraph typography inside bold text',()=>withEditor('<p style="font-family:Courier New; font-size:24pt; color:red"><strong>Inherited</strong></p>',editor=>{
+ editor.commands.selectAll();const state=readDocsFormat(editor);assert.equal(state.fontFamily,'Courier New');assert.equal(state.fontSizePt,24);assert.equal(state.color,'#ff0000');runDocsCommand(editor,'growFont');assert.equal(editor.getAttributes('textStyle').fontSize,'26pt');assert.equal(readDocsFormat(editor).fontFamily,'Courier New');
+}));
+
+test('legacy relative font sizes and clamping retain standard HTML size keywords',()=>{
+ for(const [size,expected]of[['+1','large'],['-1','small'],['99','xxx-large'],['0','x-small']])withEditor(`<p><font size="${size}">Native</font></p>`,editor=>{assert.equal(editor.getJSON().content[0].content[0].marks.find(m=>m.type==='textStyle').attrs.fontSize,expected)});
+});
