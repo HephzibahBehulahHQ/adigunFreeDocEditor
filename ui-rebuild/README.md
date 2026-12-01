@@ -67,3 +67,7 @@ CSV opening now supports quoted UTF-8 fields, embedded newlines and explicit cur
 ## Sheets cell undo/redo
 
 Actual grid/formula-bar edits now share per-sheet bounded history through toolbar and keyboard controls. See ../docs/rebuild/SHEETS_HISTORY.md for grouping, session/save/discard semantics, tests and remaining workbook/visual gaps.
+
+## Sheet ranges and numeric totals
+
+Mouse/Shift/keyboard and Name Box address selection now drive per-document ranges and live numeric Average/Count/Sum. See ../docs/rebuild/SHEETS_SELECTION.md for counting rules, edit/history integration and unverified/full-workbook behaviour.

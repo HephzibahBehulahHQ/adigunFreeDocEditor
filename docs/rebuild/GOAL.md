@@ -226,3 +226,7 @@ Cell-content edits now use bounded per-document delta histories with grouped typ
 ## Sheets cell history delivered — 2026-12-01
 
 PR #399 deployed source `e19edaebd938f9ec5cb596c4ab3ce65067b815b0` at `/rebuild/`. Cloudflare run 46651327312 passed build, 198 pure/editor tests, five compiled UI workflows and independent CSV/DOCX readers. Exact release/assets/capability verification and a separate fetch confirmed `sheets-cell-history` delivery. Logical grouping, toolbar/keyboard navigation, AutoSum, multiline values, recalculation, modal isolation, per-document stacks and save/discard/reopen semantics are tested. Actual browser/WPS focus/visual parity and non-cell/other-module operations remain open. The full goal stays active.
+
+## Sheets range selection and live aggregates — 2026-12-01
+
+Mouse/Shift/keyboard/address-box rectangles now retain per-document view state without dirtying data/history. Actual numeric/formula selection totals drive status Average/Count/Sum; error and overflow rules are explicit. Grid focus/edit entry and history selection are integrated, with invalid-address refusal and target scroll requests. SHEETS_SELECTION.md records numeric/precision, view-state and unfinished gesture/clipboard/IME/WPS checks. Four pure tests and a sixth compiled UI workflow cover the supported paths. Delivery pending; the full goal remains active.
