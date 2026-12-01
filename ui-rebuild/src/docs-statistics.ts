@@ -14,7 +14,7 @@ export function countDocsFragment(fragment:Fragment):DocsStatistics{
   if(node.type.name==='hardBreak'||node.isLeaf){wordParts.push(' ');return}
   node.forEach(walk);if(node.isBlock)wordParts.push('\n');
  }
- fragment.forEach(walk);const characters=Array.from(characterParts.join('').replace(/[\r\n]/g,''));
+ fragment.forEach(walk);const characters=Array.from(characterParts.join('').replace(/[\r\n\u2028\u2029]/g,''));
  const result=Object.freeze({words:countWords(wordParts.join('')),characters:characters.length,charactersWithoutSpaces:characters.filter(character=>!/^\s$/u.test(character)).length,paragraphs});cache.set(fragment,result);return result;
 }
 export function documentStatistics(editor:Editor){return countDocsFragment(editor.state.doc.content)}

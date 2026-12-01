@@ -612,3 +612,5 @@ test('table selection counts only selected cells, while inline images contribute
 test('live statistics update on edit/undo and recompute after native/DOCX round trips',()=>withEditor('<p>First</p>',e=>{
  const first=documentStatistics(e);e.commands.setTextSelection(6);runDocsCommand(e,'insertText',' second');assert.equal(documentStatistics(e).words,2);runDocsCommand(e,'undo');assert.deepEqual(documentStatistics(e),first);runDocsCommand(e,'redo');const reopened=createDocsEditor(e.getHTML());try{assert.deepEqual(documentStatistics(reopened),documentStatistics(e));const imported=importDocsDocx(exportDocsDocx(reopened));withEditor(imported.html,roundtrip=>assert.deepEqual(documentStatistics(roundtrip),documentStatistics(e)))}finally{reopened.destroy()}
 }));
+
+test('hard breaks and Unicode line/paragraph separators separate words without adding character totals',()=>withEditor('<p>A<br>B</p><pre><code>C\nD\u2028E\u2029F</code></pre>',e=>{const s=documentStatistics(e);assert.equal(s.words,6);assert.equal(s.characters,6);assert.equal(s.charactersWithoutSpaces,6);assert.equal(s.paragraphs,2)}));
