@@ -1,3 +1,6 @@
 python-docx==1.2.0
 lxml==6.1.1
 typing_extensions==4.16.0
+
+# Independent PNG pixel and metadata validation
+Pillow==13.0.0

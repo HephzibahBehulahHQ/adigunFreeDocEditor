@@ -30,11 +30,20 @@ jobs:
           python3 ui-rebuild/tests/validate-csv.py
           python3 ui-rebuild/tests/validate-archive.py
           python3 ui-rebuild/tests/validate-comparison.py
-      - name: Validate DOCX export with an independent Office package reader
+      - name: Retain browser screenshots and output evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fresh-workspace-browser-checks
+          path: ui-rebuild/work/browser/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Validate DOCX and PNG exports with independent readers
         run: |
           python3 -m venv /tmp/adigun-docx-validator
           /tmp/adigun-docx-validator/bin/python -m pip install --disable-pip-version-check -r ui-rebuild/tests/docx-validation-requirements.txt
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-metadata.py
       - name: Install pinned editor schema dependencies
         run: npm ci
       - name: Build the bundled live editor runtime
