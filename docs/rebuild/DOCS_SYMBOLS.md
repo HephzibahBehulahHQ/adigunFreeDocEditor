@@ -1,0 +1,9 @@
+# Docs Insert Symbol
+
+Insert → Symbol now opens a functioning character picker with 48 common, mathematics, Greek and currency characters. A Unicode hexadecimal code field accepts assigned single characters, including non-BMP characters, and rejects malformed codes, controls, surrogates, unassigned characters and noncharacters. Characters are inserted as literal editable text, preserving active font/marks. This is not HTML injection or an image placeholder.
+
+Insertion replaces the current text selection/caret or an explicit Select All selection, works inside table-cell text, and participates in isolated per-document undo/redo history. Object/cell selections and read-only documents are refused rather than implicitly changing structure. Invalid input keeps the dialog open with an error. Category selection, arrow navigation, Tab focus wrap, Escape and editor focus after insertion are supported. Shared Find shortcuts are suspended behind insertion dialogs, and switching document tabs cancels them.
+
+Native saves/reopens and the supported DOCX export/import retain the actual Unicode text. An independent python-docx reader saves/reopens the exported non-BMP character. Fonts may lack particular glyphs; a complete WPS symbol catalogue, legacy Wingdings/Symbol-font mapping, specialised font selection, equation typesetting and actual browser/Word/WPS visual comparison remain unimplemented/unverified. The Equation tool is separate and is not completed by inserting math characters.
+
+Verification: pure catalogue/code validation; selected formatting/literal text; adjacent typing undo/redo; table/read-only/object selection guards; explicit Select All replacement/undo; native/DOCX round trips and independent reader; compiled Symbol button/dialog insertion, arrow navigation, invalid code, Escape, toolbar undo/redo and browser save. Delivery pending; the full goal remains active.

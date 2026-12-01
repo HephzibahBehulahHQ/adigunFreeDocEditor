@@ -44,3 +44,8 @@ assert all(getattr(section, side + '_margin').twips == 720 for side in ['top', '
 layout_document.save(source.with_name('docx-layout-reader-roundtrip.docx'))
 assert Document(source.with_name('docx-layout-reader-roundtrip.docx')).sections[0].page_width.twips == 15840
 print('PASS: independent reader preserves Letter landscape size and narrow margins')
+symbol_document = Document(source.with_name('docx-symbol-validation.docx'))
+assert symbol_document.paragraphs[0].text == 'Start before𝛂'
+symbol_document.save(source.with_name('docx-symbol-reader-roundtrip.docx'))
+assert Document(source.with_name('docx-symbol-reader-roundtrip.docx')).paragraphs[0].text == 'Start before𝛂'
+print('PASS: independent reader preserves inserted astral Unicode symbol')
