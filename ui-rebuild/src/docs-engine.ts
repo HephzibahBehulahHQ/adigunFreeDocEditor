@@ -37,7 +37,7 @@ export function createDocsEditor(html:string):Editor{
   element:document.createElement('div'),
   extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false}}),TextStyleKit,Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout],
   content:DOMPurify.sanitize(html),
-  editorProps:{attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true',spellcheck:'true'}},
+  editorProps:{attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core',spellcheck:'true'}},
  });
 }
 

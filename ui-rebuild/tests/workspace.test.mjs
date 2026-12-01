@@ -11,7 +11,7 @@ dom.window.eval(readFileSync(new URL(js,assets),'utf8'));
 const wait=()=>new Promise(r=>setTimeout(r,100));await wait();const d=dom.window.document;
 assert.equal(d.querySelectorAll('.file-row').length,9);assert.ok(d.body.textContent.includes('AdigunFreeDocEditor'));assert.ok(!d.body.textContent.includes('WPS'));
 async function click(el){assert.ok(el);el.click();await wait()}
-await click([...d.querySelectorAll('.file-main')].find(x=>x.textContent.includes('Docs Quick')));assert.ok(d.querySelector('.document-editor h1'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,1);
+await click([...d.querySelectorAll('.file-main')].find(x=>x.textContent.includes('Docs Quick')));assert.ok(d.querySelector('.document-editor h1'));assert.equal(d.querySelector('.document-editor').dataset.editorEngine,'docs-structured-core');assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,1);
 const docsEngine=d.querySelector('.document-editor').editor;assert.ok(docsEngine);
 let selectedText;docsEngine.state.doc.descendants((node,pos)=>{if(node.isText&&node.text.startsWith('This proposal'))selectedText=pos});assert.ok(selectedText);
 docsEngine.commands.setTextSelection({from:selectedText,to:selectedText+4});await click(d.querySelector('[aria-label="bold"]'));assert.equal(docsEngine.isActive('bold'),true);
