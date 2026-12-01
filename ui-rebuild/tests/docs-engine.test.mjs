@@ -467,3 +467,48 @@ test('Format Painter copies borders and Clear Formatting removes them',()=>withE
 test('invalid settings, code blocks and read-only documents cannot mutate borders',()=>withEditor('<p>Text</p><pre><code>Code</code></pre>',e=>{
  e.commands.setTextSelection(2);const html=e.getHTML();for(const args of [['all',0],['all',13],['all',NaN],['all',1,'invalid'],['all',1,'solid','badcolour'],['invalid']])assert.equal(setDocsBorders(e,...args),false);assert.equal(e.getHTML(),html);e.setEditable(false);assert.equal(setDocsBorders(e,'all'),false);e.setEditable(true);e.commands.setTextSelection(8);assert.equal(setDocsBorders(e,'all'),false);
 }));
+
+const awaitImportFs=await import('node:fs');
+const {exportDocsDocx}=await import('../src/docs-docx.ts');
+const {unzipSync,strFromU8}=await import('fflate');
+const wordNamespace='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+function docxParts(e){return Object.fromEntries(Object.entries(unzipSync(exportDocsDocx(e))).map(([name,value])=>[name,strFromU8(value)]))}
+function wordXml(xml){const parsed=new DOMParser().parseFromString(xml,'application/xml');assert.equal(parsed.getElementsByTagName('parsererror').length,0);return parsed}
+function wordElements(xml,name){return [...wordXml(xml).getElementsByTagNameNS(wordNamespace,name)]}
+test('DOCX export creates an actual OOXML ZIP with valid required relationships and escaped text',()=>withEditor('<h1>Title</h1><p>A &amp; B &lt; C</p>',e=>{
+ const bytes=exportDocsDocx(e);assert.deepEqual([...bytes.slice(0,4)],[80,75,3,4]);const parts=docxParts(e);for(const path of ['[Content_Types].xml','_rels/.rels','word/document.xml','word/styles.xml','word/numbering.xml','word/_rels/document.xml.rels']){assert.ok(parts[path]);wordXml(parts[path])}assert.ok(parts['_rels/.rels'].includes('officeDocument'));assert.ok(parts['[Content_Types].xml'].includes('wordprocessingml.document.main+xml'));assert.equal(wordElements(parts['word/document.xml'],'t').map(node=>node.textContent).join(''),'TitleA & B < C');
+}));
+test('DOCX run properties preserve marks and override inherited fonts without duplicate properties',()=>withEditor('<p style="font-family:Calibri;color:blue"><span style="font-family:Arial;font-size:16px;color:red"><strong><em><u>Styled</u></em></strong></span></p>',e=>{
+ const xml=docxParts(e)['word/document.xml'],run=wordElements(xml,'r')[0],props=run.getElementsByTagNameNS(wordNamespace,'rPr')[0];const names=[...props.children].map(node=>node.localName);assert.equal(new Set(names).size,names.length);assert.equal(props.getElementsByTagNameNS(wordNamespace,'rFonts')[0].getAttributeNS(wordNamespace,'ascii'),'Arial');assert.equal(props.getElementsByTagNameNS(wordNamespace,'sz')[0].getAttributeNS(wordNamespace,'val'),'24');assert.equal(props.getElementsByTagNameNS(wordNamespace,'color')[0].getAttributeNS(wordNamespace,'val'),'FF0000');for(const name of ['b','i','u'])assert.ok(names.includes(name));
+}));
+test('DOCX paragraph spacing, shading and borders use proper units and property order',()=>withEditor('<p style="margin-top:6pt;margin-bottom:12pt;line-height:1.5;text-align:center;border-bottom:2pt dashed red;background-color:blue">Block</p>',e=>{
+ const xml=docxParts(e)['word/document.xml'],props=wordElements(xml,'pPr')[0];assert.deepEqual([...props.children].map(node=>node.localName),['pStyle','pBdr','shd','spacing','jc']);const spacing=props.getElementsByTagNameNS(wordNamespace,'spacing')[0];assert.equal(spacing.getAttributeNS(wordNamespace,'before'),'120');assert.equal(spacing.getAttributeNS(wordNamespace,'after'),'240');assert.equal(spacing.getAttributeNS(wordNamespace,'line'),'360');assert.equal(wordElements(xml,'bottom')[0].getAttributeNS(wordNamespace,'sz'),'16');assert.equal(wordElements(xml,'shd')[0].getAttributeNS(wordNamespace,'fill'),'0000FF');
+}));
+test('DOCX lists retain start values and nested levels with valid numbering child order',()=>withEditor('<ol start="3"><li><p>First</p><ul><li><p>Nested</p></li></ul></li><li><p>Second</p></li></ol>',e=>{
+ const parts=docxParts(e),numbering=wordXml(parts['word/numbering.xml']).documentElement;assert.deepEqual([...numbering.children].map(node=>node.localName),['abstractNum','abstractNum','num','num']);assert.ok(wordElements(parts['word/numbering.xml'],'startOverride').some(node=>node.getAttributeNS(wordNamespace,'val')==='3'));assert.ok(wordElements(parts['word/document.xml'],'ilvl').some(node=>node.getAttributeNS(wordNamespace,'val')==='1'));
+}));
+test('DOCX tables retain rows, cells, column widths and header text',()=>withEditor('<table><tr><th><p>Heading</p></th><th><p>Value</p></th></tr><tr><td><p>Item</p></td><td><p>42</p></td></tr></table>',e=>{
+ const xml=docxParts(e)['word/document.xml'];assert.equal(wordElements(xml,'tbl').length,1);assert.equal(wordElements(xml,'tr').length,2);assert.equal(wordElements(xml,'tc').length,4);assert.equal(wordElements(xml,'gridCol').length,2);assert.equal(wordElements(xml,'tblHeader').length,1);assert.ok(wordElements(xml,'t').some(node=>node.textContent==='42'));
+}));
+test('DOCX hyperlinks use escaped external relationships and remain actual text',()=>withEditor('<p><a href="https://example.test/?a=1&amp;b=2">Link</a></p>',e=>{
+ const parts=docxParts(e),relationship=[...wordXml(parts['word/_rels/document.xml.rels']).documentElement.children].find(node=>node.getAttribute('Type').endsWith('/hyperlink'));assert.equal(relationship.getAttribute('Target'),'https://example.test/?a=1&b=2');assert.equal(relationship.getAttribute('TargetMode'),'External');assert.equal(wordElements(parts['word/document.xml'],'hyperlink')[0].textContent,'Link');
+}));
+test('DOCX unsupported images, merged cells and code blocks fail explicitly without changing source',()=>{
+ for(const html of ['<p>Text</p><img src="data:image/png;base64,abc">','<table><tr><td colspan="2"><p>Merged</p></td></tr></table>','<pre><code>Code</code></pre>'])withEditor(html,e=>{const before=e.getHTML();assert.throws(()=>exportDocsDocx(e),/does not yet support/);assert.equal(e.getHTML(),before)});
+});
+test('DOCX export refuses unsupported inline line heights and transparent colours',()=>{
+ for(const html of ['<p><span style="line-height:2">Text</span></p>','<p style="color:rgba(255,0,0,0.5)">Text</p>'])withEditor(html,e=>assert.throws(()=>exportDocsDocx(e),/cannot preserve|does not support/));
+});
+test('DOCX named styles and page breaks retain real OOXML identities without source mutation',()=>withEditor('<p data-doc-style="Title">Title</p><div data-page-break="true"></div><p data-doc-style="Subtitle">Subtitle</p>',e=>{
+ const before=e.getHTML(),xml=docxParts(e)['word/document.xml'];assert.deepEqual(wordElements(xml,'pStyle').map(node=>node.getAttributeNS(wordNamespace,'val')),['Title','Subtitle']);assert.equal(wordElements(xml,'br')[0].getAttributeNS(wordNamespace,'type'),'page');assert.equal(e.getHTML(),before);
+}));
+test('DOCX writes an artifact for independent Office package-reader validation',async()=>withEditor('<h1>Export validation</h1><p><strong>Bold</strong> and plain</p><ul><li><p>List item</p></li></ul><table><tr><th><p>Header</p></th></tr><tr><td><p>Cell value</p></td></tr></table>',e=>{
+ const {mkdirSync,writeFileSync}=awaitImportFs;mkdirSync(new URL('../work/',import.meta.url),{recursive:true});writeFileSync(new URL('../work/docx-validation.docx',import.meta.url),exportDocsDocx(e));
+}));
+test('DOCX refuses invalid XML text and out-of-range values before producing a package',()=>{
+ const source=text=>({getJSON:()=>({type:'doc',content:[{type:'paragraph',content:[{type:'text',text}]}]})});assert.throws(()=>exportDocsDocx(source('bad\u0000text')),/XML cannot represent/);assert.throws(()=>exportDocsDocx(source('\uD800')),/XML cannot represent/);
+ const invalid={getJSON:()=>({type:'doc',content:[{type:'paragraph',attrs:{lineHeight:'bad%'},content:[{type:'text',text:'Text'}]}]})};assert.throws(()=>exportDocsDocx(invalid),/line height/);
+});
+test('DOCX preserves ordered-list marker types and inherited table-cell alignment',()=>withEditor('<ol type="A"><li><p>Letter</p></li></ol><table><tr><td style="text-align:right"><p>Aligned</p></td></tr></table>',e=>{
+ const parts=docxParts(e);assert.equal(wordElements(parts['word/numbering.xml'],'numFmt')[0].getAttributeNS(wordNamespace,'val'),'upperLetter');assert.ok(wordElements(parts['word/document.xml'],'jc').some(node=>node.getAttributeNS(wordNamespace,'val')==='right'));
+}));
