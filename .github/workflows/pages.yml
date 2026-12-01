@@ -16,7 +16,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  availability:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - name: Check whether this repository has a Pages site
+        id: pages
+        uses: actions/github-script@v7
+        with:
+          script: |
+            try {
+              await github.rest.repos.getPages({ owner: context.repo.owner, repo: context.repo.repo });
+              core.setOutput('enabled', 'true');
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.notice('No GitHub Pages site is configured. The product Cloudflare workflow remains the production publisher.');
+              core.setOutput('enabled', 'false');
+            }
   deploy:
+    needs: availability
+    if: needs.availability.outputs.enabled == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -30,6 +50,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Build and verify the fresh office workspace
+        run: |
+          npm ci --prefix ui-rebuild
+          npm run build --prefix ui-rebuild
+          npm test --prefix ui-rebuild
       - name: Install pinned editor schema dependencies
         run: npm ci
       - name: Build the bundled live editor runtime
@@ -144,6 +169,8 @@ jobs:
               source.write_text(code)
           PY
           touch _site/.nojekyll
+      - name: Include the verified fresh workspace
+        run: node scripts/stage-rebuild.mjs _site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

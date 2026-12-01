@@ -43,3 +43,6 @@ for (const page of pages) {
 for (const asset of ["product-account-ui.mjs", "product-account-ui.css"]) {
   await copyFile(new URL("cloudflare/" + asset, root), new URL(asset, output));
 }
+
+// The separately built replacement is served at /rebuild/ until its release gates close.
+await import("./stage-rebuild.mjs").then(({ stageRebuild }) => stageRebuild(new URL("../.wrangler/account-assets/", import.meta.url)));

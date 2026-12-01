@@ -31,3 +31,9 @@ See the [feature matrix](docs/FEATURE_MATRIX.md) for format limits and the [priv
 ## Deployment
 
 The [live site](https://adigunfreedoceditor.hephzibahbehulah.com/) uses the production Cloudflare Worker configured in `wrangler.toml`. The Cloudflare workflow stages static assets and deploys the Worker for the custom domain. The separate Pages workflow publishes static content. The Worker serves optional email-code accounts and Adigun BOT. AI Drafts uses a separate configured relay. See [architecture](docs/ARCHITECTURE.md) for both deployment paths.
+
+## Fresh office-suite rebuild — active owner goal
+
+The owner-approved React/TypeScript/Vite/Tailwind replacement is developed independently in [ui-rebuild](ui-rebuild/README.md). [AGENTS.md](AGENTS.md) defines mandatory interface/functionality parity and incremental verified delivery. [The active goal](docs/rebuild/GOAL.md) and its itemized checklist remain open until all acceptance gates pass.
+
+The first rebuild increment is published at `/rebuild/` through the existing workflows, while the current production version remains available. It is an explicitly incomplete UI foundation, not a declaration that all Office/PDF/AI engines are finished. `release.json` at that route identifies the deployed source commit.

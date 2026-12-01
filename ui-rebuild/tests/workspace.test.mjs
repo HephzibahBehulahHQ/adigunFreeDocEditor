@@ -1,0 +1,27 @@
+import {JSDOM,VirtualConsole}from'jsdom';
+import{readFileSync,readdirSync}from'node:fs';
+import assert from'node:assert/strict';
+const assets=new URL('../dist/assets/',import.meta.url);
+const js=readdirSync(assets).find(x=>x.endsWith('.js'));
+const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(String(e)));vc.on('error',e=>errors.push(String(e)));
+const dom=new JSDOM('<div id="adigun-suite-root"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost/',virtualConsole:vc});
+dom.window.eval(readFileSync(new URL(js,assets),'utf8'));
+const wait=()=>new Promise(r=>setTimeout(r,100));await wait();const d=dom.window.document;
+assert.equal(d.querySelectorAll('.file-row').length,9);assert.ok(d.body.textContent.includes('AdigunFreeDocEditor'));assert.ok(!d.body.textContent.includes('WPS'));
+async function click(el){assert.ok(el);el.click();await wait()}
+await click([...d.querySelectorAll('.file-main')].find(x=>x.textContent.includes('Docs Quick')));assert.ok(d.querySelector('.document-editor h1'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,1);
+await click(d.querySelector('.home-tab'));
+await click([...d.querySelectorAll('.file-main')].find(x=>x.textContent.includes('Sheets Quick')));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,2);assert.equal(d.querySelector('[aria-label="Cell E8"]').value,'12350');assert.equal(d.querySelector('[aria-label="Formula bar"]').value,'=SUM(E2:E7)');
+await click(d.querySelector('.home-tab'));
+await click(d.querySelector('.file-main'));assert.ok(d.querySelector('.slide-canvas'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,3);
+await click(d.querySelector('.home-tab'));
+await click([...d.querySelectorAll('.file-main')].find(x=>x.textContent.includes('Final Project')));assert.ok(d.querySelector('.pdf-paper'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,4);
+await click(d.querySelector('[aria-label="New document"]'));
+await click([...d.querySelectorAll('.creation-cards>button')].find(x=>x.textContent.includes('AI Slides')));assert.ok(d.querySelector('.ai-workspace'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,5);
+await click([...d.querySelectorAll('.ribbon-menu nav button')][1]);assert.ok(d.querySelector('.ribbon-body'));
+await click(d.querySelector('.document-tabs .tab-close'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,4);
+const native={format:'adigun-native-preview',version:1,document:{id:'import',name:'Imported.adigun.json',kind:'docs',location:'Local',modified:'Just now',size:'1 KB',starred:false,html:'<h1>Imported content</h1><img src="x" onerror="window.nativeImportExecuted=true"><a href="javascript:alert(1)">Link</a>',cells:{},slides:[{title:'Title',subtitle:'Subtitle',notes:'',theme:'Corporate Blue'}],page:1}};
+const input=d.querySelector('input[type="file"]');Object.defineProperty(input,'files',{configurable:true,value:[{name:'Imported.adigun.json',text:async()=>JSON.stringify(native)}]});input.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await wait();
+assert.equal(d.querySelector('.document-editor h1').textContent,'Imported content');assert.equal(d.querySelector('.document-editor [onerror]'),null);assert.equal(d.querySelector('.document-editor a').getAttribute('href'),null);
+assert.equal(errors.length,0,errors.join('\n'));
+console.log('PASS: Home list, own branding, Docs/Sheets/Slides/PDF/AI Slides open identically in shared tabs, budget formula, ribbon switching and non-destructive tab closure. No DOM runtime errors.');dom.window.close();
