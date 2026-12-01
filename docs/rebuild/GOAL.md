@@ -238,3 +238,7 @@ PR #401 deployed source `f208a3649ccb9d701c14f804645ca05f7830d082` at `/rebuild/
 ## Sheets plain-text range clipboard — 2026-12-01
 
 Raw quoted TSV Copy/Cut/Paste and range clearing now connect to the real cell model and batch undo history. Confirmed writes precede Cut clearing; stale asynchronous contexts cancel. Keyboard field text clipboard remains native. SHEETS_CLIPBOARD.md documents limits, including no relative formula translation/rich clipboard and unverified actual OS permissions. Five pure tests and a seventh compiled workflow cover supported paths. Delivery pending; the full goal remains active.
+
+## Sheets plain-text clipboard delivered — 2026-12-01
+
+PR #403 deployed source `dbf5617abed75be2192be49c4042e56c0fdd3595` at `/rebuild/`. Cloudflare run 46660302479 passed build, 207 pure/editor tests, seven compiled UI workflows and independent CSV/DOCX readers. Exact release/entry/assets/capability verification and a separate release fetch confirmed `sheets-clipboard` delivery. Raw TSV, undoable rectangular changes, literal text, bounds/shape refusal, field clipboard passthrough, denied/delayed Cut and stale Paste cancellation are logically tested with a mocked Clipboard API. Actual browser/OS permissions, cross-application behaviour, rich clipboard, formula-relative translation, WPS visuals and other suite requirements remain open. The full goal stays active.
