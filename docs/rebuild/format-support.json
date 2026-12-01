@@ -63,8 +63,11 @@
     "export": "unsupported"
   },
   "pdf": {
-    "import": "sample page layout only; no real PDF engine connected",
-    "export": "unsupported"
+    "import": "Actual PDF binary file input, up to 8 MiB/200 parsed pages/20000 objects; encrypted input rejected. PDF.js renders original bytes with local worker/font/CMap/WASM resources.",
+    "native": "Optional pdf-base64-v1 source embedded in existing native project format; page selection persists, while zoom/view rotation/drawer state is per-document session state.",
+    "export": "Original PDF bytes, without fabricated conversions or annotation changes. New blank and generated example PDFs are genuine packages.",
+    "limits": "Read-only single-page foundation. Continuous/two-page/fit layouts, active text selection, annotations/editing, printing, protection/signatures/redaction and conversion remain pending. Older source-less records show an explicit opening screen. Object-count limits apply after library parsing.",
+    "verification": "Four core/model tests, logical shared-tab regression, actual Chromium painted pixels/thumbnails/page-view state/real downloads/native reopen/blank creation/refusal and independent pypdf text/order/save/reopen. CI/live pending."
   },
   "csv": {
     "import": "implemented/tested UTF-8 comma-delimited contents profile, including quoting/multiline and explicit refusal beyond 100 rows/26 columns/2 MiB",

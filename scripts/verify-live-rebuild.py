@@ -1,5 +1,6 @@
 """Verify delivery of the exact rebuild release; this does not assert full UI parity."""
 import argparse
+import hashlib
 import json
 import re
 import time
@@ -27,7 +28,7 @@ def get(path):
     mime = content_type.decode().split(';')[0].strip()
     if status != b'200':
         raise RuntimeError(f'{path}: HTTP {status.decode()}')
-    if path.endswith('.js') and mime not in ('application/javascript', 'text/javascript'):
+    if path.endswith(('.js', '.mjs')) and mime not in ('application/javascript', 'text/javascript'):
         raise RuntimeError(f'{path}: wrong script content type')
     if path.endswith('.css') and mime != 'text/css':
         raise RuntimeError(f'{path}: wrong stylesheet content type')
@@ -56,6 +57,19 @@ for attempt in range(6):
                 raise RuntimeError(f'Empty release asset: {path}')
         if any(capability.encode() not in script_content for capability in args.expected_capability):
             raise RuntimeError('The expected editor marker is absent from the delivered scripts')
+        pdf_runtime_assets = 0
+        if 'pdf-binary-source' in args.expected_capability:
+            runtime = json.loads(get('pdfjs/runtime.json'))
+            if runtime.get('sourceCommit') != args.expected_commit or not isinstance(runtime.get('assets'), list) or not 1 <= len(runtime['assets']) <= 32:
+                raise RuntimeError('PDF runtime manifest does not match the exact release')
+            for asset in runtime['assets']:
+                path = asset.get('path', '')
+                if not re.fullmatch(r'(?:assets|pdfjs)/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+', path) or '..' in path.split('/'):
+                    raise RuntimeError('Invalid PDF runtime asset path')
+                content = get(path)
+                if len(content) != asset.get('bytes') or hashlib.sha256(content).hexdigest() != asset.get('sha256'):
+                    raise RuntimeError(f'PDF runtime asset differs from the release manifest: {path}')
+                pdf_runtime_assets += 1
         if args.expected_root_workspace:
             root_html = get('../?source=' + args.expected_commit).decode()
             if 'adigun-suite-root' not in root_html or '<base href="/rebuild/">' not in root_html:
@@ -67,7 +81,7 @@ for attempt in range(6):
             if 'product-overview' not in classic_html or 'adigun-suite-root' in classic_html:
                 raise RuntimeError('The previous website entry is not preserved')
         print(json.dumps({'sourceCommit': args.expected_commit, 'url': base,
-                          'entryAndAssetsVerified': True, 'mainWebsiteVerified': args.expected_root_workspace, 'assetCount': len(assets),
+                          'entryAndAssetsVerified': True, 'mainWebsiteVerified': args.expected_root_workspace, 'assetCount': len(assets), 'pdfRuntimeAssetsVerified': pdf_runtime_assets,
                           'capabilityCodeDelivered': args.expected_capability,
                           'scope': 'delivery verification; complete parity remains an active goal'}))
         break

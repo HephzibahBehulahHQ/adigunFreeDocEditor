@@ -1,3 +1,4 @@
+import {builtEntryForDom} from './built-entry.mjs';
 import {JSDOM,VirtualConsole}from'jsdom';
 import{readFileSync,readdirSync}from'node:fs';
 import assert from'node:assert/strict';
@@ -8,7 +9,7 @@ const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(
 const dom=new JSDOM('<div id="adigun-suite-root"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost/',virtualConsole:vc});
 dom.window.Range.prototype.getBoundingClientRect=()=>({top:0,bottom:0,left:0,right:0,width:0,height:0});
 dom.window.Range.prototype.getClientRects=()=>[];
-dom.window.eval(readFileSync(new URL(js,assets),'utf8'));
+dom.window.eval(builtEntryForDom());
 const wait=()=>new Promise(r=>setTimeout(r,100));await wait();const d=dom.window.document;
 assert.equal(d.querySelectorAll('.file-row').length,9);assert.ok(d.body.textContent.includes('AdigunFreeDocEditor'));assert.ok(!d.body.textContent.includes('WPS'));
 async function click(el){assert.ok(el);el.click();await wait()}
@@ -85,7 +86,7 @@ await click([...d.querySelectorAll('.tab-title')].find(x=>x.textContent.includes
 await click(d.querySelector('.home-tab'));
 await click(d.querySelector('.file-main'));assert.ok(d.querySelector('.slide-canvas'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,3);
 await click(d.querySelector('.home-tab'));
-await click([...d.querySelectorAll('.file-main')].find(x=>x.textContent.includes('Final Project')));assert.ok(d.querySelector('.pdf-paper'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,4);
+await click([...d.querySelectorAll('.file-main')].find(x=>x.textContent.includes('Final Project')));assert.ok(d.querySelector('[data-pdf-source]'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,4);
 await click(d.querySelector('[aria-label="New document"]'));
 await click([...d.querySelectorAll('.creation-cards>button')].find(x=>x.textContent.includes('AI Slides')));assert.ok(d.querySelector('.ai-workspace'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,5);
 await click([...d.querySelectorAll('.ribbon-menu nav button')][1]);assert.ok(d.querySelector('.ribbon-body'));
@@ -102,7 +103,7 @@ legacyEngine.commands.selectAll();await click(d.querySelector('[aria-label="Grow
 await click(d.querySelector('.quick-access [aria-label="Save"]'));const migrated=JSON.parse(dom.window.localStorage.getItem('adigun-rebuild-files')).find(f=>f.name==='Legacy formatting.adigun.json');assert.doesNotMatch(migrated.html,/<font\b/i);assert.ok(migrated.html.includes('Courier New'));
 const fontPersisted=dom.window.localStorage.getItem('adigun-rebuild-files');
 const reopened=new JSDOM('<div id="adigun-suite-root"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost/',virtualConsole:vc});
-reopened.window.localStorage.setItem('adigun-rebuild-files',fontPersisted);reopened.window.eval(readFileSync(new URL(js,assets),'utf8'));await wait();
+reopened.window.localStorage.setItem('adigun-rebuild-files',fontPersisted);reopened.window.eval(builtEntryForDom());await wait();
 const rd=reopened.window.document;[...rd.querySelectorAll('.file-main')].find(x=>x.textContent.includes('Docs Quick')).click();await wait();assert.equal(rd.querySelectorAll('.document-editor table').length,2);assert.ok(rd.querySelector('.document-editor').innerHTML.includes('<strong>This</strong>'));assert.ok(rd.querySelector('.document-editor').textContent.includes('Background change'));assert.equal(rd.querySelector('.document-editor').editor.state.doc.firstChild.attrs.docStyle,'Title');rd.querySelector('.home-tab').click();await wait();[...rd.querySelectorAll('.file-main')].find(x=>x.textContent.includes('Legacy formatting')).click();await wait();const reloadedFontEngine=rd.querySelector('.document-editor').editor;reloadedFontEngine.commands.setTextSelection({from:1,to:6});await wait();assert.equal(rd.querySelector('[aria-label="Font family"]').value,'Courier New');assert.equal(rd.querySelector('[aria-label="Font size"]').value,'16pt');assert.equal(rd.querySelector('.docs-font-controls').dataset.fontControls,'docs-native-formatting');reopened.window.close();
 // Open a file produced independently by python-docx, edit, persist, export and reject invalid input.
 const tabsBeforeImport=d.querySelectorAll('.document-tabs>.window-tab').length;

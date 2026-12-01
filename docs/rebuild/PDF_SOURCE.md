@@ -1,0 +1,13 @@
+# Real PDF source foundation
+
+The fresh workspace now opens actual PDF bytes through PDF.js 6.5.438 with a local worker, fonts, CMaps and WASM decoders. Existing generated PDF examples contain genuine three-page PDFs, and new blank PDFs contain a genuine blank page. Older native records without PDF bytes show an explicit source-opening screen instead of an HTML imitation.
+
+Implemented: actual file input, page thumbnails in a 200px drawer, drawer toggle, single-page rendering, extracted page text, first/previous/input/next/last navigation, 50–200% zoom, actual size, view rotation, original-byte download, binary native Save/Save As/reopen, and page/zoom/rotation isolation across document tabs. View rotation does not modify the downloaded PDF geometry. Page selection is saved in native project state; zoom/rotation/drawer settings are session view state.
+
+Inputs are limited to 8 MiB, 200 parsed pages and 20,000 parsed objects. Page operations reject encrypted PDFs and unsupported dimensions. Object-count limits apply after the library has parsed the document. Canvas rendering bounds image and output pixels. Read-only rendering does not instantiate PDF scripting, links, forms or annotation interaction. Uploaded documents may still have unsupported features or extraction/rendering differences.
+
+Single-page viewing is a foundation, not complete PDF parity. Continuous/two-page layouts, fit modes, selectable text, outline/search drawers, annotations, PDF editing, cryptographic protection, signing, redaction, printing and conversion remain open. Page extraction/merge primitives are tested with real PDFs, but their Tools interfaces are not enabled by this increment. Twelve tools remain planned.
+
+Verification: four PDF engine/model tests; the existing logical DOM regression; actual Chromium at 1440px/1024px checking painted pixels, genuine thumbnails, drawer controls, page/view state, PDF and native downloads/reopening, real blank creation and malformed-file refusal; independent pypdf page text/order and reader save/reopen checks. Logical JSDOM tests supply import.meta.url to the built-entry script evaluator, which cannot parse that module expression; they do not prove worker or canvas rendering. The required Chromium workflow loads the actual unmodified module build.
+
+`pdfjs/runtime.json` records the release commit and hashes of the PDF module, worker and representative font/CMap/WASM resources. Production delivery verification checks their real HTTPS contents and hashes in addition to the root/rebuild entry and code marker. Direct production browser navigation remains subject to this Cloud environment's previously recorded certificate trust limitation. No TLS bypass is used.

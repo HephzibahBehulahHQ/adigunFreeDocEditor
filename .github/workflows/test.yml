@@ -39,12 +39,13 @@ jobs:
           path: ui-rebuild/work/browser/
           if-no-files-found: ignore
           retention-days: 1
-      - name: Validate DOCX and PNG exports with independent readers
+      - name: Validate document exports with independent readers
         run: |
           python3 -m venv /tmp/adigun-docx-validator
           /tmp/adigun-docx-validator/bin/python -m pip install --disable-pip-version-check -r ui-rebuild/tests/docx-validation-requirements.txt
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-metadata.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf.py
       - name: Install pinned editor schema dependencies
         run: npm ci
       - name: Build the bundled live editor runtime
