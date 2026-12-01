@@ -158,3 +158,7 @@ PR #382 merged source `45011c968f0afcb627b0fc6c7b3f7b54bf39c5b5`. Cloudflare run
 ## Editable DOCX import subset — 2026-12-01
 
 Actual .docx opening now converts supported body/style/list/table/run content into editable Docs sessions in shared tabs. Compatibility notes persist in native saves and reopened projects; unsupported content is disclosed rather than counted as implemented. Tests cover an independent Python-written file, edit/native reopen/export, malformed/protected/style-cycle refusal and unsafe text/link input. A separate independent reader checks the edited import/export artifact. Build, 9 model + 12 package + 140 editor tests and compiled UI workflow pass. Full format fidelity, Word/WPS/browser visual checks and the integrated office-suite scope remain open. Delivery pending.
+
+## Editable DOCX import delivered — 2026-12-01
+
+PR #384 deployed source `3939d6cabbee1e609bd1d420cfbd9c363fc9a543` at `/rebuild/`. Cloudflare run 46634038871 passed the independent DOCX package reader/import-edit-export artifact checks and exact source/assets/MIME/capability-code verification, including `docs-docx-import`. A separate post-deployment verifier fetched the entry/assets and confirmed both import/export markers at that source. Nine model + twelve package + 140 editor tests and the compiled UI workflow passed locally and in CI. This proves supported logical flows and source delivery, not actual browser interaction, Word/WPS rendering, full DOCX fidelity or complete office-suite parity. The overall goal remains active.

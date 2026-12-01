@@ -30,9 +30,10 @@
       }
     },
     "importDeliveryEvidence": {
-      "status": "local tests passed; deployment pending",
+      "sourceCommit": "3939d6cabbee1e609bd1d420cfbd9c363fc9a543",
+      "workflowRun": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/46634038871",
       "capability": "docs-docx-import",
-      "scope": "editable subset, not lossless Word compatibility"
+      "scope": "independent DOCX reader/edit/export round trip and exact release/assets/code delivery; not actual browser or Word/WPS rendering"
     }
   },
   "docLegacy": {
