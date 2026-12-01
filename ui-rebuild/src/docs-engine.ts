@@ -1,3 +1,5 @@
+import {DocsPageHistory,readDocsPageLayout} from './docs-page-history.ts';
+import {isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
 import {isHistoryTransaction} from '@tiptap/pm/history';
 import {Plugin} from '@tiptap/pm/state';
 import {Editor,Extension,Node,mergeAttributes} from '@tiptap/core';
@@ -21,7 +23,7 @@ import {prepareDocsHtml,changeDocsFontSize} from './docs-format.ts';
 const DocsTrailingParagraph=Extension.create({
  name:'docsTrailingParagraph',
  addProseMirrorPlugins(){return [new Plugin({appendTransaction:(transactions,_old,state)=>{
-  if(!this.editor.isEditable||!transactions.some(tr=>tr.docChanged)||transactions.some(isHistoryTransaction))return;
+  if(!this.editor.isEditable||!transactions.some(tr=>tr.docChanged)||transactions.some(isHistoryTransaction)||_old.doc.content.eq(state.doc.content))return;
   if(['paragraph','heading','codeBlock'].includes(state.doc.lastChild?.type.name??''))return;
   return state.tr.insert(state.doc.content.size,state.schema.nodes.paragraph.create());
  }})]},
@@ -49,24 +51,27 @@ function indentParagraphs(editor:Editor,delta:number){
  });
  if(changed)editor.view.dispatch(tr);return changed;
 }
-export function createDocsEditor(html:string):Editor{
- return new Editor({
+export function createDocsEditor(html:string,pageLayout?:DocsPageLayout):Editor{
+ if(pageLayout!==undefined&&!isDocsPageLayout(pageLayout))throw Error('Invalid Docs page layout.');
+ const editor=new Editor({
   element:document.createElement('div'),
-  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:false}),TextStyleKit.configure({backgroundColor:{types:['textStyle','paragraph','heading']},fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles,DocsParagraphSpacing,DocsSearch,DocsTrailingParagraph,DocsBorders,DocsRunWeight],
+  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:false}),TextStyleKit.configure({backgroundColor:{types:['textStyle','paragraph','heading']},fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles,DocsParagraphSpacing,DocsSearch,DocsTrailingParagraph,DocsBorders,DocsRunWeight,DocsPageHistory],
   content:prepareDocsHtml(html),
-  editorProps:{transformPastedHTML:prepareDocsHtml,attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core','data-doc-history':'docs-history-boundaries',spellcheck:'true'}},
+  editorProps:{transformPastedHTML:prepareDocsHtml,attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core','data-doc-history':'docs-history-boundaries','data-doc-page-history':'docs-page-layout-history',spellcheck:'true'}},
  });
+ if(pageLayout)editor.view.dispatch(editor.state.tr.setDocAttribute('pageLayout',{...pageLayout,margins:{...pageLayout.margins}}).setMeta('addToHistory',false));
+ return editor;
 }
 
 // A document owns its editor session. Moving between module tabs must not reset its
 // selection, marks or undo/redo history. Persistence continues to use native HTML.
 const sessions=new Map<string,Editor>();
-const changeHandlers=new Map<string,(html:string)=>void>();
-export function setDocsChangeHandler(id:string,handler:(html:string)=>void){changeHandlers.set(id,handler)}
+const changeHandlers=new Map<string,(html:string,pageLayout?:DocsPageLayout)=>void>();
+export function setDocsChangeHandler(id:string,handler:(html:string,pageLayout?:DocsPageLayout)=>void){changeHandlers.set(id,handler)}
 export function getDocsSession(id:string){return sessions.get(id)}
-export function ensureDocsSession(id:string,html:string){
+export function ensureDocsSession(id:string,html:string,pageLayout?:DocsPageLayout){
  let editor=sessions.get(id);
- if(!editor||editor.isDestroyed){editor=createDocsEditor(html);editor.on('update',({editor:changed})=>changeHandlers.get(id)?.(changed.getHTML()));sessions.set(id,editor)}
+ if(!editor||editor.isDestroyed){editor=createDocsEditor(html,pageLayout);editor.on('update',({editor:changed})=>changeHandlers.get(id)?.(changed.getHTML(),readDocsPageLayout(changed)));sessions.set(id,editor)}
  return editor;
 }
 export function destroyDocsSession(id:string){changeHandlers.delete(id);sessions.get(id)?.destroy();sessions.delete(id)}
