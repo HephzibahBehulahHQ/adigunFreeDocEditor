@@ -1,3 +1,4 @@
+import {builtEntryForDom} from './built-entry.mjs';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import {readFileSync,readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -5,7 +6,7 @@ const assets=new URL('../dist/assets/',import.meta.url),js=readdirSync(assets).f
 const errors=[],vc=new VirtualConsole();vc.on('jsdomError',error=>errors.push(String(error)));vc.on('error',error=>errors.push(String(error)));
 const dom=new JSDOM('<div id="adigun-suite-root"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost/',virtualConsole:vc});
 const w=dom.window,d=w.document;w.Range.prototype.getBoundingClientRect=()=>({top:0,bottom:0,left:0,right:0,width:0,height:0});w.Range.prototype.getClientRects=()=>[];
-w.eval(readFileSync(new URL(js,assets),'utf8'));const wait=()=>new Promise(resolve=>setTimeout(resolve,70));await wait();
+w.eval(builtEntryForDom());const wait=()=>new Promise(resolve=>setTimeout(resolve,70));await wait();
 const click=async node=>{assert.ok(node);node.click();await wait()};const button=text=>[...d.querySelectorAll('button')].find(node=>node.textContent===text);
 const file=name=>[...d.querySelectorAll('.file-main')].find(node=>node.textContent.includes(name));const tab=name=>[...d.querySelectorAll('.window-tab')].find(node=>node.querySelector('.tab-title')?.textContent.includes(name));
 const unload=()=>{const event=new w.Event('beforeunload',{cancelable:true});w.dispatchEvent(event);return event.defaultPrevented};

@@ -1,9 +1,10 @@
+import {builtEntryForDom} from './built-entry.mjs';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import {readFileSync,readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {parseCsv} from '../src/sheets-csv.ts';
 const assets=new URL('../dist/assets/',import.meta.url),js=readdirSync(assets).find(name=>name.endsWith('.js')),errors=[],vc=new VirtualConsole();vc.on('jsdomError',error=>errors.push(String(error)));vc.on('error',error=>errors.push(String(error)));
-const dom=new JSDOM('<div id="adigun-suite-root"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost/',virtualConsole:vc}),w=dom.window,d=w.document;w.TextDecoder=TextDecoder;w.Range.prototype.getBoundingClientRect=()=>({top:0,bottom:0,left:0,right:0,width:0,height:0});w.Range.prototype.getClientRects=()=>[];w.eval(readFileSync(new URL(js,assets),'utf8'));
+const dom=new JSDOM('<div id="adigun-suite-root"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost/',virtualConsole:vc}),w=dom.window,d=w.document;w.TextDecoder=TextDecoder;w.Range.prototype.getBoundingClientRect=()=>({top:0,bottom:0,left:0,right:0,width:0,height:0});w.Range.prototype.getClientRects=()=>[];w.eval(builtEntryForDom());
 const wait=()=>new Promise(resolve=>setTimeout(resolve,80));await wait();const click=async node=>{assert.ok(node);node.click();await wait()};const input=d.querySelector('[aria-label="Open document file"]');const open=async file=>{Object.defineProperty(input,'files',{configurable:true,value:[file]});input.dispatchEvent(new w.Event('change',{bubbles:true}));await wait();await wait()};
 await click([...d.querySelectorAll('.file-main')].find(node=>node.textContent.includes('Docs Quick')));const oldEditor=d.querySelector('.document-editor').editor,oldContent=oldEditor.getHTML();
 const fixture=readFileSync(new URL('./fixtures/independent-sheet.csv',import.meta.url));await open(new w.File([fixture],'Independent.csv'));assert.ok(d.querySelector('.spreadsheet'));assert.equal(d.querySelectorAll('.document-tabs>.window-tab').length,2);assert.equal(d.querySelector('[aria-label="Cell A2"]').value,'Adigun, HQ');assert.equal(d.querySelector('[aria-label="Cell C2"]').value,'00123');assert.equal(d.querySelector('[aria-label="Cell C3"]').value,'123');assert.ok(d.querySelector('[aria-label="Cell B2"]').value.includes('↵'));

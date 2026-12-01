@@ -1,10 +1,11 @@
+import {builtEntryForDom} from './built-entry.mjs';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import {readFileSync,readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {unzipSync,strFromU8} from 'fflate';
 const assets=new URL('../dist/assets/',import.meta.url),js=readdirSync(assets).find(name=>name.endsWith('.js')),code=readFileSync(new URL(js,assets),'utf8');
 const errors=[],vc=new VirtualConsole();vc.on('jsdomError',error=>errors.push(String(error)));vc.on('error',error=>errors.push(String(error)));
-function app(saved){const dom=new JSDOM('<div id="adigun-suite-root"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost/',virtualConsole:vc});dom.window.Range.prototype.getBoundingClientRect=()=>({top:0,bottom:0,left:0,right:0,width:0,height:0});dom.window.Range.prototype.getClientRects=()=>[];if(saved)dom.window.localStorage.setItem('adigun-rebuild-files',saved);dom.window.eval(code);return dom}
+function app(saved){const dom=new JSDOM('<div id="adigun-suite-root"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost/',virtualConsole:vc});dom.window.Range.prototype.getBoundingClientRect=()=>({top:0,bottom:0,left:0,right:0,width:0,height:0});dom.window.Range.prototype.getClientRects=()=>[];if(saved)dom.window.localStorage.setItem('adigun-rebuild-files',saved);dom.window.eval(builtEntryForDom());return dom}
 const dom=app(),w=dom.window,d=w.document,wait=()=>new Promise(resolve=>setTimeout(resolve,70));await wait();const click=async node=>{assert.ok(node);node.click();await wait()};const textButton=(text,root=d)=>[...root.querySelectorAll('button')].find(node=>node.textContent===text);
 const file=()=>[...d.querySelectorAll('.file-main')].find(node=>node.textContent.includes('Docs Quick'));await click(file());const editor=d.querySelector('.document-editor').editor,original=editor.getHTML();editor.commands.setTextSelection({from:2,to:8});
 await click(textButton('Page Layout'));assert.ok(d.querySelector('[data-page-layout="docs-page-layout"]'));assert.equal(d.querySelector('.paper').style.width,'210mm');assert.equal(d.querySelector('.paper').style.padding,'19.05mm 20.6375mm');
