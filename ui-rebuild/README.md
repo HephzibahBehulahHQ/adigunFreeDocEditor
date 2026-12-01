@@ -14,7 +14,7 @@ Working local interactions: open/focus/close tabs, edit rich text, structured Do
 
 ## Explicit prototype boundaries
 
-This is the requested first UI/UX mockup, not the finished office suite. Full fidelity to the reference has not been browser-screenshot verified in this environment. Advanced ribbon buttons open a clearly labelled preview panel instead of pretending their engine works. There is no live AI provider, cloud account/sync, Office import or complete Office-file engine, real PDF renderer, PDF conversion/encryption/redaction, production shape transforms or undo/history outside Docs. PDF pages are a sample visual layout, not a loaded PDF. Native preview saves use `.adigun.json`; do not relabel JSON as DOCX/XLSX/PPTX/PDF. Original sample names/extensions in Recent describe reference fixtures, not a claim of binary-format compatibility.
+This is the requested first UI/UX mockup, not the finished office suite. Full fidelity to the reference has not been browser-screenshot verified in this environment. Advanced ribbon buttons open a clearly labelled preview panel instead of pretending their engine works. There is no live AI provider, cloud account/sync or complete Office-file engine, real PDF renderer, PDF conversion/encryption/redaction, production shape transforms or undo/history outside Docs. PDF pages are a sample visual layout, not a loaded PDF. Native preview saves use `.adigun.json`; do not relabel JSON as DOCX/XLSX/PPTX/PDF. Original sample names/extensions in Recent describe reference fixtures, not a claim of binary-format compatibility.
 
 The original app's existing capabilities are deliberately not imported into this fresh UI. Remaining integrations require implementation and per-format round-trip validation under the active goal.
 
@@ -28,7 +28,7 @@ Owner's two uploaded specifications are copied under `reference/`. `ACCEPTANCE.m
 
 Docs now uses a pinned TipTap/ProseMirror engine rather than global execCommand. Its existing ribbon controls act on structured selections; per-document sessions retain selection/history when switching tabs. The table picker creates actual 1–8 by 1–10 editable tables; links reject executable URL schemes; inline image uploads preserve their data and alternative text in supported native saves. Blank Docs are genuinely empty. Local-storage failures keep edits open and report failure instead of claiming a save.
 
-This closes a functional editing slice, not all Docs requirements. Native DOCX/DOC import/export, page geometry/pagination, advanced review/references, full style/dropdown parity, floating text boxes and browser visual verification remain open. The editor dependency raises the main bundle above Vite's 500 kB warning threshold; code splitting remains a performance follow-up, and the warning is not suppressed.
+This closes a functional editing slice, not all Docs requirements. Complete DOCX/DOC fidelity, page geometry/pagination, advanced review/references, full style/dropdown parity, floating text boxes and browser visual verification remain open. The editor dependency raises the main bundle above Vite's 500 kB warning threshold; code splitting remains a performance follow-up, and the warning is not suppressed.
 
 ## Native formatting compatibility
 
@@ -36,8 +36,8 @@ Legacy FONT tags from the first native preview are migrated to supported structu
 
 ## Real DOCX export subset
 
-Docs Menu → Export DOCX produces actual OOXML for the supported text/list/table subset, with explicit refusal of unsupported content. DOCX_EXPORT.md and format-support.json in the root rebuild docs record limits. Native JSON saves remain available. DOCX import and Word/WPS rendering verification remain open. An independent pinned Python package-reader check runs in CI before deployment.
+Docs Menu → Export DOCX produces actual OOXML for the supported text/list/table subset, with explicit refusal of unsupported content. DOCX_EXPORT.md and format-support.json in the root rebuild docs record limits. Native JSON saves remain available. Editable DOCX subset opening is available; full compatibility and Word/WPS rendering verification remain open. An independent pinned Python package-reader check runs in CI before deployment.
 
 ## Import package foundation
 
-A bounded, CRC-checked Office ZIP transport now has 12 independent-fixture/corruption/resource-bound tests. It is not yet connected to DOCX opening. The root DOCX_IMPORT.md records the next parser, compatibility-report and shared-opening stages.
+A bounded, CRC-checked Office ZIP transport now has 12 independent-fixture/corruption/resource-bound tests. It now feeds the editable DOCX subset importer. The root DOCX_IMPORT.md records conversion limits, compatibility notes and shared-opening verification.

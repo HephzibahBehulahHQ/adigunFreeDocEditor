@@ -46,7 +46,7 @@ export function exportDocsDocx(editor:Editor):Uint8Array{
  function run(node:JSONContent,header=false):string{
   if(node.type==='hardBreak')return '<w:r><w:br/></w:r>';
   if(node.type!=='text')throw Error('Unsupported inline DOCX content.');
-  const properties:Record<string,string>={};if(header)properties.b='<w:b/>';const property=(xml:string)=>{properties[/^<w:([^\s/>]+)/.exec(xml)![1]]=xml};let href:string|undefined,background:string|undefined;
+  const properties:Record<string,string>={};if(header)properties.b='<w:b/>';const property=(xml:string)=>{properties[/^<w:([^\s/>]+)/.exec(xml)![1]]=xml};let href:string|undefined,background:string|undefined,highlight:string|undefined;
   for(const mark of node.marks??[]){const attrs=mark.attrs??{};
    if(mark.type==='bold')property('<w:b/>');if(mark.type==='italic')property('<w:i/>');if(mark.type==='underline')property('<w:u w:val="single"/>');if(mark.type==='strike')property('<w:strike/>');
    if(mark.type==='subscript'||mark.type==='superscript')property(`<w:vertAlign w:val="${mark.type}"/>`);
@@ -57,15 +57,19 @@ export function exportDocsDocx(editor:Editor):Uint8Array{
     if(attrs.fontSize){const size=Math.round(points(attrs.fontSize,'font size')*2);if(size<1)throw Error('DOCX font size must be at least half a point.');property(`<w:sz w:val="${size}"/>`);}
     if(attrs.color)property(`<w:color w:val="${colour(attrs.color)}"/>`);
     if(attrs.backgroundColor){const fill=colour(attrs.backgroundColor);if(background&&background!==fill)throw Error('DOCX export cannot preserve overlapping run backgrounds.');background=fill;}
+    if(attrs.fontWeight==='400'){if(node.marks?.some(mark=>mark.type==='bold'))throw Error('DOCX export cannot resolve conflicting bold overrides.');property('<w:b w:val="0"/>');}
     if(attrs.lineHeight)throw Error('DOCX export cannot preserve inline line heights. Set paragraph spacing or use a native copy.');
    }
    if(mark.type==='highlight'){
-    const fill=colour(attrs.color??'#ffff00');if(background&&background!==fill)throw Error('DOCX export cannot preserve overlapping run backgrounds.');background=fill;
+    highlight=colour(attrs.color??'#ffff00');
    }
   }
+  if(background&&highlight&&background!==highlight)throw Error('DOCX export cannot preserve overlapping run backgrounds.');
+  const highlightNames:Record<string,string>={FFFF00:'yellow','00FF00':'green','00FFFF':'cyan',FF00FF:'magenta','0000FF':'blue',FF0000:'red','000080':'darkBlue','008080':'darkCyan','008000':'darkGreen','800080':'darkMagenta','800000':'darkRed','808000':'darkYellow','808080':'darkGray',C0C0C0:'lightGray','000000':'black',FFFFFF:'white'};
+  if(highlight){if(highlightNames[highlight])property(`<w:highlight w:val="${highlightNames[highlight]}"/>`);else background=highlight}
   if(background)property(`<w:shd w:val="clear" w:fill="${background}"/>`);
   const text=String(node.text??'').replace(/\r\n?/g,'\n').split(/([\n\t])/).map(part=>part==='\n'?'<w:br/>':part==='\t'?'<w:tab/>':`<w:t xml:space="preserve">${esc(part)}</w:t>`).join('');
-  const content=`<w:r><w:rPr>${['rFonts','b','i','strike','color','sz','u','shd','vertAlign'].map(key=>properties[key]??'').join('')}</w:rPr>${text}</w:r>`;
+  const content=`<w:r><w:rPr>${['rFonts','b','i','strike','color','sz','highlight','u','shd','vertAlign'].map(key=>properties[key]??'').join('')}</w:rPr>${text}</w:r>`;
   if(!href)return content;
   const id='rId'+(relationships.length+3);relationships.push(`<Relationship Id="${id}" Type="${R}/hyperlink" Target="${esc(href)}" TargetMode="External"/>`);return `<w:hyperlink r:id="${id}">${content}</w:hyperlink>`;
  }

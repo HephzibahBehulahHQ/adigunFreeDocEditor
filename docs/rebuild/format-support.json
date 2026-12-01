@@ -6,7 +6,7 @@
     "export": "tested saved application model; not an Office format"
   },
   "docx": {
-    "import": "unsupported in fresh workspace",
+    "import": "implemented/tested editable transitional OOXML subset; persistent conversion notes; see DOCX_IMPORT.md",
     "export": "implemented/tested supported OOXML subset; see DOCX_EXPORT.md",
     "rendering": "Word/WPS application and visual verification unperformed",
     "deliveryEvidence": {
@@ -16,18 +16,23 @@
       "scope": "independent package/content reader plus exact release/assets/code delivery; not Word/WPS or actual browser rendering"
     },
     "importFoundation": {
-      "status": "bounded ZIP transport implemented/tested; no editor import integration yet",
+      "status": "bounded ZIP transport implemented/tested; integrated into editable DOCX subset opening",
       "evidence": [
         "ui-rebuild/src/office-package.ts",
         "ui-rebuild/src/office-package.test.ts",
         "ui-rebuild/tests/fixtures/independent-basic.docx"
       ],
-      "next": "OOXML body/style/numbering conversion, compatibility reporting and Open flow",
+      "next": "broad corpus, unsupported objects/layout and Word/WPS visual verification",
       "deliveryEvidence": {
         "sourceCommit": "45011c968f0afcb627b0fc6c7b3f7b54bf39c5b5",
         "workflowRun": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/46628114626",
         "scope": "infrastructure source/CI plus existing workspace/dependency build delivery; DOCX opening still unsupported"
       }
+    },
+    "importDeliveryEvidence": {
+      "status": "local tests passed; deployment pending",
+      "capability": "docs-docx-import",
+      "scope": "editable subset, not lossless Word compatibility"
     }
   },
   "docLegacy": {

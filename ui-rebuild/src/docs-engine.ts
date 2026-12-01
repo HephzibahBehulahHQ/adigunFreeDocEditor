@@ -9,6 +9,7 @@ import {TableKit} from '@tiptap/extension-table';
 import Image from '@tiptap/extension-image';
 import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
+import {DocsRunWeight} from './docs-run-weight.ts';
 import {DocsBorders} from './docs-borders.ts';
 import {DocsSearch} from './docs-search.ts';
 import {DocsParagraphSpacing} from './docs-spacing.ts';
@@ -51,7 +52,7 @@ function indentParagraphs(editor:Editor,delta:number){
 export function createDocsEditor(html:string):Editor{
  return new Editor({
   element:document.createElement('div'),
-  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:false}),TextStyleKit.configure({backgroundColor:{types:['textStyle','paragraph','heading']},fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles,DocsParagraphSpacing,DocsSearch,DocsTrailingParagraph,DocsBorders],
+  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:false}),TextStyleKit.configure({backgroundColor:{types:['textStyle','paragraph','heading']},fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles,DocsParagraphSpacing,DocsSearch,DocsTrailingParagraph,DocsBorders,DocsRunWeight],
   content:prepareDocsHtml(html),
   editorProps:{transformPastedHTML:prepareDocsHtml,attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core','data-doc-history':'docs-history-boundaries',spellcheck:'true'}},
  });
@@ -74,7 +75,7 @@ export function destroyDocsSessions(){for(const editor of sessions.values())edit
 export function runDocsCommand(editor:Editor,command:string,value?:string):boolean{
  const chain=editor.chain();
  switch(command){
-  case 'bold':return chain.toggleBold().run();
+  case 'bold':return editor.isActive('bold')?chain.unsetBold().setMark('textStyle',{fontWeight:'400'}).run():chain.setMark('textStyle',{fontWeight:null}).removeEmptyTextStyle().toggleBold().run();
   case 'italic':return chain.toggleItalic().run();
   case 'underline':return chain.toggleUnderline().run();
   case 'strikeThrough':return chain.toggleStrike().run();

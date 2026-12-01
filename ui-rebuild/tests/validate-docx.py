@@ -24,3 +24,14 @@ reopened = Document(roundtrip)
 assert [p.text for p in reopened.paragraphs] == [p.text for p in document.paragraphs]
 assert reopened.tables[0].cell(1, 0).text == 'Cell value'
 print(json.dumps({'reader': 'python-docx', 'version': docx.__version__, 'zipCRC': 'valid', 'xml': 'well-formed', 'paragraphs': 3, 'tables': 1, 'readerRoundTrip': True, 'scope': 'independent package/content reader; not Word/WPS rendering'}))
+
+import_source = source.with_name('docx-import-roundtrip.docx')
+import_document = Document(import_source)
+assert import_document.paragraphs[0].text == 'Independent DOCX import fixture'
+assert import_document.paragraphs[0].style.name == 'Heading 1'
+assert any('Straße & café.' in p.text for p in import_document.paragraphs)
+assert import_document.paragraphs[-1].text == 'Edited in Adigun'
+assert [[c.text for c in r.cells] for r in import_document.tables[0].rows] == [['Name', 'Value'], ['Independent cell', '42']]
+import_document.save(source.with_name('docx-import-reader-roundtrip.docx'))
+assert Document(source.with_name('docx-import-reader-roundtrip.docx')).paragraphs[-1].text == 'Edited in Adigun'
+print('PASS: independently authored DOCX → editable import → edit → native persistence → DOCX export → independent reader/save/reopen')

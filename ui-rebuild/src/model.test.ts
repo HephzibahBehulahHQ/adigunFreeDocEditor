@@ -10,3 +10,9 @@ test('samples retain specified grouping and document kinds',()=>{const f=seedFil
 test('native imports reject unknown modules and malformed component state',()=>{const f=makeDoc('docs');assert.equal(isFileDoc(f),true);assert.equal(isFileDoc({...f,kind:'constructor'}),false);assert.equal(isFileDoc({...f,cells:[]}),false);assert.equal(isFileDoc({...f,slides:[{title:{unsafe:'object'}}]}),false);assert.equal(isFileDoc({...f,page:-1}),false);});
 
 test('a blank document contains no example title or instructional body text',()=>{assert.equal(makeDoc('docs',undefined,true).html,'<p></p>');});
+test('native saves retain validated DOCX conversion notes as part of the editable project',()=>{
+ const doc=makeDoc('docs');doc.importInfo={format:'docx',profile:'docx-subset-v1',sourceName:'Independent.docx',warnings:['Images were omitted.']};const reopened=JSON.parse(JSON.stringify(doc));assert.equal(isFileDoc(reopened),true);assert.deepEqual(reopened.importInfo,doc.importInfo);
+});
+test('native imports reject malformed or misplaced DOCX compatibility metadata',()=>{
+ const doc=makeDoc('docs');for(const info of [null,[],{format:'docx',profile:'unknown',sourceName:'x',warnings:[]},{format:'docx',profile:'docx-subset-v1',sourceName:'x',warnings:[{html:'unsafe'}]}])assert.equal(isFileDoc({...doc,importInfo:info}),false);assert.equal(isFileDoc({...makeDoc('pdf'),importInfo:{format:'docx',profile:'docx-subset-v1',sourceName:'x',warnings:[]}}),false);
+});
