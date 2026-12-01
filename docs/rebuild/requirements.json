@@ -1,0 +1,4271 @@
+{
+  "acceptance": "Owner specifications and approved visuals; interface presence is not functional verification",
+  "items": [
+    {
+      "id": "REQ-0001",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "lucide-react",
+      "source": "specifications/home.txt",
+      "line": 5,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0002",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "W",
+      "source": "specifications/home.txt",
+      "line": 5,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0003",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "P",
+      "source": "specifications/home.txt",
+      "line": 5,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0004",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "S",
+      "source": "specifications/home.txt",
+      "line": 5,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0005",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "PDF",
+      "source": "specifications/home.txt",
+      "line": 5,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0006",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "contentEditable",
+      "source": "specifications/home.txt",
+      "line": 6,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0007",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "A-Z",
+      "source": "specifications/home.txt",
+      "line": 7,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0008",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "fx",
+      "source": "specifications/home.txt",
+      "line": 7,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0009",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "=SUM",
+      "source": "specifications/home.txt",
+      "line": 7,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0010",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "=AVERAGE",
+      "source": "specifications/home.txt",
+      "line": 7,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0011",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "=COUNT",
+      "source": "specifications/home.txt",
+      "line": 7,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0012",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "=MIN",
+      "source": "specifications/home.txt",
+      "line": 7,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0013",
+      "section": "1. Tech Stack & Architecture",
+      "requirement": "=MAX",
+      "source": "specifications/home.txt",
+      "line": 7,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0014",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "W",
+      "source": "specifications/home.txt",
+      "line": 17,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0015",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "WPS Office",
+      "source": "specifications/home.txt",
+      "line": 17,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0016",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "rounded-t-lg",
+      "source": "specifications/home.txt",
+      "line": 17,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0017",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "P",
+      "source": "specifications/home.txt",
+      "line": 18,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0018",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "S",
+      "source": "specifications/home.txt",
+      "line": 18,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0019",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "PDF",
+      "source": "specifications/home.txt",
+      "line": 18,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0020",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "+ v",
+      "source": "specifications/home.txt",
+      "line": 19,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0021",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "+",
+      "source": "specifications/home.txt",
+      "line": 19,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0022",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "New Docs",
+      "source": "specifications/home.txt",
+      "line": 19,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0023",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "New Sheets",
+      "source": "specifications/home.txt",
+      "line": 19,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0024",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "New Slides",
+      "source": "specifications/home.txt",
+      "line": 19,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0025",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "New PDF",
+      "source": "specifications/home.txt",
+      "line": 19,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0026",
+      "section": "2. Exact Window Chrome & Top Browser Tab Bar (36px Height, `F3F4F6` Background)",
+      "requirement": "px-3.5 py-1 text-xs",
+      "source": "specifications/home.txt",
+      "line": 22,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0027",
+      "section": "3. Exact Home / Start Page Layout (When `WPS Office` Tab is Active)",
+      "requirement": "WPS Office",
+      "source": "specifications/home.txt",
+      "line": 27,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0028",
+      "section": "A. Top Sub-Header Bar (56px Height, `FFFFFF` with subtle bottom border `E5E7EB`)",
+      "requirement": "WPS Office",
+      "source": "specifications/home.txt",
+      "line": 29,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0029",
+      "section": "A. Top Sub-Header Bar (56px Height, `FFFFFF` with subtle bottom border `E5E7EB`)",
+      "requirement": "w-[480px]",
+      "source": "specifications/home.txt",
+      "line": 30,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0030",
+      "section": "A. Top Sub-Header Bar (56px Height, `FFFFFF` with subtle bottom border `E5E7EB`)",
+      "requirement": "rounded-lg",
+      "source": "specifications/home.txt",
+      "line": 30,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0031",
+      "section": "A. Top Sub-Header Bar (56px Height, `FFFFFF` with subtle bottom border `E5E7EB`)",
+      "requirement": "\"Search for documents\"",
+      "source": "specifications/home.txt",
+      "line": 30,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0032",
+      "section": "A. Top Sub-Header Bar (56px Height, `FFFFFF` with subtle bottom border `E5E7EB`)",
+      "requirement": "\"Sign In\"",
+      "source": "specifications/home.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0033",
+      "section": "B. Far-Left Vertical App Rail (56px Width, `F8F9FA`, Right Border `E5E7EB`)",
+      "requirement": "W",
+      "source": "specifications/home.txt",
+      "line": 43,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0034",
+      "section": "B. Far-Left Vertical App Rail (56px Width, `F8F9FA`, Right Border `E5E7EB`)",
+      "requirement": "P",
+      "source": "specifications/home.txt",
+      "line": 44,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0035",
+      "section": "B. Far-Left Vertical App Rail (56px Width, `F8F9FA`, Right Border `E5E7EB`)",
+      "requirement": "S",
+      "source": "specifications/home.txt",
+      "line": 45,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0036",
+      "section": "B. Far-Left Vertical App Rail (56px Width, `F8F9FA`, Right Border `E5E7EB`)",
+      "requirement": "PDF",
+      "source": "specifications/home.txt",
+      "line": 46,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0037",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "+ New",
+      "source": "specifications/home.txt",
+      "line": 51,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0038",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "rounded-md",
+      "source": "specifications/home.txt",
+      "line": 51,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0039",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "h-9",
+      "source": "specifications/home.txt",
+      "line": 51,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0040",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Open",
+      "source": "specifications/home.txt",
+      "line": 52,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0041",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "border-[#D1D5DB]",
+      "source": "specifications/home.txt",
+      "line": 52,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0042",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Recent",
+      "source": "specifications/home.txt",
+      "line": 54,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0043",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Starred",
+      "source": "specifications/home.txt",
+      "line": 55,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0044",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Shared",
+      "source": "specifications/home.txt",
+      "line": 56,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0045",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Cloud",
+      "source": "specifications/home.txt",
+      "line": 57,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0046",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "WPS Drive",
+      "source": "specifications/home.txt",
+      "line": 58,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0047",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Google Drive",
+      "source": "specifications/home.txt",
+      "line": 59,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0048",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Dropbox",
+      "source": "specifications/home.txt",
+      "line": 60,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0049",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "OneDrive",
+      "source": "specifications/home.txt",
+      "line": 61,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0050",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Terabox",
+      "source": "specifications/home.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0051",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Local",
+      "source": "specifications/home.txt",
+      "line": 63,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0052",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Desktop",
+      "source": "specifications/home.txt",
+      "line": 64,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0053",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Documents",
+      "source": "specifications/home.txt",
+      "line": 65,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0054",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Downloads",
+      "source": "specifications/home.txt",
+      "line": 66,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0055",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Browse",
+      "source": "specifications/home.txt",
+      "line": 67,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0056",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "Frequently Used",
+      "source": "specifications/home.txt",
+      "line": 68,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0057",
+      "section": "C. Secondary Left Navigation Sidebar (200px Width, `FFFFFF`, Right Border `E5E7EB`)",
+      "requirement": "+ Drag files here for quick access",
+      "source": "specifications/home.txt",
+      "line": 69,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0058",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Recent",
+      "source": "specifications/home.txt",
+      "line": 72,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0059",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "\u21bb",
+      "source": "specifications/home.txt",
+      "line": 72,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0060",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Cloud Sync disabled",
+      "source": "specifications/home.txt",
+      "line": 72,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0061",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "All Types \u25be",
+      "source": "specifications/home.txt",
+      "line": 75,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0062",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "All Locations \u25be",
+      "source": "specifications/home.txt",
+      "line": 76,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0063",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Creator \u25be",
+      "source": "specifications/home.txt",
+      "line": 77,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0064",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Last Modified",
+      "source": "specifications/home.txt",
+      "line": 78,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0065",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Yesterday",
+      "source": "specifications/home.txt",
+      "line": 81,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0066",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Within 30 days",
+      "source": "specifications/home.txt",
+      "line": 81,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0067",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "[P]",
+      "source": "specifications/home.txt",
+      "line": 83,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0068",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "REDI_Cybersecurity_Track2_SIT_Complete_11Slides.pptx",
+      "source": "specifications/home.txt",
+      "line": 83,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0069",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Local",
+      "source": "specifications/home.txt",
+      "line": 83,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0070",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Downloads",
+      "source": "specifications/home.txt",
+      "line": 83,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0071",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Me",
+      "source": "specifications/home.txt",
+      "line": 83,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0072",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Yesterday 6:44 PM",
+      "source": "specifications/home.txt",
+      "line": 83,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0073",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "REDI_Cybersecurity_Track2_SIT_With_Speaker_Notes.pptx",
+      "source": "specifications/home.txt",
+      "line": 84,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0074",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Yesterday 6:38 PM",
+      "source": "specifications/home.txt",
+      "line": 84,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0075",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "REDI_Cybersecurity_Track2_SIT_Presentation.pptx",
+      "source": "specifications/home.txt",
+      "line": 85,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0076",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Yesterday 6:26 PM",
+      "source": "specifications/home.txt",
+      "line": 85,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0077",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Sudwestfalen_IT_Track2_Presentation.pptx",
+      "source": "specifications/home.txt",
+      "line": 86,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0078",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Yesterday 6:24 PM",
+      "source": "specifications/home.txt",
+      "line": 86,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0079",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "[PDF]",
+      "source": "specifications/home.txt",
+      "line": 87,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0080",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Final Project Tracks.pdf",
+      "source": "specifications/home.txt",
+      "line": 87,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0081",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "Desktop",
+      "source": "specifications/home.txt",
+      "line": 87,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0082",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "[W]",
+      "source": "specifications/home.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0083",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "WPS Docs Quick Start Guide.docx",
+      "source": "specifications/home.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0084",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "C:\\Users\\isa...",
+      "source": "specifications/home.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0085",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "WPS PDF Quick Start Guide.pdf",
+      "source": "specifications/home.txt",
+      "line": 89,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0086",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "[S]",
+      "source": "specifications/home.txt",
+      "line": 90,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0087",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "WPS Sheets Quick Start Guide.xlsx",
+      "source": "specifications/home.txt",
+      "line": 90,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0088",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "WPS Slides Quick Start Guide.pptx",
+      "source": "specifications/home.txt",
+      "line": 91,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0089",
+      "section": "D. Main File Workspace (Flexible Width, `FFFFFF`)",
+      "requirement": "\u2022\u2022\u2022",
+      "source": "specifications/home.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0090",
+      "section": "4. Document Editor Views (When a File Tab is Opened)",
+      "requirement": "WPS Office",
+      "source": "specifications/home.txt",
+      "line": 98,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0091",
+      "section": "4. Document Editor Views (When a File Tab is Opened)",
+      "requirement": "+ v",
+      "source": "specifications/home.txt",
+      "line": 98,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0092",
+      "section": "4. Document Editor Views (When a File Tab is Opened)",
+      "requirement": "Upgrade Now",
+      "source": "specifications/home.txt",
+      "line": 98,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0093",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Menu",
+      "source": "specifications/home.txt",
+      "line": 102,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0094",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "New",
+      "source": "specifications/home.txt",
+      "line": 102,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0095",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Open",
+      "source": "specifications/home.txt",
+      "line": 102,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0096",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Save",
+      "source": "specifications/home.txt",
+      "line": 102,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0097",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Export to PDF",
+      "source": "specifications/home.txt",
+      "line": 102,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0098",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Print",
+      "source": "specifications/home.txt",
+      "line": 102,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0099",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Home",
+      "source": "specifications/home.txt",
+      "line": 104,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0100",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Insert",
+      "source": "specifications/home.txt",
+      "line": 104,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0101",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Page Layout",
+      "source": "specifications/home.txt",
+      "line": 104,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0102",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "References",
+      "source": "specifications/home.txt",
+      "line": 104,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0103",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Review",
+      "source": "specifications/home.txt",
+      "line": 104,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0104",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "View",
+      "source": "specifications/home.txt",
+      "line": 104,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0105",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "WPS AI",
+      "source": "specifications/home.txt",
+      "line": 104,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0106",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "W",
+      "source": "specifications/home.txt",
+      "line": 106,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0107",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "B",
+      "source": "specifications/home.txt",
+      "line": 106,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0108",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "I",
+      "source": "specifications/home.txt",
+      "line": 106,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0109",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "U",
+      "source": "specifications/home.txt",
+      "line": 106,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0110",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "S",
+      "source": "specifications/home.txt",
+      "line": 106,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0111",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Normal",
+      "source": "specifications/home.txt",
+      "line": 106,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0112",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Heading 1",
+      "source": "specifications/home.txt",
+      "line": 106,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0113",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Heading 2",
+      "source": "specifications/home.txt",
+      "line": 106,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0114",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Title",
+      "source": "specifications/home.txt",
+      "line": 106,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0115",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "$",
+      "source": "specifications/home.txt",
+      "line": 107,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0116",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "%",
+      "source": "specifications/home.txt",
+      "line": 107,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0117",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "\u03a3",
+      "source": "specifications/home.txt",
+      "line": 107,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0118",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "fx",
+      "source": "specifications/home.txt",
+      "line": 107,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0119",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "P",
+      "source": "specifications/home.txt",
+      "line": 108,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0120",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "+ New Slide",
+      "source": "specifications/home.txt",
+      "line": 108,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0121",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "Play Slideshow",
+      "source": "specifications/home.txt",
+      "line": 108,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0122",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "-",
+      "source": "specifications/home.txt",
+      "line": 109,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0123",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "+",
+      "source": "specifications/home.txt",
+      "line": 109,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0124",
+      "section": "A. Modern WPS Ribbon Toolbar (Shared Structure, Color-Coded by App)",
+      "requirement": "PDF to Word",
+      "source": "specifications/home.txt",
+      "line": 109,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0125",
+      "section": "B. Editor Canvases & WPS AI Side Panel",
+      "requirement": "Sheet1",
+      "source": "specifications/home.txt",
+      "line": 113,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0126",
+      "section": "B. Editor Canvases & WPS AI Side Panel",
+      "requirement": "Sheet2",
+      "source": "specifications/home.txt",
+      "line": 113,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0127",
+      "section": "B. Editor Canvases & WPS AI Side Panel",
+      "requirement": "+",
+      "source": "specifications/home.txt",
+      "line": 113,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0128",
+      "section": "B. Editor Canvases & WPS AI Side Panel",
+      "requirement": "WPS AI",
+      "source": "specifications/home.txt",
+      "line": 116,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0129",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Recent",
+      "source": "specifications/workspaces.txt",
+      "line": 11,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0130",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Open",
+      "source": "specifications/workspaces.txt",
+      "line": 11,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0131",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "[App Badge] Filename.ext \u00d7",
+      "source": "specifications/workspaces.txt",
+      "line": 11,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0132",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "+ New",
+      "source": "specifications/workspaces.txt",
+      "line": 12,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0133",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "+ \u25be",
+      "source": "specifications/workspaces.txt",
+      "line": 12,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0134",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Blank Docs",
+      "source": "specifications/workspaces.txt",
+      "line": 12,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0135",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Blank Sheets",
+      "source": "specifications/workspaces.txt",
+      "line": 12,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0136",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Blank Slides",
+      "source": "specifications/workspaces.txt",
+      "line": 12,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0137",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Blank PDF",
+      "source": "specifications/workspaces.txt",
+      "line": 12,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0138",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "AI Slides",
+      "source": "specifications/workspaces.txt",
+      "line": 12,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0139",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Docs",
+      "source": "specifications/workspaces.txt",
+      "line": 13,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0140",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Slides",
+      "source": "specifications/workspaces.txt",
+      "line": 13,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0141",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Sheets",
+      "source": "specifications/workspaces.txt",
+      "line": 13,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0142",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "PDF",
+      "source": "specifications/workspaces.txt",
+      "line": 13,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0143",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "+ Blank [Module]",
+      "source": "specifications/workspaces.txt",
+      "line": 13,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0144",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "[W] WPS Office",
+      "source": "specifications/workspaces.txt",
+      "line": 15,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0145",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Layout",
+      "source": "specifications/workspaces.txt",
+      "line": 15,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0146",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Upgrade Now",
+      "source": "specifications/workspaces.txt",
+      "line": 15,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0147",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Menu",
+      "source": "specifications/workspaces.txt",
+      "line": 17,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0148",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Save",
+      "source": "specifications/workspaces.txt",
+      "line": 17,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0149",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Undo",
+      "source": "specifications/workspaces.txt",
+      "line": 17,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0150",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Redo",
+      "source": "specifications/workspaces.txt",
+      "line": 17,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0151",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Print",
+      "source": "specifications/workspaces.txt",
+      "line": 17,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0152",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "WPS AI",
+      "source": "specifications/workspaces.txt",
+      "line": 19,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0153",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Share",
+      "source": "specifications/workspaces.txt",
+      "line": 19,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0154",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "^",
+      "source": "specifications/workspaces.txt",
+      "line": 19,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0155",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "New \u25b8",
+      "source": "specifications/workspaces.txt",
+      "line": 21,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0156",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Open...",
+      "source": "specifications/workspaces.txt",
+      "line": 21,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0157",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Save As...",
+      "source": "specifications/workspaces.txt",
+      "line": 21,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0158",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Export to PDF",
+      "source": "specifications/workspaces.txt",
+      "line": 21,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0159",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Export to Picture",
+      "source": "specifications/workspaces.txt",
+      "line": 21,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0160",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Document Encryption",
+      "source": "specifications/workspaces.txt",
+      "line": 21,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0161",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Options",
+      "source": "specifications/workspaces.txt",
+      "line": 21,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0162",
+      "section": "Universal Opening Behavior & Shared Tab Chrome",
+      "requirement": "Close Tab",
+      "source": "specifications/workspaces.txt",
+      "line": 21,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0163",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Home",
+      "source": "specifications/workspaces.txt",
+      "line": 27,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0164",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Insert",
+      "source": "specifications/workspaces.txt",
+      "line": 27,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0165",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Page Layout",
+      "source": "specifications/workspaces.txt",
+      "line": 27,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0166",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "References",
+      "source": "specifications/workspaces.txt",
+      "line": 27,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0167",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Review",
+      "source": "specifications/workspaces.txt",
+      "line": 27,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0168",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "View",
+      "source": "specifications/workspaces.txt",
+      "line": 27,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0169",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Tools",
+      "source": "specifications/workspaces.txt",
+      "line": 27,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0170",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "WPS AI",
+      "source": "specifications/workspaces.txt",
+      "line": 27,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0171",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Paste",
+      "source": "specifications/workspaces.txt",
+      "line": 30,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0172",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Cut",
+      "source": "specifications/workspaces.txt",
+      "line": 30,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0173",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Copy",
+      "source": "specifications/workspaces.txt",
+      "line": 30,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0174",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Format Painter",
+      "source": "specifications/workspaces.txt",
+      "line": 30,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0175",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Font Family",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0176",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Calibri",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0177",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Arial",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0178",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Times New Roman",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0179",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Inter",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0180",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Font Size",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0181",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Grow Font (A\u25b2)",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0182",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Shrink Font (A\u25bc)",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0183",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Change Case (Aa)",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0184",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Clear Formatting",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0185",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Bold (B)",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0186",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Italic (I)",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0187",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Underline (U\u25be)",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0188",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Strikethrough (abc)",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0189",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Subscript (x\u2082)",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0190",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Superscript (x\u00b2)",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0191",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Text Highlight Color",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0192",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Font Color (A\u25be)",
+      "source": "specifications/workspaces.txt",
+      "line": 31,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0193",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Bullets (\u25be)",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0194",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Numbering (\u25be)",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0195",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Multilevel List",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0196",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Decrease Indent",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0197",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Increase Indent",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0198",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Align Left",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0199",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Center",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0200",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Align Right",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0201",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Justify",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0202",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Line & Paragraph Spacing (\u25be)",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0203",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Shading",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0204",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Borders",
+      "source": "specifications/workspaces.txt",
+      "line": 32,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0205",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Normal",
+      "source": "specifications/workspaces.txt",
+      "line": 33,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0206",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "No Spacing",
+      "source": "specifications/workspaces.txt",
+      "line": 33,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0207",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Heading 1",
+      "source": "specifications/workspaces.txt",
+      "line": 33,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0208",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Heading 2",
+      "source": "specifications/workspaces.txt",
+      "line": 33,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0209",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Heading 3",
+      "source": "specifications/workspaces.txt",
+      "line": 33,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0210",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Title",
+      "source": "specifications/workspaces.txt",
+      "line": 33,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0211",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Subtitle",
+      "source": "specifications/workspaces.txt",
+      "line": 33,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0212",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Find & Replace",
+      "source": "specifications/workspaces.txt",
+      "line": 34,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0213",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Select \u25be",
+      "source": "specifications/workspaces.txt",
+      "line": 34,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0214",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Blank Page",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0215",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Page Break",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0216",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Table",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0217",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Picture",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0218",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Shapes",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0219",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Chart",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0220",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Link",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0221",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Bookmark",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0222",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Comment",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0223",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Header & Footer",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0224",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Page Number",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0225",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Text Box",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0226",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Equation",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0227",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Symbol",
+      "source": "specifications/workspaces.txt",
+      "line": 35,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0228",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Margins",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0229",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Narrow",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0230",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Moderate",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0231",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Wide",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0232",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Orientation",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0233",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Portrait",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0234",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Landscape",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0235",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Size",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0236",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "A4",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0237",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Letter",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0238",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "A3",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0239",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Columns",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0240",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "One",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0241",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Two",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0242",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Three",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0243",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Breaks",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0244",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Line Numbers",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0245",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Watermark",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0246",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Page Color",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0247",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Page Borders",
+      "source": "specifications/workspaces.txt",
+      "line": 36,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0248",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Table of Contents",
+      "source": "specifications/workspaces.txt",
+      "line": 37,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0249",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Add Text",
+      "source": "specifications/workspaces.txt",
+      "line": 37,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0250",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Update Table",
+      "source": "specifications/workspaces.txt",
+      "line": 37,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0251",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Insert Footnote",
+      "source": "specifications/workspaces.txt",
+      "line": 37,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0252",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Insert Endnote",
+      "source": "specifications/workspaces.txt",
+      "line": 37,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0253",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Insert Caption",
+      "source": "specifications/workspaces.txt",
+      "line": 37,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0254",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Cross-reference",
+      "source": "specifications/workspaces.txt",
+      "line": 37,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0255",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Spell Check",
+      "source": "specifications/workspaces.txt",
+      "line": 38,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0256",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Word Count",
+      "source": "specifications/workspaces.txt",
+      "line": 38,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0257",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Translate",
+      "source": "specifications/workspaces.txt",
+      "line": 38,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0258",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "New Comment",
+      "source": "specifications/workspaces.txt",
+      "line": 38,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0259",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Delete Comment",
+      "source": "specifications/workspaces.txt",
+      "line": 38,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0260",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Track Changes",
+      "source": "specifications/workspaces.txt",
+      "line": 38,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0261",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Accept",
+      "source": "specifications/workspaces.txt",
+      "line": 38,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0262",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Reject",
+      "source": "specifications/workspaces.txt",
+      "line": 38,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0263",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Reading View",
+      "source": "specifications/workspaces.txt",
+      "line": 39,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0264",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Print Layout",
+      "source": "specifications/workspaces.txt",
+      "line": 39,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0265",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Web Layout",
+      "source": "specifications/workspaces.txt",
+      "line": 39,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0266",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Navigation Pane",
+      "source": "specifications/workspaces.txt",
+      "line": 39,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0267",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Ruler",
+      "source": "specifications/workspaces.txt",
+      "line": 39,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0268",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Gridlines",
+      "source": "specifications/workspaces.txt",
+      "line": 39,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0269",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Zoom",
+      "source": "specifications/workspaces.txt",
+      "line": 39,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0270",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "One Page",
+      "source": "specifications/workspaces.txt",
+      "line": 39,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0271",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Multiple Pages",
+      "source": "specifications/workspaces.txt",
+      "line": 39,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0272",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Outline",
+      "source": "specifications/workspaces.txt",
+      "line": 41,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0273",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Pages",
+      "source": "specifications/workspaces.txt",
+      "line": 41,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0274",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Search",
+      "source": "specifications/workspaces.txt",
+      "line": 41,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0275",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Comments",
+      "source": "specifications/workspaces.txt",
+      "line": 43,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0276",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Properties",
+      "source": "specifications/workspaces.txt",
+      "line": 43,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0277",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Page 1 of X",
+      "source": "specifications/workspaces.txt",
+      "line": 45,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0278",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "X Words",
+      "source": "specifications/workspaces.txt",
+      "line": 45,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0279",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "X Characters",
+      "source": "specifications/workspaces.txt",
+      "line": 45,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0280",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Spell Check \u2713",
+      "source": "specifications/workspaces.txt",
+      "line": 45,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0281",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "Focus Mode",
+      "source": "specifications/workspaces.txt",
+      "line": 46,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0282",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "-",
+      "source": "specifications/workspaces.txt",
+      "line": 46,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0283",
+      "section": "Module 1: WPS Docs (`.docx` / `.doc`) \u2014 Royal Blue Accent (`2B579A`)",
+      "requirement": "+",
+      "source": "specifications/workspaces.txt",
+      "line": 46,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0284",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Home",
+      "source": "specifications/workspaces.txt",
+      "line": 52,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0285",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Insert",
+      "source": "specifications/workspaces.txt",
+      "line": 52,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0286",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Page Layout",
+      "source": "specifications/workspaces.txt",
+      "line": 52,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0287",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Formulas",
+      "source": "specifications/workspaces.txt",
+      "line": 52,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0288",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Data",
+      "source": "specifications/workspaces.txt",
+      "line": 52,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0289",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Review",
+      "source": "specifications/workspaces.txt",
+      "line": 52,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0290",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "View",
+      "source": "specifications/workspaces.txt",
+      "line": 52,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0291",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "WPS AI",
+      "source": "specifications/workspaces.txt",
+      "line": 52,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0292",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Paste",
+      "source": "specifications/workspaces.txt",
+      "line": 55,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0293",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Cut",
+      "source": "specifications/workspaces.txt",
+      "line": 55,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0294",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Copy",
+      "source": "specifications/workspaces.txt",
+      "line": 55,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0295",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Format Painter",
+      "source": "specifications/workspaces.txt",
+      "line": 55,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0296",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Font Family",
+      "source": "specifications/workspaces.txt",
+      "line": 56,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0297",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Font Size",
+      "source": "specifications/workspaces.txt",
+      "line": 56,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0298",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Bold",
+      "source": "specifications/workspaces.txt",
+      "line": 56,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0299",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Italic",
+      "source": "specifications/workspaces.txt",
+      "line": 56,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0300",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Underline",
+      "source": "specifications/workspaces.txt",
+      "line": 56,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0301",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Borders",
+      "source": "specifications/workspaces.txt",
+      "line": 56,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0302",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Fill Color",
+      "source": "specifications/workspaces.txt",
+      "line": 56,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0303",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Font Color",
+      "source": "specifications/workspaces.txt",
+      "line": 56,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0304",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Top/Middle/Bottom Align",
+      "source": "specifications/workspaces.txt",
+      "line": 57,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0305",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Left/Center/Right Align",
+      "source": "specifications/workspaces.txt",
+      "line": 57,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0306",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Wrap Text",
+      "source": "specifications/workspaces.txt",
+      "line": 57,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0307",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Merge & Center (\u25be)",
+      "source": "specifications/workspaces.txt",
+      "line": 57,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0308",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "General",
+      "source": "specifications/workspaces.txt",
+      "line": 58,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0309",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Number",
+      "source": "specifications/workspaces.txt",
+      "line": 58,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0310",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Currency",
+      "source": "specifications/workspaces.txt",
+      "line": 58,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0311",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Accounting",
+      "source": "specifications/workspaces.txt",
+      "line": 58,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0312",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Percentage",
+      "source": "specifications/workspaces.txt",
+      "line": 58,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0313",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Date",
+      "source": "specifications/workspaces.txt",
+      "line": 58,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0314",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "$",
+      "source": "specifications/workspaces.txt",
+      "line": 58,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0315",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "%",
+      "source": "specifications/workspaces.txt",
+      "line": 58,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0316",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": ",",
+      "source": "specifications/workspaces.txt",
+      "line": 58,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0317",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Conditional Formatting",
+      "source": "specifications/workspaces.txt",
+      "line": 59,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0318",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Format as Table",
+      "source": "specifications/workspaces.txt",
+      "line": 59,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0319",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Cell Styles",
+      "source": "specifications/workspaces.txt",
+      "line": 59,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0320",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Delete",
+      "source": "specifications/workspaces.txt",
+      "line": 60,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0321",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Format",
+      "source": "specifications/workspaces.txt",
+      "line": 60,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0322",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "AutoSum (\u03a3\u25be)",
+      "source": "specifications/workspaces.txt",
+      "line": 61,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0323",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Sum",
+      "source": "specifications/workspaces.txt",
+      "line": 61,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0324",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Average",
+      "source": "specifications/workspaces.txt",
+      "line": 61,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0325",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Count Numbers",
+      "source": "specifications/workspaces.txt",
+      "line": 61,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0326",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Max",
+      "source": "specifications/workspaces.txt",
+      "line": 61,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0327",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Min",
+      "source": "specifications/workspaces.txt",
+      "line": 61,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0328",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Fill",
+      "source": "specifications/workspaces.txt",
+      "line": 61,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0329",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Clear",
+      "source": "specifications/workspaces.txt",
+      "line": 61,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0330",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Sort & Filter (\u25be)",
+      "source": "specifications/workspaces.txt",
+      "line": 61,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0331",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Find & Select",
+      "source": "specifications/workspaces.txt",
+      "line": 61,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0332",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "PivotTable",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0333",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Table",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0334",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Picture",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0335",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Shapes",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0336",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Chart",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0337",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Column",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0338",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Line",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0339",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Pie",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0340",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Bar",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0341",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Sparklines",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0342",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Link",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0343",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Comment",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0344",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Text Box",
+      "source": "specifications/workspaces.txt",
+      "line": 62,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0345",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Insert Function (fx)",
+      "source": "specifications/workspaces.txt",
+      "line": 63,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0346",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "AutoSum",
+      "source": "specifications/workspaces.txt",
+      "line": 63,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0347",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Financial",
+      "source": "specifications/workspaces.txt",
+      "line": 63,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0348",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Logical",
+      "source": "specifications/workspaces.txt",
+      "line": 63,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0349",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Text",
+      "source": "specifications/workspaces.txt",
+      "line": 63,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0350",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Date & Time",
+      "source": "specifications/workspaces.txt",
+      "line": 63,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0351",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Math & Trig",
+      "source": "specifications/workspaces.txt",
+      "line": 63,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0352",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Calculate Now",
+      "source": "specifications/workspaces.txt",
+      "line": 63,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0353",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Sort A\u2192Z",
+      "source": "specifications/workspaces.txt",
+      "line": 64,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0354",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Sort Z\u2192A",
+      "source": "specifications/workspaces.txt",
+      "line": 64,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0355",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Filter",
+      "source": "specifications/workspaces.txt",
+      "line": 64,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0356",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Text to Columns",
+      "source": "specifications/workspaces.txt",
+      "line": 64,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0357",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Remove Duplicates",
+      "source": "specifications/workspaces.txt",
+      "line": 64,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0358",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Data Validation",
+      "source": "specifications/workspaces.txt",
+      "line": 64,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0359",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Freeze Panes",
+      "source": "specifications/workspaces.txt",
+      "line": 64,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0360",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Normal",
+      "source": "specifications/workspaces.txt",
+      "line": 65,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0361",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Page Break Preview",
+      "source": "specifications/workspaces.txt",
+      "line": 65,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0362",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Gridlines",
+      "source": "specifications/workspaces.txt",
+      "line": 65,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0363",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Formula Bar",
+      "source": "specifications/workspaces.txt",
+      "line": 65,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0364",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Headings",
+      "source": "specifications/workspaces.txt",
+      "line": 65,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0365",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Freeze Top Row",
+      "source": "specifications/workspaces.txt",
+      "line": 65,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0366",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Zoom",
+      "source": "specifications/workspaces.txt",
+      "line": 65,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0367",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "A1",
+      "source": "specifications/workspaces.txt",
+      "line": 68,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0368",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "\u2715",
+      "source": "specifications/workspaces.txt",
+      "line": 69,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0369",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "\u2713",
+      "source": "specifications/workspaces.txt",
+      "line": 69,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0370",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "fx",
+      "source": "specifications/workspaces.txt",
+      "line": 69,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0371",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "=SUM(B2:B10)",
+      "source": "specifications/workspaces.txt",
+      "line": 70,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0372",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "A",
+      "source": "specifications/workspaces.txt",
+      "line": 72,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0373",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Z",
+      "source": "specifications/workspaces.txt",
+      "line": 72,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0374",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "rgba(33, 115, 70, 0.1)",
+      "source": "specifications/workspaces.txt",
+      "line": 74,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0375",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "\u25c0 \u25b6",
+      "source": "specifications/workspaces.txt",
+      "line": 76,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0376",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Sheet1",
+      "source": "specifications/workspaces.txt",
+      "line": 76,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0377",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Sheet2",
+      "source": "specifications/workspaces.txt",
+      "line": 76,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0378",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "+",
+      "source": "specifications/workspaces.txt",
+      "line": 76,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0379",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Ready",
+      "source": "specifications/workspaces.txt",
+      "line": 78,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0380",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Enter",
+      "source": "specifications/workspaces.txt",
+      "line": 78,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0381",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Edit",
+      "source": "specifications/workspaces.txt",
+      "line": 78,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0382",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Average: X",
+      "source": "specifications/workspaces.txt",
+      "line": 79,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0383",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Count: X",
+      "source": "specifications/workspaces.txt",
+      "line": 79,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0384",
+      "section": "Module 2: WPS Sheets (`.xlsx` / `.csv`) \u2014 Emerald Green Accent (`217346`)",
+      "requirement": "Sum: X",
+      "source": "specifications/workspaces.txt",
+      "line": 79,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0385",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Home",
+      "source": "specifications/workspaces.txt",
+      "line": 85,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0386",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Insert",
+      "source": "specifications/workspaces.txt",
+      "line": 85,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0387",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Design",
+      "source": "specifications/workspaces.txt",
+      "line": 85,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0388",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Transitions",
+      "source": "specifications/workspaces.txt",
+      "line": 85,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0389",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Animations",
+      "source": "specifications/workspaces.txt",
+      "line": 85,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0390",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Slide Show",
+      "source": "specifications/workspaces.txt",
+      "line": 85,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0391",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Review",
+      "source": "specifications/workspaces.txt",
+      "line": 85,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0392",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "View",
+      "source": "specifications/workspaces.txt",
+      "line": 85,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0393",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "WPS AI",
+      "source": "specifications/workspaces.txt",
+      "line": 85,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0394",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "New Slide",
+      "source": "specifications/workspaces.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0395",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Title Slide",
+      "source": "specifications/workspaces.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0396",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Title and Content",
+      "source": "specifications/workspaces.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0397",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Section Header",
+      "source": "specifications/workspaces.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0398",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Two Content",
+      "source": "specifications/workspaces.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0399",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Comparison",
+      "source": "specifications/workspaces.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0400",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Blank",
+      "source": "specifications/workspaces.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0401",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Layout",
+      "source": "specifications/workspaces.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0402",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Reset",
+      "source": "specifications/workspaces.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0403",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Delete Slide",
+      "source": "specifications/workspaces.txt",
+      "line": 88,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0404",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Paste",
+      "source": "specifications/workspaces.txt",
+      "line": 89,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0405",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Cut",
+      "source": "specifications/workspaces.txt",
+      "line": 89,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0406",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Copy",
+      "source": "specifications/workspaces.txt",
+      "line": 89,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0407",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Format Painter",
+      "source": "specifications/workspaces.txt",
+      "line": 89,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0408",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Font Family",
+      "source": "specifications/workspaces.txt",
+      "line": 90,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0409",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Font Size",
+      "source": "specifications/workspaces.txt",
+      "line": 90,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0410",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Bold",
+      "source": "specifications/workspaces.txt",
+      "line": 90,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0411",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Italic",
+      "source": "specifications/workspaces.txt",
+      "line": 90,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0412",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Underline",
+      "source": "specifications/workspaces.txt",
+      "line": 90,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0413",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Strikethrough",
+      "source": "specifications/workspaces.txt",
+      "line": 90,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0414",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Text Shadow",
+      "source": "specifications/workspaces.txt",
+      "line": 90,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0415",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Font Color",
+      "source": "specifications/workspaces.txt",
+      "line": 90,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0416",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Bullets",
+      "source": "specifications/workspaces.txt",
+      "line": 91,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0417",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Numbering",
+      "source": "specifications/workspaces.txt",
+      "line": 91,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0418",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Align Left/Center/Right/Justify",
+      "source": "specifications/workspaces.txt",
+      "line": 91,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0419",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Line Spacing",
+      "source": "specifications/workspaces.txt",
+      "line": 91,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0420",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Text Direction",
+      "source": "specifications/workspaces.txt",
+      "line": 91,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0421",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Align Text",
+      "source": "specifications/workspaces.txt",
+      "line": 91,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0422",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Text Box",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0423",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Rectangle",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0424",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Oval",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0425",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Line",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0426",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Arrow",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0427",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Rounded Rectangle",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0428",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Arrange",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0429",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Bring to Front",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0430",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Send to Back",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0431",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Shape Fill",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0432",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Shape Outline",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0433",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Shape Effects",
+      "source": "specifications/workspaces.txt",
+      "line": 92,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0434",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Table",
+      "source": "specifications/workspaces.txt",
+      "line": 93,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0435",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Picture",
+      "source": "specifications/workspaces.txt",
+      "line": 93,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0436",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Shapes",
+      "source": "specifications/workspaces.txt",
+      "line": 93,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0437",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Chart",
+      "source": "specifications/workspaces.txt",
+      "line": 93,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0438",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Header & Footer",
+      "source": "specifications/workspaces.txt",
+      "line": 93,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0439",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "WordArt",
+      "source": "specifications/workspaces.txt",
+      "line": 93,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0440",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Video",
+      "source": "specifications/workspaces.txt",
+      "line": 93,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0441",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Audio",
+      "source": "specifications/workspaces.txt",
+      "line": 93,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0442",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Comment",
+      "source": "specifications/workspaces.txt",
+      "line": 93,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0443",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Modern Corporate",
+      "source": "specifications/workspaces.txt",
+      "line": 94,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0444",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Dark Tech",
+      "source": "specifications/workspaces.txt",
+      "line": 94,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0445",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Minimal Light",
+      "source": "specifications/workspaces.txt",
+      "line": 94,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0446",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Coral Accent",
+      "source": "specifications/workspaces.txt",
+      "line": 94,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0447",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Midnight Blue",
+      "source": "specifications/workspaces.txt",
+      "line": 94,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0448",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Slide Size",
+      "source": "specifications/workspaces.txt",
+      "line": 94,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0449",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Widescreen 16:9",
+      "source": "specifications/workspaces.txt",
+      "line": 94,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0450",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Standard 4:3",
+      "source": "specifications/workspaces.txt",
+      "line": 94,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0451",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Format Background",
+      "source": "specifications/workspaces.txt",
+      "line": 94,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0452",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "None",
+      "source": "specifications/workspaces.txt",
+      "line": 95,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0453",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Fade",
+      "source": "specifications/workspaces.txt",
+      "line": 95,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0454",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Push",
+      "source": "specifications/workspaces.txt",
+      "line": 95,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0455",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Wipe",
+      "source": "specifications/workspaces.txt",
+      "line": 95,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0456",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Split",
+      "source": "specifications/workspaces.txt",
+      "line": 95,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0457",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Zoom",
+      "source": "specifications/workspaces.txt",
+      "line": 95,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0458",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Duration",
+      "source": "specifications/workspaces.txt",
+      "line": 95,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0459",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Apply to All",
+      "source": "specifications/workspaces.txt",
+      "line": 95,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0460",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Appear",
+      "source": "specifications/workspaces.txt",
+      "line": 96,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0461",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Fade In",
+      "source": "specifications/workspaces.txt",
+      "line": 96,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0462",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Fly In",
+      "source": "specifications/workspaces.txt",
+      "line": 96,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0463",
+      "section": "Module 3: WPS Slides (`.pptx` / `.ppt`) \u2014 Vibrant Orange Accent (`D24726`)",
+      "requirement": "Animation Pane",
+      "source": "specifications/workspaces.txt",
+      "line": 96,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0464",
+      "section": "How This Connects to Your Master Prompt",
+      "requirement": "WPS Office",
+      "source": "specifications/workspaces.txt",
+      "line": 153,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0465",
+      "section": "How This Connects to Your Master Prompt",
+      "requirement": "+ New",
+      "source": "specifications/workspaces.txt",
+      "line": 153,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0466",
+      "section": "How This Connects to Your Master Prompt",
+      "requirement": "Open",
+      "source": "specifications/workspaces.txt",
+      "line": 153,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0467",
+      "section": "How This Connects to Your Master Prompt",
+      "requirement": "Recent",
+      "source": "specifications/workspaces.txt",
+      "line": 153,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0468",
+      "section": "How This Connects to Your Master Prompt",
+      "requirement": "Cloud",
+      "source": "specifications/workspaces.txt",
+      "line": 153,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0469",
+      "section": "How This Connects to Your Master Prompt",
+      "requirement": "Local",
+      "source": "specifications/workspaces.txt",
+      "line": 153,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0470",
+      "section": "How This Connects to Your Master Prompt",
+      "requirement": "Docs",
+      "source": "specifications/workspaces.txt",
+      "line": 154,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0471",
+      "section": "How This Connects to Your Master Prompt",
+      "requirement": "Slides",
+      "source": "specifications/workspaces.txt",
+      "line": 154,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0472",
+      "section": "How This Connects to Your Master Prompt",
+      "requirement": "Sheets",
+      "source": "specifications/workspaces.txt",
+      "line": 154,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0473",
+      "section": "How This Connects to Your Master Prompt",
+      "requirement": "PDF",
+      "source": "specifications/workspaces.txt",
+      "line": 154,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "REQ-0474",
+      "section": "How This Connects to Your Master Prompt",
+      "requirement": "AI Slides",
+      "source": "specifications/workspaces.txt",
+      "line": 154,
+      "status": "unverified",
+      "evidence": []
+    }
+  ]
+}

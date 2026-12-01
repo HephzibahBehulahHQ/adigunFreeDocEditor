@@ -1,0 +1,32 @@
+# Active pursuit goal — AdigunFreeDocEditor
+
+## Objective
+
+Finish the fresh replacement from beginning to end against both owner-provided specifications: Home, shared tabs, module hubs, Docs, Sheets, Slides/PowerPoint, PDF, AI Slides and all specified ribbons, menus, tools, editing/persistence/import/export and AI workflows. Keep AdigunFreeDocEditor branding. Treat WPS-style parity as the acceptance target and verify rather than assuming it.
+
+## Latest owner authority
+
+The owner approved the initial fresh UI direction and explicitly authorised small tested PRs, incremental merges, deployment and live verification. Earlier no-deploy/no-merge instructions are superseded. No UI placeholder may be reported as a completed tool.
+
+## Milestones
+
+1. **Governance/checklist:** persist the owner rules, reference specifications and itemized acceptance ledger. Documentation milestone only.
+2. **Shared workspace foundation:** publish the separately built React UI at a clearly identified rebuild route; preserve existing production. Verify Home, all five module opening paths, tab focus/closure, state and representative local saves. Record prototype limitations.
+3. **Docs engine:** structured rich text, selection-preserving formatting, layout/rulers, tables/images/shapes, references/review/navigation and truthful supported file round trips.
+4. **Sheets engine:** workbook state, selection/fill, formulas, formatting/number formats, row/column and sheet management, data/chart features, undo/history and file round trips.
+5. **Slides engine:** complete native objects/transforms, themes/layouts, notes, reorder/duplicate/delete, transitions/animations/playback, media and file round trips.
+6. **PDF engine:** actual PDF page rendering/text selection, zoom/rotation/view modes, annotations/comments, page management, supported editing/protection/conversion with honest limits and verified exported results.
+7. **AI integration:** real server-side provider calls and explicit document context, outline editing/theme/deck creation and per-module actions; include failure, consent and persistence paths. No fabricated responses.
+8. **Integrated parity/release:** close every checklist item with implementation/test evidence, compare references across screens and views, verify production and migration. Then retire the previous interface through a deliberate reviewed release.
+
+## Current verified state
+
+A fresh UI/UX prototype exists locally on `codex/fresh-office-ui` under `ui-rebuild/`. TypeScript/Vite build passed. Five model tests and a DOM-level opening/navigation smoke check passed. The owner approved the shown visual direction. The prototype was not deployed or merged at that point. Many controls intentionally identify unconnected engines; the PDF canvas is a sample layout, not a real renderer. There is no claim of full parity.
+
+Browser-control tooling was unavailable in the initial chat, so screenshots/geometry were not verified. Recheck capabilities before browser validation; do not invent screenshot evidence.
+
+The checklist is extracted from the supplied source text to retain all named controls, not to infer implementation. `unverified` means the item has not passed its acceptance gate, even if a visual button exists. Add workflow/error/roundtrip acceptance items as engines are implemented.
+
+## Completion definition
+
+The specified integrated application is implemented, tested, deployed and verified live. All material gaps have evidence or are explicitly resolved with the owner. Never mark the goal complete merely because one milestone is finished. Service/account/payment configuration requiring owner action is a dependency, not permission to fake functionality.
