@@ -421,3 +421,26 @@ test('search and selection metadata cannot append paragraphs to a table-ending i
 test('real table editing adds a trailing caret paragraph but undo restores the exact original import',()=>withEditor('<table><tr><td><p>Cell</p></td></tr></table>',e=>{
  const html=e.getHTML();let position;e.state.doc.descendants((node,pos)=>{if(node.isText)position=pos});e.commands.setTextSelection(position);e.commands.insertContent('X');assert.equal(e.state.doc.lastChild.type.name,'paragraph');e.commands.undo();assert.equal(e.getHTML(),html);e.commands.redo();assert.equal(e.state.doc.lastChild.type.name,'paragraph');assert.ok(e.getText().includes('XCell'));
 }));
+
+const {readDocsShading,setDocsShading}=await import('../src/docs-shading.ts');
+test('paragraph shading affects whole selected blocks without changing marks or text',()=>withEditor('<p><strong>First</strong></p><p>Second</p>',e=>{
+ const untouched=e.getJSON().content[1];e.commands.setTextSelection({from:2,to:4});setDocsShading(e,'#fff2cc');assert.equal(e.getText(),'First\n\nSecond');assert.match(e.getHTML(),/<strong>First<\/strong>/);assert.equal(e.getJSON().content[0].attrs.backgroundColor,'rgb(255, 242, 204)');assert.deepEqual(e.getJSON().content[1],untouched);assert.equal(e.state.selection.from,2);assert.equal(e.state.selection.to,4);
+}));
+test('mixed shading reports a mixed value and native save/reopen preserves block colour',()=>withEditor('<h2 style="background-color:red">Heading</h2><p style="background-color:blue">Body</p>',e=>{
+ e.commands.selectAll();assert.equal(readDocsShading(e).colour,undefined);setDocsShading(e,'lightblue');assert.equal(readDocsShading(e).colour,'lightblue');const reopened=createDocsEditor(e.getHTML());assert.equal(reopened.getHTML(),e.getHTML());reopened.destroy();
+}));
+test('paragraph shading and inline highlights remain independent',()=>withEditor('<p><mark data-color="#ffff00" style="background-color:#ffff00">Marked</mark> Plain</p>',e=>{
+ e.commands.setTextSelection(3);setDocsShading(e,'blue');assert.match(e.getHTML(),/<mark[^>]*background-color: rgb\(255, 255, 0\)/);setDocsShading(e,null);assert.equal(e.getJSON().content[0].attrs.backgroundColor,null);assert.match(e.getHTML(),/<mark/);
+}));
+test('shading changes isolate adjacent typing in undo history',()=>withEditor('<p>Text</p>',e=>{
+ e.commands.setTextSelection(5);e.commands.insertContent(' before');const before=e.getHTML();setDocsShading(e,'red');const shaded=e.getHTML();e.commands.selectAll();e.commands.insertContent('typed');e.commands.undo();assert.equal(e.getHTML(),shaded);e.commands.undo();assert.equal(e.getHTML(),before);e.commands.undo();assert.equal(e.getText(),'Text');
+}));
+test('shading preserves table structure and applies only to the current cell paragraph',()=>withEditor('<table><tr><td><p>A</p></td><td><p>B</p></td></tr></table>',e=>{
+ let position;e.state.doc.descendants((node,pos)=>{if(node.isText&&node.text==='A')position=pos});const untouched=e.getJSON().content[0].content[0].content[1];e.commands.setTextSelection(position);setDocsShading(e,'red');const row=e.getJSON().content[0].content[0];assert.equal(row.content[0].content[0].attrs.backgroundColor,'red');assert.deepEqual(row.content[1],untouched);
+}));
+test('invalid colour, unsupported blocks and read-only documents cannot mutate shading',()=>withEditor('<p>Text</p><pre><code>Code</code></pre>',e=>{
+ e.commands.setTextSelection(2);const html=e.getHTML();for(const colour of ['notacolour','url(javascript:bad)','inherit','var(--missing)',''])assert.equal(setDocsShading(e,colour),false);assert.equal(e.getHTML(),html);e.setEditable(false);assert.equal(setDocsShading(e,'red'),false);e.setEditable(true);e.commands.setTextSelection(8);assert.equal(readDocsShading(e).enabled,false);assert.equal(setDocsShading(e,'red'),false);
+}));
+test('Format Painter and Clear Formatting include paragraph shading',()=>withEditor('<p style="background-color:red">Source</p><p style="background-color:blue">Target</p>',e=>{
+ e.commands.setTextSelection(3);const paint=captureDocsPaint(e);e.commands.setTextSelection(11);applyDocsPaint(e,paint);assert.equal(e.getJSON().content[1].attrs.backgroundColor,'red');runDocsCommand(e,'clearFormatting');assert.equal(e.getJSON().content[1].attrs.backgroundColor,null);
+}));
