@@ -37,3 +37,7 @@ Legacy FONT tags from the first native preview are migrated to supported structu
 ## Real DOCX export subset
 
 Docs Menu → Export DOCX produces actual OOXML for the supported text/list/table subset, with explicit refusal of unsupported content. DOCX_EXPORT.md and format-support.json in the root rebuild docs record limits. Native JSON saves remain available. DOCX import and Word/WPS rendering verification remain open. An independent pinned Python package-reader check runs in CI before deployment.
+
+## Import package foundation
+
+A bounded, CRC-checked Office ZIP transport now has 12 independent-fixture/corruption/resource-bound tests. It is not yet connected to DOCX opening. The root DOCX_IMPORT.md records the next parser, compatibility-report and shared-opening stages.

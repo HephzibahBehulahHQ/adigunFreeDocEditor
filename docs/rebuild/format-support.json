@@ -14,6 +14,15 @@
       "workflowRun": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/46625326328",
       "capability": "docs-docx-export",
       "scope": "independent package/content reader plus exact release/assets/code delivery; not Word/WPS or actual browser rendering"
+    },
+    "importFoundation": {
+      "status": "bounded ZIP transport implemented/tested; no editor import integration yet",
+      "evidence": [
+        "ui-rebuild/src/office-package.ts",
+        "ui-rebuild/src/office-package.test.ts",
+        "ui-rebuild/tests/fixtures/independent-basic.docx"
+      ],
+      "next": "OOXML body/style/numbering conversion, compatibility reporting and Open flow"
     }
   },
   "docLegacy": {

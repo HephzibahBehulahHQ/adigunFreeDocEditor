@@ -144,3 +144,7 @@ Docs now emits a real OOXML package for an explicit text/list/table subset, with
 ## Real DOCX export delivered — 2026-12-01
 
 PR #380 deployed `8c270bd34a11ffbf00a8671c145270a0c7342b7d` at `/rebuild/`. Cloudflare run 46625326328 passed both the pinned independent DOCX package-reader round trip and exact-source/assets/MIME/capability-code checks including `docs-docx-export`. Seven model tests, 130 editor tests and the compiled UI download/refusal workflow passed locally and in CI. DOCX import, unsupported export content, Word/WPS/browser rendering and universal Save As remain open. The integrated office-suite goal remains active.
+
+## DOCX import package foundation
+
+A bounded Office ZIP reader now validates headers, names, expansion/read budgets, CRC and XML encoding before any future document conversion. Twelve package tests pass against an independent Python-written DOCX and malformed archives; all seven model, 130 editor, compiled UI and independent export checks still pass. DOCX_IMPORT.md records bounds and unimplemented stages. This is infrastructure only: the fresh file picker does not yet open DOCX. Delivery pending; the full goal remains active.
