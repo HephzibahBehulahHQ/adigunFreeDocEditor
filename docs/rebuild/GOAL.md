@@ -162,3 +162,7 @@ Actual .docx opening now converts supported body/style/list/table/run content in
 ## Editable DOCX import delivered — 2026-12-01
 
 PR #384 deployed source `3939d6cabbee1e609bd1d420cfbd9c363fc9a543` at `/rebuild/`. Cloudflare run 46634038871 passed the independent DOCX package reader/import-edit-export artifact checks and exact source/assets/MIME/capability-code verification, including `docs-docx-import`. A separate post-deployment verifier fetched the entry/assets and confirmed both import/export markers at that source. Nine model + twelve package + 140 editor tests and the compiled UI workflow passed locally and in CI. This proves supported logical flows and source delivery, not actual browser interaction, Word/WPS rendering, full DOCX fidelity or complete office-suite parity. The overall goal remains active.
+
+## Per-document unsaved work and guarded tab closure — 2026-12-01
+
+Replaced shared dirty state with document IDs and per-tab indicators. Dirty close now requires Save and close / Discard / Cancel; discard restores a saved browser snapshot or explicitly removes a new unsaved workspace copy. Closed Docs sessions are disposed so discarded edits/undo state cannot reappear. Browser-save failure preserves the open document/dialog; fallback download requests leave unsaved state intact. WORKSPACE_SAVING.md records semantics and the compiled interaction checks. Delivery pending; full module, visual and integrated parity goals remain active.
