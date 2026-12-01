@@ -57,3 +57,5 @@ Keep the global goal active until the integrated specified application is implem
 ## Current public entry — owner requested
 
 The owner requested that all current `/rebuild/` work be visible from the main website address before further development. Publish the fresh workspace at `/` as well as `/rebuild/`, while preserving the previous homepage at `/?classic=1` and existing legacy module/API/asset routes. This is authorization to publish the current incremental build, not evidence that the full parity/completion gate has passed. Verify both the main entry's actual rebuild assets and the preserved classic entry during deployment.
+
+The owner clarified: retain existing accounts/login credentials through the unchanged authentication backend, while the public interface stays freshly built. Do not copy or mount old UI into the rebuild. Connect new account controls to the existing account protocol and verify real server responses; simulated login success does not count.
