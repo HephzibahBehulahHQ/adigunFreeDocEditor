@@ -196,3 +196,56 @@ test('clear formatting returns named styles to Normal rather than leaving stale 
 test('existing imported heading levels outside the required gallery remain in the outline',()=>withEditor('<h4>Custom level</h4>',editor=>{
  editor.commands.setTextSelection(3);assert.equal(selectedDocsStyle(editor),null);assert.equal(docsOutline(editor)[0].level,4);assert.equal(docsOutline(editor)[0].title,'Custom level');
 }));
+
+const {pasteDocsPayload,selectedClipboardPayload,readDocsClipboard,writeDocsClipboard}=await import('../src/docs-clipboard.ts');
+test('rich copy serializes actual selected marks rather than the whole document',()=>withEditor('<p>A <strong>bold</strong> end</p>',e=>{
+ e.commands.setTextSelection({from:3,to:7});const p=selectedClipboardPayload(e);assert.equal(p.text,'bold');assert.match(p.html,/<strong>bold<\/strong>/);assert.ok(!p.html.includes(' end'));
+}));
+test('source paste sanitises active content while preserving typography and supports undo',()=>withEditor('<p>Before</p>',e=>{
+ e.commands.selectAll();pasteDocsPayload(e,{html:'<p><span style="color:red;font-family:Arial" onclick="alert(1)">Safe</span><script>alert(1)</script></p>',text:'Safe'},'source');assert.match(e.getHTML(),/color: red/);assert.match(e.getHTML(),/Arial/);assert.doesNotMatch(e.getHTML(),/script|onclick|alert/);e.commands.undo();assert.equal(e.getText(),'Before');
+}));
+test('merge formatting drops source typography but retains semantic emphasis',()=>withEditor('<p>Target</p>',e=>{
+ e.commands.selectAll();pasteDocsPayload(e,{html:'<p data-doc-style="Title" style="text-align:center"><strong><span style="font-family:Arial;color:red">Merged</span></strong></p>',text:'Merged'},'merge');assert.match(e.getHTML(),/<strong>Merged<\/strong>/);assert.doesNotMatch(e.getHTML(),/Arial|red|center|Title/);
+}));
+test('text-only paste treats angle brackets literally and retains line breaks',()=>withEditor('<p>Target</p>',e=>{
+ e.commands.selectAll();pasteDocsPayload(e,{html:'<h1>Ignored</h1>',text:'<b>literal</b>\r\nnext'},'text');assert.equal(e.getText(),'<b>literal</b>\n\nnext');assert.doesNotMatch(e.getHTML(),/<strong>|<h1>/);
+}));
+test('HTML clipboard read prefers source HTML and retains native saved marks',async()=>{
+ const e=createDocsEditor('<p></p>');Object.defineProperty(navigator,'clipboard',{configurable:true,value:{read:async()=>[{types:['text/html','text/plain'],getType:async type=>new Blob([type==='text/html'?'<p><em>Pasted</em></p>':'Pasted'])}]}});
+ try{await readDocsClipboard(e,'source');assert.match(e.getHTML(),/<em>Pasted<\/em>/);const reopened=createDocsEditor(e.getHTML());assert.equal(reopened.getHTML(),e.getHTML());reopened.destroy()}finally{e.destroy()}
+});
+test('denied paste never mutates the document',async()=>{
+ const e=createDocsEditor('<p>Retain me</p>');Object.defineProperty(navigator,'clipboard',{configurable:true,value:{read:async()=>{throw Error('denied')}}});
+ try{await assert.rejects(readDocsClipboard(e,'source'),/denied/);assert.equal(e.getText(),'Retain me')}finally{e.destroy()}
+});
+test('asynchronous paste cancels after document edits or selection changes',async()=>{
+ const e=createDocsEditor('<p>Original</p>');let resolve;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:()=>new Promise(r=>resolve=r)}});
+ try{const pending=readDocsClipboard(e,'text');e.commands.setTextSelection(3);resolve('Lost');await assert.rejects(pending,/selection changed/);assert.equal(e.getText(),'Original')}finally{e.destroy()}
+});
+test('plain clipboard fallback copies and cuts only after successful write with history',async()=>{
+ const e=createDocsEditor('<p>Copy this</p>');let written;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{written=text}}});
+ try{e.commands.setTextSelection({from:1,to:5});assert.equal(await writeDocsClipboard(e,true),'text');assert.equal(written,'Copy');assert.equal(e.getText(),' this');e.commands.undo();assert.equal(e.getText(),'Copy this')}finally{e.destroy()}
+});
+test('failed clipboard writes never delete the selection',async()=>{
+ const e=createDocsEditor('<p>Keep this</p>');Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied')}}});
+ try{e.commands.selectAll();await assert.rejects(writeDocsClipboard(e,true),/denied/);assert.equal(e.getText(),'Keep this')}finally{e.destroy()}
+});
+test('cut cancels when a delayed permission response outlives the selected range',async()=>{
+ const e=createDocsEditor('<p>Keep selection</p>');let resolve;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>new Promise(r=>resolve=r)}});
+ try{e.commands.selectAll();const pending=writeDocsClipboard(e,true);e.commands.setTextSelection(2);resolve();await assert.rejects(pending,/selection changed/);assert.equal(e.getText(),'Keep selection')}finally{e.destroy()}
+});
+test('merge formatting uses destination inline typography for pasted runs',()=>withEditor('<p><span style="font-family:Calibri;color:blue">Target</span></p>',e=>{
+ e.commands.setTextSelection(3);pasteDocsPayload(e,{html:'<p><strong><span style="font-family:Arial;color:red">New</span></strong></p>',text:'New'},'merge');const inserted=e.getHTML();assert.match(inserted,/Calibri/);assert.match(inserted,/blue/);assert.match(inserted,/<strong>/);assert.doesNotMatch(inserted,/Arial|red/);
+}));
+test('rich clipboard writes both MIME types before deleting and can be reopened',async()=>{
+ const e=createDocsEditor('<p><strong>Rich</strong></p>');let values;
+ globalThis.ClipboardItem=class{constructor(data){this.data=data}};Object.defineProperty(navigator,'clipboard',{configurable:true,value:{write:async items=>{values=items[0].data}}});
+ try{e.commands.selectAll();assert.equal(await writeDocsClipboard(e,true),'rich');assert.equal(await values['text/plain'].text(),'Rich');const html=await values['text/html'].text();assert.match(html,/<strong>Rich<\/strong>/);assert.equal(e.getText(),'');const reopened=createDocsEditor(html);assert.equal(reopened.getText(),'Rich');assert.match(reopened.getHTML(),/<strong>/);reopened.destroy()}finally{delete globalThis.ClipboardItem;e.destroy()}
+});
+test('cut cannot remove an image when only plain-text clipboard is supported',async()=>{
+ const e=createDocsEditor('<p>Before</p><img src="data:image/png;base64,abc" alt="Keep image">');Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{}}});
+ try{let imagePos;e.state.doc.descendants((node,pos)=>{if(node.type.name==='image')imagePos=pos});e.commands.setNodeSelection(imagePos);await assert.rejects(writeDocsClipboard(e,true),/unavailable/);assert.match(e.getHTML(),/Keep image/)}finally{e.destroy()}
+});
+test('text-only paste extracts safe text from HTML-only clipboard providers',()=>withEditor('<p></p>',e=>{
+ pasteDocsPayload(e,{html:'<p><strong>One</strong></p><p>Two<script>bad()</script></p>',text:''},'text');assert.equal(e.getText(),'One\n\nTwo');assert.doesNotMatch(e.getHTML(),/strong|bad/);
+}));

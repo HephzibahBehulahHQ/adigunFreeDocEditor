@@ -64,3 +64,7 @@ Normal, No Spacing, Heading 1–3, Title and Subtitle now have persisted identit
 ## Named styles delivered — 2026-12-01
 
 PR #360 deployed source `cbeea457f2a4a7b9e23fd3731d080b3d37efd6ef` at `/rebuild/`. Cloudflare run 46606762723 passed, including exact-source and all three Docs capability checks. CI passed all 41 model/editor tests and the compiled-UI workflow. This verifies deployed code and assets; browser feature interaction and visual-reference comparison remain open. The full rebuild goal stays active.
+
+## Docs clipboard increment
+
+Rich Copy/Cut and all three Paste modes now operate on actual structured selections, with honest permission errors, plain-text fallback reporting and cancellation of stale pending operations. Build, seven model tests, 48 editor tests and the compiled UI workflow cover this slice. See DOCS_CLIPBOARD.md for exact format scope and mocked-permission limitations. Format Painter, real browser clipboard interoperability and remaining full-suite acceptance stay open. Delivery pending.
