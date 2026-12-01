@@ -116,3 +116,7 @@ PR #372 deployed `de956c0c228d0faebe514752f803d034c0507bb4` at `/rebuild/`. Clou
 ## Docs selection increment
 
 Select now offers real whole-document, paragraph, table-cell and clear selections. Regression tests also caught selection/search transactions appending saved trailing paragraphs after imported tables; a content-edit/history guard fixes that mutation. Build, seven model tests, 104 editor tests and the compiled UI workflow cover this slice. See DOCS_SELECTION.md for scope and remaining reference/browser checks. Delivery pending; the full goal remains active.
+
+## Selection menu delivered — 2026-12-01
+
+PR #374 deployed `3b28221d0aecdbf1cf70c03aff9b70a11f14ee9c` at `/rebuild/`. Cloudflare run 46617298894 passed exact-source/assets/MIME and capability-code checks including `docs-selection-menu`. Seven model tests, 104 editor tests and the compiled UI workflow passed locally and in CI. The table-ending selection/search mutation regression is fixed; actual browser/reference, advanced selection and full office-suite acceptance remain open.
