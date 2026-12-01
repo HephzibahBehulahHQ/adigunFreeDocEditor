@@ -46,7 +46,7 @@ jobs:
         run: npm run test:app-live-editor
       - name: Verify product account Worker and preview assets
         run: |
-          node --test tests/product-account-worker.test.mjs tests/product-staged-assets.test.mjs
+          node --test tests/product-entry.test.mjs tests/product-account-worker.test.mjs tests/product-staged-assets.test.mjs
           node --test tests/product-bot.test.mjs tests/assistant-chat.test.mjs
           node --check cloudflare/product-bot.mjs
           npm run build:pdf

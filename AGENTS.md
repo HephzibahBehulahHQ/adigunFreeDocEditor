@@ -53,3 +53,7 @@ The owner explicitly instructs: **merge, deploy and make work live bit by bit as
 For each requirement track **specified → implemented → tested → live-verified**, with evidence and unresolved limitations. Prototype-only controls remain incomplete. Test shared opening, cross-tab state, editing, undo/redo where specified, save/reopen, supported file import/export, error states, accessibility and applicable responsive layouts. Use screenshots/geometry comparisons when browser tooling is available; explicitly state if visual comparison was not performed.
 
 Keep the global goal active until the integrated specified application is implemented, tested, deployed and live-verified, and material acceptance gaps are resolved. Completing a UI scaffold, a deployment or a subset of tools does not finish the goal. Maintain `docs/rebuild/GOAL.md` and the checklist so another agent can continue without restarting or overstating progress.
+
+## Current public entry — owner requested
+
+The owner requested that all current `/rebuild/` work be visible from the main website address before further development. Publish the fresh workspace at `/` as well as `/rebuild/`, while preserving the previous homepage at `/?classic=1` and existing legacy module/API/asset routes. This is authorization to publish the current incremental build, not evidence that the full parity/completion gate has passed. Verify both the main entry's actual rebuild assets and the preserved classic entry during deployment.
