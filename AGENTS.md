@@ -1,0 +1,55 @@
+# MANDATORY OWNER GOAL — COMPLETE FRESH OFFICE-SUITE REBUILD
+
+This is the owner's active instruction for **AdigunFreeDocEditor**. Follow it throughout implementation and handoff. The owner explicitly approved the initial fresh UI mockup and then required full, end-to-end completion, not a mockup-only delivery.
+
+## Required product identity
+
+The product name is **AdigunFreeDocEditor**. Use its own branding throughout Home, document tabs, module hubs, editors, AI surfaces, exports and help. WPS Office is the reference for interaction/layout/functionality, not this product's name. Do not copy proprietary code or protected assets. Do not imply that this is an official WPS product.
+
+## NON-OPTIONAL PARITY REQUIREMENT
+
+**Docs, PDF, Sheets and Slides/PowerPoint MUST implement the interface, menus, tools, functions and features specified in the owner's WPS-style requirements. AI Slides and the shared Home/workspace flow are also mandatory.** Do not substitute unrelated layouts, simplify away specified tools, or call a menu complete when it only contains placeholder actions.
+
+The binding specifications are:
+
+- [Home, shared chrome and core modules](docs/rebuild/specifications/home.txt).
+- [Detailed internal workspaces, ribbons, submenus and AI workflow](docs/rebuild/specifications/workspaces.txt).
+- [Active goal and implementation gates](docs/rebuild/GOAL.md).
+- [Itemized specification checklist](docs/rebuild/requirements.jsonl).
+
+Use the supplied visuals and the owner-approved fresh UI as appearance references, with AdigunFreeDocEditor branding. Match page by page, menu by menu, icon by icon, tool by tool and workflow by workflow. Measure/test against references instead of assuming parity. When a reference is missing or ambiguous, record the gap and obtain the needed authoritative detail; do not silently invent behaviour. Never promise zero defects or claim exact parity without evidence.
+
+## One consistent opening and tab system
+
+All document types—Docs, PDF, Sheets, Slides/PowerPoint and AI Slides—MUST use the same opening mechanism:
+
+1. Recent/Open/New activates the selected document in a module-appropriate tab in the shared top strip.
+2. Switch focus to that tab, retain the pinned Home tab, and preserve the other open documents and their state.
+3. Module hubs filter recent files and offer matching blank/template creation.
+4. Closing a tab must not unexpectedly delete its saved file or lose unhandled unsaved work.
+5. Do not launch unrelated standalone pages or replace the complete application shell for each module.
+
+## Scope and implementation approach
+
+Build the replacement from scratch in `ui-rebuild/` with React, TypeScript, Vite, Tailwind and crisp SVG/Lucide controls. Do not amend or reuse the old interface as the replacement. Preserve the existing production version until verified replacement increments are ready. Necessary build/deployment integration is allowed; do not misrepresent that as permission to discard unrelated code or data.
+
+Implement all specified Home/navigation/search/filter/template/file-list interactions; each editor's ribbons/submenus/canvas/status bar; real document editing and document management; save/open and the declared file-format subsets; spreadsheet functions; presentation editing/playback; PDF rendering/annotations/page tools; AI outline/theme/deck workflow and context-aware assistant actions. Maintain a requirement-level ledger. User-visible controls, mock data, unconnected panels and simulated responses do not count as functioning features.
+
+Implement file handling with truthful formats and repeatable round-trip tests. JSON is not DOCX/XLSX/PPTX/PDF. Cloud, AI, encryption, conversion, redaction and signatures require actual implementations and appropriate configuration; do not fabricate success. Keep secrets server-side. Record service/configuration or compatibility gaps explicitly rather than hiding or silently removing requested features.
+
+## Incremental merge, deployment and live verification — AUTHORISED
+
+The owner explicitly instructs: **merge, deploy and make work live bit by bit as progress is made; do not wait for one enormous PR.** This supersedes the earlier no-merge/no-deploy review hold. The owner approved the initial visual direction, not a declaration of full feature completion.
+
+- Use small, focused branches/PRs with reviewable scope.
+- Run relevant tests and repository-required checks before merge.
+- Publish runtime increments through the configured repository deployment workflows; do not expose credentials or invent a second production service.
+- Verify the deployed version, page and behaviour before calling an increment live/finished.
+- Clearly label incomplete rebuild routes while preserving the previous version until the replacement passes its release gates.
+- Documentation-only changes do not need fabricated runtime feature claims.
+
+## Verification and completion gate
+
+For each requirement track **specified → implemented → tested → live-verified**, with evidence and unresolved limitations. Prototype-only controls remain incomplete. Test shared opening, cross-tab state, editing, undo/redo where specified, save/reopen, supported file import/export, error states, accessibility and applicable responsive layouts. Use screenshots/geometry comparisons when browser tooling is available; explicitly state if visual comparison was not performed.
+
+Keep the global goal active until the integrated specified application is implemented, tested, deployed and live-verified, and material acceptance gaps are resolved. Completing a UI scaffold, a deployment or a subset of tools does not finish the goal. Maintain `docs/rebuild/GOAL.md` and the checklist so another agent can continue without restarting or overstating progress.

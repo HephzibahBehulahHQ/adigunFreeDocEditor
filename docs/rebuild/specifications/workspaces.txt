@@ -1,0 +1,154 @@
+ere is the exact, complete specification for every internal workspace in WPS Office (Docs, Slides, Sheets, PDF, and AI Slides), including how each opens, the exact top menu bar, ribbon tabs, sub-menus, tool groups, canvas layout, and bottom status bar.
+You can pass this directly to Codex or any code-generation agent so there are zero assumptions or missing details.
+
+Complete Specification: Internal Workspaces (Docs, Slides, Sheets, PDF, AI Slides)
+
+markdown
+### 5. Exact Internal Workspace Architecture for All 5 Modules
+
+#### Universal Opening Behavior & Shared Tab Chrome
+- **How Modules Open:**
+  - Clicking an existing file row in `Recent` (or opening via `Open`) launches that file in a **new tab** on the top window tab bar (`[App Badge] Filename.ext ×`), automatically switching focus to that tab.
+  - Clicking `+ New` on the Home sidebar or `+ ▾` in the top tab bar opens a **New Document Modal / Tab** showing blank creation cards (`Blank Docs`, `Blank Sheets`, `Blank Slides`, `Blank PDF`, `AI Slides`) plus quick templates.
+  - Clicking `Docs`, `Slides`, `Sheets`, `PDF`, or `AI Slides` on the far-left vertical rail switches the Start Page to that module's **App Start Hub** (featuring a prominent `+ Blank [Module]` card, module-specific template gallery, and filtered recent files for that extension).
+- **Persistent Top Browser Tab Bar (`36px` height, `#F3F4F6`):**
+  - Always displays the pinned `[W] WPS Office` Home tab on the far left, followed by all open document tabs, the `+ ▾` new tab button, and the right-side window controls (`Layout`, `Upgrade Now` blue pill, `—`, `□`, `×`).
+- **Shared Top Ribbon Strip (`34px` height, `#FFFFFF`, bottom border `#E5E7EB`):**
+  - **Left:** App-colored **`Menu`** pill button (`#2B579A` Docs, `#217346` Sheets, `#D24726` Slides, `#DC2626` PDF) + Quick Access icons (`Save`, `Undo`, `Redo`, `Print`).
+  - **Center:** Module-specific **Ribbon Tabs** (listed below). Active tab has an app-colored bottom underline (`2px`) and bold text.
+  - **Right:** Glowing gradient **`WPS AI`** pill button, **`Share`** button (app-colored outline or solid pill), and Ribbon Collapse caret (`^`).
+- **`Menu` Dropdown Sub-Menu (Identical Structure Across All Editors):**
+  - Clicking `Menu` opens a vertical flyout menu with: `New ▸` (`Docs`, `Sheets`, `Slides`, `PDF`), `Open...`, `Save`, `Save As...`, `Export to PDF`, `Export to Picture`, `Print`, `Document Encryption`, `Options`, and `Close Tab`.
+
+---
+
+#### Module 1: WPS Docs (`.docx` / `.doc`) — Royal Blue Accent (`#2B579A`)
+1. **Exact Ribbon Tabs (Left to Right):**
+   `Home` | `Insert` | `Page Layout` | `References` | `Review` | `View` | `Tools` | `WPS AI`
+2. **Exact Sub-Menus & Tool Groups Inside Each Tab:**
+   - **`Home` (Default):**
+     - *Clipboard:* `Paste` (split dropdown: Keep Source, Merge Formatting, Keep Text Only), `Cut`, `Copy`, `Format Painter`.
+     - *Font:* `Font Family` dropdown (`Calibri`, `Arial`, `Times New Roman`, `Inter`), `Font Size` dropdown (`8`–`72`), `Grow Font (A▲)`, `Shrink Font (A▼)`, `Change Case (Aa)`, `Clear Formatting`, `Bold (B)`, `Italic (I)`, `Underline (U▾)`, `Strikethrough (abc)`, `Subscript (x₂)`, `Superscript (x²)`, `Text Highlight Color`, `Font Color (A▾)`.
+     - *Paragraph:* `Bullets (▾)`, `Numbering (▾)`, `Multilevel List`, `Decrease Indent`, `Increase Indent`, `Align Left`, `Center`, `Align Right`, `Justify`, `Line & Paragraph Spacing (▾)`, `Shading`, `Borders`.
+     - *Styles:* Scrollable visual gallery cards (`Normal`, `No Spacing`, `Heading 1`, `Heading 2`, `Heading 3`, `Title`, `Subtitle`).
+     - *Editing:* `Find & Replace` (opens right/top search bar), `Select ▾`.
+   - **`Insert`:** `Blank Page`, `Page Break`, `Table` (interactive grid selector up to 10×8), `Picture` (file upload), `Shapes` (Lines, Rectangles, Arrows, Callouts), `Chart`, `Link`, `Bookmark`, `Comment`, `Header & Footer`, `Page Number`, `Text Box`, `Equation`, `Symbol`.
+   - **`Page Layout`:** `Margins` (`Normal`, `Narrow`, `Moderate`, `Wide`), `Orientation` (`Portrait`, `Landscape`), `Size` (`A4`, `Letter`, `A3`), `Columns` (`One`, `Two`, `Three`), `Breaks`, `Line Numbers`, `Watermark`, `Page Color`, `Page Borders`.
+   - **`References`:** `Table of Contents`, `Add Text`, `Update Table`, `Insert Footnote`, `Insert Endnote`, `Insert Caption`, `Cross-reference`.
+   - **`Review`:** `Spell Check`, `Word Count`, `Translate`, `New Comment`, `Delete Comment`, `Track Changes`, `Accept`, `Reject`.
+   - **`View`:** `Reading View`, `Print Layout` (default), `Web Layout`, `Navigation Pane` (checkbox toggle), `Ruler` (checkbox toggle), `Gridlines`, `Zoom`, `100%`, `One Page`, `Multiple Pages`.
+3. **Exact Canvas & Sidebars:**
+   - **Left Navigation Pane (`220px`, collapsible):** Three top tabs (`Outline` auto-populated from Heading 1/2/3, `Pages` live page thumbnails, `Search` results).
+   - **Center Workspace (`#F3F4F6` background):** Top horizontal millimeter/inch ruler with draggable left/right indent markers + centered white A4 paper (`794px × 1123px` scaled by zoom) with realistic page shadow (`0 2px 8px rgba(0,0,0,0.08)`), multi-page vertical stacking, and editable rich text/tables.
+   - **Right Floating Utility Strip (`36px` vertical icon bar):** Quick toggles for `WPS AI`, `Comments`, `Properties`, and `Translate`.
+4. **Bottom Status Bar (`24px` height):**
+   - **Left:** `Page 1 of X` | `X Words` | `X Characters` | `Spell Check ✓`.
+   - **Right:** `Focus Mode`, `Reading View`, `Print Layout`, `Web Layout`, `-` button, interactive Zoom Slider (`50%`–`200%`), `+` button, `100%` readout.
+
+---
+
+#### Module 2: WPS Sheets (`.xlsx` / `.csv`) — Emerald Green Accent (`#217346`)
+1. **Exact Ribbon Tabs (Left to Right):**
+   `Home` | `Insert` | `Page Layout` | `Formulas` | `Data` | `Review` | `View` | `WPS AI`
+2. **Exact Sub-Menus & Tool Groups Inside Each Tab:**
+   - **`Home` (Default):**
+     - *Clipboard:* `Paste`, `Cut`, `Copy`, `Format Painter`.
+     - *Font:* `Font Family`, `Font Size`, `Bold`, `Italic`, `Underline`, `Borders` (All Borders, Outer Box, Bottom Double, None), `Fill Color` (bucket picker), `Font Color`.
+     - *Alignment:* `Top/Middle/Bottom Align`, `Left/Center/Right Align`, `Wrap Text`, `Merge & Center (▾)`.
+     - *Number:* Format dropdown (`General`, `Number`, `Currency`, `Accounting`, `Percentage`, `Date`), `$` Currency icon, `%` Percent icon, `,` Comma style, `.00→.0` Increase/Decrease Decimal.
+     - *Styles:* `Conditional Formatting` (Highlight Cells Rules, Data Bars), `Format as Table`, `Cell Styles`.
+     - *Cells:* `Insert` (Cells, Sheet Rows, Sheet Columns), `Delete`, `Format` (Row Height, Column Width, AutoFit).
+     - *Editing:* `AutoSum (Σ▾)` (`Sum`, `Average`, `Count Numbers`, `Max`, `Min`), `Fill`, `Clear`, `Sort & Filter (▾)`, `Find & Select`.
+   - **`Insert`:** `PivotTable`, `Table`, `Picture`, `Shapes`, `Chart` (`Column`, `Line`, `Pie`, `Bar`), `Sparklines`, `Link`, `Comment`, `Text Box`.
+   - **`Formulas`:** `Insert Function (fx)`, `AutoSum`, `Financial`, `Logical`, `Text`, `Date & Time`, `Math & Trig`, `Calculate Now`.
+   - **`Data`:** `Sort A→Z`, `Sort Z→A`, `Filter` (toggles header filter arrows), `Text to Columns`, `Remove Duplicates`, `Data Validation`, `Freeze Panes`.
+   - **`View`:** `Normal`, `Page Break Preview`, `Gridlines` (checkbox), `Formula Bar` (checkbox), `Headings` (checkbox), `Freeze Top Row`, `Zoom`.
+3. **Exact Formula Bar & Canvas:**
+   - **Formula Bar Strip (`28px` height, directly below ribbon):**
+     - Far Left: **Name Box** (`68px` width, displays active cell coordinate like `A1`, editable to jump to cell).
+     - Middle Controls: Cancel (`✕`), Enter (`✓`), and Insert Function (`fx`) buttons.
+     - Right: Wide white formula/value input field showing raw formula (e.g., `=SUM(B2:B10)`) while cell displays calculated result.
+   - **Spreadsheet Grid Canvas:**
+     - Sticky top column headers (`A` through `Z`, resizable width) and sticky left row headers (`1` through `100`, resizable height).
+     - Active cell highlighted with `2px solid #217346` border and bottom-right square **Fill Handle** for drag-copying values/formulas.
+     - Multi-cell drag selection with translucent green tint (`rgba(33, 115, 70, 0.1)`).
+   - **Bottom Sheet Tab Bar (`26px` height):**
+     - Sheet navigation arrows (`◀ ▶`), active white tab `Sheet1`, `Sheet2`, `+` (Add Sheet button), and horizontal scrollbar.
+4. **Bottom Status Bar (`24px` height):**
+   - **Left:** `Ready` (or `Enter` / `Edit`).
+   - **Right:** Live selection aggregates (`Average: X`, `Count: X`, `Sum: X` whenever multiple numeric cells are selected) + `Normal` / `Page Layout` icons + Zoom Slider (`50%`–`200%`).
+
+---
+
+#### Module 3: WPS Slides (`.pptx` / `.ppt`) — Vibrant Orange Accent (`#D24726`)
+1. **Exact Ribbon Tabs (Left to Right):**
+   `Home` | `Insert` | `Design` | `Transitions` | `Animations` | `Slide Show` | `Review` | `View` | `WPS AI`
+2. **Exact Sub-Menus & Tool Groups Inside Each Tab:**
+   - **`Home` (Default):**
+     - *Slides:* `New Slide` (split button: top adds default slide, bottom opens layout gallery: `Title Slide`, `Title and Content`, `Section Header`, `Two Content`, `Comparison`, `Blank`), `Layout`, `Reset`, `Delete Slide`.
+     - *Clipboard:* `Paste`, `Cut`, `Copy`, `Format Painter`.
+     - *Font:* `Font Family`, `Font Size`, `Bold`, `Italic`, `Underline`, `Strikethrough`, `Text Shadow`, `Font Color`.
+     - *Paragraph:* `Bullets`, `Numbering`, `Align Left/Center/Right/Justify`, `Line Spacing`, `Text Direction`, `Align Text` (Top/Middle/Bottom).
+     - *Drawing:* `Text Box`, Quick Shapes gallery (`Rectangle`, `Oval`, `Line`, `Arrow`, `Rounded Rectangle`), `Arrange` (`Bring to Front`, `Send to Back`), `Shape Fill`, `Shape Outline`, `Shape Effects`.
+   - **`Insert`:** `New Slide`, `Table`, `Picture`, `Shapes`, `Chart`, `Text Box`, `Header & Footer`, `WordArt`, `Video`, `Audio`, `Comment`.
+   - **`Design`:** Visual Slide Theme Cards (`Modern Corporate`, `Dark Tech`, `Minimal Light`, `Coral Accent`, `Midnight Blue`), `Slide Size` (`Widescreen 16:9`, `Standard 4:3`), `Format Background` (opens right panel for solid/gradient fill).
+   - **`Transitions`:** Transition gallery (`None`, `Fade`, `Push`, `Wipe`, `Split`, `Zoom`), `Duration`, `Apply to All`.
+   - **`Animations`:** Entrance animations (`Appear`, `Fade In`, `Fly In`, `Zoom`), `Animation Pane`.
+Verwende Code mit Vorsicht.
+• Slide Show: From Beginning (F5), From Current Slide (Shift+F5), Presenter View, Set Up Slide Show.
+3. Exact Canvas & Sidebars:
+	• Left Slide Thumbnail Strip (180px width, #F8F9FA): Numbered vertical list (1, 2, 3...) rendering live scaled mini-previews of each slide. Active slide has a 2px solid #D24726 border; supports click-to-select, right-click (Duplicate, Delete, New Slide), and drag-to-reorder.
+	• Center Stage (#EEF0F4 background): Centered 16:9 slide canvas (960px × 540px scaled) with interactive selection handles (8 resize dots + top rotation handle) on text boxes and shapes, plus inline rich text editing.
+	• Bottom Speaker Notes Drawer (Collapsible): "Click to add notes" editable textarea beneath the slide canvas.
+4. Bottom Status Bar (24px height):
+	• Left: Slide 1 of X | Theme name.
+	• Right: Notes toggle | Normal View, Slide Sorter, Reading View, Play Slideshow icon (launches fullscreen 100vw × 100vh presenter mode with arrow-key navigation & ESC to exit) | Zoom Slider (50%–200%).
+
+Module 4: WPS PDF (.pdf) — Crimson Red Accent (#DC2626)
+
+1. Exact Ribbon Tabs (Left to Right):
+Home | Comment | Edit | Page | Protect | Convert | Tools | WPS AI
+2. Exact Sub-Menus & Tool Groups Inside Each Tab:
+	• Home (Default):
+		• Hand & Select: Hand Tool (pan/scroll), Select Text (cursor), Screenshot.
+		• View & Zoom: Zoom Out (-), Zoom Percentage Dropdown (50%, 75%, 100%, 125%, 150%, 200%), Zoom In (+), Actual Size, Fit Width, Fit Page, Single Page, Continuous Scroll, Two-Page View.
+		• Rotate: Rotate Left (90° CCW), Rotate Right (90° CW).
+		• Quick Annotate & Convert: Highlight, Underline, Add Text, Add Comment, PDF to Word, PDF to Excel, PDF to PPT.
+	• Comment: Highlight (with color swatch picker: Yellow, Green, Pink, Blue), Underline, Strikethrough, Squiggly, Sticky Note, Freehand Draw (Ink), Eraser, Shapes (Rectangle, Oval, Arrow), Stamp (Approved, Confidential, Draft).
+	• Edit: Edit Text & Images, Add Text, Add Image, Link, Crop Page, Watermark, Header & Footer, Background.
+	• Page: Insert Pages, Delete Pages, Extract Pages, Split PDF, Merge PDF, Rotate Pages, Page Number.
+	• Protect: Encrypt with Password, Signature (draw/type e-signature and place on page), Redact.
+	• Convert: PDF to Word (.docx), PDF to Excel (.xlsx), PDF to PPT (.pptx), PDF to Image (.png/.jpg).
+3. Exact Canvas & Sidebars:
+	• Left Navigation Rail + Collapsible Drawer (200px): Vertical icon strip with Thumbnails (clickable page miniatures), Bookmarks (document outline), Annotations (list of all highlights/notes), and Search.
+	• Center PDF Viewer (#E5E7EB dark-gray/neutral backdrop): Vertically stacked crisp white PDF pages (A4 ratio) with subtle drop shadows, active text selection, live highlight overlays, draggable sticky notes, and placed signatures.
+4. Bottom Status Bar (24px height):
+	• Left: Page navigation controls (|◀, ◀, editable [ 1 ] / X page input, ▶, ▶|).
+	• Right: Single Page, Continuous, Fit Width, Fit Page, -, Zoom Slider, +.
+
+Module 5: WPS AI Slides (AI Slides App Rail & Modal Flow) — Purple/Coral Gradient (#7C3AED → #F43F5E)
+
+1. Exact Entry & Opening Flow:
+	• Accessible from the far-left vertical rail (AI Slides icon) or via the WPS AI button inside WPS Slides.
+	• Opens a dedicated AI Presentation Generator Workspace (can open as a tab or overlay inside Slides) with a centered prompt card:
+		• Input Tabs: Topic to Slides | Document to Slides (Import .docx / .pdf) | Paste Outline.
+		• Prompt Box: Multi-line input ("Describe your presentation topic, audience, and key points...") + Slide Count selector (5, 8, 10, 15 slides) + Language (English, German, etc.) + Tone (Professional, Academic, Creative, Pitch Deck).
+2. 3-Step Exact Interactive Workflow:
+	• Step 1 — Outline Generation: Clicking Generate Outline streams an editable structured outline (Cover Title, Agenda, and numbered Slide 1..N titles + bullet points). Users can add, delete, reorder, or edit any bullet before building.
+	• Step 2 — Theme & Template Picker: Visual grid of 6+ full-slide template previews (Corporate Blue, Modern Dark, Minimalist White, Vibrant Gradient, Tech Grid, Academic Clean) with live color palette dots.
+	• Step 3 — One-Click Deck Creation: Clicking Create Slides compiles all outline sections and selected theme styling directly into a live, multi-slide WPS Slides document tab ready for full manual editing or F5 slideshow playback.
+3. In-Editor WPS AI Right Sidebar (300px width, Shared Across All 4 Core Apps):
+	• Clicking WPS AI in any editor opens a sleek right drawer with:
+		• Context-Aware Quick Action Chips:
+			• In Docs: Summarize Document, Polish & Fix Grammar, Continue Writing, Make Shorter, Translate.
+			• In Sheets: Generate Formula, Explain Data Trends, Create Summary Table.
+			• In Slides: Generate Speaker Notes, Rewrite Slide Concisely, Add Visual Slide.
+			• In PDF: Summarize PDF, Extract Key Points, Translate Page.
+		• Interactive Chat Input at the bottom with Insert into Document and Copy buttons on every AI response card.
+
+---
+
+### How This Connects to Your Master Prompt
+You can append this **Section 5** directly underneath Sections 1–4 from the previous prompt. Together, they give Codex:
+1. The **exact Start Page / Dashboard** matching your screenshot (`WPS Office` top tab, dual left rail, `+ New` / `Open`, `Recent` / `Cloud` / `Local` tree, and grouped file table).
+2. The **exact internal ribbon tabs, sub-menus, tool groups, canvases, and status bars** for `Docs`, `Slides`, `Sheets`, `PDF`, and `AI Slides` with zero guesswork.
