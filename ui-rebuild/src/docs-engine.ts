@@ -1,0 +1,105 @@
+import {Editor,Extension,Node,mergeAttributes} from '@tiptap/core';
+import StarterKit from '@tiptap/starter-kit';
+import {TextStyleKit} from '@tiptap/extension-text-style';
+import Highlight from '@tiptap/extension-highlight';
+import TextAlign from '@tiptap/extension-text-align';
+import {TableKit} from '@tiptap/extension-table';
+import Image from '@tiptap/extension-image';
+import Subscript from '@tiptap/extension-subscript';
+import Superscript from '@tiptap/extension-superscript';
+import DOMPurify from 'dompurify';
+
+const PageBreak=Node.create({
+ name:'pageBreak',group:'block',atom:true,selectable:true,
+ parseHTML(){return [{tag:'div[data-page-break]'}]},
+ renderHTML({HTMLAttributes}){return ['div',mergeAttributes(HTMLAttributes,{'data-page-break':'true',class:'document-page-break','aria-label':'Page break'})]},
+});
+
+const ParagraphLayout=Extension.create({
+ name:'paragraphLayout',
+ addGlobalAttributes(){return [{types:['paragraph','heading'],attributes:{
+  indent:{default:0,parseHTML:element=>Math.max(0,Math.min(480,parseInt(element.style.marginLeft)||0)),renderHTML:attrs=>attrs.indent?{style:`margin-left: ${attrs.indent}px`}:{}},
+  class:{default:null,parseHTML:element=>element.classList.contains('lead')?'lead':null,renderHTML:attrs=>attrs.class==='lead'?{class:'lead'}:{}},
+ }}]},
+});
+function indentParagraphs(editor:Editor,delta:number){
+ const {from,to}=editor.state.selection;const tr=editor.state.tr;let changed=false;
+ editor.state.doc.nodesBetween(from,to,(node,position)=>{
+  if(!['paragraph','heading'].includes(node.type.name))return;
+  const indent=Math.max(0,Math.min(480,Number(node.attrs.indent??0)+delta));
+  if(indent!==Number(node.attrs.indent??0)){tr.setNodeMarkup(position,undefined,{...node.attrs,indent});changed=true}
+  return false;
+ });
+ if(changed)editor.view.dispatch(tr);return changed;
+}
+export function createDocsEditor(html:string):Editor{
+ return new Editor({
+  element:document.createElement('div'),
+  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false}}),TextStyleKit,Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout],
+  content:DOMPurify.sanitize(html),
+  editorProps:{attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core',spellcheck:'true'}},
+ });
+}
+
+// A document owns its editor session. Moving between module tabs must not reset its
+// selection, marks or undo/redo history. Persistence continues to use native HTML.
+const sessions=new Map<string,Editor>();
+const changeHandlers=new Map<string,(html:string)=>void>();
+export function setDocsChangeHandler(id:string,handler:(html:string)=>void){changeHandlers.set(id,handler)}
+export function getDocsSession(id:string){return sessions.get(id)}
+export function ensureDocsSession(id:string,html:string){
+ let editor=sessions.get(id);
+ if(!editor||editor.isDestroyed){editor=createDocsEditor(html);editor.on('update',({editor:changed})=>changeHandlers.get(id)?.(changed.getHTML()));sessions.set(id,editor)}
+ return editor;
+}
+export function destroyDocsSessions(){for(const editor of sessions.values())editor.destroy();sessions.clear();changeHandlers.clear()}
+
+/** Commands act on the structured editor selection, never global execCommand. */
+export function runDocsCommand(editor:Editor,command:string,value?:string):boolean{
+ const chain=editor.chain();
+ switch(command){
+  case 'bold':return chain.toggleBold().run();
+  case 'italic':return chain.toggleItalic().run();
+  case 'underline':return chain.toggleUnderline().run();
+  case 'strikeThrough':return chain.toggleStrike().run();
+  case 'subscript':return chain.toggleSubscript().run();
+  case 'superscript':return chain.toggleSuperscript().run();
+  case 'fontName':return chain.setFontFamily(value??'Calibri').run();
+  case 'growFont':case 'shrinkFont':{const current=parseFloat(editor.getAttributes('textStyle').fontSize??'11');const sizes=[8,9,10,11,12,14,16,18,20,22,24,26,28,36,48,72];const next=command==='growFont'?sizes.find(size=>size>current)??72:[...sizes].reverse().find(size=>size<current)??8;return chain.setFontSize(next+'pt').run();}
+  case 'fontSize':return chain.setFontSize(({1:'8pt',2:'10pt',3:'11pt',4:'14pt',5:'18pt',6:'24pt',7:'36pt'} as Record<string,string>)[value??'3']??value??'11pt').run();
+  case 'foreColor':return chain.setColor(value??'#000000').run();
+  case 'hiliteColor':return chain.setHighlight({color:value??'#fff09b'}).run();
+  case 'justifyLeft':return chain.setTextAlign('left').run();
+  case 'justifyCenter':return chain.setTextAlign('center').run();
+  case 'justifyRight':return chain.setTextAlign('right').run();
+  case 'justifyFull':return chain.setTextAlign('justify').run();
+  case 'insertUnorderedList':return chain.toggleBulletList().run();
+  case 'insertOrderedList':return chain.toggleOrderedList().run();
+  case 'indent':return editor.isActive('listItem')?chain.sinkListItem('listItem').run():indentParagraphs(editor,24);
+  case 'outdent':return editor.isActive('listItem')?chain.liftListItem('listItem').run():indentParagraphs(editor,-24);
+  case 'formatBlock':return value==='p'?chain.setParagraph().run():chain.setHeading({level:value==='h2'?2:value==='h3'?3:1}).run();
+  case 'clearFormatting':return chain.unsetAllMarks().clearNodes().run();
+  case 'insertHTML':return chain.insertContent(DOMPurify.sanitize(value??'')).run();
+  case 'insertText':return value?chain.insertContent({type:'text',text:value}).run():false;
+  case 'pageBreak':return chain.insertContent([{type:'pageBreak'},{type:'paragraph'}]).run();
+  case 'undo':return chain.undo().run();
+  case 'redo':return chain.redo().run();
+  default:return false;
+ }
+}
+export function insertDocsTable(editor:Editor,rows:number,cols:number){
+ if(!Number.isInteger(rows)||!Number.isInteger(cols)||rows<1||rows>8||cols<1||cols>10)return false;
+ return editor.chain().insertTable({rows,cols,withHeaderRow:true}).run();
+}
+export function insertDocsLink(editor:Editor,href:string,label?:string){
+ const clean=href.trim();
+ if(!/^(https?:\/\/|mailto:|tel:)/i.test(clean))return false;
+ if(label||editor.state.selection.empty)return editor.chain().insertContent({type:'text',text:label||clean,marks:[{type:'link',attrs:{href:clean,target:'_blank',rel:'noopener noreferrer nofollow'}}]}).run();
+ return editor.chain().setLink({href:clean}).run();
+}
+export function docsOutline(editor:Editor){
+ const result:{title:string;level:number;position:number}[]=[];
+ editor.state.doc.descendants((node,position)=>{if(node.type.name==='heading')result.push({title:node.textContent,level:node.attrs.level,position})});
+ return result;
+}
+export function docsWordCount(editor:Editor){const text=editor.getText().trim();return text?text.split(/\s+/).length:0}

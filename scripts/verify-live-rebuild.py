@@ -7,6 +7,7 @@ import subprocess
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--expected-commit', required=True)
+parser.add_argument('--expected-capability')
 args = parser.parse_args()
 if not re.fullmatch(r'[a-f0-9]{40}', args.expected_commit):
     raise SystemExit('Expected a full source commit SHA')
@@ -37,18 +38,26 @@ for attempt in range(6):
         release = json.loads(get('release.json?source=' + args.expected_commit))
         if release.get('sourceCommit') != args.expected_commit:
             raise RuntimeError('The live release is not the expected source commit')
+        if args.expected_capability and args.expected_capability not in release.get('capabilities', []):
+            raise RuntimeError('The live release is missing the expected editor capability')
         html = get('?source=' + args.expected_commit).decode()
         if 'adigun-suite-root' not in html or 'AdigunFreeDocEditor' not in html:
             raise RuntimeError('The fresh application entry point is missing')
         assets = re.findall(r'(?:src|href)="\./(assets/[^"?]+)', html)
         if len(assets) < 2:
             raise RuntimeError('The application is missing its JS/CSS references')
+        script_content = b''
         for path in assets:
             content = get(path)
+            if path.endswith('.js'):
+                script_content += content
             if not content:
                 raise RuntimeError(f'Empty release asset: {path}')
+        if args.expected_capability and args.expected_capability.encode() not in script_content:
+            raise RuntimeError('The expected editor marker is absent from the delivered scripts')
         print(json.dumps({'sourceCommit': args.expected_commit, 'url': base,
                           'entryAndAssetsVerified': True, 'assetCount': len(assets),
+                          'capabilityCodeDelivered': args.expected_capability,
                           'scope': 'delivery verification; complete parity remains an active goal'}))
         break
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
