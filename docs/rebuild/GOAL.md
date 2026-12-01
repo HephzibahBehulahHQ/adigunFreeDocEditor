@@ -190,3 +190,7 @@ PR #390 deployed source `2aaad08fd950620e26bf99826a3183f9e6129090` at `/rebuild/
 ## Editable Docs symbols — 2026-12-01
 
 Insert → Symbol now inserts actual Unicode text through a 48-character picker or validated hexadecimal code field. Formatting, isolated undo/redo, table-cell text, explicit Select All replacement, native/DOCX round trips and independent-reader output are tested. Invalid/read-only/object selections retain content and report failure. Dialog keyboard/focus checks and shortcut suspension are included. DOCS_SYMBOLS.md records missing full catalogues, font mappings, glyph/reference verification and separate Equation scope. Delivery pending; the full goal remains active.
+
+## Editable symbols delivered — 2026-12-01
+
+PR #392 deployed source `8eccaac47981c22a92c50354882fa2e52de7975e` at `/rebuild/`. Cloudflare run 46641286980 passed build, 176 pure/editor tests, three compiled UI workflows and independent DOCX reader/save/reopen, including an inserted non-BMP character. Exact release/assets/capability verification and a separate fetch confirmed `docs-symbols` code delivery. Actual browser/Word/WPS glyph rendering, complete symbol catalogues and legacy font mappings remain unverified/incomplete. Equation and other unfinished suite requirements stay separate; the full goal remains active.
