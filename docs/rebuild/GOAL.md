@@ -166,3 +166,7 @@ PR #384 deployed source `3939d6cabbee1e609bd1d420cfbd9c363fc9a543` at `/rebuild/
 ## Per-document unsaved work and guarded tab closure — 2026-12-01
 
 Replaced shared dirty state with document IDs and per-tab indicators. Dirty close now requires Save and close / Discard / Cancel; discard restores a saved browser snapshot or explicitly removes a new unsaved workspace copy. Closed Docs sessions are disposed so discarded edits/undo state cannot reappear. Browser-save failure preserves the open document/dialog; fallback download requests leave unsaved state intact. WORKSPACE_SAVING.md records semantics and the compiled interaction checks. Delivery pending; full module, visual and integrated parity goals remain active.
+
+## Guarded tab closure delivered — 2026-12-01
+
+PR #386 deployed source `dbcd22378fbef01b9c6209d39fad7fd8e225af87` at `/rebuild/`. Cloudflare run 46635918773 passed build, 161 model/package/editor tests, both compiled UI workflows, independent DOCX reader and exact-release/asset/capability verification. A separate fetch confirmed `workspace-unsaved-close` code delivery at that source. The interaction tests include background edits, cancel/Escape/focus wrap, blocking editor shortcuts behind the dialog, storage failure, saved/new discard, session disposal, saved reopen and two-document download fallback. Actual browser/visual-reference verification and all remaining office-suite acceptance gaps stay open. The goal remains active.
