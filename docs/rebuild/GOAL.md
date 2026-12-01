@@ -252,3 +252,7 @@ The fixed E2:E7 example command is replaced by real selection/adjacent-source fo
 ## Sheets AutoSum delivered — 2026-12-01
 
 PR #405 deployed source `605ba8a9ad7c4ff23ee9ca57ce61aa2444acffb6` at `/rebuild/`. Cloudflare run 46663815761 passed build, 211 pure/editor tests, eight compiled UI workflows and independent CSV/DOCX readers. Exact release/entry/assets/capability verification and a separate release fetch confirmed `sheets-autosum` delivery. All five choices, selected/implicit source planning, both ribbon entry points, atomic collision/bounds refusal, batch undo/redo, native/CSV raw formulas and saved reopening are logically tested. Formula preview, subtotal/filtered-cell policies, full formula/coercion compatibility, actual browser/WPS visuals and other suite requirements remain open. The full goal stays active.
+
+## Sheets View controls — 2026-12-01
+
+Gridlines, Formula Bar and Headings checkboxes, Freeze Top Row and actual per-sheet table zoom now operate in the fresh Sheets workspace. Session-only view state survives tab switches without cell/history/persistence changes; close/reopen resets it. Hidden-bar editing/history focus and automatic multiline recovery remain usable. SHEETS_VIEW.md documents supported semantics, unavailable preview/arbitrary panes and unverified physical-browser/WPS checks. A ninth compiled UI workflow checks actual built CSS plus state, editing and persistence boundaries. Delivery pending; the full goal stays active.
