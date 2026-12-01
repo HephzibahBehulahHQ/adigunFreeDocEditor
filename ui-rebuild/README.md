@@ -55,3 +55,7 @@ Page setup now participates in the same per-document undo/redo history as typing
 ## Editable Unicode symbols
 
 Docs Insert → Symbol now inserts actual editable Unicode text with native/DOCX persistence and undo/redo. See ../docs/rebuild/DOCS_SYMBOLS.md for supported codes, tests and font/catalogue/rendering limits.
+
+## Live word statistics
+
+Docs Review → Word Count and the status-bar total now show live document/selection statistics. See ../docs/rebuild/DOCS_WORD_COUNT.md for Unicode rules, scope, tests and unverified WPS/page-count parity.
