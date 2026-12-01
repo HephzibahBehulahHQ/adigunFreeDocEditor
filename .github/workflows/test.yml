@@ -26,6 +26,7 @@ jobs:
           npm ci --prefix ui-rebuild
           npm run build --prefix ui-rebuild
           npm test --prefix ui-rebuild
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome npm run test:browser --prefix ui-rebuild
           python3 ui-rebuild/tests/validate-csv.py
           python3 ui-rebuild/tests/validate-archive.py
           python3 ui-rebuild/tests/validate-comparison.py
