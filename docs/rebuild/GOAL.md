@@ -307,6 +307,13 @@ The owner explicitly requested all current `/rebuild/` work be visible live befo
 
 Main publication evidence: PR #418 merged source `519cb17020d6fe9ffe4b9a1df3a29a117ebeb4a9`; Cloudflare run 46697231603 succeeded. Independent release/entry/JS/CSS/capability checks confirmed the main address serves the same fresh rebuild assets. A non-starting guest-status request confirmed the existing account backend responds without creating an account or trial.
 
-## Fresh account interface — tested; release pending
+## Fresh account interface — deployed; real mailbox acceptance pending
 
 The owner clarified that the fresh public interface must carry over existing login details/accounts, without combining old UI. Added a new React account dialog using the unchanged `/api/account` protocol and existing origin cookies. Password → emailed-code verification, registration/reset, session restoration/expiry and server-confirmed sign-out are real API requests. No account store, password proof or backend configuration was replaced. Five client tests and a compiled workflow cover actual controls and mocked protocol success/refusal/expiry/cancellation, including late-response isolation and no local credential persistence. The fresh build, 241 pure/editor tests, 15 compiled workspace workflows, independent CSV/DOCX readers, 18 product checks and diff checks pass. The final network-error sanitization also passed focused protocol/build/account checks. Deployment evidence is pending. Real authorized mailbox/credential verification is still required; no account or email was created/sent in these checks. REQ-0032 tracks the supported implementation and remaining visual/live acceptance gaps. Full parity remains incomplete.
+
+
+## Global goal expanded — all 16 Tools, current rebuild retained
+
+The owner approved the additional Tools specification and explicitly confirmed: extend the current fresh rebuild with newly written modules; do not restart it. All 16 tools, the exact sidebar placement, Hub, categorized accordion, shared tool tabs and genuine processing/output/handoff are now mandatory additions to the existing end-to-end goal. See specifications/tools.txt, TOOLS_PLAN.md and TOOL-* entries in requirements.jsonl. The owner again instructed incremental tested merge/deploy/live verification, without waiting for the whole suite. Documentation/catalog entries alone do not count as functional tools. No new Tools implementation is claimed by this scope-record increment.
+
+Account delivery evidence: PR #419 deployed source `014c6f89b192ab34cf15d38f74bd9cdaf74aa7b7` through successful run 46701432521. Independent root/rebuild release/entry/JS/CSS/capability checks passed. Real authorized mailbox/credential verification remains open. This preserves current account functionality as the Tools addition proceeds.
