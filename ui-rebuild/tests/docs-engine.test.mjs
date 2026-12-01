@@ -281,3 +281,35 @@ test('unsupported source and read-only target cannot mutate document formatting'
 test('successive painted targets have independent undo steps',()=>withEditor('<p><strong>Source</strong></p><p>First</p><p>Second</p>',e=>{
  e.commands.setTextSelection(3);const paint=captureDocsPaint(e);e.commands.setTextSelection({from:9,to:14});applyDocsPaint(e,paint);const first=e.getHTML();e.commands.setTextSelection({from:16,to:22});applyDocsPaint(e,paint);assert.match(e.getHTML(),/<strong>Second<\/strong>/);e.commands.undo();assert.equal(e.getHTML(),first);e.commands.undo();assert.doesNotMatch(e.getHTML(),/<strong>First<\/strong>/);
 }));
+
+const {spacingPoints,readDocsSpacing,setDocsSpacing,setDocsSpacingBatch}=await import('../src/docs-spacing.ts');
+test('paragraph spacing changes selected blocks while preserving text, marks and selection',()=>withEditor('<p><strong>First</strong></p><p>Second</p>',e=>{
+ e.commands.setTextSelection({from:2,to:5});const text=e.getText();assert.equal(setDocsSpacingBatch(e,{lineHeight:'1.5',spacingBefore:6,spacingAfter:12}),true);assert.equal(e.getText(),text);assert.match(e.getHTML(),/<strong>First<\/strong>/);assert.equal(e.getJSON().content[0].attrs.lineHeight,'1.5');assert.equal(e.getJSON().content[0].attrs.spacingBefore,6);assert.equal(e.getJSON().content[1].attrs.spacingBefore,null);assert.equal(e.state.selection.from,2);assert.equal(e.state.selection.to,5);
+}));
+test('mixed paragraph values are reported and whole-selection changes make them uniform',()=>withEditor('<p style="line-height:1.5;margin-top:6pt">First</p><p style="line-height:2;margin-top:12pt">Second</p>',e=>{
+ e.commands.selectAll();assert.equal(readDocsSpacing(e).lineHeight,null);assert.equal(readDocsSpacing(e).before,null);setDocsSpacing(e,'lineHeight','3');assert.equal(readDocsSpacing(e).lineHeight,'3');assert.equal(e.getJSON().content[1].attrs.lineHeight,'3');
+}));
+test('native paragraph margins and line heights survive save/reopen with pixel conversion',()=>withEditor('<h2 style="margin-top:8px;margin-bottom:12pt;line-height:2">Heading</h2>',e=>{
+ assert.equal(e.getJSON().content[0].attrs.spacingBefore,6);assert.equal(e.getJSON().content[0].attrs.spacingAfter,12);const reopened=createDocsEditor(e.getHTML());assert.deepEqual(reopened.getJSON(),e.getJSON());reopened.destroy();
+}));
+test('line spacing clears conflicting inline line heights without losing other typography',()=>withEditor('<p><span style="font-family:Arial;color:red;line-height:3">First</span> other</p>',e=>{
+ e.commands.setTextSelection(3);setDocsSpacing(e,'lineHeight','1.5');assert.match(e.getHTML(),/line-height: 1.5/);assert.doesNotMatch(e.getHTML(),/line-height: 3/);assert.match(e.getHTML(),/Arial/);assert.match(e.getHTML(),/color: red/);
+}));
+test('paragraph spacing batch and reset each undo atomically',()=>withEditor('<p>First</p>',e=>{
+ const original=e.getHTML();e.commands.setTextSelection(2);setDocsSpacingBatch(e,{lineHeight:'2',spacingBefore:3,spacingAfter:5});const changed=e.getHTML();e.commands.undo();assert.equal(e.getHTML(),original);e.commands.redo();assert.equal(e.getHTML(),changed);setDocsSpacingBatch(e,{lineHeight:null,spacingBefore:null,spacingAfter:null});assert.equal(e.getHTML(),original);e.commands.undo();assert.equal(e.getHTML(),changed);
+}));
+test('invalid spacing is rejected without partial mutation',()=>withEditor('<p>Safe</p>',e=>{
+ const original=e.getHTML();for(const value of [-1,601,NaN,Infinity,'','   ','invalid'])assert.equal(setDocsSpacingBatch(e,{spacingBefore:6,spacingAfter:value}),false);for(const value of [0,.49,11,'bad'])assert.equal(setDocsSpacing(e,'lineHeight',value),false);assert.equal(e.getHTML(),original);assert.equal(spacingPoints('1.2.3pt'),null);assert.equal(spacingPoints('-2pt'),null);assert.equal(spacingPoints('2em'),null);
+}));
+test('table-cell and list paragraph spacing preserve container structure',()=>withEditor('<ul><li><p>List</p></li></ul><table><tr><td><p>Cell</p></td><td><p>Other</p></td></tr></table>',e=>{
+ let list,cell;e.state.doc.descendants((node,pos)=>{if(node.isText&&node.text==='List')list=pos;if(node.isText&&node.text==='Cell')cell=pos});e.commands.setTextSelection(list);setDocsSpacing(e,'spacingAfter',9);e.commands.setTextSelection(cell);setDocsSpacing(e,'spacingBefore',4);assert.match(e.getHTML(),/<ul><li><p style="margin-bottom: 9pt/);const table=e.getJSON().content[1];assert.equal(table.content[0].content[0].content[0].attrs.spacingBefore,4);assert.equal(table.content[0].content[1].content[0].attrs.spacingBefore,null);
+}));
+test('Format Painter includes persisted paragraph spacing',()=>withEditor('<p style="line-height:2;margin-top:4pt;margin-bottom:8pt">Source</p><p>Target</p>',e=>{
+ e.commands.setTextSelection(3);const paint=captureDocsPaint(e);e.commands.setTextSelection(11);applyDocsPaint(e,paint);assert.equal(e.getJSON().content[1].attrs.spacingBefore,4);assert.equal(e.getJSON().content[1].attrs.spacingAfter,8);assert.equal(e.getJSON().content[1].attrs.lineHeight,'2');
+}));
+test('clear formatting restores paragraph style defaults including spacing',()=>withEditor('<p style="line-height:2;margin-top:6pt;margin-bottom:8pt">Text</p>',e=>{
+ e.commands.setTextSelection(2);runDocsCommand(e,'clearFormatting');assert.equal(e.getJSON().content[0].attrs.spacingBefore,null);assert.equal(e.getJSON().content[0].attrs.spacingAfter,null);assert.equal(e.getJSON().content[0].attrs.lineHeight,null);
+}));
+test('unsupported blocks and read-only documents cannot accept spacing edits',()=>withEditor('<pre><code>Code</code></pre><p>Target</p>',e=>{
+ e.commands.setTextSelection(2);assert.equal(readDocsSpacing(e).enabled,false);assert.equal(setDocsSpacing(e,'spacingAfter',4),false);e.commands.setTextSelection(8);e.setEditable(false);assert.equal(setDocsSpacing(e,'spacingAfter',4),false);
+}));
