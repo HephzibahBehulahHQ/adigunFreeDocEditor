@@ -68,3 +68,7 @@ PR #360 deployed source `cbeea457f2a4a7b9e23fd3731d080b3d37efd6ef` at `/rebuild/
 ## Docs clipboard increment
 
 Rich Copy/Cut and all three Paste modes now operate on actual structured selections, with honest permission errors, plain-text fallback reporting and cancellation of stale pending operations. Build, seven model tests, 48 editor tests and the compiled UI workflow cover this slice. See DOCS_CLIPBOARD.md for exact format scope and mocked-permission limitations. Format Painter, real browser clipboard interoperability and remaining full-suite acceptance stay open. Delivery pending.
+
+## Clipboard increment delivered — 2026-12-01
+
+PR #362 deployed source `4a790c7d659d2ff2ecb59ab6c566c5659a3b0af9` at `/rebuild/`. Cloudflare run 46608069280 passed exact-source, asset/MIME and capability-code checks including `docs-clipboard`. Build, seven model tests, 48 editor tests and the compiled UI workflow passed locally and in CI. Browser permission prompts, actual OS interoperability and visual comparisons remain unverified. Format Painter and the remaining module/format/service requirements stay active.
