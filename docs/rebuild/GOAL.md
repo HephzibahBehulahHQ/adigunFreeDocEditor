@@ -42,3 +42,9 @@ The specified integrated application is implemented, tested, deployed and verifi
 ## Next verified slice — structured Docs core
 
 The fresh Docs workspace now has actual structured selections, formatting, per-document history, dynamic headings/word count, a real table picker, safe link insertion, inline images and supported native HTML save/reopen. Seven model tests, fourteen engine tests and the built-UI DOM workflow pass locally. See DOCS_CORE.md for exact scope and test limitations. Corresponding ledger entries are implemented/tested with visual and live verification still separate; no claim that all Docs or global requirements are complete.
+
+## Structured Docs core delivered — 2026-12-01
+
+PR #356 merged and deployed source `464bd4e918b5588c52c13220e0da05e246ec7481` at `/rebuild/`. Cloudflare run 46598876367 succeeded, including exact-source, capability metadata, entry-point, JS/CSS MIME and editor-code marker checks. Local and hosted verification passed: seven model tests, fourteen editor tests and the built-UI workflow, including background persistence, table-picker keyboard/Escape and storage-failure handling.
+
+Ledger delivery evidence is updated without upgrading unperformed browser/visual checks to verified. Full Docs, all other engines and integrated parity remain active. Next work includes supported-native formatting fidelity, the remaining style/clipboard/layout controls and actual Office-file support; do not treat this core increment as the finished Docs module.
