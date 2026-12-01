@@ -48,3 +48,7 @@ The fresh Docs workspace now has actual structured selections, formatting, per-d
 PR #356 merged and deployed source `464bd4e918b5588c52c13220e0da05e246ec7481` at `/rebuild/`. Cloudflare run 46598876367 succeeded, including exact-source, capability metadata, entry-point, JS/CSS MIME and editor-code marker checks. Local and hosted verification passed: seven model tests, fourteen editor tests and the built-UI workflow, including background persistence, table-picker keyboard/Escape and storage-failure handling.
 
 Ledger delivery evidence is updated without upgrading unperformed browser/visual checks to verified. Full Docs, all other engines and integrated parity remain active. Next work includes supported-native formatting fidelity, the remaining style/clipboard/layout controls and actual Office-file support; do not treat this core increment as the finished Docs module.
+
+## Native font fidelity and selection-aware controls
+
+The next bounded increment migrates legacy native FONT tags and supported block typography, reports actual/mixed/custom font selection values, changes font size per text run and fixes overlapping old/new highlight backgrounds. Local build, seven model tests, 23 editor tests and the compiled-UI native migration/save/reopen workflow pass. DOCS_NATIVE_FORMATTING.md records the exact compatibility scope and no-layout test limitations. This is native-format fidelity, not Office-file support or a completed style gallery.

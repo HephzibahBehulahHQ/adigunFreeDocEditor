@@ -7,7 +7,7 @@ import {TableKit} from '@tiptap/extension-table';
 import Image from '@tiptap/extension-image';
 import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
-import DOMPurify from 'dompurify';
+import {prepareDocsHtml,changeDocsFontSize} from './docs-format.ts';
 
 const PageBreak=Node.create({
  name:'pageBreak',group:'block',atom:true,selectable:true,
@@ -35,9 +35,9 @@ function indentParagraphs(editor:Editor,delta:number){
 export function createDocsEditor(html:string):Editor{
  return new Editor({
   element:document.createElement('div'),
-  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false}}),TextStyleKit,Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout],
-  content:DOMPurify.sanitize(html),
-  editorProps:{attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core',spellcheck:'true'}},
+  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false}}),TextStyleKit.configure({fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout],
+  content:prepareDocsHtml(html),
+  editorProps:{transformPastedHTML:prepareDocsHtml,attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core',spellcheck:'true'}},
  });
 }
 
@@ -65,10 +65,11 @@ export function runDocsCommand(editor:Editor,command:string,value?:string):boole
   case 'subscript':return chain.toggleSubscript().run();
   case 'superscript':return chain.toggleSuperscript().run();
   case 'fontName':return chain.setFontFamily(value??'Calibri').run();
-  case 'growFont':case 'shrinkFont':{const current=parseFloat(editor.getAttributes('textStyle').fontSize??'11');const sizes=[8,9,10,11,12,14,16,18,20,22,24,26,28,36,48,72];const next=command==='growFont'?sizes.find(size=>size>current)??72:[...sizes].reverse().find(size=>size<current)??8;return chain.setFontSize(next+'pt').run();}
+  case 'growFont':return changeDocsFontSize(editor,1);
+  case 'shrinkFont':return changeDocsFontSize(editor,-1);
   case 'fontSize':return chain.setFontSize(({1:'8pt',2:'10pt',3:'11pt',4:'14pt',5:'18pt',6:'24pt',7:'36pt'} as Record<string,string>)[value??'3']??value??'11pt').run();
   case 'foreColor':return chain.setColor(value??'#000000').run();
-  case 'hiliteColor':return chain.setHighlight({color:value??'#fff09b'}).run();
+  case 'hiliteColor':return chain.unsetBackgroundColor().setHighlight({color:value??'#fff09b'}).run();
   case 'justifyLeft':return chain.setTextAlign('left').run();
   case 'justifyCenter':return chain.setTextAlign('center').run();
   case 'justifyRight':return chain.setTextAlign('right').run();
@@ -79,7 +80,7 @@ export function runDocsCommand(editor:Editor,command:string,value?:string):boole
   case 'outdent':return editor.isActive('listItem')?chain.liftListItem('listItem').run():indentParagraphs(editor,-24);
   case 'formatBlock':return value==='p'?chain.setParagraph().run():chain.setHeading({level:value==='h2'?2:value==='h3'?3:1}).run();
   case 'clearFormatting':return chain.unsetAllMarks().clearNodes().run();
-  case 'insertHTML':return chain.insertContent(DOMPurify.sanitize(value??'')).run();
+  case 'insertHTML':return chain.insertContent(prepareDocsHtml(value??'')).run();
   case 'insertText':return value?chain.insertContent({type:'text',text:value}).run():false;
   case 'pageBreak':return chain.insertContent([{type:'pageBreak'},{type:'paragraph'}]).run();
   case 'undo':return chain.undo().run();
