@@ -3,7 +3,8 @@
   "nativeJSON": {
     "extension": ".adigun.json",
     "import": "tested schema v1",
-    "export": "tested saved application model; not an Office format"
+    "export": "tested saved application model; not an Office format",
+    "sheetFilters": "session-only view state; not serialized; every underlying cell remains in saved/native/CSV data"
   },
   "docx": {
     "import": "implemented/tested editable transitional OOXML subset; persistent conversion notes; see DOCX_IMPORT.md",
@@ -78,7 +79,8 @@
       ],
       "scope": "logical CSV/native/multiline/calc-bound tests, independent CSV/DOCX readers and exact release/assets/code delivery; actual browser/WPS compatibility unverified"
     },
-    "calculationLimits": "both endpoints in A1\u2013Z100; memoized dependencies, 10000 reference visits/256 formula depth; source formula text retained on errors"
+    "calculationLimits": "both endpoints in A1\u2013Z100; memoized dependencies, 10000 reference visits/256 formula depth; source formula text retained on errors",
+    "sheetFilters": "exports every underlying record, including rows hidden in the editor; no filter metadata"
   },
   "html": {
     "import": "file picker currently inserts literal source text; native JSON HTML fields use the structured editor schema",
