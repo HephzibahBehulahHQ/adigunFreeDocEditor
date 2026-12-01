@@ -1,0 +1,27 @@
+# Compare Documents — real text differences and reports
+
+Compare Documents opens from the existing categorized Tools menu/Hub in its own teal shared tab. Existing document/archive/account features remain separate. Two editable source panels accept file upload/drop, typed text, real sample text or current recent Docs/Sheets text. Each tab keeps its own inputs, settings and results across switching. Reset and close/beforeunload guards handle pending work. Reads abort on close; late results/progress cannot overwrite a removed session. Original files and recent documents are never edited by comparison.
+
+## Declared comparison semantics
+
+Line mode preserves line-ending bytes in decoded text, including LF, CRLF, CR and Unicode line/paragraph separators. Explicit Normalize Line Endings converts them to LF for comparison. Word mode uses the browser's Intl.Segmenter with en-GB word boundaries; punctuation/whitespace segments are retained, and the UI/report names its addition/deletion units accordingly. Canonical Unicode normalization and case folding are not silently applied. ICU/browser segmentation differences remain possible.
+
+A bounded longest-common-subsequence algorithm trims exact shared prefixes/suffixes, computes minimum insertion/deletion edits for the remaining segments, and deterministically prefers deletion on ties. Both inputs reconstruct exactly from the resulting equal/delete/insert runs after any selected normalization. Side-by-side views show original/revised text with red deletions and green additions; Unified view shows labelled change groups. This is text comparison, not visual layout, formatting, images, comments, notes, tracked revision or binary/package comparison. No-differences messages explicitly refer to text and selected settings.
+
+Inputs are limited to 200,000 UTF-16 units and 20,000 segments per side. The differing LCS matrix is capped at 4,000,000 cells (Uint16 values); large incompatible sections are refused with a Line-mode/smaller-section suggestion. Large identical context does not require that matrix. Comparison is bounded synchronous work and is not interruptible mid-call; a dedicated worker and larger input support remain open. Progress is indeterminate for parsing/comparison and measured input bytes for FileReader, never fabricated percentages.
+
+## Supported readers and conversion notes
+
+UTF-8 TXT, Markdown, CSV and generic JSON are compared literally. HTML is parsed inside disconnected template content and converted to text with structural separators; scripts/styles/objects/metadata are excluded. Template nodes are never inserted into the live document. This is not a browser-layout rendering of HTML. DOCX uses the existing bounded supported importer, then extracts supported body text; its compatibility warnings remain visible and are included in exported reports. Native Docs snapshots use their current body text; native Sheets snapshots/recent sheets use raw CSV cell contents. Unsupported native kinds, invalid UTF-8/control text, malformed native snapshots and unsupported inputs are refused without replacing the current text. PDF, XLSX and PPTX binary readers are not connected in this increment.
+
+File inputs are capped at 8 MiB. HTML extraction is capped at 2,000,000 input units, 20,000 walked nodes and the text output limit. Preformatted trailing newlines are retained, while synthetic trailing block separators are omitted. Source bytes/names and conversion notes are shown; manual edits label the source as edited text. Original files remain unchanged.
+
+## Genuine output
+
+Download HTML Report generates a standalone UTF-8 HTML file with the selected view, statistics, settings, escaped source labels/text and input conversion notes. It contains no executable document content or external resources and includes a restrictive CSP. Text report handoff opens an actual editable Docs document using the existing text import path; it can be edited and saved as native or exported through supported Docs formats. This is not a claim that arbitrary report HTML styles become editable Word tracked changes. Editing inputs/options removes stale results and disables report actions until recomputation.
+
+## Evidence and remaining checks
+
+Six engine tests cover exact line/word reconstruction, Unicode/emoji/combining marks, whitespace and line endings, empty cases, resource/refusal cases, safe reports and 200 repeated-line minimum-edit fuzz cases. Four DOM-reader tests cover inert HTML/resources/custom elements, source preservation, native records, malformed/control/oversized inputs and independently authored DOCX. The seventeenth compiled workflow exercises both views/modes, files, sample/recent selection, real report Blobs, rendered-source safety, source notes, input/swap/reset invalidation, editable/saved Docs handoff, independent tabs and closing/aborting a delayed read without late writes. Python's independent HTML/text reader verifies source reconstruction, Unicode/change groups and the absence of active tags/resources/event handlers in generated files.
+
+Fresh build, full 256 pure/editor/reader tests, 17 compiled workflows, independent report/ZIP/CSV/DOCX readers and 18 product checks pass; final report-note/progress changes also passed focused checks. Physical browser/OS file dialogs/downloads, screen-reader/keyboard behavior, large real-document corpus and exact WPS visual/layout parity remain unverified. Deployment evidence is pending. The global 16-tool/full-office-suite goal remains incomplete.
