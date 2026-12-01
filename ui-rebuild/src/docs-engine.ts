@@ -69,6 +69,7 @@ export function ensureDocsSession(id:string,html:string){
  if(!editor||editor.isDestroyed){editor=createDocsEditor(html);editor.on('update',({editor:changed})=>changeHandlers.get(id)?.(changed.getHTML()));sessions.set(id,editor)}
  return editor;
 }
+export function destroyDocsSession(id:string){changeHandlers.delete(id);sessions.get(id)?.destroy();sessions.delete(id)}
 export function destroyDocsSessions(){for(const editor of sessions.values())editor.destroy();sessions.clear();changeHandlers.clear()}
 
 /** Commands act on the structured editor selection, never global execCommand. */

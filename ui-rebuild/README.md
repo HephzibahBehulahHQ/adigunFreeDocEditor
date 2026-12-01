@@ -41,3 +41,7 @@ Docs Menu → Export DOCX produces actual OOXML for the supported text/list/tabl
 ## Import package foundation
 
 A bounded, CRC-checked Office ZIP transport now has 12 independent-fixture/corruption/resource-bound tests. It now feeds the editable DOCX subset importer. The root DOCX_IMPORT.md records conversion limits, compatibility notes and shared-opening verification.
+
+## Unsaved work and tab closure
+
+Document-specific dirty markers and a Save/Discard/Cancel close dialog now guard implemented model edits and new/imported copies. Browser-save failures preserve edits; fallback download requests keep unsaved indicators. See ../docs/rebuild/WORKSPACE_SAVING.md for snapshot, session cleanup and verification limits.
