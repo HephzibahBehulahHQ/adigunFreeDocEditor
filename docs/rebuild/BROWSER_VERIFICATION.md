@@ -1,0 +1,9 @@
+# Chromium verification
+
+Run `npm run build --prefix ui-rebuild` followed by `npm run test:browser --prefix ui-rebuild`. The check uses the installed Chromium or Google Chrome executable; set `BROWSER_EXECUTABLE_PATH` if it is elsewhere. Playwright Core is pinned as a development dependency and does not download a browser.
+
+The default check starts a local Vite preview on 127.0.0.1:4173 and stops that process afterward. Set `STUDIO_URL` to check a deployed entry instead. Each check starts a fresh browser context with no existing account session. It creates only generic sample content in that context and downloads generated files locally.
+
+The current browser workflow verifies Home Tools navigation; the 56px rail, 210px secondary sidebar and 300px settings panel; actual Studio rendering at 1440×1000 and 1024×768; real Markdown/HTML downloads; mode-conversion undo; editable rich Docs handoff/save; and source preservation when returning to the tool tab. It fails on page JavaScript errors. Screenshots, downloaded files and a JSON report are written under `ui-rebuild/work/browser/`.
+
+This is browser interaction and geometry evidence. It does not establish exact WPS pixel parity, accessibility conformance, cross-browser compatibility or completion of all tools. Those acceptance checks remain open in the requirement ledger.
