@@ -45,3 +45,7 @@ A bounded, CRC-checked Office ZIP transport now has 12 independent-fixture/corru
 ## Unsaved work and tab closure
 
 Document-specific dirty markers and a Save/Discard/Cancel close dialog now guard implemented model edits and new/imported copies. Browser-save failures preserve edits; fallback download requests keep unsaved indicators. See ../docs/rebuild/WORKSPACE_SAVING.md for snapshot, session cleanup and verification limits.
+
+## Docs page setup
+
+Margins, Orientation and Size now update project/canvas/ruler settings and supported single-section DOCX geometry. Native saves and discard restore those settings. See ../docs/rebuild/DOCS_PAGE_LAYOUT.md for exact dimensions, supported import/export and unimplemented pagination, layout undo, advanced section and rendering checks.

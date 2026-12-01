@@ -1,3 +1,4 @@
+import {pageSectionXml,type DocsPageLayout} from './docs-page-layout.ts';
 import type {Editor,JSONContent} from '@tiptap/core';
 import {zipSync,strToU8} from 'fflate';
 import {spacingPoints} from './docs-spacing.ts';
@@ -40,7 +41,7 @@ const themeStyles=`<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibr
  [['Normal','Normal',21,'000000',false],['NoSpacing','No Spacing',21,'000000',false],['Title','Title',46.5,'164B91',true],['Subtitle','Subtitle',24,'5A6576',false],['Lead','Lead',24,'5A6576',false],...[1,2,3,4,5,6].map(level=>['Heading'+level,'Heading '+level,level===1?46.5:level===2?30:24,'164B91',true])].map(([id,name,size,fill,bold])=>`<w:style w:type="paragraph" w:styleId="${id}"${id==='Normal'?' w:default="1"':''}><w:name w:val="${name}"/>${id==='Normal'?'':'<w:basedOn w:val="Normal"/>'}<w:pPr>${themeSpacing(id)}${String(id).startsWith('Heading')?`<w:outlineLvl w:val="${Number(String(id).slice(7))-1}"/>`:''}</w:pPr><w:rPr><w:sz w:val="${Math.round(Number(size))}"/><w:color w:val="${fill}"/>${bold?'<w:b/>':''}</w:rPr></w:style>`).join('');
 /** Real OOXML package for an explicit subset. Unsupported nodes fail before any
  * download is created; native project saves remain the full-fidelity path. */
-export function exportDocsDocx(editor:Editor):Uint8Array{
+export function exportDocsDocx(editor:Editor,layout?:DocsPageLayout):Uint8Array{
  const doc=editor.getJSON();validate(doc);
  const relationships:string[]=[],numbers:string[]=[],abstractNumbers:string[]=[];let nextNumber=1;
  function run(node:JSONContent,header=false):string{
@@ -121,7 +122,7 @@ export function exportDocsDocx(editor:Editor):Uint8Array{
  const parts:Record<string,string>={
   '[Content_Types].xml':xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>'),
   '_rels/.rels':xml(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`),
-  'word/document.xml':xml(`<w:document xmlns:w="${W}" xmlns:r="${R}"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1170" w:bottom="1080" w:left="1170" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`),
+  'word/document.xml':xml(`<w:document xmlns:w="${W}" xmlns:r="${R}"><w:body>${body}${pageSectionXml(layout)}</w:body></w:document>`),
   'word/styles.xml':xml(`<w:styles xmlns:w="${W}">${themeStyles}</w:styles>`),
   'word/numbering.xml':xml(`<w:numbering xmlns:w="${W}">${abstractNumbers.join('')}${numbers.join('')}</w:numbering>`),
   'word/_rels/document.xml.rels':xml(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${R}/numbering" Target="numbering.xml"/>${relationships.join('')}</Relationships>`),

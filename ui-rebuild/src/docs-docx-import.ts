@@ -1,6 +1,7 @@
+import {paperSizes,isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
 import {OfficeZipPackage,officeZipLimits} from './office-package.ts';
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/relationships',C='http://schemas.openxmlformats.org/package/2006/content-types',A='http://schemas.openxmlformats.org/drawingml/2006/main';
-export type DocxImportResult={html:string;warnings:string[]};
+export type DocxImportResult={html:string;warnings:string[];pageLayout?:DocsPageLayout};
 type Relation={type:string;target:string;external:boolean};
 const children=(element:Element|undefined|null,name?:string,namespace=W)=>element?[...element.children].filter(child=>child.namespaceURI===namespace&&(!name||child.localName===name)):[];
 const child=(element:Element|undefined|null,name:string,namespace=W)=>children(element,name,namespace)[0];
@@ -163,7 +164,7 @@ export function importDocsDocx(bytes:Uint8Array):DocxImportResult{
      if(!expectedColumns)expectedColumns=column;if(!column||column!==expectedColumns)throw Error('Irregular DOCX table grids are unsupported.');active=next;table.appendChild(tr);
     });if(!rows.length)throw Error('Empty DOCX table structures are unsupported.');host.appendChild(table);
    }else if(node.localName==='tcPr')continue;
-   else if(node.localName==='sectPr')warn('Page size, margins, section layout and document metadata are not retained.');
+   else if(node.localName==='sectPr')warn('Section metadata, header/footer offsets and advanced layout are not retained.');
    else if(node.localName==='sdt'){warn('Block content controls were converted to ordinary content.');stack=[];const content=child(node,'sdtContent');if(content)container(content,host,depth+1)}
    else if(node.localName==='altChunk')warn('Alternative embedded document content was not imported.');
    else if(node.localName==='bookmarkStart'||node.localName==='bookmarkEnd')warn('Bookmarks are not retained.');
@@ -171,7 +172,12 @@ export function importDocsDocx(bytes:Uint8Array):DocxImportResult{
   }
  }
  for(const relation of relations.values())if(/\/(header|footer|footnotes|endnotes|comments)$/.test(relation.type))warn('Headers, footers, footnotes, endnotes and comments are not retained.');
- const output=document.createElement('div');container(body,output);if(!output.textContent?.trim()&&!output.querySelector('table,[data-page-break]')&&['drawing','pict','object','footnoteReference','endnoteReference'].some(name=>mainXml.getElementsByTagNameNS(W,name).length))throw Error('This DOCX has no supported editable body content; its objects or notes are unsupported.');return {html:output.innerHTML||'<p></p>',warnings:[...warnings]};
+ let pageLayout:DocsPageLayout|undefined;const sections=[...mainXml.getElementsByTagNameNS(W,'sectPr')];
+ if(sections.length===1&&sections[0].parentElement===body){const section=sections[0],size=child(section,'pgSz'),margins=child(section,'pgMar'),width=Number(value(size,'w')),height=Number(value(size,'h')),orient=width>height?'Landscape':'Portrait';const match=Object.entries(paperSizes).find(([,dimensions])=>{const [w,h]=orient==='Landscape'?[dimensions[1],dimensions[0]]:dimensions;return Math.abs(width-w/25.4*1440)<=2&&Math.abs(height-h/25.4*1440)<=2});
+  if(match&&['top','right','bottom','left'].every(side=>/^\d+$/.test(value(margins,side)??''))){const candidate={size:match[0],orientation:orient,margins:Object.fromEntries(['top','right','bottom','left'].map(side=>[side,Number(value(margins,side))/1440*25.4]))};if(isDocsPageLayout(candidate))pageLayout=candidate}
+  if(!pageLayout)warn('Unsupported or incomplete page size/margins use the existing editor defaults.');if(value(margins,'gutter')&&value(margins,'gutter')!=='0')warn('Page gutters and mirrored margins are not retained.');
+ }else if(sections.length)warn('Multiple or nested sections use the existing editor page defaults.');
+ const output=document.createElement('div');container(body,output);if(!output.textContent?.trim()&&!output.querySelector('table,[data-page-break]')&&['drawing','pict','object','footnoteReference','endnoteReference'].some(name=>mainXml.getElementsByTagNameNS(W,name).length))throw Error('This DOCX has no supported editable body content; its objects or notes are unsupported.');return {html:output.innerHTML||'<p></p>',warnings:[...warnings],...(pageLayout?{pageLayout}:{})};
 }
 
 export async function readDocxFile(file:File){
