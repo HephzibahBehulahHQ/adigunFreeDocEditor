@@ -234,3 +234,7 @@ Mouse/Shift/keyboard/address-box rectangles now retain per-document view state w
 ## Sheet ranges and numeric aggregates delivered — 2026-12-01
 
 PR #401 deployed source `f208a3649ccb9d701c14f804645ca05f7830d082` at `/rebuild/`. Cloudflare run 46655984945 passed build, 202 pure/editor tests, six compiled UI workflows and independent CSV/DOCX readers. Exact release/assets/capability verification and a separate fetch confirmed `sheets-range-selection` delivery. Mouse/Shift/keyboard/address rectangles, numeric/formula totals, independent sheet selections, view-only state, edit/history integration and computed compiled-CSS tint are tested logically. Actual browser/WPS visuals, physical scrolling, complete gestures/editing/IME, workbook view persistence and other suite requirements remain open. The goal stays active.
+
+## Sheets plain-text range clipboard — 2026-12-01
+
+Raw quoted TSV Copy/Cut/Paste and range clearing now connect to the real cell model and batch undo history. Confirmed writes precede Cut clearing; stale asynchronous contexts cancel. Keyboard field text clipboard remains native. SHEETS_CLIPBOARD.md documents limits, including no relative formula translation/rich clipboard and unverified actual OS permissions. Five pure tests and a seventh compiled workflow cover supported paths. Delivery pending; the full goal remains active.
