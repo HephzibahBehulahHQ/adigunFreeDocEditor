@@ -1,0 +1,24 @@
+import type {FileDoc} from './model.ts';
+export const toolGroups=['PDF & Format Conversion','PDF Organization & Optimization','Security, Archives & Data Utilities','AI & Productivity Utilities'] as const;
+export const toolCatalog=[
+ {id:'convert',name:'Convert',group:0,color:'#4F46E5'},
+ {id:'pdf-office',name:'PDF to Word / Excel / PPT',group:0,color:'#DC2626'},
+ {id:'ocr',name:'Image to Text (OCR)',group:0,color:'#0891B2'},
+ {id:'markdown',name:'Markdown & HTML Studio',group:0,color:'#334155'},
+ {id:'merge',name:'Merge',group:1,color:'#E11D48'},
+ {id:'split',name:'Split & Extract Pages',group:1,color:'#EA580C'},
+ {id:'compress',name:'Compress',group:1,color:'#059669'},
+ {id:'watermark',name:'Watermark & Page Numbers',group:1,color:'#7C3AED'},
+ {id:'archive',name:'Unzip & Archive Manager',group:2,color:'#D97706'},
+ {id:'protect',name:'Protect & Unlock PDF',group:2,color:'#BE123C'},
+ {id:'sign',name:'e-Sign & Stamp',group:2,color:'#2563EB'},
+ {id:'compare',name:'Compare Documents',group:2,color:'#0D9488'},
+ {id:'translate',name:'Translate',group:3,color:'#6D28D9'},
+ {id:'capture',name:'Screen Recorder & Screenshot',group:3,color:'#DB2777'},
+ {id:'qr',name:'QR & Barcode Generator',group:3,color:'#0284C7'},
+ {id:'metadata',name:'Batch Rename & Metadata Cleaner',group:3,color:'#4B5563'},
+] as const;
+export type ToolId=typeof toolCatalog[number]['id'];
+export type ToolTab={kind:'tool';id:string;toolId:ToolId;name:string};
+export type WorkspaceTab={kind:'home';id:'home'}|FileDoc|ToolTab;
+export const availableTool=(id:ToolId)=>id==='archive';
