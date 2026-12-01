@@ -31,13 +31,14 @@ jobs:
           python3 ui-rebuild/tests/validate-archive.py
           python3 ui-rebuild/tests/validate-comparison.py
       - name: Retain browser screenshots and output evidence
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fresh-workspace-browser-checks
           path: ui-rebuild/work/browser/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 1
       - name: Validate DOCX and PNG exports with independent readers
         run: |
           python3 -m venv /tmp/adigun-docx-validator
