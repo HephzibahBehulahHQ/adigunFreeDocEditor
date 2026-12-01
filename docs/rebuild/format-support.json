@@ -83,7 +83,14 @@
     "sheetFilters": "exports every underlying record, including rows hidden in the editor; no filter metadata"
   },
   "html": {
-    "import": "file picker currently inserts literal source text; native JSON HTML fields use the structured editor schema",
-    "export": "no standalone HTML file export"
+    "import": "Default document picker opens literal source; Tools > Markdown & HTML Studio parses UTF-8 HTML into a safe editable subset, with conversion notes and optional rich Docs handoff.",
+    "export": "Studio exports a standalone sanitized HTML document with restrictive CSP. Remote images become alternative text; active content, arbitrary CSS, anchors and unsupported wrappers are omitted/simplified.",
+    "verification": "Six Studio engine tests and compiled Studio workflow; actual browser/WPS parity unverified."
+  },
+  "markdown": {
+    "import": "Studio opens valid UTF-8 .md/.markdown/.txt, GFM headings/lists/code/tables/strikethrough/task markers; 200,000 UTF-16 source units, 20,000 HTML nodes.",
+    "export": "Original Markdown source (including raw HTML) in Markdown mode, or sanitized HTML converted to GFM. Standalone HTML export uses only safe preview.",
+    "docsHandoff": "Editable supported rich HTML; task checkboxes become textual [x]/[ ] markers. Conversion notes persist in native Docs projects.",
+    "limits": "No arbitrary HTML/CSS/page-layout/image round-trip guarantee. Some HTML tables simplify. Relative/fragment/unsafe links become text."
   }
 }
