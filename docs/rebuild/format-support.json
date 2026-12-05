@@ -112,6 +112,18 @@
     "input": "Actual PDF only; 8 MiB each, 200 pages/20000 objects per parsed input, up to 20 files/24 MiB combined. Encrypted PDFs refused.",
     "output": "Real merged/extracted PDF; split PDFs individually or ZIP. Original content/range order; actual per-file outline bookmarks. PDF editor handoff uses generated binary source.",
     "limits": "No non-PDF conversion or preservation of full document outlines/attachments/interactive forms/digital signature validity. PDF result 8 MiB/200 pages, split contents 24 MiB/ZIP 20 MiB. Object limits checked after parsing.",
-    "verification": "Core and actual Chromium checks plus independent pypdf of browser-download text/order/bookmarks/ZIP parts. CI/live pending."
+    "verification": "Core and actual Chromium checks plus independent pypdf of browser-download text/order/bookmarks/ZIP parts. CI/live pending. Source 0e1a791c7514df542d041bdef16ad9a2d736bf2b independently live-verified including runtime resources."
+  },
+  "codes": {
+    "qr": "Real URL/literal UTF-8/Wi-Fi/basic vCard3 symbols with H correction, quiet zone, optional Adigun mark; 1024 UTF-8 byte limit.",
+    "barcode": "Actual Code128 (1\u201332 printable ASCII) and EAN13 with computed/validated check digit.",
+    "output": "Real standalone SVG and browser PNG, including actual decoder verification. PNG can be inserted as a genuine Docs image with native persistence/history.",
+    "verification": "Core, browser, independent QR/ZXing decoders and actual SVG raster checks; Office/Pillow reader validates inserted PNG export. CI/live pending.",
+    "limits": "Only declared encodings, dark-on-light 4.5:1 colors; no universal scanner/other symbology or full WPS parity claim."
+  },
+  "docxPng": {
+    "export": "Real embedded static PNG media/relationships/DrawingML, preserving original PNG bytes and alt text, fitted to page content bounds.",
+    "limits": "8 MiB per PNG, 32 images/16 MiB media. Other image formats, arbitrary placement and DOCX image import remain unsupported in this increment.",
+    "verification": "Native image history/reopen, real browser DOCX export, unit XML/media checks and independent python-docx/Pillow reader/pixel/save/reopen checks."
   }
 }

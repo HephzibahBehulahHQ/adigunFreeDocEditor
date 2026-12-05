@@ -362,3 +362,13 @@ PDF source delivery was rechecked after resuming: source ea1b20302bb783ca89a148e
 ## Increment: functional PDF Merge and Split/Extract
 
 Added genuine PDF queue/page previews, arrow/drag ordering, ranges, actual file bookmarks, selected-page extraction, every-N split PDFs and ZIPs, real download/editor handoff, Related-tool state retention and PDF Page-menu current-source snapshots. Actual sizes/milestones and cancellation/refusal/reset/close paths replace fabricated progress. The 274 engine/reader tests, 19 compiled workflows and new actual Chromium/pypdf checks pass locally; CI/live delivery remain pending. PDF-only and document-level/form/signature limitations remain explicit. Six tools now have functional subsets locally; publication is pending. Ten tools remain planned, and exact WPS acceptance remains open.
+
+Merge/Split delivery: PR #430 merged 0e1a791c7514df542d041bdef16ad9a2d736bf2b; CI 47531814055 and production 47532611600 passed. Independent exact main/rebuild/assets/capability and eight PDF runtime resource checks passed.
+
+## Increment: genuine QR/barcodes and Docs PNG export
+
+Added a new QR/Code128/EAN13 module with real payloads, editable modes, colors/center mark, PNG/SVG generation, UTF-8 input, actual decoder checks and real insertion into existing/new Docs projects. Native history/save/reopen works; DOCX now embeds genuine PNG media and DrawingML rather than refusing or dropping these inserted images. Core/browser/independent decoder and Office reader checks pass; regression/CI/live gates remain pending. Seven tools have functional subsets locally; nine remain planned. Full WPS/menu/feature acceptance remains open and the goal stays active.
+
+## Latest owner priority — main product
+
+Finish and publish Code Generator, then defer additional Tools modules and prioritize usable Docs, Sheets, PDF and Slides. Users must be able to type, edit, save/reopen, prepare ledgers and create presentations through functioning WPS-style menus. Existing Tools remain supported and the broader backlog remains open. The local 280 engine/reader tests and 19 compiled workflows pass for this increment; CI and live delivery remain required.

@@ -30,6 +30,7 @@ jobs:
           python3 ui-rebuild/tests/validate-csv.py
           python3 ui-rebuild/tests/validate-archive.py
           python3 ui-rebuild/tests/validate-comparison.py
+          node ui-rebuild/tests/validate-codes.mjs
       - name: Retain browser screenshots and output evidence
         continue-on-error: true
         if: always()
@@ -47,6 +48,7 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-metadata.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-tools.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-codes-docx.py
       - name: Install pinned editor schema dependencies
         run: npm ci
       - name: Build the bundled live editor runtime

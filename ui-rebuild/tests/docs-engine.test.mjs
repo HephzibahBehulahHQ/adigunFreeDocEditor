@@ -1,3 +1,4 @@
+import {sampleMetadataPng} from '../src/tool-metadata.ts';
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -493,8 +494,8 @@ test('DOCX tables retain rows, cells, column widths and header text',()=>withEdi
 test('DOCX hyperlinks use escaped external relationships and remain actual text',()=>withEditor('<p><a href="https://example.test/?a=1&amp;b=2">Link</a></p>',e=>{
  const parts=docxParts(e),relationship=[...wordXml(parts['word/_rels/document.xml.rels']).documentElement.children].find(node=>node.getAttribute('Type').endsWith('/hyperlink'));assert.equal(relationship.getAttribute('Target'),'https://example.test/?a=1&b=2');assert.equal(relationship.getAttribute('TargetMode'),'External');assert.equal(wordElements(parts['word/document.xml'],'hyperlink')[0].textContent,'Link');
 }));
-test('DOCX unsupported images, merged cells and code blocks fail explicitly without changing source',()=>{
- for(const html of ['<p>Text</p><img src="data:image/png;base64,abc">','<table><tr><td colspan="2"><p>Merged</p></td></tr></table>','<pre><code>Code</code></pre>'])withEditor(html,e=>{const before=e.getHTML();assert.throws(()=>exportDocsDocx(e),/does not yet support/);assert.equal(e.getHTML(),before)});
+test('DOCX unsupported image sources, merged cells and code blocks fail explicitly without changing source',()=>{
+ for(const html of ['<p>Text</p><img src="data:image/png;base64,abc">','<table><tr><td colspan="2"><p>Merged</p></td></tr></table>','<pre><code>Code</code></pre>'])withEditor(html,e=>{const before=e.getHTML();assert.throws(()=>exportDocsDocx(e),/does not yet support|DOCX image/);assert.equal(e.getHTML(),before)});
 });
 test('DOCX export refuses unsupported inline line heights and transparent colours',()=>{
  for(const html of ['<p><span style="line-height:2">Text</span></p>','<p style="color:rgba(255,0,0,0.5)">Text</p>'])withEditor(html,e=>assert.throws(()=>exportDocsDocx(e),/cannot preserve|does not support/));
@@ -614,3 +615,5 @@ test('live statistics update on edit/undo and recompute after native/DOCX round 
 }));
 
 test('hard breaks and Unicode line/paragraph separators separate words without adding character totals',()=>withEditor('<p>A<br>B</p><pre><code>C\nD\u2028E\u2029F</code></pre>',e=>{const s=documentStatistics(e);assert.equal(s.words,6);assert.equal(s.characters,6);assert.equal(s.charactersWithoutSpaces,6);assert.equal(s.paragraphs,2)}));
+
+test('DOCX embeds genuine PNG bytes with valid image relationships, drawing dimensions and alt text',()=>{const bytes=sampleMetadataPng(),src='data:image/png;base64,'+Buffer.from(bytes).toString('base64');withEditor('<p>Before</p><img src="'+src+'" alt="Image &amp; sample">',e=>{const before=e.getHTML(),parts=unzipSync(exportDocsDocx(e));assert.deepEqual(parts['word/media/image1.png'],bytes);const xml=wordXml(strFromU8(parts['word/document.xml'])),blip=xml.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/main','blip')[0],id=blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed'),rels=wordXml(strFromU8(parts['word/_rels/document.xml.rels']));assert.ok([...rels.documentElement.children].some(node=>node.getAttribute('Id')===id&&node.getAttribute('Target')==='media/image1.png'));const extent=xml.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing','extent')[0];assert.ok(Number(extent.getAttribute('cx'))>0);assert.ok(Number(extent.getAttribute('cy'))>0);assert.equal(xml.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing','docPr')[0].getAttribute('descr'),'Image & sample');assert.equal(e.getHTML(),before)})});

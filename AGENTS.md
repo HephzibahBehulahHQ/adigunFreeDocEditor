@@ -69,3 +69,7 @@ Implement all 16 specified tools, Tools immediately below PDF/above AI Slides, t
 ## Owner follow-up — 2026-12-05
 
 The owner renewed the requirement that every requested button, menu, feature and workflow genuinely function, with WPS-style behavior and no placeholders counted as finished. Execute the requested next-hour delivery push through 16:34 Europe/Berlin on 2026-12-05: finish, test, merge, deploy and live-verify small increments as they are ready. Keep the end-to-end goal active after this target if acceptance gaps remain. Do not remove requirements, relabel no-op panels as functionality or claim completion merely to meet the time target.
+
+## Latest owner priority — main editors first
+
+Finish and publish the current Code Generator increment, then pause additional Tools development. Focus on Docs, Sheets, PDF and Slides: real typing/editing, ledger calculations, presentation creation, functioning menus and save/open workflows. Remaining Tools stay in the broader backlog. Continue tested incremental merges, deployment and live verification.
