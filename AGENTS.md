@@ -73,3 +73,7 @@ The owner renewed the requirement that every requested button, menu, feature and
 ## Latest owner priority — main editors first
 
 Finish and publish the current Code Generator increment, then pause additional Tools development. Focus on Docs, Sheets, PDF and Slides: real typing/editing, ledger calculations, presentation creation, functioning menus and save/open workflows. Remaining Tools stay in the broader backlog. Continue tested incremental merges, deployment and live verification.
+
+## Owner ribbon clarification — 2026-12-05
+
+Every editor must contain its complete ordered top tabs, ribbon groups, buttons, split/dropdown menus and genuine command behavior. The owner supplied authoritative Slides Home/Insert screenshots, including Tools/Premium top tabs and controls missing from the shortened prototype. Follow [ribbon acceptance](docs/rebuild/RIBBON_ACCEPTANCE.md) alongside all original specifications. A visible icon, generic panel, disabled missing engine or simulated success never counts as a working feature. Standalone Tools development is still deferred; editor Tools menus remain required. Do not claim exact WPS parity until actual-browser reference comparison and per-command functionality/persistence checks support it.

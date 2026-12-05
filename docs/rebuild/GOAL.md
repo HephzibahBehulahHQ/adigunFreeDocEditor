@@ -388,3 +388,7 @@ Sheets arithmetic delivery: PR #432 merged 8685836c69af9ea8c426db5f16c6cf33baca6
 ## Slides follow-up: publish typing immediately
 
 Slide title/content now publish each input to project state rather than waiting for blur. A dedicated plain-text editor preserves the native caret, reconciles external changes and retains multiline text. This closes the missing unsaved-work warning while a field remains focused. Actual Chromium coverage includes typing/caret, multiline input and cancelling a real beforeunload prompt. Regression/CI/live gates remain required; this is not full slide-object or PPTX compatibility.
+
+## Owner ribbon clarification — complete menus, not selected controls
+
+The owner supplied Slides Home/Insert screenshots and reaffirmed full menus/submenus/functions across Docs, Sheets, Slides and PDF. The expanded acceptance inventory is `RIBBON_ACCEPTANCE.md`; it includes missing Slides Tools/Premium tabs, the complete visible Home/Insert control inventory, and per-command behavior/persistence/browser/delivery gates. This is specification maintenance, not a feature-completion claim. Existing abbreviated ribbon arrays and generic panels remain acceptance gaps. Read all binding specs and include previously omitted plain-text requirements in the ledger. PPTX file export remains one main-editor workflow, not a substitute for completing the ribbons.
