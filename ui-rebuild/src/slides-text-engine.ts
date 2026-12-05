@@ -1,3 +1,4 @@
+import TextAlign from '@tiptap/extension-text-align';
 import {Editor} from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import {TextStyle,FontFamily,FontSize,Color} from '@tiptap/extension-text-style';
@@ -9,11 +10,12 @@ import {changeDocsFontSize} from './docs-format.ts';
 
 export function createSlideTextEditor(text:string,rich?:SlideRich,label='Slide text',placeholder=''){
  if(rich&&!isSlideRich(rich))throw Error('Unsupported slide text.');
- return new Editor({element:document.createElement('div'),extensions:[StarterKit.configure({undoRedo:false,heading:false,blockquote:false,bulletList:false,orderedList:false,listItem:false,listKeymap:false,code:false,codeBlock:false,horizontalRule:false,link:false,trailingNode:false}),TextStyle,FontFamily,FontSize,Color,Highlight.configure({multicolor:true}),Subscript,Superscript],content:rich??plainSlideRich(text),editorProps:{attributes:{role:'textbox','aria-multiline':'true','aria-label':label,'aria-placeholder':placeholder,'data-slide-input':'slides-live-input','data-placeholder':placeholder},handlePaste(view,event){const text=event.clipboardData?.getData('text/plain');if(text===undefined)return false;event.preventDefault();view.dispatch(view.state.tr.insertText(text));return true}}});
+ return new Editor({element:document.createElement('div'),extensions:[StarterKit.configure({undoRedo:false,heading:false,blockquote:false,bulletList:false,orderedList:false,listItem:false,listKeymap:false,code:false,codeBlock:false,horizontalRule:false,link:false,trailingNode:false}),TextStyle,FontFamily,FontSize,Color,TextAlign.configure({types:['paragraph']}),Highlight.configure({multicolor:true}),Subscript,Superscript],content:rich??plainSlideRich(text),editorProps:{attributes:{role:'textbox','aria-multiline':'true','aria-label':label,'aria-placeholder':placeholder,'data-slide-input':'slides-live-input','data-placeholder':placeholder},handlePaste(view,event){const text=event.clipboardData?.getData('text/plain');if(text===undefined)return false;event.preventDefault();view.dispatch(view.state.tr.insertText(text));return true}}});
 }
 export function readSlideRich(editor:Editor):SlideRich{
  const rich=editor.getJSON();
  // Tiptap includes null defaults. Persist only explicit, supported attributes.
+ for(const p of rich.content??[]){if(p.attrs){p.attrs=Object.fromEntries(Object.entries(p.attrs).filter(([,v])=>v!==null));if(!Object.keys(p.attrs).length)delete p.attrs}}
  for(const p of rich.content??[])for(const n of p.content??[])if(n.marks){n.marks=n.marks.map(m=>({...m,...(m.attrs?{attrs:Object.fromEntries(Object.entries(m.attrs).filter(([,v])=>v!==null))}:{})})).filter(m=>m.type!=='textStyle'||Object.keys(m.attrs??{}).length>0)}
  if(!isSlideRich(rich))throw Error('Slide text exceeds the supported native formatting profile.');return rich;
 }
@@ -26,6 +28,9 @@ export function runSlideFontCommand(editor:Editor,command:string,value?:string){
   case 'growFont':return changeDocsFontSize(editor,1);case 'shrinkFont':return changeDocsFontSize(editor,-1);
   case 'foreColor':return /^#[a-f\d]{6}$/i.test(value??'')&&c.setColor(value!).run();
   case 'hiliteColor':return /^#[a-f\d]{6}$/i.test(value??'')&&c.setHighlight({color:value!}).run();
+  case 'justifyLeft':return c.setTextAlign('left').run();case 'justifyCenter':return c.setTextAlign('center').run();case 'justifyRight':return c.setTextAlign('right').run();case 'justifyFull':return c.setTextAlign('justify').run();
   case 'clearFormatting':return c.unsetAllMarks().run();default:return false;
  }
 }
+
+export function readSlideAlignment(editor:Editor|undefined){if(!editor)return null;const values=new Set<string>();const {from,to}=editor.state.selection;editor.state.doc.nodesBetween(from,to,node=>{if(node.type.name==='paragraph')values.add(node.attrs.textAlign??'left')});return values.size===1?[...values][0]:null}
