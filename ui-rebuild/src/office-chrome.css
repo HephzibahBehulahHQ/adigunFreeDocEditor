@@ -11,3 +11,10 @@
 .local-file-status{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;color:#444752}
 @media(max-width:1500px){.app .ribbon-menu nav{justify-content:flex-start;gap:2px}.app .ribbon-menu nav button{padding:0 10px}}
 @media(max-width:1050px){.local-file-status{display:none}.app .ribbon-menu nav button{padding:0 8px}.app .window-controls .sign-in{font-size:12px;padding-inline:4px}}
+
+.app .auto-save-toggle{display:flex;align-items:center;gap:7px;flex-shrink:0;border:0;background:transparent;padding:4px 2px;font-size:13px;color:#30333c;white-space:nowrap}
+.app .auto-save-toggle i{display:block;width:33px;height:18px;border-radius:12px;background:#96999d;position:relative}
+.app .auto-save-toggle i:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 2px #0002}
+.app .auto-save-toggle[aria-checked="true"] i{background:var(--accent,#2165c9)}
+.app .auto-save-toggle[aria-checked="true"] i:after{left:17px}
+.app .auto-save-toggle:focus-visible{outline:2px solid #2165c9;outline-offset:2px;border-radius:3px}
