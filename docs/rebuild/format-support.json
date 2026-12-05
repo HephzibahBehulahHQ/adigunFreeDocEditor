@@ -62,8 +62,9 @@
     "import": "unsupported",
     "export": "editable title/content rich font runs and speaker notes; true 16:9 Office package, source order, light/Dark Tech color policy",
     "limits": "1\u2013200 slides; 32768 characters per field; 1 MiB UTF-8 text; 16 MiB output. No full layout/formatting/objects/animation or WYSIWYG guarantee. Native Save As preserves the project.",
-    "verification": "Existing text/blank export subset delivered in PRs #437/#440. Rich fonts: native/engine/browser/independent-reader release gates apply; current increment CI/live pending.",
-    "reference": "docs/rebuild/SLIDES_PPTX.md"
+    "verification": "Rich title/content font runs, native and actual Chromium downloads validated by independent python-pptx and save/reopen. PRs #441/#442 CI and production run 47554127239 passed; exact main/rebuild source 3acac7fa86975722c187c2618f7685d2d4a61b7e and tested lazy PPTX asset verified byte for byte.",
+    "reference": "docs/rebuild/SLIDES_PPTX.md",
+    "richTextReference": "docs/rebuild/SLIDES_RICH_FONTS.md"
   },
   "pdf": {
     "import": "Actual PDF binary file input, up to 8 MiB/200 parsed pages/20000 objects; encrypted input rejected. PDF.js renders original bytes with local worker/font/CMap/WASM resources.",
@@ -138,7 +139,7 @@
     "creation": "empty title/content/notes with visual prompts; insertion after selection inherits current slide theme",
     "history": "per-document model snapshots, grouped typing and structural edits, toolbar/keyboard undo-redo, saved-data comparison and close cleanup",
     "limits": "current text/notes model; 100 history entries / 4194304 serialized UTF-16 units. Rich objects/layouts/full ribbon remain open.",
-    "verification": "Creation/history delivered in PR #440, exact source 378669621f6a2785f16f3bc50fce216457677eb9, production run 47548519828. Rich fonts increment CI/live pending.",
+    "verification": "Creation/history and selected font subset delivered at 3acac7fa86975722c187c2618f7685d2d4a61b7e. Head CI runs 47552126559/47553560961, production 47554127239, actual Chromium and independent reader pass. Exact public release and lazy export bytes verified.",
     "formatting": "selected title/content rich font marks, family/size/color/highlight; native validated structured data and deep immutable history",
     "reference": "docs/rebuild/SLIDES_RICH_FONTS.md"
   }
