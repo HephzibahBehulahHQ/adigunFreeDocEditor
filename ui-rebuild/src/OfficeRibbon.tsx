@@ -114,7 +114,7 @@ export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document
   return <button {...shared} key={item.id} className={`office-ribbon-command ${item.size??'large'} ${item.checked?'is-checked':''}`} role={item.kind==='check'?'checkbox':undefined} aria-checked={item.kind==='check'?!!item.checked:undefined} aria-pressed={item.kind==='check'?undefined:item.checked} aria-haspopup={dropdown?'menu':undefined} aria-expanded={dropdown?expanded:undefined} onClick={trigger}>{label}{dropdown&&<ChevronDown className="office-ribbon-chevron" size={12}/>}</button>;
  }
  return <>
-  <div ref={ribbonRef} className="office-ribbon ribbon-body" role="region" aria-label={ariaLabel}>
+  <div ref={ribbonRef} className="office-ribbon ribbon-body" data-office-ribbon="office-ribbon-catalogs" role="region" aria-label={ariaLabel}>
    {groups.map(group=><section className={`office-ribbon-group${group.id.endsWith('.font')?' docs-font-controls':''}`} key={group.id} aria-label={group.label} data-ribbon-group={group.id}>
     <div className="office-ribbon-items">{group.items.map(control)}</div><span className="office-ribbon-group-label">{group.label}</span>
    </section>)}
