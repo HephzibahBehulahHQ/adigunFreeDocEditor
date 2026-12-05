@@ -1,3 +1,4 @@
+import {isSheetFormats,type SheetFormats} from './sheets-format.ts';
 import {isSlideShapes,type SlideShape} from './slides-shapes.ts';
 import {isSlideRich,slideRichText,type SlideRich} from './slides-rich.ts';
 import {samplePdfSource,blankPdfSource} from './pdf-samples.ts';
@@ -7,7 +8,7 @@ export type Kind='docs'|'sheets'|'slides'|'pdf'|'ai';
 export type Slide={title:string;subtitle:string;notes:string;theme:string;titleRich?:SlideRich;subtitleRich?:SlideRich;shapes?:SlideShape[]};
 export type DocxImportInfo={format:'docx';profile:'docx-subset-v1';sourceName:string;warnings:string[]};
 export type ToolImportInfo={tool:'markdown';format:'markdown'|'html';sourceName:string;warnings:string[]};
-export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;pdfSource?:PdfSource};
+export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;cellFormats?:SheetFormats;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;pdfSource?:PdfSource};
 export const meta:Record<Kind,{label:string;badge:string;color:string;ext:string}>={docs:{label:'Docs',badge:'W',color:'#2b579a',ext:'.docx'},sheets:{label:'Sheets',badge:'S',color:'#217346',ext:'.xlsx'},slides:{label:'Slides',badge:'P',color:'#d24726',ext:'.pptx'},pdf:{label:'PDF',badge:'PDF',color:'#dc2626',ext:'.pdf'},ai:{label:'AI Slides',badge:'S',color:'#7c3aed',ext:'.pptx'}};
 export const letters=Array.from({length:26},(_,i)=>String.fromCharCode(65+i));
 export {calculate} from './sheet-formulas.ts';
@@ -31,6 +32,7 @@ export function isFileDoc(value:unknown):value is FileDoc{
  const stringFields=['id','name','location','modified','size','html'];
  if(!stringFields.every(k=>typeof v[k]==='string')||typeof v.starred!=='boolean'||typeof v.kind!=='string'||!Object.hasOwn(meta,v.kind))return false;
  if(v.pdfSource!==undefined&&(v.kind!=='pdf'||!isPdfSource(v.pdfSource)))return false;
+ if(v.cellFormats!==undefined&&(v.kind!=='sheets'||!isSheetFormats(v.cellFormats)))return false;
  if(v.pageLayout!==undefined&&(v.kind!=='docs'||!isDocsPageLayout(v.pageLayout)))return false;
  if(v.importInfo!==undefined){const info=v.importInfo as Record<string,unknown>;if(v.kind!=='docs'||!info||typeof info!=='object'||Array.isArray(info)||info.format!=='docx'||info.profile!=='docx-subset-v1'||typeof info.sourceName!=='string'||info.sourceName.length>1024||!Array.isArray(info.warnings)||info.warnings.length>64||!info.warnings.every(warning=>typeof warning==='string'&&warning.length<=500))return false}
  if(v.toolInfo!==undefined){const info=v.toolInfo as Record<string,unknown>;if(v.kind!=='docs'||!info||typeof info!=='object'||Array.isArray(info)||info.tool!=='markdown'||!['markdown','html'].includes(String(info.format))||typeof info.sourceName!=='string'||info.sourceName.length>1024||!Array.isArray(info.warnings)||info.warnings.length>128||!info.warnings.every(warning=>typeof warning==='string'&&warning.length<=500))return false}
