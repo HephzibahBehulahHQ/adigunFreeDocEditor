@@ -96,3 +96,7 @@ The owner explicitly renewed this rule for **every agent and every core product*
 ## Owner constraint — GitHub Free only, no charges
 
 The owner explicitly requires free GitHub usage only. Do not make GitHub payments, add a payment method, increase spending limits, enable paid runners or incur GitHub charges. Keep the $0 spending constraint. If an included allowance blocks Actions, diagnose it without changing spending settings; preserve the repository's visibility and do not delete unrelated organization data. Continue independent local verification and report any account-level blocker honestly. Do not weaken checks or fabricate a successful deployment.
+
+## Latest owner priority — pause all AI work
+
+The owner explicitly instructs: leave everything related to AI for now. Pause AI features, assistants, generation, AI integrations and service configuration. Focus on the non-AI Docs, Sheets, PDF and Slides interfaces, menus, conventional editing, formatting, calculations, file workflows, undo/redo and compatibility. Preserve existing behavior; do not remove previously specified interface tabs or restart the rebuild. AI remains deferred until the owner resumes it. The interface-first and GitHub Free/no-spending constraints still apply. An external publishing restriction does not prevent independent non-AI development and local verification.
