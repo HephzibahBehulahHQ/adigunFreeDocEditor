@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sheetsRibbonCatalog,sheetsRibbonTabs,sheetsRibbonLeaves} from './sheets-ribbon-catalog.ts';
+import {runSheetsRibbonCommand,planSheetsRibbonClear,type SheetsRibbonCallbacks} from './sheets-ribbon-commands.ts';
+test('Sheets preserves source tabs and aggregate/border/chart dropdown choices',()=>{
+ assert.deepEqual(sheetsRibbonTabs,['Home','Insert','Page Layout','Formulas','Data','Review','View','Tools','Premium','Adigun AI']);
+ const leaves=(tab:typeof sheetsRibbonTabs[number])=>sheetsRibbonCatalog[tab].flatMap(group=>sheetsRibbonLeaves(group.items));
+ for(const name of ['Sum','Average','Count Numbers','Max','Min','All Borders','Outer Box','Bottom Double','None'])assert.ok(leaves('Home').some(item=>item.label===name),name);
+ for(const name of ['Column','Line','Pie','Bar'])assert.ok(leaves('Insert').some(item=>item.label===name),name);
+ for(const tab of sheetsRibbonTabs)assert.ok(sheetsRibbonCatalog[tab].length,tab+' needs reference commands');
+});
+test('clear contents preserves unrelated cells and does not mutate source',()=>{
+ const cells={A1:'Name',A2:'=SUM(B1:B2)',B1:'17',C1:'keep'};const plan=planSheetsRibbonClear(cells,{anchor:'B1',focus:'A2'});
+ assert.equal(plan.cells.A1,'');assert.equal(plan.cells.A2,'');assert.equal(plan.cells.B1,'');assert.equal(plan.cells.C1,'keep');assert.equal(cells.A1,'Name');
+});
+test('routing distinguishes genuine edits from missing engine explanations',()=>{
+ const events:unknown[]=[];const cb:SheetsRibbonCallbacks={clipboard:v=>events.push(v),aggregate:v=>events.push(v),fill:v=>events.push(v),sort:v=>events.push(v),filter:()=>events.push('filter'),duplicates:()=>events.push('duplicates'),find:v=>events.push(v),view:()=>({gridlines:true,formulaBar:true,headings:true,freezeTopRow:false,zoom:100}),changeView:v=>events.push(v),zoom:()=>events.push('zoom'),clearContents:()=>events.push('clear'),calculate:()=>events.push('calculate'),unavailable:(label,reason)=>events.push({label,reason})};
+ assert.equal(runSheetsRibbonCommand('sheets.sum.AVERAGE',cb),true);assert.equal(runSheetsRibbonCommand('sheets.view.gridlines',cb),true);assert.equal(runSheetsRibbonCommand('sheets.clear.contents',cb),true);
+ assert.deepEqual(events,['AVERAGE',{gridlines:false},'clear']);
+ assert.equal(runSheetsRibbonCommand('sheets.bold',cb),false);assert.match((events[3] as {reason:string}).reason,/not implemented/);
+ assert.equal(runSheetsRibbonCommand('sheets.unknown',cb),false);
+});
+test('all numbered command placements are unique within each tab and have labels',()=>{
+ for(const tab of sheetsRibbonTabs){const seen=new Set<string>();const visit=(items:typeof sheetsRibbonCatalog.Home[number]['items'])=>{for(const entry of items){assert.ok(entry.id.startsWith('sheets.'));assert.ok(entry.label.trim());assert.ok(!seen.has(entry.id),tab+'/'+entry.id);seen.add(entry.id);if(entry.children)visit(entry.children);}};for(const group of sheetsRibbonCatalog[tab])visit(group.items);}
+});
+
+test('Paste main split action dispatches the genuine asynchronous clipboard handler',()=>{
+ const events:string[]=[];const callbacks={clipboard:(operation:string)=>events.push(operation)} as unknown as SheetsRibbonCallbacks;
+ assert.equal(runSheetsRibbonCommand('sheets.paste-menu',callbacks),true);
+ assert.equal(runSheetsRibbonCommand('sheets.clipboard.paste',callbacks),true);
+ assert.deepEqual(events,['paste','paste']);
+ const paste=sheetsRibbonCatalog.Home[0].items[0];assert.equal(paste.kind,'split');assert.ok(paste.children?.some(item=>item.id==='sheets.clipboard.paste'));
+});

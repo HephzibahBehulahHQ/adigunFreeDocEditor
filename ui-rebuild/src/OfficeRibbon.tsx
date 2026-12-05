@@ -1,0 +1,128 @@
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type KeyboardEvent} from 'react';
+import {createPortal} from 'react-dom';
+import {AlignLeft,AlignCenter,AlignRight,ArrowDown,ArrowUp,ArrowLeft,ArrowRight,AudioLines,BookOpen,Bookmark,Bold,Check,ChartColumn,ChevronDown,ChevronRight,Clipboard,Code,Columns,Copy,Crop,Download,File,FileImage,FilePlus,FileText,FolderOpen,Grid2X2,Highlighter,Image,Indent,Italic,Layout,Link,List,Lock,Mail,MessageSquare,Mic,Monitor,Palette,PanelLeft,Play,Plus,Printer,RotateCcw,Save,Scissors,Search,Settings,Shapes,Shield,SlidersHorizontal,Sparkles,SpellCheck,Square,Strikethrough,Table,Text,Type,Underline,Upload,Video,Volume2,WandSparkles,ZoomIn,type LucideIcon} from 'lucide-react';
+import {AArrowUp,AArrowDown,Eraser,Sun,Superscript,Subscript,Baseline,ListOrdered,IndentDecrease,IndentIncrease,ArrowDownAZ,ArrowDownUp,Columns2,AlignJustify,AlignHorizontalDistributeCenter,AlignVerticalJustifyCenter,TextSelect,Layers,MousePointer2,Languages,Network,Library,Omega,Sigma,PanelBottom,MousePointerClick,FileBox,Paperclip,Maximize,PanelRight,Presentation,MessageSquarePlus,MessageSquareOff,PanelsTopLeft,NotebookPen,Ruler,Move,Box,Boxes,CodeXml,BadgeCheck,ImagePlus,History,ListPlus,ListTree,Hand,TextCursor,Camera,ZoomOut,Scan,MoveHorizontal,ScanLine,ScrollText,FilePenLine,Sheet,Minimize,FileDown,FileUp,Eye,EyeOff,AlignVerticalSpaceAround,Split,Combine,FileSearch,ListFilter,WrapText,Percent,Hash,FunctionSquare,Calculator,Filter,ArrowDownWideNarrow,ArrowUpNarrowWide,Ungroup,Merge,FileCheck,FileSignature,ShieldCheck,FileLock,LockKeyhole,PenLine} from 'lucide-react';
+import {ArrowDownToLine,ArrowLeftRight,ArrowUpDown,ArrowUpZA,Calendar,Captions,CaseSensitive,ChartNoAxesCombined,ChevronLeft,ChevronsLeft,ChevronsRight,ClipboardPaste,Columns3,CopyMinus,Currency,Delete,DollarSign,Droplets,Edit,Expand,Files,GitBranch,Heading,Images,ListChecks,Locate,MessageSquareX,MessagesSquare,Navigation,PanelTop,Radical,Replace,RotateCw,Rows3,Scale,Section,Spline,Stamp,StickyNote,TableProperties,TextCursorInput,View,Weight,WholeWord} from 'lucide-react';
+import {Signature} from 'lucide-react';
+import './office-ribbon.css';
+
+export interface OfficeRibbonItem {
+ id:string; label:string; icon?:string; children?:readonly OfficeRibbonItem[];
+ kind?:'button'|'split'|'check'; size?:'large'|'small'; disabled?:boolean;
+ disabledReason?:string; checked?:boolean; control?:string;
+}
+export interface OfficeRibbonGroup {id:string;label:string;items:readonly OfficeRibbonItem[]}
+export interface OfficeRibbonTab {id:string;label:string;groups:readonly OfficeRibbonGroup[]}
+export interface OfficeRibbonProps {
+ groups:readonly OfficeRibbonGroup[];onCommand:(id:string)=>void;
+ renderControl?:(item:OfficeRibbonItem)=>ReactNode|undefined;ariaLabel?:string;
+}
+
+/** Count every placed command, including nested menu entries, without claiming engine support. */
+export function inventoryOfficeRibbon(tabs:readonly OfficeRibbonTab[]){
+ const errors:string[]=[];const placements=new Set<string>();let groupCount=0,commandCount=0;
+ const perTab=tabs.map(tab=>{
+  if(placements.has(`tab:${tab.id}`))errors.push(`Duplicate tab id: ${tab.id}`);placements.add(`tab:${tab.id}`);
+  let count=0;
+  for(const group of tab.groups){
+   groupCount++;const groupKey=`group:${tab.id}:${group.id}`;
+   if(placements.has(groupKey))errors.push(`Duplicate group id: ${tab.id}/${group.id}`);placements.add(groupKey);
+   const visit=(items:readonly OfficeRibbonItem[])=>{for(const item of items){
+    const key=`command:${tab.id}:${item.id}`;
+    if(placements.has(key))errors.push(`Duplicate command placement: ${tab.id}/${item.id}`);placements.add(key);
+    count++;commandCount++;if(!item.id.trim()||!item.label.trim())errors.push(`Empty command id or label in ${tab.id}/${group.id}`);
+    if(item.children)visit(item.children);
+   }};visit(group.items);
+  }
+  return {id:tab.id,groups:tab.groups.length,commands:count};
+ });
+ return {tabs:tabs.length,groups:groupCount,commands:commandCount,perTab,errors};
+}
+
+const icons:Record<string,LucideIcon>={Signature,ArrowDownToLine,ArrowLeftRight,ArrowUpDown,ArrowUpZA,Calendar,Captions,CaseSensitive,ChartNoAxesCombined,ChevronLeft,ChevronsLeft,ChevronsRight,ClipboardPaste,Columns3,CopyMinus,Currency,Delete,DollarSign,Droplets,Edit,Expand,Files,GitBranch,Heading,Images,ListChecks,Locate,MessageSquareX,MessagesSquare,Navigation,PanelTop,Radical,Replace,RotateCw,Rows3,Scale,Section,Spline,Stamp,StickyNote,TableProperties,TextCursorInput,View,Weight,WholeWord,AArrowUp,AArrowDown,Eraser,Sun,Superscript,Subscript,Baseline,ListOrdered,IndentDecrease,IndentIncrease,ArrowDownAZ,ArrowDownUp,Columns2,AlignJustify,AlignHorizontalDistributeCenter,AlignVerticalJustifyCenter,TextSelect,Layers,MousePointer2,Languages,Network,Library,Omega,Sigma,PanelBottom,MousePointerClick,FileBox,Paperclip,Maximize,PanelRight,Presentation,MessageSquarePlus,MessageSquareOff,PanelsTopLeft,NotebookPen,Ruler,Move,Box,Boxes,CodeXml,BadgeCheck,ImagePlus,History,ListPlus,ListTree,Hand,TextCursor,Camera,ZoomOut,Scan,MoveHorizontal,ScanLine,ScrollText,FilePenLine,Sheet,Minimize,FileDown,FileUp,Eye,EyeOff,AlignVerticalSpaceAround,Split,Combine,FileSearch,ListFilter,WrapText,Percent,Hash,FunctionSquare,Calculator,Filter,ArrowDownWideNarrow,ArrowUpNarrowWide,Ungroup,Merge,FileCheck,FileSignature,ShieldCheck,FileLock,LockKeyhole,PenLine,AlignLeft,AlignCenter,AlignRight,ArrowDown,ArrowUp,ArrowLeft,ArrowRight,AudioLines,BookOpen,Bookmark,Bold,Check,ChartColumn,ChevronDown,Clipboard,Code,Columns,Copy,Crop,Download,File,FileImage,FilePlus,FileText,FolderOpen,Grid2X2,Highlighter,Image,Indent,Italic,Layout,Link,List,Lock,Mail,MessageSquare,Mic,Monitor,Palette,PanelLeft,Play,Plus,Printer,RotateCcw,Save,Scissors,Search,Settings,Shapes,Shield,SlidersHorizontal,Sparkles,SpellCheck,Square,Strikethrough,Table,Text,Type,Underline,Upload,Video,Volume2,WandSparkles,ZoomIn};
+const aliases:Record<string,string>={Paste:'Clipboard',Cut:'Scissors',Undo:'RotateCcw',Redo:'RotateCcw',Picture:'Image',Pictures:'Image',Font:'Type',TextBox:'Text',Chart:'ChartColumn',BarChart3:'ChartColumn',Table2:'Table',FileSpreadsheet:'Grid2X2',Presentation:'Monitor',LayoutTemplate:'Layout',Languages:'BookOpen',Sigma:'Type',Calculator:'Grid2X2',PenTool:'Highlighter',Pencil:'Highlighter',Paintbrush:'Palette',PaintBucket:'Palette',Maximize:'Monitor',ExternalLink:'Link',RefreshCw:'RotateCcw',Trash2:'Scissors',CheckCheck:'Check'};
+export function RibbonIcon({name,size=21}:{name?:string;size?:number}){
+ if(name==='DecimalsArrowRight'||name==='DecimalsArrowLeft')return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true"><text x="3" y="11" fill="currentColor" fontSize="11" fontFamily="Arial,sans-serif">.00</text><path d={name==='DecimalsArrowRight'?'M4 17h15m-4-4 4 4-4 4':'M20 17H5m4-4-4 4 4 4'} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+ const raw=name??'SlidersHorizontal';const normalized=raw.replace(/(^|-)([a-z])/g,(_,prefix:string,c:string)=>c.toUpperCase());
+ const Icon=icons[raw]??icons[normalized]??icons[aliases[raw]??aliases[normalized]]??SlidersHorizontal;
+ return <Icon size={size} strokeWidth={1.6} aria-hidden="true"/>;
+}
+type OpenMenu={items:readonly OfficeRibbonItem[];anchor:HTMLElement;ownerId:string;anchorLeft:number;anchorTop:number};
+export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document ribbon'}:OfficeRibbonProps){
+ const [menus,setMenus]=useState<OpenMenu[]>([]);const rootTrigger=useRef<HTMLElement|null>(null);
+ const menuRefs=useRef<(HTMLDivElement|null)[]>([]);const ribbonRef=useRef<HTMLDivElement>(null);
+ const focusRequest=useRef<'first'|'last'|null>(null);
+ function close(restore=false){setMenus([]);if(restore)rootTrigger.current?.focus({preventScroll:true});}
+ function dispatch(item:OfficeRibbonItem){if(item.disabled)return;close();onCommand(item.id);}
+ function open(item:OfficeRibbonItem,anchor:HTMLElement,level=-1,last=false){
+  if(item.disabled||!item.children?.length)return;
+  if(level<0)rootTrigger.current=anchor;
+  focusRequest.current=last?'last':'first';
+  const rect=anchor.getBoundingClientRect();
+  setMenus(old=>[...old.slice(0,level+1),{items:item.children!,anchor,ownerId:item.id,anchorLeft:rect.left,anchorTop:rect.top}]);
+ }
+ useLayoutEffect(()=>{
+  menus.forEach((menu,index)=>{
+   const panel=menuRefs.current[index];if(!panel)return;
+   const rect=menu.anchor.getBoundingClientRect();const width=panel.offsetWidth,height=panel.offsetHeight;
+   let x=index===0?rect.left:rect.right-2;let y=index===0?rect.bottom+3:rect.top;
+   if(x+width>window.innerWidth-8)x=index===0?window.innerWidth-width-8:rect.left-width+2;
+   x=Math.max(8,x);y=Math.max(8,Math.min(y,window.innerHeight-height-8));
+   panel.style.left=`${x}px`;panel.style.top=`${y}px`;
+  });
+  if(focusRequest.current){const panel=menuRefs.current[menus.length-1];const buttons=panel?.querySelectorAll<HTMLButtonElement>(':scope > button:not(:disabled)');
+   const item=focusRequest.current==='last'?buttons?.[buttons.length-1]:buttons?.[0];if(item)item.focus({preventScroll:true});else panel?.focus({preventScroll:true});focusRequest.current=null;}
+ },[menus]);
+ useEffect(()=>{
+  if(!menus.length)return;
+  const outside=(event:PointerEvent)=>{const target=event.target as Node;if(menuRefs.current.some(panel=>panel?.contains(target))||rootTrigger.current?.contains(target))return;close();};
+  const dismiss=()=>close();const scroll=(event:Event)=>{
+   if(menuRefs.current.some(panel=>panel?.contains(event.target as Node)))return;
+   // A click can open after its browser scroll but before that queued scroll event.
+   // Dismiss only if the anchored control actually moved after opening.
+   if(menus.some(menu=>{const rect=menu.anchor.getBoundingClientRect();return Math.abs(rect.left-menu.anchorLeft)>.5||Math.abs(rect.top-menu.anchorTop)>.5;}))close();
+  };
+  document.addEventListener('pointerdown',outside,true);window.addEventListener('resize',dismiss);window.addEventListener('blur',dismiss);document.addEventListener('scroll',scroll,true);
+  return()=>{document.removeEventListener('pointerdown',outside,true);window.removeEventListener('resize',dismiss);window.removeEventListener('blur',dismiss);document.removeEventListener('scroll',scroll,true);};
+ },[menus]);
+ const groupStructureKey=groups.map(group=>group.id).join('\u001f');
+ useEffect(()=>{setMenus([]);},[groupStructureKey]);
+ function menuKey(event:KeyboardEvent<HTMLDivElement>,level:number){
+  const panel=menuRefs.current[level];if(!panel)return;
+  const buttons=Array.from(panel.querySelectorAll<HTMLButtonElement>(':scope > button:not(:disabled)'));
+  const index=buttons.indexOf(document.activeElement as HTMLButtonElement);
+  if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){
+   event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:event.key==='ArrowDown'?(index+1)%buttons.length:(index-1+buttons.length)%buttons.length;buttons[next]?.focus({preventScroll:true});
+  }else if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close(true);
+  }else if(event.key==='ArrowLeft'&&level>0){event.preventDefault();menus[level].anchor.focus({preventScroll:true});setMenus(old=>old.slice(0,level));
+  }else if(event.key==='ArrowRight'){
+   const button=document.activeElement as HTMLButtonElement;const item=menus[level].items.find(candidate=>candidate.id===button.dataset.commandId);
+   if(item?.children?.length){event.preventDefault();open(item,button,level);}
+  }else if(event.key==='Tab'){close();}
+ }
+ function control(item:OfficeRibbonItem){
+  const custom=renderControl?.(item);if(custom!==undefined&&custom!==null)return <div key={item.id} className="office-ribbon-custom" data-ribbon-control={item.id} data-ribbon-command={item.id}>{custom}{!!item.children?.length&&<button type="button" className="office-ribbon-dropdown" disabled={item.disabled} title={item.disabledReason??`${item.label} options`} data-ribbon-command={item.id} data-command-id={item.id} aria-label={`${item.label} options`} aria-haspopup="menu" aria-expanded={menus[0]?.ownerId===item.id} onMouseDown={event=>event.preventDefault()} onClick={event=>menus[0]?.ownerId===item.id?close():open(item,event.currentTarget)} onKeyDown={event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();open(item,event.currentTarget,-1,event.key==='ArrowUp');}}}><ChevronDown size={12}/></button>}</div>;
+  const dropdown=!!item.children?.length;const expanded=menus[0]?.ownerId===item.id;
+  const trigger=(event:React.MouseEvent<HTMLButtonElement>)=>dropdown?expanded?close():open(item,event.currentTarget):dispatch(item);
+  const key=(event:KeyboardEvent<HTMLButtonElement>)=>{if(dropdown&&(event.key==='ArrowDown'||event.key==='ArrowUp')){event.preventDefault();open(item,event.currentTarget,-1,event.key==='ArrowUp');}};
+  const label=<><RibbonIcon name={item.icon}/><span className="office-ribbon-label">{item.label}</span>{item.kind==='check'&&<span className="office-ribbon-check" aria-hidden="true">{item.checked?<Check size={12}/>:null}</span>}</>;
+  const shared={disabled:item.disabled,title:item.disabledReason??item.label,'data-command-id':item.id,'data-ribbon-command':item.id,type:'button' as const,'aria-label':item.label,onKeyDown:key,onMouseDown:(event:React.MouseEvent)=>event.preventDefault()};
+  if(item.kind==='split'&&dropdown)return <div className={`office-ribbon-split ${item.size??'large'}`} key={item.id}>
+   <button {...shared} className={`office-ribbon-command ${item.checked?'is-checked':''}`} aria-pressed={item.checked} onClick={()=>dispatch(item)}>{label}</button>
+   <button {...shared} className="office-ribbon-dropdown" aria-label={`${item.label} options`} aria-haspopup="menu" aria-expanded={expanded} onClick={trigger}><ChevronDown size={12}/></button>
+  </div>;
+  return <button {...shared} key={item.id} className={`office-ribbon-command ${item.size??'large'} ${item.checked?'is-checked':''}`} role={item.kind==='check'?'checkbox':undefined} aria-checked={item.kind==='check'?!!item.checked:undefined} aria-pressed={item.kind==='check'?undefined:item.checked} aria-haspopup={dropdown?'menu':undefined} aria-expanded={dropdown?expanded:undefined} onClick={trigger}>{label}{dropdown&&<ChevronDown className="office-ribbon-chevron" size={12}/>}</button>;
+ }
+ return <>
+  <div ref={ribbonRef} className="office-ribbon ribbon-body" role="region" aria-label={ariaLabel}>
+   {groups.map(group=><section className={`office-ribbon-group${group.id.endsWith('.font')?' docs-font-controls':''}`} key={group.id} aria-label={group.label} data-ribbon-group={group.id}>
+    <div className="office-ribbon-items">{group.items.map(control)}</div><span className="office-ribbon-group-label">{group.label}</span>
+   </section>)}
+  </div>
+  {menus.length>0&&createPortal(<>{menus.map((menu,level)=><div key={`${level}-${menu.ownerId}`} ref={node=>{menuRefs.current[level]=node;}} className="office-ribbon-menu" role="menu" tabIndex={-1} aria-label={`${menu.anchor.getAttribute('aria-label')??menu.anchor.textContent??'Ribbon'} options`} onKeyDown={event=>menuKey(event,level)}>
+   {menu.items.map(item=><button key={item.id} type="button" role={item.kind==='check'?'menuitemcheckbox':'menuitem'} aria-checked={item.kind==='check'?!!item.checked:undefined} tabIndex={-1} data-command-id={item.id} data-ribbon-command={item.id} disabled={item.disabled} title={item.disabledReason??item.label} aria-haspopup={item.children?.length?'menu':undefined} aria-expanded={item.children?.length?menus[level+1]?.ownerId===item.id:undefined} onClick={event=>item.children?.length?open(item,event.currentTarget,level):dispatch(item)}>
+    <RibbonIcon name={item.icon} size={17}/><span>{item.label}</span>{item.kind==='check'&&item.checked&&<Check size={14}/>} {!!item.children?.length&&<ChevronRight size={14}/>}
+   </button>)}
+  </div>)}</>,document.body)}
+ </>;
+}

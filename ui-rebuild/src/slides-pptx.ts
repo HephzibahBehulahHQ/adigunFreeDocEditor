@@ -1,3 +1,4 @@
+import {isSlideShapes,type SlideShape} from './slides-shapes.ts';
 import {unzipSync,zipSync,strFromU8,strToU8} from 'fflate';
 import {isSlideRich,slideRichText,type SlideRich} from './slides-rich.ts';
 import PptxGenJS from 'pptxgenjs';
@@ -23,6 +24,11 @@ function richRuns(rich:SlideRich):PptxGenJS.TextProps[]{
  }
  return runs;
 }
+function addSlideShapes(deck:PptxGenJS,slide:PptxGenJS.Slide,shapes:SlideShape[]){
+ for(const source of shapes){const type=source.type==='rectangle'?deck.ShapeType.rect:source.type==='oval'?deck.ShapeType.ellipse:source.type==='roundedRectangle'?deck.ShapeType.roundRect:deck.ShapeType.line;
+  slide.addShape(type,{objectName:'Adigun shape '+source.id,x:source.x*(40/3),y:source.y*7.5,w:source.width*(40/3),h:source.height*7.5,fill:{color:source.fill.slice(1),transparency:source.type==='line'||source.type==='arrow'?100:0},line:{color:source.stroke.slice(1),width:source.lineWidth,transparency:source.lineWidth===0?100:0,endArrowType:source.type==='arrow'?'triangle':undefined}});
+ }
+}
 const invalidXml=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u;
 export const pptxMime='application/vnd.openxmlformats-officedocument.presentationml.presentation';
 export async function exportSlidesPptx(doc:FileDoc):Promise<Uint8Array>{
@@ -32,13 +38,16 @@ export async function exportSlidesPptx(doc:FileDoc):Promise<Uint8Array>{
  if(total>1024*1024)throw Error('PPTX text exceeds the 1 MiB export limit.');
  if(typeof doc.name!=='string'||doc.name.length>1024||invalidXml.test(doc.name))throw Error('Unsupported presentation name.');
  let richRecords=0;for(const source of doc.slides)for(const key of ['title','subtitle'] as const){const rich=source[key==='title'?'titleRich':'subtitleRich'];if(rich!==undefined){if(!isSlideRich(rich)||slideRichText(rich)!==source[key])throw Error('Unsupported or inconsistent rich slide text.');richRecords+=rich.content.reduce((n,p)=>n+1+(p.content?.length??0),0);if(richRecords>16384)throw Error('PPTX export exceeds the 16384 rich paragraph/run limit. Split the presentation or keep a native copy.')}}
+ let shapeCount=0;for(const source of doc.slides){if(source.shapes!==undefined&&!isSlideShapes(source.shapes))throw Error('Unsupported or invalid slide shapes.');shapeCount+=source.shapes?.length??0;if(shapeCount>2000)throw Error('PPTX export supports at most 2000 shapes. Split the presentation or keep a native copy.')}
  const deck=new PptxGenJS();deck.layout='LAYOUT_WIDE';deck.author='AdigunFreeDocEditor';deck.company='Hephzibah Behulah';deck.title=doc.name;deck.subject='Editable presentation';deck.theme={headFontFace:'Calibri',bodyFontFace:'Calibri'};
  for(const source of doc.slides){
   const dark=source.theme==='Dark Tech',slide=deck.addSlide();slide.background={color:dark?'12243E':'FFFFFF'};
   slide.addShape(deck.ShapeType.rect,{x:0,y:0,w:.34,h:7.5,line:{transparency:100},fill:{color:'193D68'}});
   slide.addShape(deck.ShapeType.rect,{x:.34,y:0,w:.09,h:7.5,line:{transparency:100},fill:{color:'FF8A00'}});
-  slide.addText(source.titleRich?richRuns(source.titleRich):source.title,{x:1.45,y:1.45,w:10.8,h:1.25,margin:0,fontFace:'Calibri',fontSize:32,bold:!source.titleRich,color:dark?'FFFFFF':'193658',breakLine:false,fit:'shrink',valign:'middle'});
-  slide.addText(source.subtitleRich?richRuns(source.subtitleRich):source.subtitle,{x:1.45,y:2.9,w:10.8,h:3.75,margin:0,fontFace:'Calibri',fontSize:20,color:dark?'B4C6DE':'536F90',fit:'shrink',valign:'top'});
+  addSlideShapes(deck,slide,(source.shapes??[]).filter(s=>s.layer==='back'));
+  slide.addText(source.titleRich?richRuns(source.titleRich):source.title,{objectName:'Adigun title',x:1.45,y:1.45,w:10.8,h:1.25,margin:0,fontFace:'Calibri',fontSize:32,bold:!source.titleRich,color:dark?'FFFFFF':'193658',breakLine:false,fit:'shrink',valign:'middle'});
+  slide.addText(source.subtitleRich?richRuns(source.subtitleRich):source.subtitle,{objectName:'Adigun content',x:1.45,y:2.9,w:10.8,h:3.75,margin:0,fontFace:'Calibri',fontSize:20,color:dark?'B4C6DE':'536F90',fit:'shrink',valign:'top'});
+  addSlideShapes(deck,slide,(source.shapes??[]).filter(s=>s.layer==='front'));
   slide.addNotes(source.notes);
  }
  const output=await deck.write({outputType:'uint8array',compression:true});
