@@ -384,3 +384,7 @@ Removed hard-coded second-slide columns whose editable headings were never persi
 Code Generator delivery: PR #431 merged as 0be20b2135e15727a3abb1a9f47d15a88e7e7270 after CI 47535564271 passed. Independent HTTPS verification confirms exact main/rebuild entries/assets, tools-codes/docs-docx-png and all eight PDF runtime resources. Actual browser evidence is the built-app/CI interaction checks; the documented production-browser trust limitation remains.
 
 Sheets arithmetic delivery: PR #432 merged 8685836c69af9ea8c426db5f16c6cf33baca6907. CI 47536105358 and production 47536602088 passed. Independent exact main/rebuild/assets/sheets-arithmetic and eight PDF runtime hash checks passed. The 284 engine/reader tests, 19 compiled workflows and actual Chromium ledger save/open/CSV checks passed. Full Excel function/XLSX/WPS acceptance remains open.
+
+## Slides follow-up: publish typing immediately
+
+Slide title/content now publish each input to project state rather than waiting for blur. A dedicated plain-text editor preserves the native caret, reconciles external changes and retains multiline text. This closes the missing unsaved-work warning while a field remains focused. Actual Chromium coverage includes typing/caret, multiline input and cancelling a real beforeunload prompt. Regression/CI/live gates remain required; this is not full slide-object or PPTX compatibility.
