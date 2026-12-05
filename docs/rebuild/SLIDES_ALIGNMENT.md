@@ -1,0 +1,11 @@
+# Slides paragraph alignment
+
+Home's Align Left, Center, Right and Justify act on the selected title/content paragraphs. A caret changes its paragraph; a range changes all selected paragraphs. Buttons report the actual alignment, show no single pressed state for a mixed range, and are disabled until a live text field is targeted. Formatting uses the presentation's model history and retains existing inline font marks, other paragraphs and other documents.
+
+Native `SlideRich` paragraph records accept an optional `attrs.textAlign` from `left`, `center`, `right`, `justify`. Unknown attributes/values are rejected. Older rich/plain projects default to left alignment. Save/reopen and slideshow use the same validated paragraph data. This does not implement vertical alignment, bullets/numbering, indentation, line spacing, layout galleries or arbitrary slide objects.
+
+PPTX exports real paragraph boundaries with per-paragraph alignment, mixed editable font runs, empty paragraphs and soft breaks. The writer emits repeated paragraph property records for rich runs; generated slide XML is normalized to one initial `a:pPr` per paragraph while retaining text/run styles. The independently read package verifies paragraph order, alignment, editable text and reader save/reopen. Office readers represent soft breaks as vertical tabs; tests normalize those separators when comparing plain mirrors while checking the actual paragraph count separately.
+
+Existing PPTX bounds remain: 1–200 slides, 32768 UTF-16 units per text field, 1 MiB UTF-8 text, 16 MiB output. A 16384 aggregate rich paragraph/inline-record limit now refuses excessive XML expansion before constructing the package. Refusal preserves the source and offers native saving/splitting. Full Office/WPS import and geometry/font fidelity remain open.
+
+Evidence: strict native validation and actual Office XML/budget tests in `slides-rich.test.ts`; selected/mixed paragraph engine tests in `docs-engine.test.mjs`; Chromium caret/range commands, selected-state, undo/redo/no-op redo, native downloads/reopen, playback and genuine `slides-align.pptx`; independent `validate-pptx.py` checks five aligned paragraphs, soft breaks, initial property placement and save/reopen. CI and production/exact release checks are final gates; this document does not claim release before those pass.

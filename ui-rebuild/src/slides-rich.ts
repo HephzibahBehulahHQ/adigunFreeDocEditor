@@ -1,7 +1,8 @@
 // Bounded native Slides text profile. No HTML, URLs, embedded objects or arbitrary CSS.
 export type SlideMark={type:'bold'|'italic'|'underline'|'strike'|'subscript'|'superscript'|'textStyle'|'highlight';attrs?:Record<string,string|null>};
 export type SlideInline={type:'text';text:string;marks?:SlideMark[]}|{type:'hardBreak'};
-export type SlideRich={type:'doc';content:{type:'paragraph';content?:SlideInline[]}[]};
+export type SlideAlignment='left'|'center'|'right'|'justify';
+export type SlideRich={type:'doc';content:{type:'paragraph';attrs?:{textAlign:SlideAlignment};content?:SlideInline[]}[]};
 const simple=['bold','italic','underline','strike','subscript','superscript'];
 const hex=(v:unknown)=>typeof v==='string'&&/^#[a-f\d]{6}$/i.test(v);
 export function isSlideRich(value:unknown):value is SlideRich{
@@ -9,7 +10,8 @@ export function isSlideRich(value:unknown):value is SlideRich{
  const v=value as SlideRich;if(v.type!=='doc'||Object.keys(v).some(k=>!['type','content'].includes(k))||!Array.isArray(v.content)||!v.content.length||v.content.length>1024)return false;
  let nodes=0,chars=0;
  for(const p of v.content){
-  if(!p||p.type!=='paragraph'||Object.keys(p).some(k=>!['type','content'].includes(k))||(p.content!==undefined&&!Array.isArray(p.content)))return false;
+  if(!p||p.type!=='paragraph'||Object.keys(p).some(k=>!['type','content','attrs'].includes(k))||(p.content!==undefined&&!Array.isArray(p.content)))return false;
+  if(p.attrs!==undefined&&(!p.attrs||typeof p.attrs!=='object'||Array.isArray(p.attrs)||Object.keys(p.attrs).length!==1||!['left','center','right','justify'].includes(p.attrs.textAlign)))return false;
   for(const n of p.content??[]){
    if(++nodes>8192||!n||typeof n!=='object')return false;
    if(n.type==='hardBreak'){if(Object.keys(n).length!==1)return false;continue}

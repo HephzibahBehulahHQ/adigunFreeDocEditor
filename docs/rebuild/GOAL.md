@@ -420,3 +420,7 @@ Playback delivery: PR #439 merged 68128fb8d13db43d84df1e08197a0d9189420fb1; CI 4
 ### Slides selected-text fonts increment
 
 Delivered the supported native structured title/content font runs, Home selection commands, deep model history, slideshow rendering and editable PPTX runs. See [supported profile and gates](SLIDES_RICH_FONTS.md). Creation/history was delivered in PR #440 (source `378669621f6a2785f16f3bc50fce216457677eb9`, successful production run `47548519828`). Font release `3acac7fa86975722c187c2618f7685d2d4a61b7e` is live at both public entry points; production run `47554127239` and independent exact-release/PPTX-bundle checks pass. Clean-head CI passed for PRs #441 and #442. Complete scene objects, layouts, paragraph/drawing commands and full ribbon parity remain open.
+
+### Slides paragraph alignment increment
+
+Connected selected title/content paragraph alignment to native/history/slideshow and actual PPTX paragraphs. Actual Chromium and independent Office-reader checks pass locally; CI/production gates remain pending. [Profile and evidence](SLIDES_ALIGNMENT.md). Remaining paragraph lists/spacing/indent, full ribbons, layout galleries and scene objects stay open.
