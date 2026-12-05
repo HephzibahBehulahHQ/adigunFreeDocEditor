@@ -9,7 +9,7 @@ import './office-ribbon.css';
 export interface OfficeRibbonItem {
  id:string; label:string; icon?:string; children?:readonly OfficeRibbonItem[];
  kind?:'button'|'split'|'check'|'radio'; size?:'large'|'small'; disabled?:boolean;
- disabledReason?:string; checked?:boolean; control?:string; nativeMenu?:boolean;
+ disabledReason?:string; primaryDisabled?:boolean; checked?:boolean; control?:string; nativeMenu?:boolean;
 }
 export interface OfficeRibbonGroup {id:string;label:string;items:readonly OfficeRibbonItem[]}
 export interface OfficeRibbonTab {id:string;label:string;groups:readonly OfficeRibbonGroup[]}
@@ -108,7 +108,7 @@ export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document
   const label=<><RibbonIcon name={item.icon}/><span className="office-ribbon-label">{item.label}</span>{(item.kind==='check'||item.kind==='radio')&&<span className="office-ribbon-check" aria-hidden="true">{item.checked?<Check size={12}/>:null}</span>}</>;
   const shared={disabled:item.disabled,title:item.disabledReason??item.label,'data-command-id':item.id,'data-ribbon-command':item.id,type:'button' as const,'aria-label':item.label,onKeyDown:key,onMouseDown:(event:React.MouseEvent)=>event.preventDefault()};
   if(item.kind==='split'&&dropdown)return <div className={`office-ribbon-split ${item.size??'large'}`} key={item.id}>
-   <button {...shared} className={`office-ribbon-command ${item.checked?'is-checked':''}`} aria-pressed={item.checked} onClick={()=>dispatch(item)}>{label}</button>
+   <button {...shared} disabled={item.disabled||item.primaryDisabled} className={`office-ribbon-command ${item.checked?'is-checked':''}`} aria-pressed={item.checked} onClick={()=>{if(!item.primaryDisabled)dispatch(item)}}>{label}</button>
    <button {...shared} className="office-ribbon-dropdown" aria-label={`${item.label} options`} aria-haspopup="menu" aria-expanded={expanded} onClick={trigger}><ChevronDown size={12}/></button>
   </div>;
   return <button {...shared} key={item.id} className={`office-ribbon-command ${item.size??'large'} ${item.checked?'is-checked':''}`} role={item.kind==='check'?'checkbox':item.kind==='radio'?'radio':undefined} aria-checked={item.kind==='check'||item.kind==='radio'?!!item.checked:undefined} aria-pressed={item.kind==='check'||item.kind==='radio'?undefined:item.checked} aria-haspopup={dropdown?'menu':undefined} aria-expanded={dropdown?expanded:undefined} onClick={trigger}>{label}{dropdown&&<ChevronDown className="office-ribbon-chevron" size={12}/>}</button>;

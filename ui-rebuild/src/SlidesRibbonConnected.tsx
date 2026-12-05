@@ -8,6 +8,9 @@ export interface SlidesRibbonConnectedProps {
  onAction:(command:string,value?:string)=>void;
  onCommand:(label:string)=>void;
  onShape:(type:SlideShape['type'])=>void;
+ clipboard?:(action:'copy'|'cut'|'paste')=>void;
+ shapeSelected?:boolean;
+ busy?:boolean;
 }
 const direct:Record<string,string>={
  'slides.home.new-slide':'New Slide','slides.insert.new-slide':'New Slide',
@@ -18,16 +21,18 @@ const direct:Record<string,string>={
  'slides.slide-show.from-current-slide':'From Current Slide',
  'slides.home.delete-slide':'Delete Slide'
 };
+const clipboardActions:Record<string,'copy'|'cut'|'paste'>={'slides.home.copy':'copy','slides.home.cut':'cut','slides.home.paste':'paste','slides.home.paste.paste':'paste'};
 const marks:Record<string,string>={'slides.home.bold':'bold','slides.home.italic':'italic','slides.home.underline':'underline','slides.home.strikethrough':'strike','slides.home.superscript':'superscript'};
 const align:Record<string,string>={'slides.home.align-left':'left','slides.home.align-center':'center','slides.home.align-right':'right','slides.home.justify':'justify'};
-export function SlidesRibbonConnected({tab,editor,onAction,onCommand,onShape}:SlidesRibbonConnectedProps){
+export function SlidesRibbonConnected({tab,editor,onAction,onCommand,onShape,clipboard,shapeSelected=false,busy=false}:SlidesRibbonConnectedProps){
  const active=editor&&!editor.isDestroyed?editor:undefined;
  const selection=active?readDocsFormat(active):{fontFamily:'Calibri',fontSizePt:11,color:'#000000',highlight:'#fff09b'};
+ const clipboardAvailable=(id:string)=>Boolean(clipboard&&!busy&&(clipboardActions[id]==='paste'||shapeSelected&&clipboardActions[id]));
  const family=selection.fontFamily??'',pointSize=selection.fontSizePt===null?'':selection.fontSizePt+'pt';
  return <SlidesRibbon tab={tab}
-  isAvailable={id=>Boolean(slideShapeCommandTypes[id]||direct[id]||(active&&slideTextCommandNames[id]))}
+  isAvailable={id=>Boolean(clipboardAvailable(id)||slideShapeCommandTypes[id]||direct[id]||(active&&slideTextCommandNames[id]))}
   isChecked={id=>marks[id]?active?.isActive(marks[id])??false:align[id]?readSlideAlignment(active)===align[id]:undefined}
-  onCommand={(id)=>{const shape=slideShapeCommandTypes[id];if(shape){onShape(shape);return}const command=slideTextCommandNames[id];if(command&&active){onAction(command);return}if(direct[id])onCommand(direct[id])}}
+  onCommand={(id)=>{const operation=clipboardActions[id];if(operation){if(clipboardAvailable(id))clipboard?.(operation);return}const shape=slideShapeCommandTypes[id];if(shape){onShape(shape);return}const command=slideTextCommandNames[id];if(command&&active){onAction(command);return}if(direct[id])onCommand(direct[id])}}
   renderControl={item=>{
    if(item.id==='slides.home.font-family')return <label className="slides-font-field"><span>Font Family</span><select aria-label="Font family" disabled={!active} value={family} onChange={event=>onAction('fontName',event.target.value)}>{!family&&<option value="" aria-label="Mixed font families"/>}{family&&!docFontFamilies.includes(family)&&<option value={family}>{family}</option>}{docFontFamilies.map(font=><option key={font}>{font}</option>)}</select></label>;
    if(item.id==='slides.home.font-size')return <label className="slides-font-field"><span>Font Size</span><select aria-label="Font size" disabled={!active} value={pointSize} onChange={event=>onAction('fontSize',event.target.value)}>{!pointSize&&<option value="" aria-label="Mixed font sizes"/>}{selection.fontSizePt!==null&&!docPointSizes.includes(selection.fontSizePt)&&<option value={pointSize}>{selection.fontSizePt}</option>}{docPointSizes.map(size=><option key={size} value={size+'pt'}>{size}</option>)}</select></label>;
