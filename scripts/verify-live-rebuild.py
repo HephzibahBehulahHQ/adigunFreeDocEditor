@@ -55,8 +55,9 @@ for attempt in range(6):
                 script_content += content
             if not content:
                 raise RuntimeError(f'Empty release asset: {path}')
-        if any(capability.encode() not in script_content for capability in args.expected_capability):
-            raise RuntimeError('The expected editor marker is absent from the delivered scripts')
+        missing_markers = [capability for capability in args.expected_capability if capability.encode() not in script_content]
+        if missing_markers:
+            raise RuntimeError('Expected editor markers absent from delivered scripts: ' + ', '.join(missing_markers))
         pdf_runtime_assets = 0
         if 'pdf-binary-source' in args.expected_capability:
             runtime = json.loads(get('pdfjs/runtime.json'))
