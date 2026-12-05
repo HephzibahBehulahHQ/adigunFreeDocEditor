@@ -49,3 +49,7 @@ For each visible control and dropdown item, record its source, module/tab/group/
 Verify the actual built application by clicking every tab and opening its dropdowns, checking grouped layout against the supplied screenshots at the reference viewport and narrower widths. Exercise real editing/object changes and undo/redo; save/open supported formats and check results with independent readers where applicable. Publish tested increments through the existing workflows and verify exact main/rebuild releases. Full WPS parity remains open until all applicable acceptance requirements pass.
 
 Official command-behavior references and unresolved version/platform differences are indexed in [WPS_REFERENCE_SOURCES.md](WPS_REFERENCE_SOURCES.md). These supplement the owner's supplied layout references; they do not prove implementation or authorize invented subscription behavior.
+
+## Renewed owner directive: all agents, every product
+
+Interface acceptance is the first priority for Docs, Sheets, Slides and PDF. Match each product's respective WPS title bar, header, ordered tabs, toolbar, groups, icons, labels and all submenu contents, with Adigun branding. A generic approximation, shortened hierarchy, overlap or clipped control is not accepted as finished. Actual browser/reference comparison is required; width-fit and command counts alone do not prove exact parity. Keep unresolved reference gaps and unavailable engines explicit. Additional engine integration is held while the interface acceptance work is addressed, and existing genuine behavior must remain intact.

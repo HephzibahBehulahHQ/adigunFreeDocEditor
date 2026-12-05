@@ -24,6 +24,11 @@ try{
   let controls=0,submenuEntries=0,disabledLeaves=0;
   async function inspectChildren(item,level=0){
    if(!item.children?.length)return;
+   if(level===0&&['font-family','font-size','change-case','select'].includes(item.control??'')){
+    const native=region.locator(`[data-ribbon-control="${item.id}"] select`);assert.equal(await native.count(),1,`${item.id} native selector`);
+    for(const child of item.children){const option=native.locator(`option[data-ribbon-command="${child.id}"]`);assert.equal(await option.count(),1,`${child.id} native option missing`);assert.equal(await option.textContent(),child.label);submenuEntries++;}
+    assert.equal(await region.locator(`button[data-ribbon-command="${item.id}"][aria-haspopup="menu"]`).count(),0,`${item.id} must not duplicate native dropdown`);return;
+   }
    const context=level===0?region:page.locator('[role="menu"]').nth(level-1);
    const trigger=context.locator(`button[data-ribbon-command="${item.id}"][aria-haspopup="menu"]`).last();
    if(!await trigger.count()){unreachable.push({id:item.id,reason:'Missing submenu trigger'});return}

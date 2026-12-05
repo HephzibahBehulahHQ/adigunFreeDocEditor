@@ -1,2 +1,54 @@
 .sheets-ribbon-reference-note{margin:0;padding:4px 12px;color:#58616b;background:#f7f8fa;border-top:1px solid #e8ebee;font-size:10px;line-height:1.35;max-width:100%;}
 [data-sheets-ribbon] .office-ribbon-command.is-checked{background:#e5f1e9;color:#217346;}
+/* Module-specific density: retain every command and menu without scaling the application. */
+[data-sheets-ribbon] .office-ribbon-group{padding-inline:8px;}
+[data-sheets-ribbon-tab="Home"] .office-ribbon-items{column-gap:4px;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"]>.office-ribbon-items{width:242px;grid-template-columns:repeat(8,26px);grid-template-rows:repeat(3,22px);grid-auto-flow:row;gap:2px 4px;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"] .office-ribbon-command{max-width:none;min-width:0;width:26px;height:22px;}
+[data-sheets-ribbon] [data-ribbon-command="sheets.font-family"],
+[data-sheets-ribbon] [data-ribbon-command="sheets.font-size"]{grid-row:1;align-self:stretch;border:1px solid #d5d9df;background:#fff;justify-content:space-between;padding:1px 5px;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"] [data-ribbon-command="sheets.font-family"]{grid-column:1 / span 5;width:146px;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"] [data-ribbon-command="sheets.font-size"]{grid-column:6 / span 3;width:86px;}
+[data-sheets-ribbon] [data-ribbon-command="sheets.font-family"]>svg:first-child,
+[data-sheets-ribbon] [data-ribbon-command="sheets.font-size"]>svg:first-child{display:none;}
+[data-sheets-ribbon] [data-ribbon-command="sheets.font-family"] .office-ribbon-label,
+[data-sheets-ribbon] [data-ribbon-command="sheets.font-size"] .office-ribbon-label{position:static;width:auto;height:auto;margin:0;clip:auto;overflow:visible;white-space:nowrap;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"]>.office-ribbon-items>[data-ribbon-command="sheets.bold"]{grid-row:2;grid-column:1;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"]>.office-ribbon-items>[data-ribbon-command="sheets.italic"]{grid-row:2;grid-column:2;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"]>.office-ribbon-items>[data-ribbon-command="sheets.underline"]{grid-row:2;grid-column:3;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"]>.office-ribbon-items>[data-ribbon-command="sheets.borders"]{grid-row:2;grid-column:4;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"]>.office-ribbon-items>[data-ribbon-command="sheets.fill-color"]{grid-row:2;grid-column:5;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"]>.office-ribbon-items>[data-ribbon-command="sheets.font-color"]{grid-row:2;grid-column:6;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.alignment"]>.office-ribbon-items{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,22px);grid-auto-flow:row;gap:2px 4px;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.alignment"]>.office-ribbon-items>.office-ribbon-command{width:30px;min-width:0;max-width:30px;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.number"]>.office-ribbon-items{grid-template-columns:repeat(5,28px);grid-template-rows:repeat(3,22px);grid-auto-flow:row;gap:2px 3px;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.number"] [data-ribbon-command="sheets.number"]{grid-column:1 / span 5;grid-row:1;width:152px;height:22px;max-width:none;border:1px solid #d5d9df;background:#fff;justify-content:space-between;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.number"] [data-ribbon-command="sheets.number"]>svg:first-child{display:none;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.number"] [data-ribbon-command="sheets.number"] .office-ribbon-label{position:static;width:auto;height:auto;margin:0;clip:auto;overflow:visible;white-space:nowrap;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.number"]>.office-ribbon-items>.office-ribbon-command:not([data-ribbon-command="sheets.number"]){width:28px;min-width:0;max-width:28px;grid-row:2;}
+/* Labeled command stacks remain readable; icons occupy a separate fixed column. */
+[data-sheets-ribbon] [data-ribbon-group="sheets.cells"] .office-ribbon-command.small,
+[data-sheets-ribbon] [data-ribbon-group="sheets.editing"] .office-ribbon-command.small,
+[data-sheets-ribbon] [data-ribbon-group="sheets.clipboard"] .office-ribbon-command.small{justify-content:flex-start;gap:5px;width:auto;min-width:0;padding:2px 5px;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.cells"] .office-ribbon-command.small .office-ribbon-label,
+[data-sheets-ribbon] [data-ribbon-group="sheets.editing"] .office-ribbon-command.small .office-ribbon-label,
+[data-sheets-ribbon] [data-ribbon-group="sheets.clipboard"] .office-ribbon-command.small .office-ribbon-label{position:static;clip:auto;width:auto;height:auto;margin:0;overflow:visible;white-space:nowrap;max-width:none;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.styles"] .office-ribbon-command.large{width:92px;max-width:92px;padding-inline:3px;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.styles"] .office-ribbon-label{max-width:86px;line-height:14px;}
+[data-sheets-ribbon] .office-ribbon{max-width:100%;box-sizing:border-box;overflow-x:auto;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"] .office-ribbon-command.small,
+[data-sheets-ribbon] [data-ribbon-group="sheets.alignment"] .office-ribbon-command.small,
+[data-sheets-ribbon] [data-ribbon-group="sheets.number"] .office-ribbon-command.small{gap:1px;padding:1px 2px;}
+[data-sheets-ribbon] .office-ribbon-command.small .office-ribbon-chevron{width:8px;height:8px;flex:none;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"] .office-ribbon-command.small[aria-haspopup="menu"]>svg:first-child{width:14px;height:14px;}
+[data-sheets-ribbon] [data-ribbon-command="sheets.font-family"] .office-ribbon-chevron,
+[data-sheets-ribbon] [data-ribbon-command="sheets.font-size"] .office-ribbon-chevron,
+[data-sheets-ribbon] [data-ribbon-command="sheets.number"] .office-ribbon-chevron{width:10px;height:10px;}
+/* Beat the shared icon-only small-control label rule regardless of CSS import order. */
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"] .office-ribbon-command.small[data-ribbon-command="sheets.font-family"] .office-ribbon-label,
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"] .office-ribbon-command.small[data-ribbon-command="sheets.font-size"] .office-ribbon-label,
+[data-sheets-ribbon] [data-ribbon-group="sheets.number"] .office-ribbon-command.small[data-ribbon-command="sheets.number"] .office-ribbon-label{position:static;width:auto;height:auto;margin:0;padding:0;clip:auto;overflow:visible;white-space:nowrap;}
+/* One editing ribbon: split primary actions and their adjacent option arrows share a row. */
+[data-sheets-ribbon] [data-ribbon-group="sheets.editing"] .office-ribbon-split.small>.office-ribbon-command{min-width:0;width:auto;gap:5px;justify-content:flex-start;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.editing"] .office-ribbon-split.small>.office-ribbon-command .office-ribbon-label{position:static;clip:auto;width:auto;height:auto;margin:0;padding:0;overflow:visible;white-space:nowrap;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.editing"] .office-ribbon-split.small>.office-ribbon-command>svg{width:16px;height:16px;flex:none;}

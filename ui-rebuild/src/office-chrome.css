@@ -1,0 +1,13 @@
+.app .window-bar{height:40px;background:#e9e9ef}
+.app .window-controls .sign-in{height:28px;padding:2px 8px;background:transparent;color:#2165c9;border:0;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.app .window-controls .sign-in>span{display:flex;align-items:center}
+.app .ribbon-menu{height:40px;background:#e9e9ef;gap:9px}
+.app .ribbon-menu .menu-button{background:transparent;color:#252830;border-radius:0;height:32px;padding:0 6px;font-size:14px;white-space:nowrap}
+.app .ribbon-menu nav{flex:1;justify-content:center;gap:6px}
+.app .ribbon-menu nav button{font-size:14px;padding:0 12px}
+.app .ribbon-menu nav button.selected{background:transparent;font-weight:600}
+.app .quick-access .icon-btn{width:28px;height:30px}
+.app .quick-access .icon-btn svg{width:18px;height:18px}
+.local-file-status{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;color:#444752}
+@media(max-width:1500px){.app .ribbon-menu nav{justify-content:flex-start;gap:2px}.app .ribbon-menu nav button{padding:0 10px}}
+@media(max-width:1050px){.local-file-status{display:none}.app .ribbon-menu nav button{padding:0 8px}.app .window-controls .sign-in{font-size:12px;padding-inline:4px}}

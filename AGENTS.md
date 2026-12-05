@@ -81,3 +81,22 @@ Every editor must contain its complete ordered top tabs, ribbon groups, buttons,
 ## Owner parallel delivery and counted ribbon requirement
 
 The owner explicitly approved separate agents for Docs, Sheets, Slides and PDF. Agents own isolated module files; the primary agent integrates shared code and is the sole merge/deployment coordinator. Publish small tested increments, one production release at a time, checking both `/` and `/rebuild/`. Do not run competing builds or deployments. Count ordered top tabs, groups, controls and nested menu placements separately from functional implementation. All AI product labels use Adigun AI. Supplemental controls do not replace missing reference commands. Keep known submenu choices inspectable even when their processing engine is unavailable; never report unavailable commands as working.
+
+## Mandatory owner rule — product interfaces and ribbon structure first
+
+The owner explicitly renewed this rule for **every agent and every core product**: Docs, Sheets, Slides and PDF must match their respective WPS reference interfaces in title bar, header, ordered top menu tabs, toolbar, ribbon groups, icons, labels, dropdowns and every submenu. Use AdigunFreeDocEditor and Adigun AI branding. This is the required acceptance target, not a claim that parity has already been achieved.
+
+- Prioritize interface structure and visual fidelity before integrating additional feature engines. Preserve all existing genuine editing, file and account behavior.
+- Generic approximations, shortened menus, missing submenu entries, overlapping labels, clipped controls and unrelated layouts are not accepted as finished work.
+- Inspect actual browser captures at the supplied reference dimensions and representative narrower viewports. Check menu order, group structure, spacing, icon treatment, title/header bars, accessible controls and submenu contents against the authoritative references.
+- Do not silently invent missing reference details or call catalog counts proof of exact parity. Record unresolved reference gaps and obtain authoritative detail before claiming a complete exact match.
+- A visually matching control does not count as a working feature unless its actual behavior is connected and verified. Keep unsupported functionality explicit while pursuing completion.
+- All delegated agents inherit this rule. The primary agent coordinates shared UI changes, tests, small merges and serialized production releases; module agents do not independently merge or deploy.
+
+## Owner constraint — GitHub Free only, no charges
+
+The owner explicitly requires free GitHub usage only. Do not make GitHub payments, add a payment method, increase spending limits, enable paid runners or incur GitHub charges. Keep the $0 spending constraint. If an included allowance blocks Actions, diagnose it without changing spending settings; preserve the repository's visibility and do not delete unrelated organization data. Continue independent local verification and report any account-level blocker honestly. Do not weaken checks or fabricate a successful deployment.
+
+## Latest owner priority — pause all AI work
+
+The owner explicitly instructs: leave everything related to AI for now. Pause AI features, assistants, generation, AI integrations and service configuration. Focus on the non-AI Docs, Sheets, PDF and Slides interfaces, menus, conventional editing, formatting, calculations, file workflows, undo/redo and compatibility. Preserve existing behavior; do not remove previously specified interface tabs or restart the rebuild. AI remains deferred until the owner resumes it. The interface-first and GitHub Free/no-spending constraints still apply. An external publishing restriction does not prevent independent non-AI development and local verification.

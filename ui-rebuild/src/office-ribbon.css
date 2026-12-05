@@ -53,3 +53,76 @@
 .office-ribbon-group.docs-font-controls .office-ribbon-custom>.office-ribbon-dropdown{height:22px;min-width:16px;width:16px;padding:0;flex:none}
 .office-ribbon-group.docs-font-controls .office-ribbon-custom>.color-input{height:22px;width:28px;gap:0;min-width:0}
 .office-ribbon-group.docs-font-controls .color-input>span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Home uses full-height primary commands and compact secondary rows, as in desktop ribbons. */
+.office-ribbon-group{padding-inline:7px}
+.office-ribbon-command.large{max-width:86px;min-width:45px;padding:3px 4px;gap:4px;font-size:11px;line-height:14px}
+.office-ribbon-command.large .office-ribbon-label{max-width:76px;white-space:normal;overflow-wrap:normal}
+.office-ribbon-split.large>.office-ribbon-command{max-width:86px;font-size:11px}
+.office-ribbon-split.large .office-ribbon-label{max-width:76px;white-space:normal}
+.office-ribbon-group[data-ribbon-group="docs.home.editing"] .office-ribbon-command.small{justify-content:flex-start;max-width:166px}
+.office-ribbon-group[data-ribbon-group="docs.home.editing"] .office-ribbon-command.small .office-ribbon-label,
+.office-ribbon-group[data-ribbon-group="docs.home.styles"] .office-ribbon-command.small .office-ribbon-label{position:static;width:auto;height:auto;margin:0;clip:auto;overflow:visible;white-space:nowrap;max-width:none}
+.office-ribbon-group[data-ribbon-group="docs.home.styles"] .office-ribbon-custom{max-width:220px}
+.office-ribbon .docs-style-gallery{max-width:205px!important;width:205px!important;min-width:0;gap:3px!important;overflow:hidden}
+.office-ribbon .docs-style-gallery .style-cards{max-width:182px!important;width:182px!important;min-width:0;overflow-x:auto;flex:none}
+.office-ribbon .docs-style-gallery .style-cards>button{min-width:76px;max-width:76px;flex-shrink:0}
+.office-ribbon .docs-style-gallery>small{display:none}
+.office-ribbon [data-ribbon-control="docs.home.shading"]{max-width:132px}
+.office-ribbon [data-ribbon-control="docs.home.borders"]{max-width:168px}
+.office-ribbon .docs-shading-control{width:128px;max-width:128px;min-width:0}
+.office-ribbon .docs-shading-control label{gap:2px;max-width:128px}
+.office-ribbon .docs-shading-control label>span{font-size:10px}
+.office-ribbon .docs-shading-control select{width:84px;min-width:0}
+.office-ribbon .docs-shading-control input{width:80px!important;min-width:0}
+.office-ribbon .docs-shading-control button{padding:2px 3px}
+.office-ribbon .docs-borders-control{width:164px;max-width:164px;min-width:0}
+.office-ribbon .docs-borders-control input[type=number]{width:38px!important;min-width:0}
+.office-ribbon .docs-borders-control input:not([type=number]){width:65px!important;min-width:0}
+.office-ribbon .docs-borders-control select{max-width:78px;min-width:0}
+.office-ribbon .docs-borders-control>div{gap:2px}
+.office-ribbon-group[data-ribbon-group="docs.home.editing"] .office-ribbon-custom{grid-row:span 1;height:22px;gap:2px}
+.office-ribbon-group[data-ribbon-group="docs.home.editing"] .office-ribbon-custom select{max-width:118px;height:22px}
+.office-ribbon-group[data-ribbon-group="docs.home.editing"] .office-ribbon-custom>.office-ribbon-dropdown{height:22px;min-width:16px;padding:0}
+.office-ribbon-group[data-ribbon-group="docs.home.editing"] .office-ribbon-command.small{min-height:22px}
+/* Product reference rows: Docs font/paragraph use two rows; Sheets keeps its own grid. */
+.office-ribbon-group[data-ribbon-group="docs.home.font"]>.office-ribbon-items{grid-template-columns:repeat(14,26.5px);grid-template-rows:repeat(2,30px);grid-auto-flow:row;width:410px;gap:4px 3px}
+.office-ribbon-group[data-ribbon-group="docs.home.font"]>.office-ribbon-items>.office-ribbon-custom{grid-row:span 1;grid-column:span 2;height:28px;overflow:visible}
+.office-ribbon-group[data-ribbon-group="docs.home.font"] [data-ribbon-control="docs.home.font-family"]{grid-row:1;grid-column:1/span 6}
+.office-ribbon-group[data-ribbon-group="docs.home.font"] [data-ribbon-control="docs.home.font-size"]{grid-row:1;grid-column:7/span 3}
+.office-ribbon-group[data-ribbon-group="docs.home.font"] [data-command-id="docs.home.grow-font"]{grid-row:1;grid-column:10}
+.office-ribbon-group[data-ribbon-group="docs.home.font"] [data-command-id="docs.home.shrink-font"]{grid-row:1;grid-column:11}
+.office-ribbon-group[data-ribbon-group="docs.home.font"] [data-ribbon-control="docs.home.change-case"]{grid-row:1;grid-column:12/span 2}
+.office-ribbon-group[data-ribbon-group="docs.home.font"] [data-command-id="docs.home.clear-formatting"]{grid-row:1;grid-column:14}
+.office-ribbon-group[data-ribbon-group="docs.home.font"] [data-ribbon-control="docs.home.font-family"]>select{width:160px;max-width:calc(100% - 16px);height:28px}
+.office-ribbon-group[data-ribbon-group="docs.home.font"] [data-ribbon-control="docs.home.font-size"]>select{width:70px;max-width:calc(100% - 16px);height:28px}
+.office-ribbon-group[data-ribbon-group="docs.home.paragraph"]>.office-ribbon-items{grid-template-columns:repeat(9,34px);grid-template-rows:repeat(2,30px);grid-auto-flow:row;width:330px;gap:4px 3px}
+.office-ribbon-group[data-ribbon-group="docs.home.paragraph"]>.office-ribbon-items>.office-ribbon-custom{grid-row:span 1;height:28px;min-width:0;gap:0;overflow:visible}
+.office-ribbon-group[data-ribbon-group="docs.home.paragraph"] .office-ribbon-custom>.office-ribbon-dropdown{width:10px;min-width:10px;height:24px;padding:0}
+.office-ribbon-group[data-ribbon-group="docs.home.paragraph"] [data-ribbon-control="docs.home.shading"],
+.office-ribbon-group[data-ribbon-group="docs.home.paragraph"] [data-ribbon-control="docs.home.borders"]{width:34px;max-width:34px}
+.office-ribbon-group[data-ribbon-group="docs.home.editing"] .office-ribbon-split.small>.office-ribbon-command .office-ribbon-label{position:static;width:auto;height:auto;margin:0;clip:auto;overflow:visible;white-space:nowrap;max-width:none}
+.office-ribbon-group[data-ribbon-group="docs.home.styles"]>.office-ribbon-items{grid-template-columns:145px 145px 22px;grid-template-rows:70px;grid-auto-flow:row;width:318px;gap:3px}
+.office-ribbon-group[data-ribbon-group="docs.home.styles"]>.office-ribbon-items>.office-ribbon-custom{grid-row:1;height:64px;max-width:145px}
+.office-ribbon-group[data-ribbon-group="docs.home.styles"]>.office-ribbon-items>[data-command-id="docs.home.styles-gallery"]{grid-row:1;width:22px;min-width:22px;max-width:22px;height:58px;padding:2px}
+.office-ribbon-group[data-ribbon-group="docs.home.styles"] [data-command-id="docs.home.styles-gallery"]>.office-ribbon-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.office-ribbon-group[data-ribbon-group="docs.home.styles"] [data-command-id="docs.home.styles-gallery"]>svg:first-child{display:none}
+/* Slides reference Drawing places Shapes/Pictures over Text Box/Arrange. */
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"]>.office-ribbon-items{grid-template-columns:91px 91px 100px 70px;grid-template-rows:repeat(2,30px);grid-auto-flow:row;width:361px;gap:4px 3px}
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] .office-ribbon-command.small{height:28px;justify-content:flex-start;padding:2px 3px}
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] .office-ribbon-command.small .office-ribbon-label,
+.office-ribbon-group[data-ribbon-group="slides.home.group.editing"] .office-ribbon-command.small .office-ribbon-label{position:static;width:auto;height:auto;margin:0;clip:auto;overflow:visible;white-space:nowrap;max-width:none}
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] [data-command-id="slides.home.shapes"]{grid-row:1;grid-column:1}
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] [data-command-id="slides.home.pictures"]{grid-row:1;grid-column:2}
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] [data-command-id="slides.home.shape-fill"]{grid-row:1;grid-column:3}
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] [data-command-id="slides.home.text-box"]{grid-row:2;grid-column:1}
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] [data-command-id="slides.home.arrange"]{grid-row:2;grid-column:2}
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] [data-command-id="slides.home.shape-outline"]{grid-row:2;grid-column:3}
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] [data-command-id="slides.home.shape-effects"]{grid-row:1/span 2;grid-column:4;height:64px;min-width:0}
+.office-ribbon-group[data-ribbon-group="slides.home.group.editing"]>.office-ribbon-items{grid-template-columns:50px 106px;grid-template-rows:repeat(2,30px);grid-auto-flow:row;width:159px;gap:4px 3px}
+.office-ribbon-group[data-ribbon-group="slides.home.group.editing"] [data-command-id="slides.home.find"]{grid-row:1/span 2;grid-column:1;height:64px;min-width:0}
+.office-ribbon-group[data-ribbon-group="slides.home.group.editing"] [data-command-id="slides.home.select"]{grid-row:1;grid-column:2}
+.office-ribbon-group[data-ribbon-group="slides.home.group.editing"] [data-command-id="slides.home.translation"]{grid-row:2;grid-column:2}
+.office-ribbon-group[data-ribbon-group="docs.home.paragraph"]>.office-ribbon-items{grid-template-columns:repeat(5,32px) repeat(3,43px) 25px;width:338px}
+.office-ribbon-group[data-ribbon-group="docs.home.paragraph"] [data-ribbon-control="docs.home.shading"],
+.office-ribbon-group[data-ribbon-group="docs.home.paragraph"] [data-ribbon-control="docs.home.borders"]{width:43px;max-width:43px}
+.office-ribbon-command[role=radio] .office-ribbon-check{border-radius:50%}
