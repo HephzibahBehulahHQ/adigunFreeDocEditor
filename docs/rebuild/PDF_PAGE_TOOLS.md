@@ -1,0 +1,11 @@
+# PDF Merge, Split and Extract — functional PDF subset
+
+The fresh Tools Hub opens independent Merge and Split & Extract tabs. Each keeps its inputs/settings/results when hidden. Related-tool pills focus an existing related tab, while the PDF editor's Page actions open a new tool with a snapshot of the current PDF source and matching mode. Results open as genuine PDF documents in the shared editor strip.
+
+Merge accepts actual PDFs, shows real first-page previews, allows arrows or drag ordering and per-file All/1-3,5 ranges, and creates a real PDF. Optional file bookmarks are genuine PDF outline destinations, including Unicode titles. Input order and range order determine output order. Repeated pages are refused. Non-PDF document conversion remains outside this increment.
+
+Extract uses real page thumbnails and checkboxes, with select-all/clear actions. Output follows original document order. Split Every N Pages writes real PDF parts and an actual ZIP, with individual PDF downloads and editor handoff. No filenames or JSON blobs masquerade as PDFs. Output sizes and elapsed times come from real bytes/work; processing is indeterminate with actual per-file/page milestones, not fabricated percentages.
+
+The limits are 8 MiB per PDF, 200 parsed pages/20,000 objects, 20 merge inputs and 24 MiB combined input; output PDFs at most 8 MiB/200 pages, split contents at most 24 MiB, ZIP output at most 20 MiB. Object-count checks follow library parsing. Encrypted inputs are refused. These page-copy operations do not preserve full document-level structures, existing outlines/attachments, interactive forms or digital signature validity. Original files remain unchanged.
+
+Verification includes core tests, actual Chromium thumbnails, arrow/drag ordering, ranges/bookmarks, extraction order, split files, PDF-tab handoff, current-editor source snapshots, Recent/upload refusal, state/close/reset guards and controlled FileReader cancellation. Independent pypdf reads the actual browser downloads and verifies text/order, outline destinations, ZIP contents and Unicode bookmarks. The existing suites remain required. Complete WPS visual/layout, arbitrary non-PDF merging and broader PDF editing/protection/conversion acceptance remain open. Ten tool modules remain planned.

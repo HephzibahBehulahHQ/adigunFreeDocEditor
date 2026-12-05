@@ -352,3 +352,13 @@ Batch module delivery: PR #427 merged 509aa509177bb5fa5eca965dc9150d2ee53164f2. 
 ## Increment: actual PDF binary source and renderer
 
 Replaced the fresh PDF HTML imitation with genuine generated/blank PDF samples, real uploaded/native source bytes, a local PDF.js worker/decoder runtime, 200px genuine thumbnail drawer, bounded single-page rendering and extracted text, page navigation, zoom/view rotation, original-byte downloads and native binary persistence. Document view state remains isolated across tabs. The 273 engine/reader tests, 19 compiled workflows and three actual Chromium workflows pass; pypdf independently verifies page contents/order and binary/native/browser round trips. PDF source-line ledger entries now cover the previously untracked plain-text Module 4 requirements. Editing, annotations, continuous/fit layouts, protection/conversion and exact WPS parity remain open. CI/live pending.
+
+## Owner's focused delivery window — 2026-12-05
+
+The owner renewed the global goal: every requested button/menu/feature must function, WPS-style behavior remains the reference, and no placeholder counts as completion. The next-hour delivery push targets 16:34 Europe/Berlin (15:34 UTC) on 2026-12-05, with incremental tested merges, deployment and live verification. The full goal stays active after that time if requirements remain unfinished. Merge/Split real browser and independent-reader checks have passed; full regression is required before publication. No full-parity completion is claimed.
+
+PDF source delivery was rechecked after resuming: source ea1b20302bb783ca89a148e82aed6b82fdc689f1 is live at both main and /rebuild/; independent HTTPS verification also checked all eight PDF runtime assets against the exact manifest. The older deployment run is no longer returned by the Actions API, so this record relies on current independent delivery evidence rather than inventing retained workflow logs.
+
+## Increment: functional PDF Merge and Split/Extract
+
+Added genuine PDF queue/page previews, arrow/drag ordering, ranges, actual file bookmarks, selected-page extraction, every-N split PDFs and ZIPs, real download/editor handoff, Related-tool state retention and PDF Page-menu current-source snapshots. Actual sizes/milestones and cancellation/refusal/reset/close paths replace fabricated progress. The 274 engine/reader tests, 19 compiled workflows and new actual Chromium/pypdf checks pass locally; CI/live delivery remain pending. PDF-only and document-level/form/signature limitations remain explicit. Six tools now have functional subsets locally; publication is pending. Ten tools remain planned, and exact WPS acceptance remains open.

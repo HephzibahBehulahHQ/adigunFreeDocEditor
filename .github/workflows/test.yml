@@ -46,6 +46,7 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-metadata.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-tools.py
       - name: Install pinned editor schema dependencies
         run: npm ci
       - name: Build the bundled live editor runtime
