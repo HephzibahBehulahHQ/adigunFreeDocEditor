@@ -1,0 +1,4 @@
+import {PNG} from 'pngjs';
+import jsQR from 'jsqr';
+import {MultiFormatReader,RGBLuminanceSource,HybridBinarizer,BinaryBitmap,BarcodeFormat,DecodeHintType} from '@zxing/library';
+export function decodeCodePng(bytes,kind='qr'){const image=PNG.sync.read(bytes);if(kind==='qr'){const result=jsQR(new Uint8ClampedArray(image.data),image.width,image.height);if(!result)throw Error('Independent QR decoder could not read PNG.');return result.data}const gray=new Uint8ClampedArray(image.width*image.height);for(let index=0;index<gray.length;index++)gray[index]=(image.data[index*4]+2*image.data[index*4+1]+image.data[index*4+2])/4;return new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(gray,image.width,image.height))),new Map([[DecodeHintType.POSSIBLE_FORMATS,[BarcodeFormat.CODE_128,BarcodeFormat.EAN_13]]])).getText()}

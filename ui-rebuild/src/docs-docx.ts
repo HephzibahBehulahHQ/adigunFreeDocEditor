@@ -1,5 +1,6 @@
+import {inspectPng} from './tool-metadata.ts';
 import {readDocsPageLayout} from './docs-page-history.ts';
-import {pageSectionXml,type DocsPageLayout} from './docs-page-layout.ts';
+import {pageSectionXml,pageDimensions,defaultDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
 import type {Editor,JSONContent} from '@tiptap/core';
 import {zipSync,strToU8} from 'fflate';
 import {spacingPoints} from './docs-spacing.ts';
@@ -7,7 +8,7 @@ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const esc=(value:unknown)=>{const text=String(value??'');if(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/.test(text)||Array.from(text).some(char=>{const code=char.codePointAt(0)!;return code>=0xD800&&code<=0xDFFF}))throw Error('DOCX export found text that XML cannot represent. Use a native copy.');return text.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]!));};
 const xml=(body:string)=>'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+body;
-const supported=new Set(['doc','paragraph','heading','text','hardBreak','pageBreak','bulletList','orderedList','listItem','table','tableRow','tableCell','tableHeader']);
+const supported=new Set(['doc','paragraph','heading','text','hardBreak','pageBreak','bulletList','orderedList','listItem','table','tableRow','tableCell','tableHeader','image']);
 const colourCache=new Map<string,string>();
 function colour(value:string):string{
  if(colourCache.has(value))return colourCache.get(value)!;
@@ -44,7 +45,9 @@ const themeStyles=`<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibr
  * download is created; native project saves remain the full-fidelity path. */
 export function exportDocsDocx(editor:Editor,layout?:DocsPageLayout):Uint8Array{
  const doc=editor.getJSON();validate(doc);
- const relationships:string[]=[],numbers:string[]=[],abstractNumbers:string[]=[];let nextNumber=1;
+ const relationships:string[]=[],numbers:string[]=[],abstractNumbers:string[]=[],media:Record<string,Uint8Array>=Object.create(null);let nextNumber=1,imageCount=0,imageBytes=0;
+ const resolvedLayout=layout??(editor.state?readDocsPageLayout(editor):undefined)??defaultDocsPageLayout;pageSectionXml(resolvedLayout);const dimensions=pageDimensions(resolvedLayout);
+ function image(node:JSONContent){const source=String(node.attrs?.src??''),match=/^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/.exec(source);if(!match||match[1].length>Math.ceil(8*1024*1024/3)*4)throw Error('DOCX image export supports embedded PNG images up to 8 MiB. Use a native copy for other image types.');let bytes:Uint8Array;try{bytes=Uint8Array.from(atob(match[1]),char=>char.charCodeAt(0));inspectPng(bytes)}catch{throw Error('DOCX image contains invalid or unsupported PNG data.');}if(++imageCount>32||(imageBytes+=bytes.length)>16*1024*1024)throw Error('DOCX PNG media exceeds 32 images or 16 MiB.');const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),width=view.getUint32(16),height=view.getUint32(20),scale=Math.min(1,(dimensions.width-resolvedLayout.margins.left-resolvedLayout.margins.right)/25.4*96/width,(dimensions.height-resolvedLayout.margins.top-resolvedLayout.margins.bottom)/25.4*96/height),cx=Math.max(1,Math.round(width*scale*9525)),cy=Math.max(1,Math.round(height*scale*9525)),id='rId'+(relationships.length+3),part='image'+imageCount+'.png';media['word/media/'+part]=bytes;relationships.push('<Relationship Id="'+id+'" Type="'+R+'/image" Target="media/'+part+'"/>');return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+imageCount+'" name="Image '+imageCount+'" descr="'+esc(node.attrs?.alt??'')+'"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+imageCount+'" name="'+part+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+id+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';}
  function run(node:JSONContent,header=false):string{
   if(node.type==='hardBreak')return '<w:r><w:br/></w:r>';
   if(node.type!=='text')throw Error('Unsupported inline DOCX content.');
@@ -103,6 +106,7 @@ export function exportDocsDocx(editor:Editor,layout?:DocsPageLayout):Uint8Array{
   return `<w:p><w:pPr>${['pStyle','numPr','pBdr','shd','spacing','ind','jc'].map(key=>properties[key]??'').join('')}</w:pPr>${(node.content??[]).map(child=>run(Object.keys(inherited).length&&child.type==='text'?{...child,marks:[{type:'textStyle',attrs:inherited},...(child.marks??[])]}:child,header)).join('')}</w:p>`;
  }
  function block(node:JSONContent,level=0,inheritedAlign?:string):string{
+  if(node.type==='image')return image(node);
   if(node.type==='paragraph'||node.type==='heading')return paragraph(node,undefined,false,inheritedAlign);
   if(node.type==='pageBreak')return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
   if(node.type==='orderedList'||node.type==='bulletList'){
@@ -121,12 +125,12 @@ export function exportDocsDocx(editor:Editor,layout?:DocsPageLayout):Uint8Array{
  }
  const body=(doc.content??[]).map(node=>block(node)).join('');
  const parts:Record<string,string>={
-  '[Content_Types].xml':xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>'),
+  '[Content_Types].xml':xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>'),
   '_rels/.rels':xml(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`),
   'word/document.xml':xml(`<w:document xmlns:w="${W}" xmlns:r="${R}"><w:body>${body}${pageSectionXml(layout??readDocsPageLayout(editor))}</w:body></w:document>`),
   'word/styles.xml':xml(`<w:styles xmlns:w="${W}">${themeStyles}</w:styles>`),
   'word/numbering.xml':xml(`<w:numbering xmlns:w="${W}">${abstractNumbers.join('')}${numbers.join('')}</w:numbering>`),
   'word/_rels/document.xml.rels':xml(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${R}/numbering" Target="numbering.xml"/>${relationships.join('')}</Relationships>`),
  };
- return zipSync(Object.fromEntries(Object.entries(parts).map(([name,value])=>[name,strToU8(value)])),{level:6});
+ return zipSync({...Object.fromEntries(Object.entries(parts).map(([name,value])=>[name,strToU8(value)])),...media},{level:6});
 }
