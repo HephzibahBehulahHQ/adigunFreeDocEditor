@@ -8,23 +8,7 @@ export type ToolImportInfo={tool:'markdown';format:'markdown'|'html';sourceName:
 export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;pdfSource?:PdfSource};
 export const meta:Record<Kind,{label:string;badge:string;color:string;ext:string}>={docs:{label:'Docs',badge:'W',color:'#2b579a',ext:'.docx'},sheets:{label:'Sheets',badge:'S',color:'#217346',ext:'.xlsx'},slides:{label:'Slides',badge:'P',color:'#d24726',ext:'.pptx'},pdf:{label:'PDF',badge:'PDF',color:'#dc2626',ext:'.pdf'},ai:{label:'AI Slides',badge:'S',color:'#7c3aed',ext:'.pptx'}};
 export const letters=Array.from({length:26},(_,i)=>String.fromCharCode(65+i));
-export function calculate(raw:string,cells:Record<string,string>,seen=new Set<string>()):string{
- const memo=new Map<string,string>();let work=0;
- function evaluate(value:string,visiting:Set<string>,depth:number):string{
-  if(!value.startsWith('='))return value;if(depth>256)return '#LIMIT!';
-  const match=/^=(SUM|AVERAGE|COUNT|MIN|MAX)\(([A-Z]+\d+):([A-Z]+\d+)\)$/i.exec(value.trim());if(!match)return '#FORMULA?';
-  const [,op,start,end]=match,c1=letters.indexOf(start.match(/[A-Z]+/i)![0].toUpperCase()),c2=letters.indexOf(end.match(/[A-Z]+/i)![0].toUpperCase()),r1=Number(start.match(/\d+/)![0]),r2=Number(end.match(/\d+/)![0]);
-  if(c1<0||c2<0||!Number.isSafeInteger(r1)||!Number.isSafeInteger(r2)||r1<1||r2<1||r1>100||r2>100)return '#REF!';
-  const nums:number[]=[];
-  for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++){
-   if(++work>10000)return '#LIMIT!';const key=letters[c]+r;if(visiting.has(key))return '#CYCLE!';let result=memo.get(key);
-   if(result===undefined){const next=new Set(visiting);next.add(key);result=evaluate(cells[key]??'',next,depth+1);memo.set(key,result)}
-   if(result.startsWith('#'))return result;if(result.trim()!==''&&Number.isFinite(Number(result)))nums.push(Number(result));
-  }
-  const total=nums.reduce((a,b)=>a+b,0),result=({SUM:total,AVERAGE:nums.length?total/nums.length:0,COUNT:nums.length,MIN:nums.length?Math.min(...nums):0,MAX:nums.length?Math.max(...nums):0} as Record<string,number>)[op.toUpperCase()];return String(Math.round(result*100)/100);
- }
- return evaluate(raw,seen,0);
-}
+export {calculate} from './sheet-formulas.ts';
 
 const report='<h1>Project proposal</h1><p class="lead">Cybersecurity awareness programme</p><p>November 2026</p><h2>Overview</h2><p>This proposal sets out a cybersecurity awareness programme to help staff use our systems safely and respond effectively to security risks. It focuses on three key areas: secure access, phishing awareness and incident response.</p><h2>Objectives</h2><p>The programme will:</p><ul><li>Promote secure access to company systems through strong passwords, multi-factor authentication and appropriate access controls.</li><li>Build practical phishing awareness so staff can recognise, avoid and report suspicious messages.</li><li>Ensure a clear and consistent incident response, so security issues are reported quickly and handled within the correct procedures.</li></ul><h2>Deliverables</h2><p>The key deliverables and timetable are outlined below.</p><table><tbody><tr><th>Phase</th><th>Owner</th><th>Target</th></tr><tr><td>Programme design</td><td>HR / Security Team</td><td>15 Nov 2026</td></tr><tr><td>Training roll-out</td><td>Security Team</td><td>30 Nov 2026</td></tr><tr><td>Review & reporting</td><td>HR / Security Team</td><td>15 Dec 2026</td></tr></tbody></table>';
 export function makeDoc(kind:Kind,name?:string,blank=false):FileDoc{

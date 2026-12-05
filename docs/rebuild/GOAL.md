@@ -372,3 +372,7 @@ Added a new QR/Code128/EAN13 module with real payloads, editable modes, colors/c
 ## Latest owner priority — main product
 
 Finish and publish Code Generator, then defer additional Tools modules and prioritize usable Docs, Sheets, PDF and Slides. Users must be able to type, edit, save/reopen, prepare ledgers and create presentations through functioning WPS-style menus. Existing Tools remain supported and the broader backlog remains open. The local 280 engine/reader tests and 19 compiled workflows pass for this increment; CI and live delivery remain required.
+
+## Main editor increment: ledger formulas
+
+Replaced range-only calculation with bounded arithmetic, cell dependencies, parentheses, percentages, powers, nested aggregates, ABS and ROUND. Raw formulas remain editable and persist in native/CSV files; visible errors diagnose cycles, invalid references, division by zero and resource limits. Four new core tests cover ledger totals, syntax/error propagation and hostile nesting. Full regression, actual browser save/reopen and release gates are required before publication. This does not claim XLSX or full WPS/Excel function compatibility.
