@@ -60,7 +60,10 @@
   },
   "pptx": {
     "import": "unsupported",
-    "export": "unsupported"
+    "export": "editable title/content/notes subset; true 16:9 Office package, source order, light/Dark Tech color policy",
+    "limits": "1–200 slides; 32768 characters per field; 1 MiB UTF-8 text; 16 MiB output. No full layout/formatting/objects/animation or WYSIWYG guarantee. Native Save As preserves the project.",
+    "verification": "Core ZIP/XML/non-mutation/refusal tests; actual Chromium download; independent python-pptx editable text/order/notes and reader save/reopen. CI/live pending.",
+    "reference": "docs/rebuild/SLIDES_PPTX.md"
   },
   "pdf": {
     "import": "Actual PDF binary file input, up to 8 MiB/200 parsed pages/20000 objects; encrypted input rejected. PDF.js renders original bytes with local worker/font/CMap/WASM resources.",

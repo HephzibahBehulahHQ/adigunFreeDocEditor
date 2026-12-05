@@ -7,3 +7,7 @@ Pillow==13.0.0
 
 # Independent PDF structure/text/order verification
 pypdf==6.21.4
+
+# Independent editable PowerPoint package/notes verification
+python-pptx==1.0.2
+XlsxWriter==3.2.9
