@@ -65,7 +65,8 @@
     "verification": "Rich title/content font runs, native and actual Chromium downloads validated by independent python-pptx and save/reopen. PRs #441/#442 CI and production run 47554127239 passed; exact main/rebuild source 3acac7fa86975722c187c2618f7685d2d4a61b7e and tested lazy PPTX asset verified byte for byte.",
     "reference": "docs/rebuild/SLIDES_PPTX.md",
     "richTextReference": "docs/rebuild/SLIDES_RICH_FONTS.md",
-    "alignmentReference": "docs/rebuild/SLIDES_ALIGNMENT.md"
+    "alignmentReference": "docs/rebuild/SLIDES_ALIGNMENT.md",
+    "shapes": "Editable named vector geometry/style/order/arrowheads subset; 2000 export objects. Shape increment release pending."
   },
   "pdf": {
     "import": "Actual PDF binary file input, up to 8 MiB/200 parsed pages/20000 objects; encrypted input rejected. PDF.js renders original bytes with local worker/font/CMap/WASM resources.",
@@ -143,6 +144,8 @@
     "verification": "Creation/history and selected font subset delivered at 3acac7fa86975722c187c2618f7685d2d4a61b7e. Head CI runs 47552126559/47553560961, production 47554127239, actual Chromium and independent reader pass. Exact public release and lazy export bytes verified.",
     "formatting": "selected title/content rich font marks, family/size/color/highlight; native validated structured data and deep immutable history",
     "reference": "docs/rebuild/SLIDES_RICH_FONTS.md",
-    "paragraphAlignment": "Selected title/content paragraphs: left/center/right/justify, native data, project history, slideshow and real PPTX paragraphs; current increment CI/live pending"
+    "paragraphAlignment": "Selected title/content paragraph alignment delivered at e78d79073b71ec45f31225b7882c2babea2a5875; production 47556932932 and exact release/tested export bytes verified.",
+    "vectorShapes": "Five basic vector types; eight resize handles, move/style/layer/duplicate/delete, per-document model history and native persistence. Current increment CI/live pending.",
+    "shapeReference": "docs/rebuild/SLIDES_SHAPES.md"
   }
 }

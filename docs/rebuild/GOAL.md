@@ -424,3 +424,9 @@ Delivered the supported native structured title/content font runs, Home selectio
 ### Slides paragraph alignment increment
 
 Connected selected title/content paragraph alignment to native/history/slideshow and actual PPTX paragraphs. Actual Chromium and independent Office-reader checks pass locally; CI/production gates remain pending. [Profile and evidence](SLIDES_ALIGNMENT.md). Remaining paragraph lists/spacing/indent, full ribbons, layout galleries and scene objects stay open.
+
+### Slides vector objects increment
+
+Implementing five editable vector types with selection/eight resize handles, pointer/keyboard geometry, styling, front/back ordering, duplicate/delete, native/history and actual PPTX export. [Profile and verification](SLIDES_SHAPES.md). CI/live pending; text boxes and rotation remain open. The previous paragraph-alignment increment is live at runtime source `e78d79073b71ec45f31225b7882c2babea2a5875`; production `47556932932` and independent exact-release/tested export checks pass.
+
+Owner pause was honored; resumed on explicit CONTINUE. Parallel module inventories are integrated through the shared ribbon renderer: Docs9 tabs/276 placements, Sheets10/263, Slides11/291, PDF10/107. These are declared menu counts including nested choices, not engine-completion claims. Source gaps and supplemental tabs remain identified in each inventory. Root alone coordinates integration, verification, merge and production release. The current increment additionally includes editable slide shapes and binary PDF page edits; runtime/browser evidence and release commit must be recorded before claiming these live.
