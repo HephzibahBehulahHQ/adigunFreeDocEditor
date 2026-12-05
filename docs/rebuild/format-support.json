@@ -62,7 +62,7 @@
     "import": "unsupported",
     "export": "editable title/content/notes subset; true 16:9 Office package, source order, light/Dark Tech color policy",
     "limits": "1–200 slides; 32768 characters per field; 1 MiB UTF-8 text; 16 MiB output. No full layout/formatting/objects/animation or WYSIWYG guarantee. Native Save As preserves the project.",
-    "verification": "Core ZIP/XML/non-mutation/refusal tests; actual Chromium download; independent python-pptx editable text/order/notes and reader save/reopen. CI/live pending.",
+    "verification": "Core ZIP/XML checks, actual Chromium export and independent python-pptx editable text/order/notes/save-reopen pass. PR #437 CI/production and exact release/lazy-asset delivery verified. Empty-deck checks extend this profile; current increment CI/live pending.",
     "reference": "docs/rebuild/SLIDES_PPTX.md"
   },
   "pdf": {
@@ -133,5 +133,11 @@
     "export": "Real embedded static PNG media/relationships/DrawingML, preserving original PNG bytes and alt text, fitted to page content bounds.",
     "limits": "8 MiB per PNG, 32 images/16 MiB media. Other image formats, arbitrary placement and DOCX image import remain unsupported in this increment.",
     "verification": "Native image history/reopen, real browser DOCX export, unit XML/media checks and independent python-docx/Pillow reader/pixel/save/reopen checks."
+  },
+  "slidesNativeEditing": {
+    "creation": "empty title/content/notes with visual prompts; insertion after selection inherits current slide theme",
+    "history": "per-document model snapshots, grouped typing and structural edits, toolbar/keyboard undo-redo, saved-data comparison and close cleanup",
+    "limits": "current text/notes model; 100 history entries / 4194304 serialized UTF-16 units. Rich objects/layouts/full ribbon remain open.",
+    "verification": "pure and actual Chromium native/empty-PPTX checks; independent Office reader. CI/live pending."
   }
 }
