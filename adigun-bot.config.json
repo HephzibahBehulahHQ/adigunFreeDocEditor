@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "productId": "adigunfreedoceditor",
+  "displayName": "AdigunFreeDocEditor",
+  "division": "AI",
+  "runtimeScope": "this-product-only",
+  "taskLanguage": "en",
+  "contextProviders": [
+    "active native document, spreadsheet cells, presentation and local files"
+  ],
+  "supportedContentTypes": [
+    "text/plain"
+  ],
+  "cloudGeneration": false,
+  "tools": [
+    {
+      "id": "create-native-document",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "open-local-document",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "document-summary",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "insert-paragraph",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "set-cell",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "read-formula-result",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "add-slide",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "save-local",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "undo-docs",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    }
+  ],
+  "safetyRules": [
+    "No arbitrary executable model output.",
+    "No privileged account actions or cross-product state access.",
+    "No success receipt without an implemented native action or observed state."
+  ],
+  "persistence": "Use the host application’s existing native persistence and history only."
+}
