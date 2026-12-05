@@ -25,6 +25,10 @@ export type SheetsRibbonCallbacks={
 export function runSheetsRibbonCommand(id:string,callbacks:SheetsRibbonCallbacks):boolean{
  const entry=sheetsRibbonCommand(id);if(!entry)return false;
  const command=id.replace(/^sheets\./,'');
+ if(command==='autosum'){callbacks.aggregate('SUM');return true;}
+ if(command==='fill'){callbacks.fill('down');return true;}
+ if(command==='sort-filter'){callbacks.sort('asc');return true;}
+ if(command==='find-select'){callbacks.find('find');return true;}
  if(command==='paste-menu'){callbacks.clipboard('paste');return true;}
  if(command==='clipboard.copy'||command==='clipboard.cut'||command==='clipboard.paste'){callbacks.clipboard(command.split('.')[1] as 'copy'|'cut'|'paste');return true;}
  if(command.startsWith('sum.')||command.startsWith('function-insert.')){callbacks.aggregate(command.split('.')[1] as SheetAggregateFunction);return true;}

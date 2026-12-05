@@ -11,7 +11,7 @@ async function type(element,value){const proto=element.tagName==='TEXTAREA'?w.HT
 async function named(value){const n=box();n.focus();await wait();await type(n,value);n.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));await wait();await wait();await until(()=>d.activeElement===grid())}
 async function ribbon(label){await click([...d.querySelectorAll('.ribbon-menu nav button')].find(n=>n.textContent===label))}
 async function open(direction='asc'){await click(control(direction==='asc'?'Sort A→Z':'Sort Z→A'));await until(()=>dialog())}
-async function select(label,value){const element=control(label);element.focus();element.value=value;element.dispatchEvent(new w.Event('change',{bubbles:true}));await wait();await wait()}
+async function select(label,value){if(label==='Sort and Filter options'){await click(control('Sort & Filter options'));await click(d.querySelector('.office-ribbon-menu [data-ribbon-command="sheets.'+(value==='filter'?'filter':'sort.'+value)+'"]'));return;}const element=control(label);element.focus();element.value=value;element.dispatchEvent(new w.Event('change',{bubbles:true}));await wait();await wait()}
 const hidden=row=>cell('A'+row).closest('tr').style.display==='none';
 async function column(letter){await click(control('Filter column '+letter));await until(()=>dialog())}
 async function choose(index){await click(control('Filter value '+index))}

@@ -31,3 +31,8 @@ test('Paste main split action dispatches the genuine asynchronous clipboard hand
  assert.deepEqual(events,['paste','paste']);
  const paste=sheetsRibbonCatalog.Home[0].items[0];assert.equal(paste.kind,'split');assert.ok(paste.children?.some(item=>item.id==='sheets.clipboard.paste'));
 });
+test('single-ribbon split primary commands retain real existing callbacks',()=>{
+ const events:string[]=[];const cb={aggregate:(value:string)=>events.push(value),fill:(value:string)=>events.push(value),sort:(value:string)=>events.push(value),find:(value:string)=>events.push(value)} as unknown as SheetsRibbonCallbacks;
+ for(const id of ['autosum','fill','sort-filter','find-select'])assert.equal(runSheetsRibbonCommand('sheets.'+id,cb),true);
+ assert.deepEqual(events,['SUM','down','asc','find']);
+});

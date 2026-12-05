@@ -9,11 +9,11 @@ import {docsRibbonCatalog,docsRibbonCommand,type DocsRibbonTab} from './docs-rib
 import {docFontFamilies,docPointSizes,readDocsFormat} from './docs-format';
 import {DocsCaseControl} from './DocsCaseControl';
 import {DocsSpacingControl} from './DocsSpacingControl';
+import {DocsRibbonPopover} from './DocsRibbonPopover';
 import {DocsShadingControl} from './DocsShadingControl';
 import {DocsBordersControl} from './DocsBordersControl';
 import {DocsSelectControl} from './DocsSelectControl';
-import {DocsStyleGallery} from './DocsStyleGallery';
-import {DocsPasteControl} from './DocsPasteControl';
+import {selectedDocsStyle,canApplyDocsStyle} from './docs-styles';
 import {DocsFormatPainter} from './DocsFormatPainter';
 import {writeDocsClipboard,readDocsClipboard} from './docs-clipboard';
 import {docsCaseModes,changeDocsCase} from './docs-case';
@@ -35,6 +35,15 @@ const actions:Record<string,string>={
 };
 const dialogs:Record<string,string>={'Table':'Table','Pictures':'Picture','Link':'Link','Symbol':'Symbol','Word Count':'Word Count','Find and Replace':'Find & Replace'};
 const controls=new Set(['font-family','font-size','change-case','paragraph-spacing','styles','highlight-color','font-color','shading','borders','select','paste']);
+const docsCommandIcons:Record<string,string>={
+ 'Text Effects':'Type','Text border icon':'Square','Character spacing icon':'ArrowLeftRight','Horizontal arrows icon':'ArrowLeftRight','Sort icon':'ArrowDownAZ','Ruler icon':'Ruler','Document formatting icon':'Text','Overlapping pages icon':'Copy',
+ 'Grow Font':'AArrowUp','Shrink Font':'AArrowDown','Change Case':'CaseSensitive','Clear Formatting':'Eraser',
+ Bold:'Bold',Italic:'Italic',Underline:'Underline',Strikethrough:'Strikethrough',Subscript:'Subscript',Superscript:'Superscript',
+ 'Styles Gallery':'ChevronDown','Text Highlight Color':'Highlighter','Font Color':'Baseline',Bullets:'List',Numbering:'ListOrdered','Multilevel List':'ListTree',
+ 'Decrease Indent':'IndentDecrease','Increase Indent':'IndentIncrease','Align Left':'AlignLeft',Center:'AlignCenter','Align Right':'AlignRight',Justify:'AlignJustify','Distributed Alignment':'AlignHorizontalDistributeCenter','Line & Paragraph Spacing':'ArrowUpDown',Shading:'PaintBucket',Borders:'Grid2X2',
+ 'Find and Replace':'Search','AI Spell Check':'SpellCheck','Parallel Translate':'Languages',Select:'MousePointer2','Select & Translate':'Languages','AI Formatting':'Sparkles',
+ 'Blank Page':'FilePlus','Cover Page':'FileText',Breaks:'Section','Page Number':'Hash','Header & Footer':'PanelBottom',Table:'Table',Pictures:'Image',Document:'FileText',Screenshot:'Camera',Shapes:'Shapes',Icons:'Boxes','Text Box':'TextCursorInput',WordArt:'Type',Chart:'ChartColumn','Adigun Art':'Network',Symbol:'Omega',Equation:'Radical',Comment:'MessageSquarePlus',Envelopes:'Mail',Link:'Link',Bookmark:'Bookmark','Quick Parts':'FileBox',Attachments:'Paperclip','Drop Cap':'CaseSensitive',Resources:'Library',
+};
 const supportedViewIds=new Set(['docs.view.ruler','docs.view.navigation-pane','docs.view.gridlines','docs.view.eye-protection-mode','docs.view.zoom','docs.view.100','docs.view.page-width']);
 const styleNames=new Set(['Normal','No Spacing','Heading 1','Heading 2','Heading 3','Title','Subtitle']);
 /** Full reference catalog with genuine engines enabled; unsupported services remain explicitly unavailable. */
@@ -71,7 +80,10 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
   const align:Record<string,string>={'Align Left':'left',Center:'center','Align Right':'right',Justify:'justify'};
   const viewChecked:Record<string,boolean|undefined>={'docs.view.ruler':view?.ruler,'docs.view.navigation-pane':view?.navigation,'docs.view.gridlines':view?.gridlines,'docs.view.eye-protection-mode':view?.eyeProtection,'docs.view.page-width':view?.fitWidth,'docs.view.100':view?view.zoom===100&&!view.fitWidth:undefined};
   const checked=view&&Object.hasOwn(viewChecked,item.id)?viewChecked[item.id]:marks[item.label]?editor?.isActive(marks[item.label])??false:align[item.label]?editor?.isActive({textAlign:align[item.label]})??false:item.checked;
-  return {...item,children,checked,kind:view&&onViewCommand&&supportedViewIds.has(item.id)?(item.kind==='check'?'check':'button'):children?.length&&!direct?'button':item.kind,disabled:!available,disabledReason:available?undefined:!editor?'Open an editable document first.':item.label.includes('unverified tooltip')?'The source icon tooltip has not been verified.':'This command requires an editing engine or configured service that is not available yet.'};
+  const label=item.label.replace(/ \(unverified tooltip\)/g,'');
+  const styleChoice=item.id.startsWith('docs.home.styles-gallery.');
+  const styleEnabled=!!editor&&canApplyDocsStyle(editor);
+  return {...item,nativeMenu:['font-family','font-size','change-case','select'].includes(item.control??''),label,icon:docsCommandIcons[item.label.replace(/\s*\(unverified tooltip\)/g,'')]??item.icon,children,checked:styleChoice?(editor?selectedDocsStyle(editor)===item.label:false):checked,kind:styleChoice?'radio':item.control==='styles'?'button':view&&onViewCommand&&supportedViewIds.has(item.id)?(item.kind==='check'?'check':'button'):children?.length&&!direct?'button':item.kind,disabled:styleChoice?!styleEnabled:!available,disabledReason:(styleChoice?styleEnabled:available)?undefined:!editor?'Open an editable document first.':'This command is not available in this editor yet.'};
  }
  function dispatch(id:string){
   const item=docsRibbonCommand(id);if(!item)return;
@@ -80,6 +92,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
   const nested=nestedAction(item);if(nested){nested();return;}
   if(actions[item.label]){onAction(actions[item.label]);return;}
   if(styleNames.has(item.label)){onAction('docStyle',item.label);return;}
+  if(item.label==='Paste'){void readDocsClipboard(editor,'source').catch(error=>onMessage(error instanceof Error?error.message:'Paste failed.'));return;}
   if(item.label==='Blank Page'){onAction('pageBreak');return;}
   if(item.label==='Cut'||item.label==='Copy'){
    void writeDocsClipboard(editor,item.label==='Cut').catch(error=>onMessage(error instanceof Error?error.message:'Clipboard access failed.'));return;
@@ -87,31 +100,32 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
   if(dialogs[item.label])onCommand(dialogs[item.label]);
  }
  function control(item:OfficeRibbonItem):ReactNode|undefined{
+  if(item.id==='docs.home.normal'||item.id==='docs.home.heading-1'){const selected=editor?selectedDocsStyle(editor):null;return <div className="docs-reference-style-preview" data-style-gallery="docs-named-styles"><button className={selected===item.label?'selected':''} data-style-name={item.label} aria-label={'Apply style '+item.label} aria-pressed={selected===item.label} title={'Apply '+item.label} disabled={!editor||!canApplyDocsStyle(editor)} onMouseDown={event=>event.preventDefault()} onClick={()=>onAction('docStyle',item.label)}><strong className={item.label==='Heading 1'?'heading-sample':''}>{item.label}</strong></button></div>;}
   if(item.label==='Format Painter')return <DocsFormatPainter editor={editor} onMessage={onMessage}/>;
   if(layout&&onLayoutChange&&['margins','orientation','paper-size'].includes(item.control??''))return <DocsLayoutSlot label={item.label as 'Margins'|'Orientation'|'Size'} layout={layout} onChange={onLayoutChange}/>;
   if(layout&&onLayoutChange&&item.control?.startsWith('margin-')){const side=item.control.slice(7) as keyof DocsPageLayout['margins'];return <label>{side[0].toUpperCase()+side.slice(1)}<input aria-label={side[0].toUpperCase()+side.slice(1)+' margin (inches)'} type="number" min="0" max={100/25.4} step="0.01" value={Number((layout.margins[side]/25.4).toFixed(4))} onChange={event=>{const value=event.currentTarget.valueAsNumber;if(!Number.isFinite(value))return;const next={...layout,margins:{...layout.margins,[side]:value*25.4}};if(isDocsPageLayout(next))onLayoutChange(next);else onMessage('Margins must leave at least 20 mm of usable page content.')}}/>in</label>;}
   switch(item.control){
-   case 'paste':return <DocsPasteControl editor={editor} onMessage={onMessage}/>;
+   case 'paste':return undefined;
    case 'font-family':{
     const family=selection.fontFamily??'';
-    return <select aria-label="Font family" disabled={!editor} value={family} onChange={event=>onAction('fontName',event.target.value)}>{!family&&<option value="" aria-label="Mixed font families"/>}{family&&!docFontFamilies.includes(family)&&<option value={family}>{family}</option>}{docFontFamilies.map(font=><option key={font}>{font}</option>)}</select>;
+    return <select aria-label="Font family" disabled={!editor} value={family} onChange={event=>onAction('fontName',event.target.value)}>{!family&&<option value="" aria-label="Mixed font families"/>}{family&&!docFontFamilies.includes(family)&&<option value={family}>{family}</option>}{docFontFamilies.map(font=><option key={font} data-ribbon-command={item.children?.find(choice=>choice.label===font)?.id}>{font}</option>)}</select>;
    }
    case 'font-size':{
     const size=selection.fontSizePt===null?'':selection.fontSizePt+'pt';
-    return <select aria-label="Font size" disabled={!editor} value={size} onChange={event=>onAction('fontSize',event.target.value)}>{!size&&<option value="" aria-label="Mixed font sizes"/>}{selection.fontSizePt!==null&&!docPointSizes.includes(selection.fontSizePt)&&<option value={size}>{selection.fontSizePt}</option>}{docPointSizes.map(points=><option key={points} value={points+'pt'}>{points}</option>)}</select>;
+    return <select aria-label="Font size" disabled={!editor} value={size} onChange={event=>onAction('fontSize',event.target.value)}>{!size&&<option value="" aria-label="Mixed font sizes"/>}{selection.fontSizePt!==null&&!docPointSizes.includes(selection.fontSizePt)&&<option value={size}>{selection.fontSizePt}</option>}{docPointSizes.map(points=><option key={points} value={points+'pt'} data-ribbon-command={item.children?.find(choice=>choice.label===String(points))?.id}>{points}</option>)}</select>;
    }
-   case 'change-case':return <DocsCaseControl editor={editor}/>;
+   case 'change-case':return <DocsCaseControl editor={editor} ribbonChoices={item.children}/>;
    case 'paragraph-spacing':return <DocsSpacingControl editor={editor}/>;
-   case 'shading':return <DocsShadingControl editor={editor}/>;
-   case 'borders':return <DocsBordersControl editor={editor}/>;
-   case 'select':return <DocsSelectControl editor={editor}/>;
-   case 'styles':return <DocsStyleGallery editor={editor} onApply={name=>onAction('docStyle',name)}/>;
+   case 'shading':return <DocsRibbonPopover label="Shading" icon="PaintBucket" editor={editor}><DocsShadingControl editor={editor}/></DocsRibbonPopover>;
+   case 'borders':return <DocsRibbonPopover label="Borders" icon="Grid2X2" editor={editor}><DocsBordersControl editor={editor}/></DocsRibbonPopover>;
+   case 'select':return <DocsSelectControl editor={editor} ribbonChoices={item.children}/>;
+   case 'styles':return undefined;
    case 'font-color':return <label title="Text color" className="color-input"><b>A</b><input aria-label="Text color" type="color" disabled={!editor} value={selection.color} onChange={event=>onAction('foreColor',event.target.value)}/></label>;
    case 'highlight-color':return <label title="Text highlight" className="color-input"><span>Highlight</span><input aria-label="Text highlight color" type="color" disabled={!editor} value={selection.highlight} onChange={event=>onAction('hiliteColor',event.target.value)}/></label>;
    default:return undefined;
   }
  }
- return <div className="docs-font-controls" data-docs-ribbon="reference-catalog" data-font-controls="docs-native-formatting"><OfficeRibbon groups={docsRibbonCatalog[activeTab].map(group=>({...group,items:group.items.map(adapt)}))} onCommand={dispatch} renderControl={control} ariaLabel={'Docs '+activeTab+' ribbon'}/></div>;
+ return <div className="docs-font-controls docs-reference-ribbon" data-docs-ribbon="reference-catalog" data-font-controls="docs-native-formatting" data-docs-clipboard={activeTab==='Home'?'docs-clipboard':undefined}><OfficeRibbon groups={docsRibbonCatalog[activeTab].map(group=>({...group,items:group.items.map(adapt)}))} onCommand={dispatch} renderControl={control} ariaLabel={'Docs '+activeTab+' ribbon'}/></div>;
 }
 
 /** Per-slot native page controls retain the existing layout dialog keyboard contract. */
