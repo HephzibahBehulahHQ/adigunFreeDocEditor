@@ -21,7 +21,7 @@ import {docsSelectionActions,selectDocsContent} from './docs-selection';
 import {setDocsSpacing,setDocsSpacingBatch} from './docs-spacing';
 
 export interface DocsRibbonProps {
- editor:Editor|undefined;tab:string;view?:DocsViewState;onViewCommand?:(id:string)=>void;layout?:DocsPageLayout;onLayoutChange?:(layout:DocsPageLayout)=>void;
+ editor:Editor|undefined;tab:string;pictureBusy?:boolean;view?:DocsViewState;onViewCommand?:(id:string)=>void;layout?:DocsPageLayout;onLayoutChange?:(layout:DocsPageLayout)=>void;
  onAction:(command:string,value?:string)=>void;
  onCommand:(label:string)=>void;
  onMessage:(message:string)=>void;
@@ -47,7 +47,7 @@ const docsCommandIcons:Record<string,string>={
 const supportedViewIds=new Set(['docs.view.ruler','docs.view.navigation-pane','docs.view.gridlines','docs.view.eye-protection-mode','docs.view.zoom','docs.view.100','docs.view.page-width']);
 const styleNames=new Set(['Normal','No Spacing','Heading 1','Heading 2','Heading 3','Title','Subtitle']);
 /** Full reference catalog with genuine engines enabled; unsupported services remain explicitly unavailable. */
-export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLayoutChange,view,onViewCommand}:DocsRibbonProps){
+export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLayoutChange,view,onViewCommand,pictureBusy=false}:DocsRibbonProps){
  const activeTab=Object.hasOwn(docsRibbonCatalog,tab)?tab as DocsRibbonTab:'Home';
  const selection=editor?readDocsFormat(editor):{fontFamily:'Calibri',fontSizePt:11,color:'#000000',highlight:'#fff09b'};
  function canRun(item:OfficeRibbonItem){
@@ -83,7 +83,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
   const label=item.label.replace(/ \(unverified tooltip\)/g,'');
   const styleChoice=item.id.startsWith('docs.home.styles-gallery.');
   const styleEnabled=!!editor&&canApplyDocsStyle(editor);
-  return {...item,nativeMenu:['font-family','font-size','change-case','select'].includes(item.control??''),label,icon:docsCommandIcons[item.label.replace(/\s*\(unverified tooltip\)/g,'')]??item.icon,children,checked:styleChoice?(editor?selectedDocsStyle(editor)===item.label:false):checked,kind:styleChoice?'radio':item.control==='styles'?'button':view&&onViewCommand&&supportedViewIds.has(item.id)?(item.kind==='check'?'check':'button'):children?.length&&!direct?'button':item.kind,disabled:styleChoice?!styleEnabled:!available,disabledReason:(styleChoice?styleEnabled:available)?undefined:!editor?'Open an editable document first.':'This command is not available in this editor yet.'};
+  return {...item,nativeMenu:['font-family','font-size','change-case','select'].includes(item.control??''),label,icon:docsCommandIcons[item.label.replace(/\s*\(unverified tooltip\)/g,'')]??item.icon,children,checked:styleChoice?(editor?selectedDocsStyle(editor)===item.label:false):checked,kind:styleChoice?'radio':item.control==='styles'?'button':view&&onViewCommand&&supportedViewIds.has(item.id)?(item.kind==='check'?'check':'button'):children?.length&&!direct?'button':item.kind,disabled:item.label==='Pictures'&&pictureBusy|| (styleChoice?!styleEnabled:!available),disabledReason:item.label==='Pictures'&&pictureBusy?'Opening the selected picture.':(styleChoice?styleEnabled:available)?undefined:!editor?'Open an editable document first.':'This command is not available in this editor yet.'};
  }
  function dispatch(id:string){
   const item=docsRibbonCommand(id);if(!item)return;
