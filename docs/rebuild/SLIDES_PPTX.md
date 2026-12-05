@@ -1,0 +1,11 @@
+# Editable PowerPoint export profile
+
+Slides Menu → Export PPTX creates a genuine compressed Office Open XML presentation with editable title/content text boxes, slide order and speaker notes. Text is preserved as Unicode, including line breaks and XML-sensitive characters. PowerPoint export is a separate action from native Save As; it does not mark the native project saved or modify its content. Export uses a source snapshot, so switching tabs while the package builds cannot substitute another document.
+
+The supported profile is 16:9 with Calibri text, editable decorative accent bars and the canvas's current light/Dark Tech color policy. It is not a WYSIWYG round-trip guarantee. Rich objects, arbitrary formatting/layout, pictures, animations/transitions, imported PPTX and legacy PPT remain unimplemented; do not count them as complete. Native saves retain the existing complete project representation.
+
+Limits: 1–200 slides, 32768 characters per title/content/notes field, 1 MiB UTF-8 text total and 16 MiB output. Invalid XML characters, unpaired surrogates, oversized data and non-presentation input fail without changing the source. Plain text does not create remote links or fetch embedded resources.
+
+The exporter loads lazily. PptxGenJS 4.0.0 creates real Office parts; its unused image-size dependency is overridden to patched 2.3.0. The installed library's runtime/browser export does not import that dependency (the old helper is commented out and the browser mapping disables it). Core and browser checks cover this supported text/notes profile. Production dependency audit is clear; this does not assert audit status for the legacy repository.
+
+Validation: Node tests inspect actual ZIP/Office parts, Unicode text, notes, geometry, dark color, limits and unchanged source. Actual Chromium edits a presentation, downloads native and PPTX files, and reopens the native source. Independent python-pptx reads the browser-downloaded PPTX, compares every slide's editable text/order/notes against the native source, checks widescreen dimensions and saves/reopens the Office file. This is format/content verification, not Microsoft PowerPoint/WPS desktop rendering or full ribbon acceptance.

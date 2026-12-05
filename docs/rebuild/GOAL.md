@@ -392,3 +392,7 @@ Slide title/content now publish each input to project state rather than waiting 
 ## Owner ribbon clarification — complete menus, not selected controls
 
 The owner supplied Slides Home/Insert screenshots and reaffirmed full menus/submenus/functions across Docs, Sheets, Slides and PDF. The expanded acceptance inventory is `RIBBON_ACCEPTANCE.md`; it includes missing Slides Tools/Premium tabs, the complete visible Home/Insert control inventory, and per-command behavior/persistence/browser/delivery gates. This is specification maintenance, not a feature-completion claim. Existing abbreviated ribbon arrays and generic panels remain acceptance gaps. Read all binding specs and include previously omitted plain-text requirements in the ledger. PPTX file export remains one main-editor workflow, not a substitute for completing the ribbons.
+
+## Main-editor file workflow: genuine PPTX export
+
+Menu → Export PPTX now builds real editable Office text/notes packages, with order, Unicode and multiline content preserved. Core ZIP/XML checks, actual Chromium downloads and independent python-pptx source comparison/reader save-reopen pass locally. The supported bounded 16:9 text/notes profile is documented in SLIDES_PPTX.md. Import, rich objects, exact slide rendering and all missing ribbon commands remain open. Full regression/CI/live gates remain required; this file workflow does not complete the owner’s full-ribbon requirement.
