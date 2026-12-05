@@ -376,3 +376,9 @@ Finish and publish Code Generator, then defer additional Tools modules and prior
 ## Main editor increment: ledger formulas
 
 Replaced range-only calculation with bounded arithmetic, cell dependencies, parentheses, percentages, powers, nested aggregates, ABS and ROUND. Raw formulas remain editable and persist in native/CSV files; visible errors diagnose cycles, invalid references, division by zero and resource limits. Four new core tests cover ledger totals, syntax/error propagation and hostile nesting. Full regression, actual browser save/reopen and release gates are required before publication. This does not claim XLSX or full WPS/Excel function compatibility.
+
+## Main editor increment: actual Slides content
+
+Removed hard-coded second-slide columns whose editable headings were never persisted. Every slide now renders its actual editable title/content, with accessible labels and speaker notes. The selected slide is retained separately for each presentation and starts on the first slide. Slide drags validate the originating document/index. Native save/open remains the supported presentation profile; rich objects, PPTX and full WPS compatibility remain open. Local build/browser and full regression/CI/live gates are required.
+
+Code Generator delivery: PR #431 merged as 0be20b2135e15727a3abb1a9f47d15a88e7e7270 after CI 47535564271 passed. Independent HTTPS verification confirms exact main/rebuild entries/assets, tools-codes/docs-docx-png and all eight PDF runtime resources. Actual browser evidence is the built-app/CI interaction checks; the documented production-browser trust limitation remains.
