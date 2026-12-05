@@ -1,7 +1,8 @@
 import type {Slide} from './model.ts';
 type State={slides:Slide[];index:number};
 type Entry={before:State;after:State;key:string|null;units:number};
-const copy=(slides:readonly Slide[])=>Object.freeze(slides.map(slide=>Object.freeze({...slide}))) as unknown as Slide[];
+function freeze<T>(value:T):T{if(value&&typeof value==='object'){for(const nested of Object.values(value))freeze(nested);Object.freeze(value)}return value}
+const copy=(slides:readonly Slide[])=>freeze(structuredClone(slides)) as Slide[];
 const state=(slides:readonly Slide[],index:number):State=>{if(!slides.length||!Number.isInteger(index))throw Error('Slide history requires an existing slide.');return {slides:copy(slides),index:Math.max(0,Math.min(slides.length-1,index))}};
 export class SlideHistory{
  private current:State;private entries:Entry[]=[];private cursor=0;private activeKey:string|null=null;private readonly limits:{entries:number;units:number};

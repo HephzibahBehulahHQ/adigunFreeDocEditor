@@ -60,9 +60,9 @@
   },
   "pptx": {
     "import": "unsupported",
-    "export": "editable title/content/notes subset; true 16:9 Office package, source order, light/Dark Tech color policy",
-    "limits": "1–200 slides; 32768 characters per field; 1 MiB UTF-8 text; 16 MiB output. No full layout/formatting/objects/animation or WYSIWYG guarantee. Native Save As preserves the project.",
-    "verification": "Core ZIP/XML checks, actual Chromium export and independent python-pptx editable text/order/notes/save-reopen pass. PR #437 CI/production and exact release/lazy-asset delivery verified. Empty-deck checks extend this profile; current increment CI/live pending.",
+    "export": "editable title/content rich font runs and speaker notes; true 16:9 Office package, source order, light/Dark Tech color policy",
+    "limits": "1\u2013200 slides; 32768 characters per field; 1 MiB UTF-8 text; 16 MiB output. No full layout/formatting/objects/animation or WYSIWYG guarantee. Native Save As preserves the project.",
+    "verification": "Existing text/blank export subset delivered in PRs #437/#440. Rich fonts: native/engine/browser/independent-reader release gates apply; current increment CI/live pending.",
     "reference": "docs/rebuild/SLIDES_PPTX.md"
   },
   "pdf": {
@@ -85,7 +85,7 @@
       ],
       "scope": "logical CSV/native/multiline/calc-bound tests, independent CSV/DOCX readers and exact release/assets/code delivery; actual browser/WPS compatibility unverified"
     },
-    "calculationLimits": "A1–Z100; 4096 formula characters, 64 syntax nesting/128 formula dependency depth, 10000 evaluation/reference work units; raw formulas retained on errors. Arithmetic, percentages, powers, nested aggregates, ABS and ROUND; other Excel functions remain open.",
+    "calculationLimits": "A1\u2013Z100; 4096 formula characters, 64 syntax nesting/128 formula dependency depth, 10000 evaluation/reference work units; raw formulas retained on errors. Arithmetic, percentages, powers, nested aggregates, ABS and ROUND; other Excel functions remain open.",
     "sheetFilters": "exports every underlying record, including rows hidden in the editor; no filter metadata",
     "arithmeticDelivery": {
       "sourceCommit": "8685836c69af9ea8c426db5f16c6cf33baca6907",
@@ -105,8 +105,8 @@
     "limits": "No arbitrary HTML/CSS/page-layout/image round-trip guarantee. Some HTML tables simplify. Relative/fragment/unsafe links become text."
   },
   "batchRename": {
-    "input": "1–200 arbitrary files, up to 8 MiB each/24 MiB total; flat safe names; native Recent documents are genuine .adigun.json snapshots.",
-    "output": "Real ZIP or individual files with prefix/suffix/optional 0–999999 sequence; bytes preserved in rename-only mode. NFC/case-insensitive output collisions refused.",
+    "input": "1\u2013200 arbitrary files, up to 8 MiB each/24 MiB total; flat safe names; native Recent documents are genuine .adigun.json snapshots.",
+    "output": "Real ZIP or individual files with prefix/suffix/optional 0\u2013999999 sequence; bytes preserved in rename-only mode. NFC/case-insensitive output collisions refused.",
     "metadataCleaning": "Non-animated PNG only; structural/chunk CRC checks, at most 16 million pixels/4096 chunks; removes tEXt, zTXt, iTXt, eXIf and tIME. Image data, color profiles and other chunks retained. Known Author/Creation Time/Software displayed only from uncompressed tEXt.",
     "limits": "No exhaustive privacy sanitization claim; unsupported or mixed cleaning batches refused. Other formats can be renamed; their metadata is not inspected/cleaned. PNG editor handoff not connected; supported document files use actual existing editor handoff.",
     "verification": "Six core tests, compiled workflow, Chromium uploads/downloads/decoded PNG/CSV handoff, independent Pillow pixel equivalence and Python ZIP CRC/content checks. CI 46728702452 passed; exact main/rebuild/assets/capability delivery verified.",
@@ -124,7 +124,7 @@
   },
   "codes": {
     "qr": "Real URL/literal UTF-8/Wi-Fi/basic vCard3 symbols with H correction, quiet zone, optional Adigun mark; 1024 UTF-8 byte limit.",
-    "barcode": "Actual Code128 (1–32 printable ASCII) and EAN13 with computed/validated check digit.",
+    "barcode": "Actual Code128 (1\u201332 printable ASCII) and EAN13 with computed/validated check digit.",
     "output": "Real standalone SVG and browser PNG, including actual decoder verification. PNG can be inserted as a genuine Docs image with native persistence/history.",
     "verification": "Core tests, actual Chromium, independent QR/ZXing PNG/SVG raster decoders and Office/Pillow reader checks pass. PR #431 CI and production pass; exact main/rebuild/assets and eight PDF runtime hashes verified.",
     "limits": "Only declared encodings, dark-on-light 4.5:1 colors; no universal scanner/other symbology or full WPS parity claim."
@@ -138,6 +138,8 @@
     "creation": "empty title/content/notes with visual prompts; insertion after selection inherits current slide theme",
     "history": "per-document model snapshots, grouped typing and structural edits, toolbar/keyboard undo-redo, saved-data comparison and close cleanup",
     "limits": "current text/notes model; 100 history entries / 4194304 serialized UTF-16 units. Rich objects/layouts/full ribbon remain open.",
-    "verification": "pure and actual Chromium native/empty-PPTX checks; independent Office reader. CI/live pending."
+    "verification": "Creation/history delivered in PR #440, exact source 378669621f6a2785f16f3bc50fce216457677eb9, production run 47548519828. Rich fonts increment CI/live pending.",
+    "formatting": "selected title/content rich font marks, family/size/color/highlight; native validated structured data and deep immutable history",
+    "reference": "docs/rebuild/SLIDES_RICH_FONTS.md"
   }
 }

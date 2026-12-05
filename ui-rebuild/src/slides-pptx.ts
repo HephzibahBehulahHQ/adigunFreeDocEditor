@@ -1,6 +1,8 @@
+import {isSlideRich,slideRichText,type SlideRich} from './slides-rich.ts';
 import PptxGenJS from 'pptxgenjs';
 import type {FileDoc} from './model.ts';
 
+function richRuns(rich:SlideRich):PptxGenJS.TextProps[]{const runs:PptxGenJS.TextProps[]=[];for(const [i,p] of rich.content.entries()){if(i)runs.push({text:'\n',options:{bold:false}});for(const n of p.content??[]){if(n.type==='hardBreak'){runs.push({text:'\n'});continue}const m=n.marks??[],has=(t:string)=>m.some(x=>x.type===t),a=m.find(x=>x.type==='textStyle')?.attrs??{};runs.push({text:n.text,options:{bold:has('bold'),italic:has('italic'),underline:has('underline')?{style:'sng'}:undefined,strike:has('strike'),subscript:has('subscript'),superscript:has('superscript'),fontFace:a.fontFamily??undefined,fontSize:a.fontSize?parseFloat(a.fontSize):undefined,color:a.color?.slice(1),highlight:m.find(x=>x.type==='highlight')?.attrs?.color?.slice(1)}})}}return runs.length?runs:[{text:''}]}
 const invalidXml=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u;
 export const pptxMime='application/vnd.openxmlformats-officedocument.presentationml.presentation';
 export async function exportSlidesPptx(doc:FileDoc):Promise<Uint8Array>{
@@ -11,11 +13,12 @@ export async function exportSlidesPptx(doc:FileDoc):Promise<Uint8Array>{
  if(typeof doc.name!=='string'||doc.name.length>1024||invalidXml.test(doc.name))throw Error('Unsupported presentation name.');
  const deck=new PptxGenJS();deck.layout='LAYOUT_WIDE';deck.author='AdigunFreeDocEditor';deck.company='Hephzibah Behulah';deck.title=doc.name;deck.subject='Editable presentation';deck.theme={headFontFace:'Calibri',bodyFontFace:'Calibri'};
  for(const source of doc.slides){
+  for(const key of ['title','subtitle'] as const){const rich=source[key==='title'?'titleRich':'subtitleRich'];if(rich&&(!isSlideRich(rich)||slideRichText(rich)!==source[key]))throw Error('Unsupported or inconsistent rich slide text.')}
   const dark=source.theme==='Dark Tech',slide=deck.addSlide();slide.background={color:dark?'12243E':'FFFFFF'};
   slide.addShape(deck.ShapeType.rect,{x:0,y:0,w:.34,h:7.5,line:{transparency:100},fill:{color:'193D68'}});
   slide.addShape(deck.ShapeType.rect,{x:.34,y:0,w:.09,h:7.5,line:{transparency:100},fill:{color:'FF8A00'}});
-  slide.addText(source.title,{x:1.45,y:1.45,w:10.8,h:1.25,margin:0,fontFace:'Calibri',fontSize:32,bold:true,color:dark?'FFFFFF':'193658',breakLine:false,fit:'shrink',valign:'middle'});
-  slide.addText(source.subtitle,{x:1.45,y:2.9,w:10.8,h:3.75,margin:0,fontFace:'Calibri',fontSize:20,color:dark?'B4C6DE':'536F90',fit:'shrink',valign:'top'});
+  slide.addText(source.titleRich?richRuns(source.titleRich):source.title,{x:1.45,y:1.45,w:10.8,h:1.25,margin:0,fontFace:'Calibri',fontSize:32,bold:!source.titleRich,color:dark?'FFFFFF':'193658',breakLine:false,fit:'shrink',valign:'middle'});
+  slide.addText(source.subtitleRich?richRuns(source.subtitleRich):source.subtitle,{x:1.45,y:2.9,w:10.8,h:3.75,margin:0,fontFace:'Calibri',fontSize:20,color:dark?'B4C6DE':'536F90',fit:'shrink',valign:'top'});
   slide.addNotes(source.notes);
  }
  const output=await deck.write({outputType:'uint8array',compression:true});

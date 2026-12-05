@@ -1,9 +1,18 @@
 import {useLayoutEffect,useRef} from 'react';
-
-// Keep the DOM's native editing/caret while publishing every input to project state.
-// Reconcile only external changes; React never replaces the live editable children.
-export function SlideText({tag:Tag,value,label,className,onChange,placeholder='',onEditingEnd}:{tag:'h1'|'p';value:string;label:string;className?:string;placeholder?:string;onChange:(text:string)=>void|boolean;onEditingEnd?:()=>void}){
- const element=useRef<HTMLElement|null>(null);
- useLayoutEffect(()=>{if(element.current&&(element.current.innerText??element.current.textContent??'').replace(/\r\n?/g,'\n')!==value)element.current.textContent=value},[value]);
- return <Tag ref={node=>{element.current=node}} className={className} data-slide-input="slides-live-input" data-placeholder={placeholder} aria-placeholder={placeholder||undefined} role="textbox" aria-label={label} aria-multiline="true" contentEditable="plaintext-only" suppressContentEditableWarning style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}} onBlur={onEditingEnd} onInput={event=>{const accepted=onChange((event.currentTarget.innerText??event.currentTarget.textContent??'').replace(/\r\n?/g,'\n'));if(accepted===false)event.currentTarget.textContent=value}}/>;
+import type {Editor} from '@tiptap/core';
+import {createSlideTextEditor,readSlideRich} from './slides-text-engine';
+import {plainSlideRich,slideRichText,type SlideRich} from './slides-rich';
+export function SlideText({tag,value,rich,label,className,onChange,placeholder='',onEditingEnd,onEditor,onRejected}:{tag:'h1'|'p';value:string;rich?:SlideRich;label:string;className?:string;placeholder?:string;onChange:(text:string,rich:SlideRich,formatting:boolean)=>void|boolean;onEditingEnd?:()=>void;onEditor:(editor:Editor|undefined)=>void;onRejected:(message:string)=>void}){
+ const host=useRef<HTMLDivElement>(null),engine=useRef<Editor|undefined>(undefined),callbacks=useRef({onChange,onEditingEnd,onEditor,onRejected});callbacks.current={onChange,onEditingEnd,onEditor,onRejected};
+ const content=()=>{const result=plainSlideRich(value);if(tag==='h1')for(const p of result.content)for(const n of p.content??[])if(n.type==='text')n.marks=[{type:'bold'}];return rich??result};
+ useLayoutEffect(()=>{
+  const editor=createSlideTextEditor(value,content(),label,placeholder);engine.current=editor;
+  host.current?.appendChild(editor.view.dom);if(tag==='h1'&&editor.isEmpty)editor.commands.setBold();
+  const refresh=()=>{if(editor.isFocused)callbacks.current.onEditor(editor)};
+  editor.on('focus',refresh);editor.on('selectionUpdate',refresh);editor.on('transaction',refresh);editor.on('blur',()=>callbacks.current.onEditingEnd?.());
+  editor.on('update',({transaction})=>{const before=transaction.before.toJSON();try{const next=readSlideRich(editor),formatting=transaction.steps.some(step=>['addMark','removeMark'].includes(step.toJSON().stepType));if(callbacks.current.onChange(slideRichText(next),next,formatting)===false)editor.commands.setContent(before,{emitUpdate:false})}catch(error){editor.commands.setContent(before,{emitUpdate:false});callbacks.current.onRejected(error instanceof Error?error.message:'Unsupported slide text.')} refresh()});
+  refresh();return()=>{engine.current=undefined;editor.destroy();callbacks.current.onEditor(undefined)};
+ },[]);
+ useLayoutEffect(()=>{const editor=engine.current;if(editor&&!editor.state.doc.eq(editor.schema.nodeFromJSON(content()))){editor.commands.setContent(content(),{emitUpdate:false});}},[value,rich]);
+ return <div ref={host} className={(tag==='h1'?'slide-title ':'slide-body ')+(className??'')} data-slide-rich="slides-rich-fonts"/>;
 }

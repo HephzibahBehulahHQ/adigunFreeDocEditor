@@ -1,0 +1,31 @@
+import {Editor} from '@tiptap/core';
+import StarterKit from '@tiptap/starter-kit';
+import {TextStyle,FontFamily,FontSize,Color} from '@tiptap/extension-text-style';
+import Highlight from '@tiptap/extension-highlight';
+import Subscript from '@tiptap/extension-subscript';
+import Superscript from '@tiptap/extension-superscript';
+import {isSlideRich,plainSlideRich,type SlideRich} from './slides-rich.ts';
+import {changeDocsFontSize} from './docs-format.ts';
+
+export function createSlideTextEditor(text:string,rich?:SlideRich,label='Slide text',placeholder=''){
+ if(rich&&!isSlideRich(rich))throw Error('Unsupported slide text.');
+ return new Editor({element:document.createElement('div'),extensions:[StarterKit.configure({undoRedo:false,heading:false,blockquote:false,bulletList:false,orderedList:false,listItem:false,listKeymap:false,code:false,codeBlock:false,horizontalRule:false,link:false,trailingNode:false}),TextStyle,FontFamily,FontSize,Color,Highlight.configure({multicolor:true}),Subscript,Superscript],content:rich??plainSlideRich(text),editorProps:{attributes:{role:'textbox','aria-multiline':'true','aria-label':label,'aria-placeholder':placeholder,'data-slide-input':'slides-live-input','data-placeholder':placeholder},handlePaste(view,event){const text=event.clipboardData?.getData('text/plain');if(text===undefined)return false;event.preventDefault();view.dispatch(view.state.tr.insertText(text));return true}}});
+}
+export function readSlideRich(editor:Editor):SlideRich{
+ const rich=editor.getJSON();
+ // Tiptap includes null defaults. Persist only explicit, supported attributes.
+ for(const p of rich.content??[])for(const n of p.content??[])if(n.marks){n.marks=n.marks.map(m=>({...m,...(m.attrs?{attrs:Object.fromEntries(Object.entries(m.attrs).filter(([,v])=>v!==null))}:{})})).filter(m=>m.type!=='textStyle'||Object.keys(m.attrs??{}).length>0)}
+ if(!isSlideRich(rich))throw Error('Slide text exceeds the supported native formatting profile.');return rich;
+}
+export function runSlideFontCommand(editor:Editor,command:string,value?:string){
+ const c=editor.chain();switch(command){
+  case 'bold':return c.toggleBold().run();case 'italic':return c.toggleItalic().run();case 'underline':return c.toggleUnderline().run();case 'strikeThrough':return c.toggleStrike().run();
+  case 'subscript':return c.unsetSuperscript().toggleSubscript().run();case 'superscript':return c.unsetSubscript().toggleSuperscript().run();
+  case 'fontName':return ['Calibri','Arial','Times New Roman','Inter'].includes(value??'')&&c.setFontFamily(value!).run();
+  case 'fontSize':return /^\d+(?:\.\d{1,2})?pt$/.test(value??'')&&parseFloat(value!)>=1&&parseFloat(value!)<=400&&c.setFontSize(value!).run();
+  case 'growFont':return changeDocsFontSize(editor,1);case 'shrinkFont':return changeDocsFontSize(editor,-1);
+  case 'foreColor':return /^#[a-f\d]{6}$/i.test(value??'')&&c.setColor(value!).run();
+  case 'hiliteColor':return /^#[a-f\d]{6}$/i.test(value??'')&&c.setHighlight({color:value!}).run();
+  case 'clearFormatting':return c.unsetAllMarks().run();default:return false;
+ }
+}
