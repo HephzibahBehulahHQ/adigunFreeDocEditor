@@ -396,3 +396,9 @@ The owner supplied Slides Home/Insert screenshots and reaffirmed full menus/subm
 ## Main-editor file workflow: genuine PPTX export
 
 Menu → Export PPTX now builds real editable Office text/notes packages, with order, Unicode and multiline content preserved. Core ZIP/XML checks, actual Chromium downloads and independent python-pptx source comparison/reader save-reopen pass locally. The supported bounded 16:9 text/notes profile is documented in SLIDES_PPTX.md. Import, rich objects, exact slide rendering and all missing ribbon commands remain open. Full regression/CI/live gates remain required; this file workflow does not complete the owner’s full-ribbon requirement.
+
+## Full-ribbon research and earlier Slides delivery evidence
+
+Reviewed official Slides menu/ribbon/layout guidance and Docs/Sheets/PDF workspace guides, alongside the supplied specifications and screenshots. WPS_REFERENCE_SOURCES.md links the behavior references and identifies version/native-platform/account gaps without replacing the owner's layout or counting documentation as functionality.
+
+Slides content/selection delivery: PR #433 merged 8f92e76578a5dd1fc8f4b4e6d8e0cb326cad641b; CI 47536624753 and production 47537147787 passed, with independent exact main/rebuild/assets and eight PDF runtime checks. Immediate typing/unsaved-state delivery: PR #435 merged dd44e9ca189c0bfc41437fa56275f5d1b65e7a3c; CI 47537567482 and production 47538101689 passed, with the same independent exact delivery checks. Actual Chromium verifies typing/caret/multiline and cancelled beforeunload reload, title/content/notes persistence, native reopening and drag/tab flows. These supported subsets do not complete the full Slides ribbon/format goal.
