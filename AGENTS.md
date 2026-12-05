@@ -92,3 +92,7 @@ The owner explicitly renewed this rule for **every agent and every core product*
 - Do not silently invent missing reference details or call catalog counts proof of exact parity. Record unresolved reference gaps and obtain authoritative detail before claiming a complete exact match.
 - A visually matching control does not count as a working feature unless its actual behavior is connected and verified. Keep unsupported functionality explicit while pursuing completion.
 - All delegated agents inherit this rule. The primary agent coordinates shared UI changes, tests, small merges and serialized production releases; module agents do not independently merge or deploy.
+
+## Owner constraint — GitHub Free only, no charges
+
+The owner explicitly requires free GitHub usage only. Do not make GitHub payments, add a payment method, increase spending limits, enable paid runners or incur GitHub charges. Keep the $0 spending constraint. If an included allowance blocks Actions, diagnose it without changing spending settings; preserve the repository's visibility and do not delete unrelated organization data. Continue independent local verification and report any account-level blocker honestly. Do not weaken checks or fabricate a successful deployment.
