@@ -83,7 +83,12 @@
       "scope": "logical CSV/native/multiline/calc-bound tests, independent CSV/DOCX readers and exact release/assets/code delivery; actual browser/WPS compatibility unverified"
     },
     "calculationLimits": "A1–Z100; 4096 formula characters, 64 syntax nesting/128 formula dependency depth, 10000 evaluation/reference work units; raw formulas retained on errors. Arithmetic, percentages, powers, nested aggregates, ABS and ROUND; other Excel functions remain open.",
-    "sheetFilters": "exports every underlying record, including rows hidden in the editor; no filter metadata"
+    "sheetFilters": "exports every underlying record, including rows hidden in the editor; no filter metadata",
+    "arithmeticDelivery": {
+      "sourceCommit": "8685836c69af9ea8c426db5f16c6cf33baca6907",
+      "capability": "sheets-arithmetic",
+      "verification": "284 engine/reader tests, 19 compiled workflows, actual Chromium ledger/native/CSV checks and independent exact release delivery. No XLSX/full Excel function parity claim."
+    }
   },
   "html": {
     "import": "Default document picker opens literal source; Tools > Markdown & HTML Studio parses UTF-8 HTML into a safe editable subset, with conversion notes and optional rich Docs handoff.",
@@ -118,7 +123,7 @@
     "qr": "Real URL/literal UTF-8/Wi-Fi/basic vCard3 symbols with H correction, quiet zone, optional Adigun mark; 1024 UTF-8 byte limit.",
     "barcode": "Actual Code128 (1–32 printable ASCII) and EAN13 with computed/validated check digit.",
     "output": "Real standalone SVG and browser PNG, including actual decoder verification. PNG can be inserted as a genuine Docs image with native persistence/history.",
-    "verification": "Core, browser, independent QR/ZXing decoders and actual SVG raster checks; Office/Pillow reader validates inserted PNG export. CI/live pending.",
+    "verification": "Core tests, actual Chromium, independent QR/ZXing PNG/SVG raster decoders and Office/Pillow reader checks pass. PR #431 CI and production pass; exact main/rebuild/assets and eight PDF runtime hashes verified.",
     "limits": "Only declared encodings, dark-on-light 4.5:1 colors; no universal scanner/other symbology or full WPS parity claim."
   },
   "docxPng": {
