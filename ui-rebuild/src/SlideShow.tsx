@@ -1,3 +1,4 @@
+import {SlideShapes} from './SlideShapes';
 import {SlideRichView} from './SlideRichView';
 import {useEffect,useRef} from 'react';
 import type {Slide} from './model';
@@ -17,7 +18,7 @@ export function SlideShow({slides,index,onIndex,onClose,opener}:{slides:Slide[];
   else if(event.key==='Home'){event.preventDefault();move(0)}else if(event.key==='End'){event.preventDefault();move(slides.length-1)}
  }}>
   <div className={'presentation-slide'+(current.theme==='Dark Tech'?' presentation-dark':'')} aria-label="Presentation slide">
-   <div className="presentation-accent" aria-hidden="true"/><h1><SlideRichView text={current.title} rich={current.titleRich}/></h1><p><SlideRichView text={current.subtitle} rich={current.subtitleRich}/></p>
+   <div className="presentation-accent" aria-hidden="true"/><SlideShapes shapes={current.shapes??[]} layer="back" readOnly/><h1 className="presentation-rich-title"><SlideRichView text={current.title} rich={current.titleRich}/></h1><p className="presentation-rich-body"><SlideRichView text={current.subtitle} rich={current.subtitleRich}/></p><SlideShapes shapes={current.shapes??[]} layer="front" readOnly/>
   </div>
   <button className="presentation-exit" onClick={onClose} aria-label="Exit slideshow">×</button>
   <footer className="presentation-controls"><button disabled={index===0} onClick={()=>move(index-1)}>Previous slide</button><span role="status" aria-live="polite">Slide {index+1} of {slides.length}</span><button disabled={index===slides.length-1} onClick={()=>move(index+1)}>Next slide</button></footer>

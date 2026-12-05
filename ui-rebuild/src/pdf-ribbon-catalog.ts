@@ -1,0 +1,38 @@
+import type {OfficeRibbonGroup,OfficeRibbonItem,OfficeRibbonTab} from './OfficeRibbon';
+const item=(id:string,label:string,icon:string,children?:readonly OfficeRibbonItem[]):OfficeRibbonItem=>({id:'pdf-'+id,label,icon,size:'large',...(children?{children}:{})});
+const group=(id:string,label:string,items:OfficeRibbonItem[]):OfficeRibbonGroup=>({id:'pdf-'+id,label,items});
+const unavailable=(id:string,label:string,icon='FilePenLine',children?:OfficeRibbonItem[]):OfficeRibbonItem=>({...item(id,label,icon,children),disabled:!children,disabledReason:children?undefined:'Not implemented: requires a genuine PDF editing or annotation engine.'});
+const colors=['Yellow','Green','Pink','Blue'];
+const conversions=()=>[
+ unavailable('to-word','PDF to Word','FileText'),unavailable('to-excel','PDF to Excel','Sheet'),unavailable('to-ppt','PDF to PPT','Presentation'),
+];
+const annotate=()=>[unavailable('highlight','Highlight','Highlighter',colors.map(color=>unavailable('highlight-'+color.toLowerCase(),color,'Highlighter'))),unavailable('underline','Underline','Underline'),unavailable('add-text','Add Text','Type'),unavailable('add-comment','Add Comment','MessageSquarePlus')];
+/** Owner workspaces.txt Module 4 is authoritative; Tools additions reuse existing real commands.
+ * Official ribbon guide has a different native-platform tab order: retain owner's order. */
+export const pdfRibbonTabs:readonly OfficeRibbonTab[]=[
+ {id:'Home',label:'Home',groups:[
+ group('hand-select','Hand & Select',[item('hand','Hand Tool','Hand'),unavailable('select-text','Select Text','TextCursor'),item('screenshot','Screenshot','Camera')]),
+ group('zoom','View & Zoom',[item('zoom-out','Zoom Out','ZoomOut'),{...item('zoom','Zoom Percentage','Search'),control:'pdf-zoom'},item('zoom-in','Zoom In','ZoomIn'),item('actual-size','Actual Size','Scan'),item('fit-width','Fit Width','MoveHorizontal'),item('fit-page','Fit Page','ScanLine'),item('single-page','Single Page','File'),unavailable('continuous','Continuous Scroll','ScrollText'),unavailable('two-page','Two-Page View','BookOpen')]),
+ group('rotate','Rotate',[item('rotate-left','Rotate Left','RotateCcw'),item('rotate-right','Rotate Right','RotateCw')]),
+ group('quick','Quick Annotate & Convert',[...annotate(),...conversions()]),
+ group('source-file','Source PDF',[item('open','Open PDF','FolderOpen'),item('download','Download Original PDF','Download')])]},
+ {id:'Comment',label:'Comment',groups:[
+ group('text-markup','Text Markup',[annotate()[0],unavailable('underline','Underline','Underline'),unavailable('strikethrough','Strikethrough','Strikethrough'),unavailable('squiggly','Squiggly','Spline')]),
+ group('notes','Notes & Drawing',[unavailable('sticky-note','Sticky Note','StickyNote'),unavailable('ink','Freehand Draw (Ink)','Pen'),unavailable('eraser','Eraser','Eraser')]),
+ group('drawing','Drawing & Stamps',[unavailable('shapes','Shapes','Shapes',['Rectangle','Oval','Arrow'].map(label=>unavailable('shape-'+label.toLowerCase(),label,'Shapes'))),unavailable('stamp','Stamp','Stamp',['Approved','Confidential','Draft'].map(label=>unavailable('stamp-'+label.toLowerCase(),label,'Stamp')))])]},
+ {id:'Edit',label:'Edit',groups:[group('content','Content',[unavailable('edit-content','Edit Text & Images'),unavailable('add-text','Add Text','Type'),unavailable('add-image','Add Image','ImagePlus'),unavailable('link','Link','Link')]),group('page-design','Page Design',[unavailable('crop','Crop Page','Crop'),unavailable('watermark','Watermark','Droplets'),unavailable('header-footer','Header & Footer','PanelTop'),unavailable('background','Background','PaintBucket')])]},
+ {id:'Page',label:'Page',groups:[
+ group('organize','Organize Pages',[item('insert-pages','Insert Pages','FilePlus',[item('insert-blank','Insert Blank Page After Current','FilePlus'),unavailable('insert-from-file','Insert Pages from PDF','FolderOpen')]),item('delete-page','Delete Pages','Trash2'),item('extract','Extract Pages','Files'),item('split','Split PDF','Scissors'),item('merge','Merge PDF','Combine')]),
+ group('page-settings','Page Settings',[item('rotate-pages','Rotate Pages','RotateCw',[item('rotate-page-left','Rotate Current Page Left','RotateCcw'),item('rotate-page-right','Rotate Current Page Right','RotateCw')]),unavailable('page-number','Page Number','Hash')])]},
+ {id:'Protect',label:'Protect',groups:[group('security','Security',[unavailable('encrypt','Encrypt with Password','LockKeyhole'),unavailable('signature','Signature','Signature',[unavailable('signature-draw','Draw Signature','Pen'),unavailable('signature-type','Type Signature','Type')]),unavailable('redact','Redact','Square')])]},
+ {id:'Convert',label:'Convert',groups:[group('office-conversion','Convert to Office',conversions()),group('image-conversion','Convert to Image',[item('to-image','PDF to Image','Images',[item('image-png','Current Page to PNG','Image'),item('image-jpeg','Current Page to JPG','Image'),unavailable('all-images','All Pages to Images','Images')])])]},
+ {id:'Tools',label:'Tools',groups:[group('file','PDF Files',[item('open','Open PDF','FolderOpen'),item('download','Download Original PDF','Download')]),group('page-tools','Page Tools',[item('merge','Merge PDF','Combine'),item('split','Split PDF','Scissors'),item('extract','Extract Pages','Files')]),group('navigation','Navigation',[{...item('thumbnails','Thumbnails','PanelLeft'),kind:'check'},item('first','First Page','ChevronsLeft'),item('previous','Previous Page','ChevronLeft'),item('next','Next Page','ChevronRight'),item('last','Last Page','ChevronsRight')])]},
+ // Native PDF ribbon category documented by the official guide; commands require a real form/sign engine.
+ {id:'Fill & Sign',label:'Fill & Sign',groups:[group('fill','Fill',[unavailable('fill-text','Add Text','Type'),unavailable('fill-check','Check Mark','Check'),unavailable('fill-cross','Cross Mark','X'),unavailable('fill-date','Date','Calendar')]),group('sign','Sign',[unavailable('fill-initials','Initials','Type'),unavailable('fill-signature','Signature','Signature',[unavailable('fill-signature-draw','Draw Signature','Pen'),unavailable('fill-signature-type','Type Signature','Type')])])]},
+ // Owner-requested shared-suite addition, not a claim about a matching native PDF Premium ribbon.
+ {id:'Premium',label:'Premium',groups:[group('premium-export','Export & Recognition',[item('to-image','PDF to Image','Images',[item('image-png','Current Page to PNG','Image'),item('image-jpeg','Current Page to JPG','Image')]),unavailable('premium-image-text','Image to Text','ScanText'),unavailable('premium-ocr','Screenshot and OCR','ScanLine'),unavailable('premium-conversion','Output Conversion','Files')]),group('premium-ai','Adigun AI Tools',[unavailable('premium-proofreading','AI Proofreading','SpellCheck'),unavailable('premium-translate','Parallel Translate','Languages'),unavailable('premium-summary','Summarize PDF','Sparkles')])]},
+ {id:'Adigun AI',label:'Adigun AI',groups:[group('ai-reading','Read with Adigun AI',[unavailable('ai-summary','Summarize PDF','Sparkles'),unavailable('ai-keypoints','Extract Key Points','List'),unavailable('ai-translate','Translate Page','Languages')])]}
+];
+export const pdfRibbonTabNames=pdfRibbonTabs.map(tab=>tab.label);
+export function flattenPdfRibbonItems(items:readonly OfficeRibbonItem[]):OfficeRibbonItem[]{return items.flatMap(item=>[item,...flattenPdfRibbonItems(item.children??[])])}
+export function pdfRibbonInventory(){return pdfRibbonTabs.map(tab=>({tab:tab.id,groups:tab.groups.length,controls:tab.groups.reduce((count,group)=>count+group.items.length,0),includingSubmenus:tab.groups.reduce((count,group)=>count+flattenPdfRibbonItems(group.items).length,0)}))}
