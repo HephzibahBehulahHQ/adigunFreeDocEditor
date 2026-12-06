@@ -1,0 +1,21 @@
+import {PDFArray,PDFName,PDFString} from 'pdf-lib';
+import {readPdf} from './pdf-engine.ts';
+import {assertPdfBytes} from './pdf-source.ts';
+export const pdfAnnotationColors={Yellow:[1,.85,0],Green:[.15,.8,.25],Pink:[1,.35,.65],Blue:[.2,.55,1]} as const;
+export type PdfAnnotationColor=keyof typeof pdfAnnotationColors;
+export type PdfAreaTool={kind:'highlight'|'rectangle';color:PdfAnnotationColor};
+export type PdfAreaAnnotation=PdfAreaTool&{page:number;rect:readonly[number,number,number,number]};
+/** Standard editable vector annotations with explicit appearance streams, never flattened page pixels. */
+export async function addPdfAreaAnnotation(bytes:Uint8Array,input:PdfAreaAnnotation){
+ if(!Number.isInteger(input.page)||!Object.hasOwn(pdfAnnotationColors,input.color)||!['highlight','rectangle'].includes(input.kind)||input.rect.length!==4||!input.rect.every(Number.isFinite))throw Error('Invalid PDF annotation settings.');
+ const document=await readPdf(bytes);if(input.page<1||input.page>document.getPageCount())throw Error('Select an existing PDF page.');
+ const page=document.getPage(input.page-1),[left,bottom,right,top]=input.rect,box=page.getCropBox(),width=right-left,height=top-bottom;
+ if(width<1||height<1||left<box.x-.01||bottom<box.y-.01||right>box.x+box.width+.01||top>box.y+box.height+.01)throw Error('Draw the annotation inside the PDF page.');
+ const existing=page.node.get(PDFName.of('Annots')),annotations=existing?document.context.lookup(existing):document.context.obj([]);
+ if(!(annotations instanceof PDFArray)||annotations.size()>=500)throw Error('PDF page annotations exceed the supported limit.');
+ const color=pdfAnnotationColors[input.color],context=document.context,state=context.register(context.obj({Type:'ExtGState',ca:input.kind==='highlight'?.35:1,CA:1,BM:'Multiply'}));
+ const rgb=color.join(' '),appearance=context.flateStream(input.kind==='highlight'?`q /GS0 gs ${rgb} rg 0 0 ${width} ${height} re f Q`:`q /GS0 gs ${rgb} RG 2 w 1 1 ${Math.max(0,width-2)} ${Math.max(0,height-2)} re S Q`,{Type:'XObject',Subtype:'Form',BBox:[0,0,width,height],Resources:{ExtGState:{GS0:state}}});
+ const annotation=context.obj({Type:'Annot',Subtype:input.kind==='highlight'?'Highlight':'Square',Rect:[left,bottom,right,top],C:[...color],F:4,NM:PDFString.of('Adigun-'+crypto.randomUUID()),T:PDFString.of('AdigunFreeDocEditor'),Contents:PDFString.of(input.kind==='highlight'?'Area highlight (not text selection)':'Rectangle annotation'),AP:{N:context.register(appearance)},...(input.kind==='highlight'?{QuadPoints:[left,top,right,top,left,bottom,right,bottom],CA:.35}:{BS:{W:2,S:'S'}})});
+ annotations.push(context.register(annotation));page.node.set(PDFName.of('Annots'),annotations);
+ const output=await document.save({useObjectStreams:true,addDefaultPage:false,objectsPerTick:50});assertPdfBytes(output);await readPdf(output);return output;
+}

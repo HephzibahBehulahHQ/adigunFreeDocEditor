@@ -1,0 +1,974 @@
+{
+  "scope": "Isolated PDF annotation increment; not production-live or exact WPS parity.",
+  "evidence": [
+    "pdf-area-annotation.test.ts",
+    "browser-pdf-annotations.mjs",
+    "validate-pdf-annotations.py"
+  ],
+  "placements": 107,
+  "commands": [
+    {
+      "tab": "Home",
+      "group": "Hand & Select",
+      "id": "pdf-hand",
+      "label": "Hand Tool",
+      "path": "Hand Tool",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Home",
+      "group": "Hand & Select",
+      "id": "pdf-select-text",
+      "label": "Select Text",
+      "path": "Select Text",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Home",
+      "group": "Hand & Select",
+      "id": "pdf-screenshot",
+      "label": "Screenshot",
+      "path": "Screenshot",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Home",
+      "group": "View & Zoom",
+      "id": "pdf-zoom-out",
+      "label": "Zoom Out",
+      "path": "Zoom Out",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Home",
+      "group": "View & Zoom",
+      "id": "pdf-zoom",
+      "label": "Zoom Percentage",
+      "path": "Zoom Percentage",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Home",
+      "group": "View & Zoom",
+      "id": "pdf-zoom-in",
+      "label": "Zoom In",
+      "path": "Zoom In",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Home",
+      "group": "View & Zoom",
+      "id": "pdf-actual-size",
+      "label": "Actual Size",
+      "path": "Actual Size",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Home",
+      "group": "View & Zoom",
+      "id": "pdf-fit-width",
+      "label": "Fit Width",
+      "path": "Fit Width",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Home",
+      "group": "View & Zoom",
+      "id": "pdf-fit-page",
+      "label": "Fit Page",
+      "path": "Fit Page",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Home",
+      "group": "View & Zoom",
+      "id": "pdf-single-page",
+      "label": "Single Page",
+      "path": "Single Page",
+      "status": "partial",
+      "detail": "Existing single-page renderer; no alternative layout switch."
+    },
+    {
+      "tab": "Home",
+      "group": "View & Zoom",
+      "id": "pdf-continuous",
+      "label": "Continuous Scroll",
+      "path": "Continuous Scroll",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Home",
+      "group": "View & Zoom",
+      "id": "pdf-two-page",
+      "label": "Two-Page View",
+      "path": "Two-Page View",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Home",
+      "group": "Rotate",
+      "id": "pdf-rotate-left",
+      "label": "Rotate Left",
+      "path": "Rotate Left",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Home",
+      "group": "Rotate",
+      "id": "pdf-rotate-right",
+      "label": "Rotate Right",
+      "path": "Rotate Right",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Home",
+      "group": "Quick Annotate & Convert",
+      "id": "pdf-highlight",
+      "label": "Highlight",
+      "path": "Highlight",
+      "status": "partial",
+      "detail": "Area drag Highlight annotation, not text selection."
+    },
+    {
+      "tab": "Home",
+      "group": "Quick Annotate & Convert",
+      "id": "pdf-highlight-yellow",
+      "label": "Yellow",
+      "path": "Highlight → Yellow",
+      "status": "partial",
+      "detail": "Area drag Highlight annotation, not text selection."
+    },
+    {
+      "tab": "Home",
+      "group": "Quick Annotate & Convert",
+      "id": "pdf-highlight-green",
+      "label": "Green",
+      "path": "Highlight → Green",
+      "status": "partial",
+      "detail": "Area drag Highlight annotation, not text selection."
+    },
+    {
+      "tab": "Home",
+      "group": "Quick Annotate & Convert",
+      "id": "pdf-highlight-pink",
+      "label": "Pink",
+      "path": "Highlight → Pink",
+      "status": "partial",
+      "detail": "Area drag Highlight annotation, not text selection."
+    },
+    {
+      "tab": "Home",
+      "group": "Quick Annotate & Convert",
+      "id": "pdf-highlight-blue",
+      "label": "Blue",
+      "path": "Highlight → Blue",
+      "status": "partial",
+      "detail": "Area drag Highlight annotation, not text selection."
+    },
+    {
+      "tab": "Home",
+      "group": "Quick Annotate & Convert",
+      "id": "pdf-underline",
+      "label": "Underline",
+      "path": "Underline",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Home",
+      "group": "Quick Annotate & Convert",
+      "id": "pdf-add-text",
+      "label": "Add Text",
+      "path": "Add Text",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Home",
+      "group": "Quick Annotate & Convert",
+      "id": "pdf-add-comment",
+      "label": "Add Comment",
+      "path": "Add Comment",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Home",
+      "group": "Quick Annotate & Convert",
+      "id": "pdf-to-word",
+      "label": "PDF to Word",
+      "path": "PDF to Word",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Home",
+      "group": "Quick Annotate & Convert",
+      "id": "pdf-to-excel",
+      "label": "PDF to Excel",
+      "path": "PDF to Excel",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Home",
+      "group": "Quick Annotate & Convert",
+      "id": "pdf-to-ppt",
+      "label": "PDF to PPT",
+      "path": "PDF to PPT",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Home",
+      "group": "Source PDF",
+      "id": "pdf-open",
+      "label": "Open PDF",
+      "path": "Open PDF",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Home",
+      "group": "Source PDF",
+      "id": "pdf-download",
+      "label": "Download Original PDF",
+      "path": "Download Original PDF",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Comment",
+      "group": "Text Markup",
+      "id": "pdf-highlight",
+      "label": "Highlight",
+      "path": "Highlight",
+      "status": "partial",
+      "detail": "Area drag Highlight annotation, not text selection."
+    },
+    {
+      "tab": "Comment",
+      "group": "Text Markup",
+      "id": "pdf-highlight-yellow",
+      "label": "Yellow",
+      "path": "Highlight → Yellow",
+      "status": "partial",
+      "detail": "Area drag Highlight annotation, not text selection."
+    },
+    {
+      "tab": "Comment",
+      "group": "Text Markup",
+      "id": "pdf-highlight-green",
+      "label": "Green",
+      "path": "Highlight → Green",
+      "status": "partial",
+      "detail": "Area drag Highlight annotation, not text selection."
+    },
+    {
+      "tab": "Comment",
+      "group": "Text Markup",
+      "id": "pdf-highlight-pink",
+      "label": "Pink",
+      "path": "Highlight → Pink",
+      "status": "partial",
+      "detail": "Area drag Highlight annotation, not text selection."
+    },
+    {
+      "tab": "Comment",
+      "group": "Text Markup",
+      "id": "pdf-highlight-blue",
+      "label": "Blue",
+      "path": "Highlight → Blue",
+      "status": "partial",
+      "detail": "Area drag Highlight annotation, not text selection."
+    },
+    {
+      "tab": "Comment",
+      "group": "Text Markup",
+      "id": "pdf-underline",
+      "label": "Underline",
+      "path": "Underline",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Comment",
+      "group": "Text Markup",
+      "id": "pdf-strikethrough",
+      "label": "Strikethrough",
+      "path": "Strikethrough",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Comment",
+      "group": "Text Markup",
+      "id": "pdf-squiggly",
+      "label": "Squiggly",
+      "path": "Squiggly",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Comment",
+      "group": "Notes & Drawing",
+      "id": "pdf-sticky-note",
+      "label": "Sticky Note",
+      "path": "Sticky Note",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Comment",
+      "group": "Notes & Drawing",
+      "id": "pdf-ink",
+      "label": "Freehand Draw (Ink)",
+      "path": "Freehand Draw (Ink)",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Comment",
+      "group": "Notes & Drawing",
+      "id": "pdf-eraser",
+      "label": "Eraser",
+      "path": "Eraser",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
+      "id": "pdf-shapes",
+      "label": "Shapes",
+      "path": "Shapes",
+      "status": "partial",
+      "detail": "Menu opens; child capabilities remain individually listed."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
+      "id": "pdf-shape-rectangle",
+      "label": "Rectangle",
+      "path": "Shapes → Rectangle",
+      "status": "partial",
+      "detail": "Standard vector Square annotation; drawing only, existing annotation movement/editing unavailable."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
+      "id": "pdf-shape-oval",
+      "label": "Oval",
+      "path": "Shapes → Oval",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
+      "id": "pdf-shape-arrow",
+      "label": "Arrow",
+      "path": "Shapes → Arrow",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
+      "id": "pdf-stamp",
+      "label": "Stamp",
+      "path": "Stamp",
+      "status": "partial",
+      "detail": "Menu opens; child capabilities remain individually listed."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
+      "id": "pdf-stamp-approved",
+      "label": "Approved",
+      "path": "Stamp → Approved",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
+      "id": "pdf-stamp-confidential",
+      "label": "Confidential",
+      "path": "Stamp → Confidential",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
+      "id": "pdf-stamp-draft",
+      "label": "Draft",
+      "path": "Stamp → Draft",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-edit-content",
+      "label": "Edit Text & Images",
+      "path": "Edit Text & Images",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-add-text",
+      "label": "Add Text",
+      "path": "Add Text",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-add-image",
+      "label": "Add Image",
+      "path": "Add Image",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-link",
+      "label": "Link",
+      "path": "Link",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Edit",
+      "group": "Page Design",
+      "id": "pdf-crop",
+      "label": "Crop Page",
+      "path": "Crop Page",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Edit",
+      "group": "Page Design",
+      "id": "pdf-watermark",
+      "label": "Watermark",
+      "path": "Watermark",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Edit",
+      "group": "Page Design",
+      "id": "pdf-header-footer",
+      "label": "Header & Footer",
+      "path": "Header & Footer",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Edit",
+      "group": "Page Design",
+      "id": "pdf-background",
+      "label": "Background",
+      "path": "Background",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Page",
+      "group": "Organize Pages",
+      "id": "pdf-insert-pages",
+      "label": "Insert Pages",
+      "path": "Insert Pages",
+      "status": "partial",
+      "detail": "Menu opens; child capabilities remain individually listed."
+    },
+    {
+      "tab": "Page",
+      "group": "Organize Pages",
+      "id": "pdf-insert-blank",
+      "label": "Insert Blank Page After Current",
+      "path": "Insert Pages → Insert Blank Page After Current",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Page",
+      "group": "Organize Pages",
+      "id": "pdf-insert-from-file",
+      "label": "Insert Pages from PDF",
+      "path": "Insert Pages → Insert Pages from PDF",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Page",
+      "group": "Organize Pages",
+      "id": "pdf-delete-page",
+      "label": "Delete Pages",
+      "path": "Delete Pages",
+      "status": "partial",
+      "detail": "Current page only, not multi-page selection."
+    },
+    {
+      "tab": "Page",
+      "group": "Organize Pages",
+      "id": "pdf-extract",
+      "label": "Extract Pages",
+      "path": "Extract Pages",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Page",
+      "group": "Organize Pages",
+      "id": "pdf-split",
+      "label": "Split PDF",
+      "path": "Split PDF",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Page",
+      "group": "Organize Pages",
+      "id": "pdf-merge",
+      "label": "Merge PDF",
+      "path": "Merge PDF",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Page",
+      "group": "Page Settings",
+      "id": "pdf-rotate-pages",
+      "label": "Rotate Pages",
+      "path": "Rotate Pages",
+      "status": "partial",
+      "detail": "Menu opens; child capabilities remain individually listed."
+    },
+    {
+      "tab": "Page",
+      "group": "Page Settings",
+      "id": "pdf-rotate-page-left",
+      "label": "Rotate Current Page Left",
+      "path": "Rotate Pages → Rotate Current Page Left",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Page",
+      "group": "Page Settings",
+      "id": "pdf-rotate-page-right",
+      "label": "Rotate Current Page Right",
+      "path": "Rotate Pages → Rotate Current Page Right",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Page",
+      "group": "Page Settings",
+      "id": "pdf-page-number",
+      "label": "Page Number",
+      "path": "Page Number",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Protect",
+      "group": "Security",
+      "id": "pdf-encrypt",
+      "label": "Encrypt with Password",
+      "path": "Encrypt with Password",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Protect",
+      "group": "Security",
+      "id": "pdf-signature",
+      "label": "Signature",
+      "path": "Signature",
+      "status": "partial",
+      "detail": "Menu opens; child capabilities remain individually listed."
+    },
+    {
+      "tab": "Protect",
+      "group": "Security",
+      "id": "pdf-signature-draw",
+      "label": "Draw Signature",
+      "path": "Signature → Draw Signature",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Protect",
+      "group": "Security",
+      "id": "pdf-signature-type",
+      "label": "Type Signature",
+      "path": "Signature → Type Signature",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Protect",
+      "group": "Security",
+      "id": "pdf-redact",
+      "label": "Redact",
+      "path": "Redact",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Convert",
+      "group": "Convert to Office",
+      "id": "pdf-to-word",
+      "label": "PDF to Word",
+      "path": "PDF to Word",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Convert",
+      "group": "Convert to Office",
+      "id": "pdf-to-excel",
+      "label": "PDF to Excel",
+      "path": "PDF to Excel",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Convert",
+      "group": "Convert to Office",
+      "id": "pdf-to-ppt",
+      "label": "PDF to PPT",
+      "path": "PDF to PPT",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Convert",
+      "group": "Convert to Image",
+      "id": "pdf-to-image",
+      "label": "PDF to Image",
+      "path": "PDF to Image",
+      "status": "partial",
+      "detail": "Menu opens; child capabilities remain individually listed."
+    },
+    {
+      "tab": "Convert",
+      "group": "Convert to Image",
+      "id": "pdf-image-png",
+      "label": "Current Page to PNG",
+      "path": "PDF to Image → Current Page to PNG",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Convert",
+      "group": "Convert to Image",
+      "id": "pdf-image-jpeg",
+      "label": "Current Page to JPG",
+      "path": "PDF to Image → Current Page to JPG",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Convert",
+      "group": "Convert to Image",
+      "id": "pdf-all-images",
+      "label": "All Pages to Images",
+      "path": "PDF to Image → All Pages to Images",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Tools",
+      "group": "PDF Files",
+      "id": "pdf-open",
+      "label": "Open PDF",
+      "path": "Open PDF",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Tools",
+      "group": "PDF Files",
+      "id": "pdf-download",
+      "label": "Download Original PDF",
+      "path": "Download Original PDF",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Tools",
+      "group": "Page Tools",
+      "id": "pdf-merge",
+      "label": "Merge PDF",
+      "path": "Merge PDF",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Tools",
+      "group": "Page Tools",
+      "id": "pdf-split",
+      "label": "Split PDF",
+      "path": "Split PDF",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Tools",
+      "group": "Page Tools",
+      "id": "pdf-extract",
+      "label": "Extract Pages",
+      "path": "Extract Pages",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Tools",
+      "group": "Navigation",
+      "id": "pdf-thumbnails",
+      "label": "Thumbnails",
+      "path": "Thumbnails",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Tools",
+      "group": "Navigation",
+      "id": "pdf-first",
+      "label": "First Page",
+      "path": "First Page",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Tools",
+      "group": "Navigation",
+      "id": "pdf-previous",
+      "label": "Previous Page",
+      "path": "Previous Page",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Tools",
+      "group": "Navigation",
+      "id": "pdf-next",
+      "label": "Next Page",
+      "path": "Next Page",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Tools",
+      "group": "Navigation",
+      "id": "pdf-last",
+      "label": "Last Page",
+      "path": "Last Page",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Fill & Sign",
+      "group": "Fill",
+      "id": "pdf-fill-text",
+      "label": "Add Text",
+      "path": "Add Text",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Fill & Sign",
+      "group": "Fill",
+      "id": "pdf-fill-check",
+      "label": "Check Mark",
+      "path": "Check Mark",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Fill & Sign",
+      "group": "Fill",
+      "id": "pdf-fill-cross",
+      "label": "Cross Mark",
+      "path": "Cross Mark",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Fill & Sign",
+      "group": "Fill",
+      "id": "pdf-fill-date",
+      "label": "Date",
+      "path": "Date",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Fill & Sign",
+      "group": "Sign",
+      "id": "pdf-fill-initials",
+      "label": "Initials",
+      "path": "Initials",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Fill & Sign",
+      "group": "Sign",
+      "id": "pdf-fill-signature",
+      "label": "Signature",
+      "path": "Signature",
+      "status": "partial",
+      "detail": "Menu opens; child capabilities remain individually listed."
+    },
+    {
+      "tab": "Fill & Sign",
+      "group": "Sign",
+      "id": "pdf-fill-signature-draw",
+      "label": "Draw Signature",
+      "path": "Signature → Draw Signature",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Fill & Sign",
+      "group": "Sign",
+      "id": "pdf-fill-signature-type",
+      "label": "Type Signature",
+      "path": "Signature → Type Signature",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Premium",
+      "group": "Export & Recognition",
+      "id": "pdf-to-image",
+      "label": "PDF to Image",
+      "path": "PDF to Image",
+      "status": "partial",
+      "detail": "Menu opens; child capabilities remain individually listed."
+    },
+    {
+      "tab": "Premium",
+      "group": "Export & Recognition",
+      "id": "pdf-image-png",
+      "label": "Current Page to PNG",
+      "path": "PDF to Image → Current Page to PNG",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Premium",
+      "group": "Export & Recognition",
+      "id": "pdf-image-jpeg",
+      "label": "Current Page to JPG",
+      "path": "PDF to Image → Current Page to JPG",
+      "status": "working",
+      "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Premium",
+      "group": "Export & Recognition",
+      "id": "pdf-premium-image-text",
+      "label": "Image to Text",
+      "path": "Image to Text",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Premium",
+      "group": "Export & Recognition",
+      "id": "pdf-premium-ocr",
+      "label": "Screenshot and OCR",
+      "path": "Screenshot and OCR",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Premium",
+      "group": "Export & Recognition",
+      "id": "pdf-premium-conversion",
+      "label": "Output Conversion",
+      "path": "Output Conversion",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Premium",
+      "group": "Adigun AI Tools",
+      "id": "pdf-premium-proofreading",
+      "label": "AI Proofreading",
+      "path": "AI Proofreading",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Premium",
+      "group": "Adigun AI Tools",
+      "id": "pdf-premium-translate",
+      "label": "Parallel Translate",
+      "path": "Parallel Translate",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Premium",
+      "group": "Adigun AI Tools",
+      "id": "pdf-premium-summary",
+      "label": "Summarize PDF",
+      "path": "Summarize PDF",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Adigun AI",
+      "group": "Read with Adigun AI",
+      "id": "pdf-ai-summary",
+      "label": "Summarize PDF",
+      "path": "Summarize PDF",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Adigun AI",
+      "group": "Read with Adigun AI",
+      "id": "pdf-ai-keypoints",
+      "label": "Extract Key Points",
+      "path": "Extract Key Points",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Adigun AI",
+      "group": "Read with Adigun AI",
+      "id": "pdf-ai-translate",
+      "label": "Translate Page",
+      "path": "Translate Page",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    }
+  ]
+}
