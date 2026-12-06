@@ -1,4 +1,5 @@
 import {isXlsxSource,type XlsxSource} from './xlsx-source.ts';
+import {isDocxSource,type DocxSource} from './docx-source.ts';
 import {isPptxSlideScene,isPptxScenes,type PptxSlideScene} from './pptx-scene.ts';
 import {isSheetWorkbook,type SheetWorkbook} from './sheets-workbook.ts';
 import type {OfficeImportInfo} from './OfficeImportNotice';
@@ -14,7 +15,7 @@ export type Kind='docs'|'sheets'|'slides'|'pdf'|'ai';
 export type Slide={pptxScene?:PptxSlideScene;title:string;subtitle:string;notes:string;theme:string;titleRich?:SlideRich;subtitleRich?:SlideRich;shapes?:SlideShape[]};
 export type DocxImportInfo={format:'docx';profile:'docx-subset-v1';sourceName:string;warnings:string[]};
 export type ToolImportInfo={tool:'markdown';format:'markdown'|'html';sourceName:string;warnings:string[]};
-export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;xlsxSource?:XlsxSource;workbook?:SheetWorkbook;cellFormats?:SheetFormats;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;officeImportInfo?:OfficeImportInfo;pptxSource?:PptxSource;pdfSource?:PdfSource};
+export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;xlsxSource?:XlsxSource;workbook?:SheetWorkbook;cellFormats?:SheetFormats;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;officeImportInfo?:OfficeImportInfo;docxSource?:DocxSource;pptxSource?:PptxSource;pdfSource?:PdfSource};
 export const meta:Record<Kind,{label:string;badge:string;color:string;ext:string}>={docs:{label:'Docs',badge:'W',color:'#2b579a',ext:'.docx'},sheets:{label:'Sheets',badge:'S',color:'#217346',ext:'.xlsx'},slides:{label:'Slides',badge:'P',color:'#d24726',ext:'.pptx'},pdf:{label:'PDF',badge:'PDF',color:'#dc2626',ext:'.pdf'},ai:{label:'AI Slides',badge:'S',color:'#7c3aed',ext:'.pptx'}};
 export const letters=Array.from({length:26},(_,i)=>String.fromCharCode(65+i));
 export {calculate} from './sheet-formulas.ts';
@@ -39,6 +40,7 @@ export function isFileDoc(value:unknown):value is FileDoc{
  if(!stringFields.every(k=>typeof v[k]==='string')||typeof v.starred!=='boolean'||typeof v.kind!=='string'||!Object.hasOwn(meta,v.kind))return false;
  if(v.kind==='docs'&&!hasValidDocsBookmarkHtml(v.html as string))return false;
  if(v.officeImportInfo!==undefined){const info=v.officeImportInfo as Record<string,unknown>;if(v.kind!=='slides'||!info||typeof info!=='object'||Array.isArray(info)||info.format!=='pptx'||typeof info.sourceName!=='string'||info.sourceName.length>1024||!Array.isArray(info.warnings)||info.warnings.length>128||!info.warnings.every(w=>typeof w==='string'&&w.length<=500))return false}
+ if(v.docxSource!==undefined&&(v.kind!=='docs'||!isDocxSource(v.docxSource)))return false;
  if(v.pptxSource!==undefined&&(v.kind!=='slides'||!isPptxSource(v.pptxSource)))return false;
  if(v.pdfSource!==undefined&&(v.kind!=='pdf'||!isPdfSource(v.pdfSource)))return false;
  if(v.xlsxSource!==undefined&&(v.kind!=='sheets'||!isXlsxSource(v.xlsxSource)))return false;

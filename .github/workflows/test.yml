@@ -48,6 +48,7 @@ jobs:
           /tmp/adigun-docx-validator/bin/python -m pip install --disable-pip-version-check -r ui-rebuild/tests/docx-validation-requirements.txt
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-pictures.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx-laptop-roundtrip.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-metadata.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-history.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-annotations.py
