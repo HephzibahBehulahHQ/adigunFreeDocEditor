@@ -45,9 +45,13 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Comment|Notes & Drawing|Freehand Draw (Ink)|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Notes & Drawing|Eraser|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Drawing & Stamps|Shapes|partial|Menu opens; child capabilities remain individually listed.|
+|Comment|Drawing & Stamps|Shapes → Line|unavailable|Source-backed visible choice/settings; persistent processing remains unavailable.|
+|Comment|Drawing & Stamps|Shapes → Arrow|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Drawing & Stamps|Shapes → Rectangle|partial|Standard vector Square annotation; drawing only, existing annotation movement/editing unavailable.|
 |Comment|Drawing & Stamps|Shapes → Oval|unavailable|Required processing or interaction engine not implemented; AI paused.|
-|Comment|Drawing & Stamps|Shapes → Arrow|unavailable|Required processing or interaction engine not implemented; AI paused.|
+|Comment|Drawing & Stamps|Shapes → Polygon|unavailable|Source-backed visible choice/settings; persistent processing remains unavailable.|
+|Comment|Drawing & Stamps|Shapes → Cloud|unavailable|Source-backed visible choice/settings; persistent processing remains unavailable.|
+|Comment|Drawing & Stamps|Shapes → Customize Shape|unavailable|Source-backed visible choice/settings; persistent processing remains unavailable.|
 |Comment|Drawing & Stamps|Stamp|partial|Menu opens; child capabilities remain individually listed.|
 |Comment|Drawing & Stamps|Stamp → Approved|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Drawing & Stamps|Stamp → Confidential|unavailable|Required processing or interaction engine not implemented; AI paused.|
@@ -55,7 +59,9 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Edit|Content|Edit Text & Images|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Edit|Content|Add Text|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Edit|Content|Add Image|unavailable|Required processing or interaction engine not implemented; AI paused.|
-|Edit|Content|Link|unavailable|Required processing or interaction engine not implemented; AI paused.|
+|Edit|Content|Link|partial|Documented submenu and settings visible; PDF hyperlink creation/removal unavailable.|
+|Edit|Content|Link → Add/Edit Link|unavailable|Source-backed visible choice/settings; persistent processing remains unavailable.|
+|Edit|Content|Link → Remove All Links|unavailable|Source-backed visible choice/settings; persistent processing remains unavailable.|
 |Edit|Page Design|Crop Page|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Edit|Page Design|Watermark|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Edit|Page Design|Header & Footer|unavailable|Required processing or interaction engine not implemented; AI paused.|

@@ -1,11 +1,13 @@
 {
-  "scope": "Isolated PDF annotation increment; not production-live or exact WPS parity.",
+  "scope": "PDF interface visibility increment with existing area annotation engine; no exact WPS parity or production-live claim.",
   "evidence": [
     "pdf-area-annotation.test.ts",
     "browser-pdf-annotations.mjs",
-    "validate-pdf-annotations.py"
+    "validate-pdf-annotations.py",
+    "pdf-ribbon-catalog.test.ts",
+    "browser-pdf-hierarchy.mjs"
   ],
-  "placements": 107,
+  "placements": 113,
   "commands": [
     {
       "tab": "Home",
@@ -361,6 +363,24 @@
     {
       "tab": "Comment",
       "group": "Drawing & Stamps",
+      "id": "pdf-shape-line",
+      "label": "Line",
+      "path": "Shapes → Line",
+      "status": "unavailable",
+      "detail": "Source-backed visible choice/settings; persistent processing remains unavailable."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
+      "id": "pdf-shape-arrow",
+      "label": "Arrow",
+      "path": "Shapes → Arrow",
+      "status": "unavailable",
+      "detail": "Required processing or interaction engine not implemented; AI paused."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
       "id": "pdf-shape-rectangle",
       "label": "Rectangle",
       "path": "Shapes → Rectangle",
@@ -379,11 +399,29 @@
     {
       "tab": "Comment",
       "group": "Drawing & Stamps",
-      "id": "pdf-shape-arrow",
-      "label": "Arrow",
-      "path": "Shapes → Arrow",
+      "id": "pdf-shape-polygon",
+      "label": "Polygon",
+      "path": "Shapes → Polygon",
       "status": "unavailable",
-      "detail": "Required processing or interaction engine not implemented; AI paused."
+      "detail": "Source-backed visible choice/settings; persistent processing remains unavailable."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
+      "id": "pdf-shape-cloud",
+      "label": "Cloud",
+      "path": "Shapes → Cloud",
+      "status": "unavailable",
+      "detail": "Source-backed visible choice/settings; persistent processing remains unavailable."
+    },
+    {
+      "tab": "Comment",
+      "group": "Drawing & Stamps",
+      "id": "pdf-shape-customize-shape",
+      "label": "Customize Shape",
+      "path": "Shapes → Customize Shape",
+      "status": "unavailable",
+      "detail": "Source-backed visible choice/settings; persistent processing remains unavailable."
     },
     {
       "tab": "Comment",
@@ -454,8 +492,26 @@
       "id": "pdf-link",
       "label": "Link",
       "path": "Link",
+      "status": "partial",
+      "detail": "Documented submenu and settings visible; PDF hyperlink creation/removal unavailable."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-link-add-edit",
+      "label": "Add/Edit Link",
+      "path": "Link → Add/Edit Link",
       "status": "unavailable",
-      "detail": "Required processing or interaction engine not implemented; AI paused."
+      "detail": "Source-backed visible choice/settings; persistent processing remains unavailable."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-link-remove-all",
+      "label": "Remove All Links",
+      "path": "Link → Remove All Links",
+      "status": "unavailable",
+      "detail": "Source-backed visible choice/settings; persistent processing remains unavailable."
     },
     {
       "tab": "Edit",
