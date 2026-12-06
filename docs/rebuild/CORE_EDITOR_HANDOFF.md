@@ -7,16 +7,16 @@ The integrated WPS-reference goal remains active. AI processing and further stan
 - Typed Excel Clear Formats/All: PR484, source `fc94d2bfc5ec2f9f2e3efd1152a0716f22be574b`, Worker47684352583. Root checked exact source, all six independently built JS/CSS assets, actual live browser clear/history/native-reopen scenarios and independent openpyxl reads/resave of actual live XLSX downloads.
 - Slide thumbnail New/Duplicate/Delete: PR483, source `9fabcc67354b51a58eca7fd68da9e8fb14cd5fad`, Worker47685633503. Root checked exact source, six independently built assets, live1440/1024 edit/history/native-download/menu regressions and independent python-pptx reads of live downloaded files. Native menu Undo isolation and structural selection cleanup are included.
 
-The `codex/core-editor-release-ledger` branch preserves 13 previous registry records and adds these two verified records. Check branch state before opening/updating its documentation PR; do not overwrite newer records. File-format subsets and provider limits still apply.
+The `codex/core-editor-release-ledger` branch preserves 13 previous registry records and adds the three verified records including the cleanup below. Check branch state before opening/updating its documentation PR; do not overwrite newer records. File-format subsets and provider limits still apply.
 
 ## Latest owner correction — priority over queued work
 
-Remove the large yellow PowerPoint import comments from the slide canvas. PR487 (`codex/slides-clean-canvas`) removes the inline banner, keeps import details/original download in a File-only read-only dialog and simplifies the open toast. Build, actual1440/1024 editing/history/original-byte/native-data/focus/shortcut checks and focused review pass. Production delivery is pending at this checkpoint; never call this live from these local results alone.
+Remove the large yellow PowerPoint import comments from the slide canvas. PR487 (`codex/slides-clean-canvas`) removes the inline banner, keeps import details/original download in a File-only read-only dialog and simplifies the open toast. Build, actual1440/1024 editing/history/original-byte/native-data/focus/shortcut checks and focused review pass. Published and independently verified as `86e1e0bc087adfc4e337f355feba4139002e659a`, Worker47687706207. Main CI/Pages/CodeQL passed. Root checked exact live source, all six independently built asset bytes and actual live1440/1024 clean-canvas/edit/history/original-download/modal/native-data checks with zero page errors.
 
 ## Held functional PRs
 
-- PR485 `codex/docs-table-release`: genuine Table grid, source-backed nested menus, insertion focus/history, expanded exact interface audit and shared modal native-key isolation. Source head at checkpoint `764510a`; normal checks were cancelled to prioritize the owner's cleanup. Merge the final cleanup/main before fresh checks; preserve all scripts in the one-line package command conflict.
-- PR486 `codex/pdf-notes-release`: standard sticky-note creation/read/edit/delete, source/page/task guards, no-op redo preservation, native/laptop output and independent PDF readers. Head `171637d`; similarly held. Retain the note-form native keyboard guards and stale-draft cleanup.
+- PR485 `codex/docs-table-release`: genuine Table grid, source-backed nested menus, insertion focus/history, expanded exact interface audit and shared modal native-key isolation. Merged after all current-head checks passed as `06ca667776f1d26eeb9cdc8a210c3643bbdd34f9`. Worker47689136789 is running; live delivery remains pending. Preserve all scripts in one-line package conflicts.
+- PR486 `codex/pdf-notes-release`: standard sticky-note creation/read/edit/delete, source/page/task guards, no-op redo preservation, native/laptop output and independent PDF readers. Head before the latest upstream refresh `63d8d85`; update to the merged Docs/main before fresh normal checks. Retain the note-form native keyboard guards and stale-draft cleanup.
 
 ## Preserved next interface batches — not live
 

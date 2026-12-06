@@ -1110,6 +1110,92 @@
         "editedFileIndependentReaderVerified": true,
         "remaining": "This increment verifies native download content, not a new independent native-reopen claim. Existing supported PPTX limits and unrepresented original-only features remain. The import-banner cleanup is a separate pending release."
       }
+    },
+    {
+      "sourceCommit": "86e1e0bc087adfc4e337f355feba4139002e659a",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Owner-requested clean Slides canvas: remove persistent PowerPoint import comments; retain details/original download only in an opt-in File dialog.",
+      "includedPullRequests": [
+        487
+      ],
+      "checks": {
+        "pullRequestValidation": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47686624112",
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47687706223",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47687706207",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47687706168",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47687705978"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 7,
+        "exactBuildAssetCount": 6
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2208521,
+          "path": "assets/index-5gC7WLhG.js",
+          "sha256": "a0ac2232dff88cb53b2f0594b4b7560fc488dac8028e06b0c7a5fb0ce9bc6773"
+        },
+        {
+          "bytes": 156500,
+          "path": "assets/index-DsXGJqDb.css",
+          "sha256": "9fc658865f910b1bc3886562d40a81c6a53707d6da95df94bb5b29fd67e2eb97"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 381680,
+          "path": "assets/slides-pptx-Cl0hj9ei.js",
+          "sha256": "f393e36f6b2745236cbf568943e0538e71e415d77e554618d32afafc0aa19d11"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-uTmtYR67.js",
+          "sha256": "c7f1509fe43603fd748206cf7f45faecd0c0465287dfb4c3fb1040b88d6bac51"
+        }
+      ],
+      "verificationEnvironment": "Required normal checks and production Worker succeeded. Root separately compared all deployed JS/CSS bytes with its exact tested local source build using normal HTTPS certificate verification and verified exact live source identity. Worker also verified main/rebuild/classic entries and PDF runtime.",
+      "liveBrowserVerification": {
+        "origin": "https://adigunfreedoceditor.hephzibahbehulah.com/",
+        "runtimeVerified": true,
+        "transport": "Unchanged actual live-origin responses forwarded through curl with normal TLS verification because Cloud Chromium lacks the proxy CA. No insecure flag or substituted build assets.",
+        "normalChromiumCertificateTrustClaimed": false,
+        "checks": [
+          "Actual independent PPTX at 1440/1024 opens with no import banner in the canvas",
+          "Slide typing/Undo/Redo and resuming editing remain working",
+          "File-only details retain all actual warnings and byte-identical original download",
+          "Dialog shortcuts/focus/Escape are guarded; repeated details opening leaves native project data, local storage, dirty state and history unchanged"
+        ],
+        "errors": []
+      },
+      "commandProfiles": [
+        {
+          "product": "Slides",
+          "commandIds": [],
+          "profile": "PowerPoint import details are available on request from File; the slide canvas has no persistent conversion-note block.",
+          "remaining": "The supported PPTX import/export subset is unchanged; complete Office/WPS fidelity remains open."
+        }
+      ],
+      "fileWorkflowProfile": {
+        "product": "Slides",
+        "format": "PPTX workspace cleanup only",
+        "originalBytesRetainedSeparately": true,
+        "byteIdenticalOriginalDownloadVerified": true,
+        "nativeProjectDataUnchangedVerified": true,
+        "documentHistoryPreservedVerified": true,
+        "remaining": "This UI cleanup adds no new import/export fidelity or cloud-provider capabilities."
+      }
     }
   ]
 }
