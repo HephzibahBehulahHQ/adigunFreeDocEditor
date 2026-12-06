@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {OfficeRibbon,type OfficeRibbonItem} from './OfficeRibbon';
 import {pdfRibbonTabs} from './pdf-ribbon-catalog';
 import type {PdfViewState} from './PdfSourceViewer';
@@ -10,12 +10,16 @@ export type PdfRibbonProps={
  onView:(patch:Partial<PdfViewState>)=>void;onOpen:()=>void;onDownload:()=>void;
  onPageTool:(id:'merge'|'split',mode?:'extract'|'split')=>void;
  onReplaceSource?:(source:PdfSource,page:number)=>void;
+ onBusyChange?:(busy:boolean)=>void;
 };
+type PdfEditOperation={released:boolean;notify?:PdfRibbonProps['onBusyChange']};
+function releasePdfEdit(operation:PdfEditOperation){if(operation.released)return;operation.released=true;operation.notify?.(false)}
 function pdfStage(){return document.querySelector<HTMLElement>('.pdf-source-stage')}
 function pageCanvas(){return pdfStage()?.querySelector<HTMLCanvasElement>('.pdf-source-paper canvas:not([hidden])')}
-export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,onReplaceSource}:PdfRibbonProps){
- const [busy,setBusy]=useState(false),[error,setError]=useState(''),[hand,setHand]=useState(false),alive=useRef(true),operation=useRef(false),sourceRef=useRef(source);sourceRef.current=source;
- useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[]);
+export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,onReplaceSource,onBusyChange}:PdfRibbonProps){
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),[hand,setHand]=useState(false),alive=useRef(false),operation=useRef<PdfEditOperation|null>(null),sourceRef=useRef(source),replaceSourceRef=useRef(onReplaceSource);sourceRef.current=source;replaceSourceRef.current=onReplaceSource;
+ // Invalidate queued completions before passive effects during tab changes/collapse.
+ useLayoutEffect(()=>{alive.current=true;return()=>{alive.current=false;const pending=operation.current;operation.current=null;if(pending)releasePdfEdit(pending)}},[]);
  useEffect(()=>{setHand(false);setError('')},[source?.data]);
  useEffect(()=>{
   const stage=pdfStage();if(!hand||!stage)return;
@@ -47,8 +51,18 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
  async function edit(edit:PdfPageEdit){
   if(!source||!onReplaceSource||operation.current)return;
   if(edit.type==='delete'&&!window.confirm('Delete page '+edit.page+' from this PDF project? Save or download the modified PDF to keep the change.'))return;
-  const snapshot=source;operation.current=true;setBusy(true);setError('');
-  try{const result=await editPdfPage(decodePdfSource(snapshot),edit);if(alive.current&&sourceRef.current===snapshot)onReplaceSource(encodePdfSource(result.bytes,snapshot.sourceName,result.pageCount),result.page)}catch(reason){if(alive.current)setError(reason instanceof Error?reason.message:'PDF page operation failed.')}finally{operation.current=false;if(alive.current)setBusy(false)}
+  const snapshot=source,pending:PdfEditOperation={released:false,notify:onBusyChange};operation.current=pending;setBusy(true);setError('');
+  try{
+   pending.notify?.(true);
+   const result=await editPdfPage(decodePdfSource(snapshot),edit);
+   if(alive.current&&operation.current===pending&&sourceRef.current===snapshot)replaceSourceRef.current?.(encodePdfSource(result.bytes,snapshot.sourceName,result.pageCount),result.page);
+  }catch(reason){
+   if(alive.current&&operation.current===pending&&sourceRef.current===snapshot)setError(reason instanceof Error?reason.message:'PDF page operation failed.');
+  }finally{
+   // Cleanup may already have released this operation; never notify a second time.
+   if(operation.current===pending){operation.current=null;if(alive.current)setBusy(false)}
+   releasePdfEdit(pending);
+  }
  }
  function command(id:string){
   setError('');switch(id){
