@@ -241,6 +241,76 @@
           "remaining": "Inherited template styles, advanced formula/sort semantics, formula-bearing sorted records, keyboard rich clipboard, raw-formula reference relocation, external WPS/Excel rich-format and XLSX interoperability."
         }
       ]
+    },
+    {
+      "sourceCommit": "7319aacb930cabc75a34fdda18b738a7004341e0",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Docs fullscreen/links/page colors and Sheets Paste Values/Insert Sheet Rows, including all earlier verified profiles.",
+      "includedPullRequests": [
+        464,
+        466
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47596117201",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47596117140",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47596117231"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 5
+      },
+      "buildAssets": [
+        {
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "bytes": 33,
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "path": "assets/index-ZwjJOqgL.css",
+          "bytes": 120795,
+          "sha256": "76fc9a179d2b7466e187501f5b08bef56c6feffa692a41cb6a2bea21f27ddd9b"
+        },
+        {
+          "path": "assets/index-rqb2mFx5.js",
+          "bytes": 2076592,
+          "sha256": "94ed10a99dacc93250f4d5a1f4a9efe6c39428b0248a6030dce585d813574711"
+        },
+        {
+          "path": "assets/pdf-AVAxhmeW.js",
+          "bytes": 501336,
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "path": "assets/slides-pptx-BDLGSzkr.js",
+          "bytes": 377439,
+          "sha256": "4c663971853eab088a23bfa56cac56d1eae9c4c09e11d956dfd3361c05848e7f"
+        }
+      ],
+      "commandProfiles": [
+        {
+          "product": "Docs",
+          "commandIds": [
+            "docs.view.full-screen-mode",
+            "docs.insert.link",
+            "docs.page-layout.page-color"
+          ],
+          "profile": "Native browser full screen with context/late-entry guards; validated external/named internal links with isolated history and own-target refusal; persisted solid RGB page colors with native/DOCX round trips and print styling.",
+          "remaining": "Exact desktop chrome/dialog/palette parity, destination reachability, theme/alpha/drawing backgrounds and unsupported document constructs."
+        },
+        {
+          "product": "Sheets",
+          "commandIds": [
+            "sheets.paste-values",
+            "sheets.insert.sheet-rows"
+          ],
+          "profile": "Captured calculated strings or literal external TSV paste without destination-format changes; bounded A1\u2013Z100 row insertion shifts cells/direct formats and supported canonical references atomically, with overflow/unsupported/filter refusal.",
+          "remaining": "Unavailable/error calculated caches, external formula evaluation, advanced syntax, deletion/columns, inherited template-style relocation and full XLSX interoperability."
+        }
+      ]
     }
   ]
 }
