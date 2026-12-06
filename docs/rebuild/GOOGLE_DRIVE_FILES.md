@@ -41,3 +41,9 @@ The free Apache-2.0 `browser-fs-access` package is pinned at 0.39.0 (npm registr
 `DriveFilesDialog` also accepts `onLocalOpen?` and `onLocalSave?` callbacks. Its synced-folder buttons are independent of Google configuration. Root owns these callbacks, snapshot generation, accepted-file validation and accurate result messages. The helper does not reuse an old filesystem handle or overwrite a file silently; the OS save picker determines the destination.
 
 `tests/synced-folder-files.test.mjs` executes the real installed OSS package in isolated native/fallback capability contexts with explicitly mocked OS picker/write transport. It checks exact bytes, successful-write-only status, disk failure, cancellation, fallback status, real File handoff and unsafe-name refusal. This is not evidence that a particular computer has a sync client or that a cloud provider received a file.
+
+## Free synced-folder alternative
+
+The Apache-2.0 `browser-fs-access`0.39.0 package provides actual OS Open/Save dialogs, with a browser download fallback. File > Open from synced folder / Save to synced folder and the cloud dialog offer this independently of Google app identifiers. Installed Google Drive, OneDrive, Dropbox or other sync clients may expose their directories in the user's OS picker. A successful native write confirms the local file only; it does not prove a provider uploaded it. Downloads are reported as requests rather than confirmed disk writes. This is not a direct cloud-account connection. The package license is served at `/rebuild/licenses/browser-fs-access.LICENSE.txt`.
+
+Research: Uppy Google Drive and its Picker still require the operator's Google app registration. Rclone's shared Google client ID is being retired during2026. Replacing the authorization SDK does not remove Google's authorization requirements. No borrowed app keys or paid hosted service are used.
