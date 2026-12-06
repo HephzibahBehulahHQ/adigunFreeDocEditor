@@ -32,6 +32,7 @@ export function SlidesRibbonConnected({tab,editor,onAction,onCommand,onShape,arr
  const clipboardAvailable=(id:string)=>Boolean(clipboard&&!busy&&(clipboardActions[id]==='paste'||shapeSelected&&clipboardActions[id]));
  const family=selection.fontFamily??'',pointSize=selection.fontSizePt===null?'':selection.fontSizePt+'pt';
  return <SlidesRibbon tab={tab}
+  unavailableReason={id=>slideArrangeCommand(id)?busy?'Finish the pending clipboard operation before arranging shapes.':'Select an editable shape to arrange it.':undefined}
   isAvailable={id=>Boolean(arrange&&shapeSelected&&!busy&&slideArrangeCommand(id)||clipboardAvailable(id)||slideShapeCommandTypes[id]||direct[id]||(active&&slideTextCommandNames[id]))}
   isChecked={id=>marks[id]?active?.isActive(marks[id])??false:align[id]?readSlideAlignment(active)===align[id]:undefined}
   onCommand={(id)=>{const arrangement=slideArrangeCommand(id);if(arrangement){if(arrange&&shapeSelected&&!busy)arrange(arrangement);return}const operation=clipboardActions[id];if(operation){if(clipboardAvailable(id))clipboard?.(operation);return}const shape=slideShapeCommandTypes[id];if(shape){onShape(shape);return}const command=slideTextCommandNames[id];if(command&&active){onAction(command);return}if(direct[id])onCommand(direct[id])}}
