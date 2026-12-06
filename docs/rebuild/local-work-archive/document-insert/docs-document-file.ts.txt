@@ -1,0 +1,17 @@
+import {importDocsDocx} from './docs-docx-import.ts';
+import {isFileDoc} from './model.ts';
+import {docsDocumentLimits,prepareDocsDocument} from './docs-document-insert.ts';
+export type DocsDocumentSource={html:string;name:string;profile:string;warnings:string[]};
+export async function loadDocsDocument(file:File,signal?:AbortSignal):Promise<DocsDocumentSource>{
+ const check=()=>{if(signal?.aborted)throw Error('Document insertion was cancelled.');};check();
+ if(!/\.(docx|json|txt)$/i.test(file.name))throw Error('Choose a DOCX, native Docs JSON or UTF-8 TXT file.');
+ const limit=/\.txt$/i.test(file.name)?docsDocumentLimits.textBytes:docsDocumentLimits.fileBytes;
+ if(file.size>limit)throw Error('Source document exceeds the file-size limit.');const bytes=new Uint8Array(await file.arrayBuffer());check();if(bytes.length>limit)throw Error('Source document exceeds the file-size limit.');
+ const warnings=['Destination page size, margins, orientation and page color are retained. Source page settings are not inserted.'];let html:string,profile:string;
+ if(/\.docx$/i.test(file.name)){const result=importDocsDocx(bytes,{embeddedPng:true});html=result.html;warnings.push(...result.warnings);profile='DOCX editable supported subset with embedded PNG';}
+ else {let text:string;try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{throw Error('Choose a valid UTF-8 text or native JSON file.');}
+  if(/\.json$/i.test(file.name)){let value:unknown;try{value=JSON.parse(text)}catch{throw Error('The native Docs JSON file is malformed.');}const envelope=value as {format?:string;version?:number;document?:unknown};if(!envelope||envelope.format!=='adigun-native-preview'||envelope.version!==1||!isFileDoc(envelope.document)||envelope.document.kind!=='docs')throw Error('Choose an Adigun native Docs document.');html=envelope.document.html;profile='Adigun native editable Docs content';}
+  else{if(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text)||/^(%PDF|PK\x03\x04|GIF8|\x89PNG)/.test(text))throw Error('Binary files cannot be inserted as text.');html=text.replace(/\r\n?/g,'\n').split('\n').map(line=>'<p>'+line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</p>').join('');profile='UTF-8 plain text paragraphs';}
+ }
+ check();html=prepareDocsDocument(html);check();return {html,name:file.name.slice(0,1024),profile,warnings};
+}

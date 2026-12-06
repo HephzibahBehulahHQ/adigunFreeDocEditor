@@ -1286,6 +1286,90 @@
         "newFileFormatCapabilityClaimed": false,
         "remaining": "Existing DOCX/native format profiles and broader suite limitations continue to apply."
       }
+    },
+    {
+      "sourceCommit": "403e137f30cbbe7e33165486756d8fb4f55d7425",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Standard PDF sticky-note placement, reading, editing and deletion with guarded drafts, binary history and actual native/laptop output.",
+      "includedPullRequests": [
+        486
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47690613780",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47690613707",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47690613791",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47690613063"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 7,
+        "exactBuildAssetCount": 6
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2221370,
+          "path": "assets/index-B9SxcpoS.js",
+          "sha256": "fd17d3509e89c2a8c90eb98de5ed95a74df6201ca2c30385ddad0add8756faba"
+        },
+        {
+          "bytes": 158421,
+          "path": "assets/index-DdgxhxYT.css",
+          "sha256": "566a62cae45b707349e6f7b43665eedafa2977b59caaf5aa53c0f97f99369782"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 381680,
+          "path": "assets/slides-pptx-BEV4wiem.js",
+          "sha256": "28ea7bc4500abe47e7b0c60eb8a2743bc23aad01609df59b4b7a0244017523f9"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-HGqfDyzb.js",
+          "sha256": "a56c4dfe506f2a493350199679353e78e812b62c682b8a599640db4954d06504"
+        }
+      ],
+      "verificationEnvironment": "Required normal checks and production Worker succeeded. Root separately compared all deployed JS/CSS bytes with its exact tested local source build using normal HTTPS certificate verification and verified exact live source identity. Worker also verified main/rebuild/classic entries and PDF runtime.",
+      "liveBrowserVerification": {
+        "origin": "https://adigunfreedoceditor.hephzibahbehulah.com/",
+        "runtimeVerified": true,
+        "transport": "Unchanged actual live-origin responses forwarded through curl with normal TLS verification because Cloud Chromium lacks the proxy CA. No insecure flag or substituted build assets.",
+        "normalChromiumCertificateTrustClaimed": false,
+        "checks": [
+          "Real standard Text note create/read/edit/delete, Unicode content, zoom125/viewrotation90 and existing binary Undo/Redo",
+          "Cancel/page-change drafts and unchanged-note saves leave bytes/history unchanged; form native shortcuts remain isolated",
+          "Actual native save/reopen and laptop PDF download/reopen; independent pypdf verifies annotations/AP/Contents, original page streams and byte-identical no-op/draft output"
+        ],
+        "errors": []
+      },
+      "commandProfiles": [
+        {
+          "product": "PDF",
+          "commandIds": [],
+          "profile": "Standard indirect Text annotation notes within documented size/count limits. Plain edits remove stale rich contents; deletion unlinks only associated Popup annotations.",
+          "remaining": "Note movement, rich editing/replies and secure erasure are not implemented. Annotation deletion is not redaction."
+        }
+      ],
+      "fileWorkflowProfile": {
+        "product": "PDF",
+        "format": "Standard Text annotations in genuine PDF files",
+        "nativeSaveAndReopenVerified": true,
+        "editedFileDownloadVerified": true,
+        "editedFileIndependentReaderVerified": true,
+        "noOpExactBinaryPreservationVerified": true,
+        "remaining": "Only the documented note/annotation profile is verified; full PDF/WPS editing remains incomplete."
+      }
     }
   ]
 }
