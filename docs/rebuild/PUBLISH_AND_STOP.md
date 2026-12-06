@@ -9,7 +9,7 @@ The owner requested publication of existing local work, followed by stopping. Th
 | Sheets and shared UI | 059b12d, 5c5ee51, 67bcb74, 8a90111 | #488, tested head f7af6aead1c722f03ef2b3f70a2c74219d4628e3 | Grouped previews, source-backed menus, cell context actions, Format Cells draft, native fullscreen and safe slide overflow. |
 | Docs | 9486e16e295575683e03fa8f725d25e2cbfb75b9 | #489, tested head 1f202bdb2e94713de16838762e46d51f760d8233 | Review/Columns, Font/Paragraph, Footnote/Endnote and Caption settings interfaces. |
 | PDF | b3a9655c4ab7f0b71002ac6f84ef57c711d1e26a, ecb125f4707629aa280c384f41f188f8ef2538ff, 777c0c0ab642528576b212927e73cccb020222fb | #490, tested head e623fd5bfefab26bbf12c524660587b8092c7af8 | Form/Stamp/Encryption settings plus real text selection, native copy and Highlight/Underline/StrikeOut annotations. |
-| Slides | 439e91fcdd32536ecc915115741335afee8ab1a2, c19d96d0fd2e0d25abebb0f311b23e031c46742e | #491, tested head 31ea8cb907b5fd916db39a699344da1e48505c3b | Font/Paragraph/Page Setup drafts; native template design, backgrounds and gradients; vector styles; four supported layouts; slide-show settings. |
+| Slides | 439e91fcdd32536ecc915115741335afee8ab1a2, c19d96d0fd2e0d25abebb0f311b23e031c46742e | #491, tested head e5d76a54289bbe94e909ea8e4eb34a5241b1f566 | Font/Paragraph/Page Setup drafts; native template design, backgrounds and gradients; vector styles; four supported layouts; slide-show settings. |
 
 ## Functional boundaries
 
