@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {PDFArray,PDFDict,PDFName} from 'pdf-lib';import {samplePdf,readPdf} from './pdf-engine.ts';import {addPdfTextMarkup} from './pdf-text-markup.ts';
+test('multi-region selected text markup is one standard annotation with all quads and vector appearance',async()=>{
+ const source=await samplePdf(),copy=new Uint8Array(source);for(const [kind,subtype] of [['highlight','Highlight'],['underline','Underline'],['strikeout','StrikeOut']] as const){const bytes=await addPdfTextMarkup(source,{page:1,kind,color:'Blue',rects:[[50,600,200,620],[50,570,150,590]]}),pdf=await readPdf(bytes),annotations=pdf.getPage(0).node.lookup(PDFName.of('Annots'),PDFArray);assert.equal(annotations.size(),1);const annotation=annotations.lookup(0,PDFDict);assert.equal(annotation.get(PDFName.of('Subtype'))?.toString(),'/'+subtype);assert.equal(annotation.lookup(PDFName.of('QuadPoints'),PDFArray).size(),16);assert.ok(annotation.get(PDFName.of('AP')));assert.deepEqual(annotation.lookup(PDFName.of('Rect'),PDFArray).asArray().map(value=>Number(value.toString())),[50,570,200,620])}assert.deepEqual(source,copy);
+});
+test('text markup refuses empty/excessive/outside or malformed selections',async()=>{
+ const source=await samplePdf();for(const rects of [[],Array.from({length:101},()=>[50,50,100,100]),[[-1,0,20,20]],[[10,10,10,20]],[[10,10,20,Infinity]]])await assert.rejects(addPdfTextMarkup(source,{page:1,kind:'highlight',color:'Yellow',rects:rects as never}));
+});

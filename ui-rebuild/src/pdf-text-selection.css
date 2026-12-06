@@ -1,0 +1,11 @@
+/* Functional layout for the installed Apache-2.0 PDF.js TextLayer; scoped to this viewer. */
+.pdf-selectable-text{position:absolute;inset:0;transform-origin:0 0;text-align:initial;overflow:clip;line-height:1;letter-spacing:normal;word-spacing:normal;text-size-adjust:none;forced-color-adjust:none;--scale-round-x:1px;--scale-round-y:1px;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor)*var(--min-font-size));--min-font-size-inv:calc(1/var(--min-font-size));z-index:1;user-select:text;cursor:text}
+.pdf-selectable-text :is(span,br){position:absolute;white-space:pre;color:transparent;transform-origin:0 0;user-select:text;cursor:text}
+.pdf-selectable-text>:not(.markedContent),.pdf-selectable-text .markedContent span:not(.markedContent){--font-height:0;--scale-x:1;--rotate:0deg;font-size:calc(var(--text-scale-factor)*var(--font-height));transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.pdf-selectable-text .markedContent{display:contents}
+.pdf-selectable-text span[role=img]{user-select:none;cursor:default}
+.pdf-selectable-text ::selection{background:rgba(0,90,255,.3);color:transparent}
+.pdf-selectable-text[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+.pdf-selectable-text[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+.pdf-selectable-text[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
+.pdf-text-selection-status{position:absolute;top:0;left:0;padding:8px;font-size:12px;background:#fff0dd;color:#7a2a12;max-width:400px}

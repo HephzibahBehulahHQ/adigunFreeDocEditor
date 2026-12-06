@@ -1,13 +1,13 @@
 # PDF command status
 
-Every catalog placement is listed separately; menu visibility is not full functionality. AI work is paused. Annotation highlighting is an area drag, not text selection. Sticky-note placement/readback/text editing/removal are connected. Existing area annotation modification/deletion and full WPS visual parity remain open. No signed-form preservation guarantee.
+Every catalog placement is listed separately; menu visibility is not full functionality. AI work is paused. Highlight supports genuine selected-text geometry plus a distinct area-drag fallback; Underline/StrikeOut use selected text. Sticky-note placement/readback/text editing/removal are connected. Existing area annotation modification/deletion and full WPS visual parity remain open. No signed-form preservation guarantee.
 
 Evidence: unit tests, actual-browser annotation workflow, independent pypdf reader (see JSON). Production delivery is coordinated separately by root.
 
 |Tab|Group|Command / submenu path|Status|Scope / gap|
 |---|---|---|---|---|
 |Home|Hand & Select|Hand Tool|working|Connected local workflow; bounded declared subset only.|
-|Home|Hand & Select|Select Text|unavailable|Required processing or interaction engine not implemented; AI paused.|
+|Home|Hand & Select|Select Text|working|Real PDF.js pointer selection and native copy at zoom/all right-angle rotations; per-document session mode. No OCR/content editing;30000 text runs/page.|
 |Home|Hand & Select|Screenshot|working|Connected local workflow; bounded declared subset only.|
 |Home|View & Zoom|Zoom Out|working|Connected local workflow; bounded declared subset only.|
 |Home|View & Zoom|Zoom Percentage|working|Connected local workflow; bounded declared subset only.|
@@ -20,12 +20,12 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Home|View & Zoom|Two-Page View|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Rotate|Rotate Left|working|Connected local workflow; bounded declared subset only.|
 |Home|Rotate|Rotate Right|working|Connected local workflow; bounded declared subset only.|
-|Home|Quick Annotate & Convert|Highlight|partial|Area drag Highlight annotation, not text selection.|
-|Home|Quick Annotate & Convert|Highlight → Yellow|partial|Area drag Highlight annotation, not text selection.|
-|Home|Quick Annotate & Convert|Highlight → Green|partial|Area drag Highlight annotation, not text selection.|
-|Home|Quick Annotate & Convert|Highlight → Pink|partial|Area drag Highlight annotation, not text selection.|
-|Home|Quick Annotate & Convert|Highlight → Blue|partial|Area drag Highlight annotation, not text selection.|
-|Home|Quick Annotate & Convert|Underline|unavailable|Required processing or interaction engine not implemented; AI paused.|
+|Home|Quick Annotate & Convert|Highlight|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
+|Home|Quick Annotate & Convert|Highlight → Yellow|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
+|Home|Quick Annotate & Convert|Highlight → Green|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
+|Home|Quick Annotate & Convert|Highlight → Pink|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
+|Home|Quick Annotate & Convert|Highlight → Blue|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
+|Home|Quick Annotate & Convert|Underline|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
 |Home|Quick Annotate & Convert|Add Text|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Quick Annotate & Convert|Add Comment|partial|Standard PDF Text sticky notes: placement, bounded Unicode comments, readback/edit/remove, binary undo/redo and native/PDF/laptop save; movement unavailable. Existing rich RC removed on plain edit; removal is not secure erasure.|
 |Home|Quick Annotate & Convert|PDF to Word|unavailable|Required processing or interaction engine not implemented; AI paused.|
@@ -33,13 +33,13 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Home|Quick Annotate & Convert|PDF to PPT|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Source PDF|Open PDF|working|Connected local workflow; bounded declared subset only.|
 |Home|Source PDF|Download Original PDF|working|Connected local workflow; bounded declared subset only.|
-|Comment|Text Markup|Highlight|partial|Area drag Highlight annotation, not text selection.|
-|Comment|Text Markup|Highlight → Yellow|partial|Area drag Highlight annotation, not text selection.|
-|Comment|Text Markup|Highlight → Green|partial|Area drag Highlight annotation, not text selection.|
-|Comment|Text Markup|Highlight → Pink|partial|Area drag Highlight annotation, not text selection.|
-|Comment|Text Markup|Highlight → Blue|partial|Area drag Highlight annotation, not text selection.|
-|Comment|Text Markup|Underline|unavailable|Required processing or interaction engine not implemented; AI paused.|
-|Comment|Text Markup|Strikethrough|unavailable|Required processing or interaction engine not implemented; AI paused.|
+|Comment|Text Markup|Highlight|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
+|Comment|Text Markup|Highlight → Yellow|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
+|Comment|Text Markup|Highlight → Green|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
+|Comment|Text Markup|Highlight → Pink|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
+|Comment|Text Markup|Highlight → Blue|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
+|Comment|Text Markup|Underline|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
+|Comment|Text Markup|Strikethrough|working|Standard selected-text geometry,100regions/operation, all4 highlight colors/swatches; Highlight retains explicit area-drag fallback; existing markup editing unavailable.|
 |Comment|Text Markup|Squiggly|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Notes & Drawing|Sticky Note|partial|Standard PDF Text sticky notes: placement, bounded Unicode comments, readback/edit/remove, binary undo/redo and native/PDF/laptop save; movement unavailable. Existing rich RC removed on plain edit; removal is not secure erasure.|
 |Comment|Notes & Drawing|Freehand Draw (Ink)|unavailable|Required processing or interaction engine not implemented; AI paused.|

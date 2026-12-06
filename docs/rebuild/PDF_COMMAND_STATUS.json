@@ -11,7 +11,12 @@
     "validate-pdf-notes.py",
     "pdf-form-context-catalog.test.ts",
     "browser-pdf-form-editing.mjs",
-    "browser-pdf-form-context.mjs"
+    "browser-pdf-form-context.mjs",
+    "browser-pdf-text-selection.mjs",
+    "browser-pdf-text-markup.mjs",
+    "validate-pdf-text-markup.py",
+    "browser-pdf-encryption-panel.mjs",
+    "pdf-text-markup.test.ts"
   ],
   "placements": 124,
   "commands": [
@@ -30,8 +35,8 @@
       "id": "pdf-select-text",
       "label": "Select Text",
       "path": "Select Text",
-      "status": "unavailable",
-      "detail": "Required processing or interaction engine not implemented; AI paused."
+      "status": "working",
+      "detail": "Real PDF.js text layer supports pointer selection and native clipboard copy at zoom and all right-angle rotations, session mode per document. No OCR/content editing; bounded to30000 text runs/page."
     },
     {
       "tab": "Home",
@@ -147,8 +152,8 @@
       "id": "pdf-highlight",
       "label": "Highlight",
       "path": "Highlight",
-      "status": "partial",
-      "detail": "Area drag Highlight annotation, not text selection."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Home",
@@ -156,8 +161,8 @@
       "id": "pdf-highlight-yellow",
       "label": "Yellow",
       "path": "Highlight → Yellow",
-      "status": "partial",
-      "detail": "Area drag Highlight annotation, not text selection."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Home",
@@ -165,8 +170,8 @@
       "id": "pdf-highlight-green",
       "label": "Green",
       "path": "Highlight → Green",
-      "status": "partial",
-      "detail": "Area drag Highlight annotation, not text selection."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Home",
@@ -174,8 +179,8 @@
       "id": "pdf-highlight-pink",
       "label": "Pink",
       "path": "Highlight → Pink",
-      "status": "partial",
-      "detail": "Area drag Highlight annotation, not text selection."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Home",
@@ -183,8 +188,8 @@
       "id": "pdf-highlight-blue",
       "label": "Blue",
       "path": "Highlight → Blue",
-      "status": "partial",
-      "detail": "Area drag Highlight annotation, not text selection."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Home",
@@ -192,8 +197,8 @@
       "id": "pdf-underline",
       "label": "Underline",
       "path": "Underline",
-      "status": "unavailable",
-      "detail": "Required processing or interaction engine not implemented; AI paused."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Home",
@@ -264,8 +269,8 @@
       "id": "pdf-highlight",
       "label": "Highlight",
       "path": "Highlight",
-      "status": "partial",
-      "detail": "Area drag Highlight annotation, not text selection."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Comment",
@@ -273,8 +278,8 @@
       "id": "pdf-highlight-yellow",
       "label": "Yellow",
       "path": "Highlight → Yellow",
-      "status": "partial",
-      "detail": "Area drag Highlight annotation, not text selection."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Comment",
@@ -282,8 +287,8 @@
       "id": "pdf-highlight-green",
       "label": "Green",
       "path": "Highlight → Green",
-      "status": "partial",
-      "detail": "Area drag Highlight annotation, not text selection."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Comment",
@@ -291,8 +296,8 @@
       "id": "pdf-highlight-pink",
       "label": "Pink",
       "path": "Highlight → Pink",
-      "status": "partial",
-      "detail": "Area drag Highlight annotation, not text selection."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Comment",
@@ -300,8 +305,8 @@
       "id": "pdf-highlight-blue",
       "label": "Blue",
       "path": "Highlight → Blue",
-      "status": "partial",
-      "detail": "Area drag Highlight annotation, not text selection."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Comment",
@@ -309,8 +314,8 @@
       "id": "pdf-underline",
       "label": "Underline",
       "path": "Underline",
-      "status": "unavailable",
-      "detail": "Required processing or interaction engine not implemented; AI paused."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Comment",
@@ -318,8 +323,8 @@
       "id": "pdf-strikethrough",
       "label": "Strikethrough",
       "path": "Strikethrough",
-      "status": "unavailable",
-      "detail": "Required processing or interaction engine not implemented; AI paused."
+      "status": "working",
+      "detail": "Apply standard selected-text Highlight/Underline/StrikeOut from real PDF.js range geometry;100regions/page-operation, all4 highlight colors and visible swatches. Highlight retains area-drag fallback; existing markup editing unavailable."
     },
     {
       "tab": "Comment",

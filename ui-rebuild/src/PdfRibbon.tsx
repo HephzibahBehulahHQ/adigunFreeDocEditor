@@ -10,6 +10,7 @@ import type {PdfViewState} from './PdfSourceViewer';
 import {decodePdfSource,encodePdfSource,type PdfSource} from './pdf-source';
 import {editPdfPage,type PdfPageEdit} from './pdf-page-edit';
 import './pdf-ribbon.css';
+import type {PdfTextMarkupCommand} from './pdf-text-markup';
 import type {PdfAreaTool} from './pdf-area-annotation';
 export type PdfRibbonProps={
  tab:string;view:PdfViewState;source?:PdfSource;
@@ -18,13 +19,14 @@ export type PdfRibbonProps={
  onReplaceSource?:(source:PdfSource,page:number)=>void;
  onBusyChange?:(busy:boolean)=>void;
  onFormEditing?:()=>void;
+ onPrepareTextMarkup?:()=>boolean;onTextMarkup?:(command:PdfTextMarkupCommand,prepared?:boolean)=>boolean;
  areaTool?:PdfAreaTool|null;onAreaTool?:(tool:PdfAreaTool|null)=>void;blocked?:boolean;
 };
 type PdfEditOperation={released:boolean;notify?:PdfRibbonProps['onBusyChange']};
 function releasePdfEdit(operation:PdfEditOperation){if(operation.released)return;operation.released=true;operation.notify?.(false)}
 function pdfStage(){return document.querySelector<HTMLElement>('.pdf-source-stage')}
 function pageCanvas(){return pdfStage()?.querySelector<HTMLCanvasElement>('.pdf-source-paper canvas:not([hidden])')}
-export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,onReplaceSource,onBusyChange,onFormEditing,areaTool,onAreaTool,blocked=false}:PdfRibbonProps){
+export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,onReplaceSource,onBusyChange,onFormEditing,onPrepareTextMarkup,onTextMarkup,areaTool,onAreaTool,blocked=false}:PdfRibbonProps){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[hand,setHand]=useState(false),alive=useRef(false),operation=useRef<PdfEditOperation|null>(null),sourceRef=useRef(source),replaceSourceRef=useRef(onReplaceSource);sourceRef.current=source;replaceSourceRef.current=onReplaceSource;
  // Invalidate queued completions before passive effects during tab changes/collapse.
  useLayoutEffect(()=>{alive.current=true;return()=>{alive.current=false;const pending=operation.current;operation.current=null;if(pending)releasePdfEdit(pending)}},[]);
@@ -74,7 +76,9 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
  }
  function command(id:string){
   if(blocked)return;
-  if(id.startsWith('pdf-highlight-')&&onAreaTool){setHand(false);onAreaTool({kind:'highlight',color:id.slice('pdf-highlight-'.length).replace(/^./,value=>value.toUpperCase()) as PdfAreaTool['color']});return}
+  if(['pdf-underline','pdf-strikethrough'].includes(id)){if(!onTextMarkup?.({kind:id==='pdf-underline'?'underline':'strikeout',color:'Blue'}))setError('Use Select Text to select PDF text before applying this markup.');return}
+  if(id==='pdf-select-text'&&onAreaTool){setHand(false);onAreaTool({kind:'select',color:areaTool?.color??'Yellow'});return}
+  if(id.startsWith('pdf-highlight-')&&onAreaTool){const color=id.slice('pdf-highlight-'.length).replace(/^./,value=>value.toUpperCase()) as PdfAreaTool['color'];if(onTextMarkup?.({kind:'highlight',color},true)){onAreaTool({kind:'select',color});return;}setHand(false);onAreaTool({kind:'highlight',color});return}
   if(['pdf-sticky-note','pdf-add-comment'].includes(id)&&onAreaTool){setHand(false);onAreaTool({kind:'note',color:areaTool?.color??'Yellow'});return}
   if(id==='pdf-shape-rectangle'&&onAreaTool){setHand(false);onAreaTool({kind:'rectangle',color:areaTool?.color??'Blue'});return}
   setError('');switch(id){
@@ -100,8 +104,10 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
  }
  function availability(item:OfficeRibbonItem):OfficeRibbonItem{
   const next={...item,children:item.children?.map(availability)};
+  if(onTextMarkup&&['pdf-underline','pdf-strikethrough'].includes(item.id)){next.disabled=false;next.disabledReason='Apply standard PDF markup to selected text.'}
+  if(onAreaTool&&item.id==='pdf-select-text'){next.disabled=false;next.disabledReason='Select actual PDF text to copy; image-only pages have no selectable text.';next.kind='check';next.checked=areaTool?.kind==='select'}
   if(onAreaTool&&['pdf-sticky-note','pdf-add-comment'].includes(item.id)){next.disabled=false;next.disabledReason='Place a standard PDF sticky note and enter its comment text.';next.kind='check';next.checked=areaTool?.kind==='note'}
-  if(onAreaTool&&(item.id.startsWith('pdf-highlight-')||item.id==='pdf-shape-rectangle')){next.disabled=false;next.disabledReason=item.id==='pdf-shape-rectangle'?'Drag a persistent rectangle annotation.':'Drag an area highlight, not text selection.';next.kind='check';next.checked=item.id==='pdf-shape-rectangle'?areaTool?.kind==='rectangle':areaTool?.kind==='highlight'&&item.id==='pdf-highlight-'+areaTool.color.toLowerCase()}
+  if(onAreaTool&&(item.id.startsWith('pdf-highlight-')||item.id==='pdf-shape-rectangle')){next.disabled=false;next.disabledReason=item.id==='pdf-shape-rectangle'?'Drag a persistent rectangle annotation.':'Drag an area highlight, not text selection.';next.kind='check';next.checked=item.id==='pdf-shape-rectangle'?areaTool?.kind==='rectangle':!!areaTool&&['highlight','select'].includes(areaTool.kind)&&item.id==='pdf-highlight-'+areaTool.color.toLowerCase()}
   if(item.id==='pdf-hand'){next.kind='check';next.checked=hand}
   if(item.id==='pdf-thumbnails')next.checked=view.thumbnails;
   if(item.id==='pdf-single-page'){next.kind='check';next.checked=true}
@@ -122,5 +128,5 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
   return next;
  }
  const groups=(pdfRibbonTabs.find(value=>value.id===tab)??pdfRibbonTabs[0]).groups.map(group=>({...group,items:group.items.map(availability)}));
- return <div className="pdf-complete-ribbon" data-pdf-page-edit="pdf-page-edit" aria-busy={busy}><OfficeRibbon inspectUnavailable={!busy&&!blocked} renderPlaceholder={item=>item.id==='pdf-encrypt'?<PdfEncryptionOptions scopeKey={source}/>:item.id==='pdf-link-add-edit'?<PdfLinkOptions/>:item.id==='pdf-stamp-custom-add'?<PdfStampOptions scopeKey={source}/>:undefined} ariaLabel={'PDF '+tab+' ribbon'} groups={groups} onCommand={command} renderControl={item=>item.control==='pdf-form-entry'?<PdfFormEditingEntry disabled={!source||busy||blocked||!onFormEditing} onActivate={()=>{if(source&&!busy&&!blocked)onFormEditing?.()}}/>:item.control==='pdf-zoom'?<label className="pdf-ribbon-zoom">Zoom<select aria-label="PDF zoom percentage" disabled={!source||busy} value={view.zoom} onChange={event=>onView({zoom:Number(event.target.value)})}>{![50,75,100,125,150,200].includes(view.zoom)&&<option value={view.zoom}>{view.zoom}%</option>}{[50,75,100,125,150,200].map(zoom=><option key={zoom} value={zoom}>{zoom}%</option>)}</select></label>:undefined}/>{busy&&<div role="status" className="pdf-ribbon-feedback">Updating PDF bytes…</div>}{error&&<p role="alert" className="pdf-ribbon-feedback">{error}</p>}</div>;
+ return <div onPointerDownCapture={event=>{if((event.target as Element).closest?.('[data-ribbon-command="pdf-highlight"]'))onPrepareTextMarkup?.()}} onKeyDownCapture={event=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(event.key)&&(event.target as Element).closest?.('[data-ribbon-command="pdf-highlight"]'))onPrepareTextMarkup?.()}} className="pdf-complete-ribbon" data-pdf-page-edit="pdf-page-edit" aria-busy={busy}><OfficeRibbon inspectUnavailable={!busy&&!blocked} renderPlaceholder={item=>item.id==='pdf-encrypt'?<PdfEncryptionOptions scopeKey={source}/>:item.id==='pdf-link-add-edit'?<PdfLinkOptions/>:item.id==='pdf-stamp-custom-add'?<PdfStampOptions scopeKey={source}/>:undefined} ariaLabel={'PDF '+tab+' ribbon'} groups={groups} onCommand={command} renderControl={item=>item.control==='pdf-form-entry'?<PdfFormEditingEntry disabled={!source||busy||blocked||!onFormEditing} onActivate={()=>{if(source&&!busy&&!blocked)onFormEditing?.()}}/>:item.control==='pdf-zoom'?<label className="pdf-ribbon-zoom">Zoom<select aria-label="PDF zoom percentage" disabled={!source||busy} value={view.zoom} onChange={event=>onView({zoom:Number(event.target.value)})}>{![50,75,100,125,150,200].includes(view.zoom)&&<option value={view.zoom}>{view.zoom}%</option>}{[50,75,100,125,150,200].map(zoom=><option key={zoom} value={zoom}>{zoom}%</option>)}</select></label>:undefined}/>{busy&&<div role="status" className="pdf-ribbon-feedback">Updating PDF bytes…</div>}{error&&<p role="alert" className="pdf-ribbon-feedback">{error}</p>}</div>;
 }
