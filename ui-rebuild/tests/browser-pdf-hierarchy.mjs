@@ -1,11 +1,21 @@
+import {spawn} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync,existsSync} from 'node:fs';
 const url=process.env.PDF_URL||'http://127.0.0.1:4182/';
 const out=new URL('../work/browser/pdf-hierarchy/',import.meta.url);mkdirSync(out,{recursive:true});
-const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});
+let server,browser;
 const reports=[];
-try{for(const width of [2027,1440,1024]){
+try{
+ if(!process.env.PDF_URL){
+  server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4182','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});
+  let logs='',ready=false;server.stdout.on('data',data=>logs+=data);server.stderr.on('data',data=>logs+=data);
+  for(let attempt=0;attempt<100;attempt++){if(server.exitCode!==null)throw Error('PDF hierarchy preview exited: '+logs);try{if((await fetch(url)).ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}
+  if(!ready)throw Error('PDF hierarchy preview unavailable: '+logs);
+ }
+ browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});
+for(const width of [2027,1440,1024]){
  const page=await browser.newPage({viewport:{width,height:1000}}),errors=[];page.on('pageerror',error=>errors.push(String(error)));
  await page.goto(url,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Final Project Tracks.pdf'}).click();await page.waitForFunction(()=>document.querySelector('.pdf-source-stage > [role="status"]')?.textContent==='Page 1 of 3');
  await page.locator('.quick-access [aria-label="Save"]').click();
@@ -29,4 +39,4 @@ try{for(const width of [2027,1440,1024]){
  assert.equal(await page.locator('.quick-access [aria-label="Undo"]').isEnabled(),false);assert.equal(await page.locator('.quick-access [aria-label="Redo"]').isEnabled(),false);assert.equal(await page.locator('.window-tab.selected .tab-unsaved').count(),0);
  await page.locator('.quick-access [aria-label="Save"]').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('adigun-rebuild-files')).find(file=>file.name==='Final Project Tracks.pdf').pdfSource.data),before);assert.deepEqual(errors,[]);
  reports.push({width,sevenShapeChoices:true,linkDropdown:true,appearanceAndFourActions:true,unavailableApplyDisabled:true,noDeveloperStatusLabels:true,bytesUnchanged:true,noHistoryOrDirtyMutation:true,errors});await page.close();
-}writeFileSync(new URL('report.json',out),JSON.stringify(reports,null,2));console.log(JSON.stringify(reports));}finally{await browser.close()}
+}writeFileSync(new URL('report.json',out),JSON.stringify(reports,null,2));console.log(JSON.stringify(reports));}finally{try{await browser?.close()}finally{if(server){server.kill();await new Promise(resolve=>{if(server.exitCode!==null||server.signalCode)resolve();else server.once('exit',resolve)})}}}
