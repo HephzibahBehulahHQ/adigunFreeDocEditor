@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
-import {docsRibbonCatalog} from '../src/docs-ribbon-catalog.ts';
+import {docsVisibleRibbonCatalog as docsRibbonCatalog} from '../src/docs-visible-menus.ts';
 const base=fileURLToPath(new URL('..',import.meta.url)),out=base+'/work/browser/';mkdirSync(out,{recursive:true});
 const address=process.env.DOCS_URL||'http://127.0.0.1:4185/';let browser,server;const errors=[],checks=[];
 try{
