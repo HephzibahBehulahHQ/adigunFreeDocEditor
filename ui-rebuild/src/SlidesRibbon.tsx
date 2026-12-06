@@ -8,10 +8,11 @@ export interface SlidesRibbonProps {
  /** A missing engine remains visible, marked unavailable; it never reports simulated success. */
  isAvailable?:(id:string)=>boolean;
  isChecked?:(id:string)=>boolean|undefined;
+ unavailableReason?:(id:string)=>string|undefined;
 }
-export function SlidesRibbon({tab,onCommand,renderControl,isAvailable,isChecked}:SlidesRibbonProps){
+export function SlidesRibbon({tab,onCommand,renderControl,isAvailable,isChecked,unavailableReason}:SlidesRibbonProps){
  const entry=slidesRibbonTabs.find(value=>value.id===tab)??slidesRibbonTabs[0];
- const decorate=(items:SlidesRibbonItem[]):OfficeRibbonItem[]=>items.map(item=>({...item,...(item.label==='New Slide'||item.label==='From Current Slide'||item.id==='slides.home.paste'?{kind:'split' as const}:{}),...(!item.children&&isChecked?.(item.id)!==undefined?{kind:'button' as const,checked:isChecked?.(item.id)}:{}),...(item.id==='slides.home.paste'?{primaryDisabled:isAvailable?!isAvailable(item.id):true}:{}),...(item.children?{children:decorate(item.children)}:isAvailable&&!isAvailable(item.id)?{disabled:true,disabledReason:'This command is not implemented yet.'}:{}),size:['Font','Paragraph'].includes(entry.groups.find(group=>group.items.includes(item))?.label??'')?'small':'large'}));
+ const decorate=(items:SlidesRibbonItem[]):OfficeRibbonItem[]=>items.map(item=>({...item,...(item.label==='New Slide'||item.label==='From Current Slide'||item.id==='slides.home.paste'?{kind:'split' as const}:{}),...(!item.children&&isChecked?.(item.id)!==undefined?{kind:'button' as const,checked:isChecked?.(item.id)}:{}),...(item.id==='slides.home.paste'?{primaryDisabled:isAvailable?!isAvailable(item.id):true}:{}),...(item.children?{children:decorate(item.children)}:isAvailable&&!isAvailable(item.id)?{disabled:true,disabledReason:unavailableReason?.(item.id)??'This command is not implemented yet.'}:{}),size:['Font','Paragraph'].includes(entry.groups.find(group=>group.items.includes(item))?.label??'')?'small':'large'}));
  const find=(id:string,items:SlidesRibbonItem[]):SlidesRibbonItem|undefined=>{for(const item of items){if(item.id===id)return item;const child=find(id,item.children??[]);if(child)return child}};
  return <OfficeRibbon ariaLabel={`Slides ${entry.label} ribbon`} groups={entry.groups.map(group=>({...group,items:decorate(group.items)}))} renderControl={renderControl} onCommand={id=>{const item=find(id,entry.groups.flatMap(group=>group.items));if(item)onCommand(id,item)}}/>;
 }
