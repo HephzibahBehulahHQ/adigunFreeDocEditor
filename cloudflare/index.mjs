@@ -1,9 +1,11 @@
+import cloudConfig from "./cloud-config.mjs";
 import accountWorker from "./account.mjs";
 import productBotWorker from "./product-bot.mjs";
 
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
+    if (path === "/api/cloud-config") return cloudConfig.fetch(request, env);
     if (path === "/api/account")
       return accountWorker.fetch(request, env);
     if (path === "/api/bot")

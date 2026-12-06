@@ -1,3 +1,4 @@
+import {isXlsxSource,type XlsxSource} from './xlsx-source.ts';
 import {isDocxSource,type DocxSource} from './docx-source.ts';
 import {isPptxSlideScene,isPptxScenes,type PptxSlideScene} from './pptx-scene.ts';
 import {isSheetWorkbook,type SheetWorkbook} from './sheets-workbook.ts';
@@ -14,7 +15,7 @@ export type Kind='docs'|'sheets'|'slides'|'pdf'|'ai';
 export type Slide={pptxScene?:PptxSlideScene;title:string;subtitle:string;notes:string;theme:string;titleRich?:SlideRich;subtitleRich?:SlideRich;shapes?:SlideShape[]};
 export type DocxImportInfo={format:'docx';profile:'docx-subset-v1';sourceName:string;warnings:string[]};
 export type ToolImportInfo={tool:'markdown';format:'markdown'|'html';sourceName:string;warnings:string[]};
-export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;workbook?:SheetWorkbook;cellFormats?:SheetFormats;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;officeImportInfo?:OfficeImportInfo;docxSource?:DocxSource;pptxSource?:PptxSource;pdfSource?:PdfSource};
+export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;xlsxSource?:XlsxSource;workbook?:SheetWorkbook;cellFormats?:SheetFormats;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;officeImportInfo?:OfficeImportInfo;docxSource?:DocxSource;pptxSource?:PptxSource;pdfSource?:PdfSource};
 export const meta:Record<Kind,{label:string;badge:string;color:string;ext:string}>={docs:{label:'Docs',badge:'W',color:'#2b579a',ext:'.docx'},sheets:{label:'Sheets',badge:'S',color:'#217346',ext:'.xlsx'},slides:{label:'Slides',badge:'P',color:'#d24726',ext:'.pptx'},pdf:{label:'PDF',badge:'PDF',color:'#dc2626',ext:'.pdf'},ai:{label:'AI Slides',badge:'S',color:'#7c3aed',ext:'.pptx'}};
 export const letters=Array.from({length:26},(_,i)=>String.fromCharCode(65+i));
 export {calculate} from './sheet-formulas.ts';
@@ -42,6 +43,7 @@ export function isFileDoc(value:unknown):value is FileDoc{
  if(v.docxSource!==undefined&&(v.kind!=='docs'||!isDocxSource(v.docxSource)))return false;
  if(v.pptxSource!==undefined&&(v.kind!=='slides'||!isPptxSource(v.pptxSource)))return false;
  if(v.pdfSource!==undefined&&(v.kind!=='pdf'||!isPdfSource(v.pdfSource)))return false;
+ if(v.xlsxSource!==undefined&&(v.kind!=='sheets'||!isXlsxSource(v.xlsxSource)))return false;
  if(v.workbook!==undefined){if(v.kind!=='sheets'||!isSheetWorkbook(v.workbook))return false;const sheet=v.workbook.worksheets[v.workbook.activeSheet];if(!v.cells||typeof v.cells!=='object'||Array.isArray(v.cells)||Object.keys(v.cells).length!==Object.keys(sheet.cells).length||!Object.entries(sheet.cells).every(([key,value])=>(v.cells as Record<string,unknown>)[key]===value))return false;const formats=(v.cellFormats??{}) as Record<string,Record<string,unknown>>;if(Object.keys(formats).length!==Object.keys(sheet.cellFormats).length||!Object.entries(sheet.cellFormats).every(([key,format])=>formats[key]&&Object.keys(formats[key]).length===Object.keys(format).length&&Object.entries(format).every(([property,value])=>formats[key][property]===value)))return false}
  if(v.cellFormats!==undefined&&(v.kind!=='sheets'||!isSheetFormats(v.cellFormats)))return false;
  if(v.pageLayout!==undefined&&(v.kind!=='docs'||!isDocsPageLayout(v.pageLayout)))return false;

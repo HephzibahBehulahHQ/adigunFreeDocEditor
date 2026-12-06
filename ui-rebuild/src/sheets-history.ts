@@ -41,7 +41,7 @@ export class SheetHistory{
   let metadata=this.currentMetadata;
   if(explicitMetadata!==undefined)metadata=metadataSnapshot(explicitMetadata,cells,formats);
   else if(metadata&&(changes.length||formatChanges.length)){
-   const types={...metadata.cellTypes},codes={...metadata.formatCodes};for(const change of changes){if(change.after===undefined)delete types[change.key];else types[change.key]=inferSheetCellType(change.after);if(change.after===undefined&&!formats[change.key])delete codes[change.key];}
+   const types={...metadata.cellTypes},codes={...metadata.formatCodes};for(const change of changes){if(change.after===undefined)delete types[change.key];else types[change.key]=inferSheetCellType(change.after,metadata.formatCodes?.[change.key],metadata.cellTypes[change.key]);if(change.after===undefined&&!formats[change.key])delete codes[change.key];}
    for(const change of formatChanges)if(change.before?.numberFormat!==change.after?.numberFormat||change.before?.decimals!==change.after?.decimals)delete codes[change.key];
    metadata=metadataSnapshot({cellTypes:types,formulaCaches:{},formatCodes:codes},cells,formats);
   }
