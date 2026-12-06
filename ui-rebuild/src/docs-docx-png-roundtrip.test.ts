@@ -1,0 +1,28 @@
+import test,{after} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {JSDOM} from 'jsdom';
+import {unzipSync,zipSync,strFromU8,strToU8} from 'fflate';
+import {makeDocxSource,decodeDocxSource,isDocxSource} from './docx-source.ts';
+const dom=new JSDOM('<!doctype html><body></body>',{pretendToBeVisual:true,url:'http://localhost/'});
+for(const key of ['window','document','navigator','HTMLElement','Element','Node','Text','DOMParser','MutationObserver','getComputedStyle'] as const)Object.defineProperty(globalThis,key,{value:key==='getComputedStyle'?dom.window.getComputedStyle.bind(dom.window):dom.window[key],configurable:true,writable:true});
+globalThis.requestAnimationFrame=dom.window.requestAnimationFrame.bind(dom.window);globalThis.cancelAnimationFrame=dom.window.cancelAnimationFrame.bind(dom.window);after(()=>dom.window.close());
+const {createDocsEditor}=await import('./docs-engine.ts');const {importDocsDocx}=await import('./docs-docx-import.ts');const {exportDocsDocx}=await import('./docs-docx.ts');
+const independent=new Uint8Array(readFileSync(new URL('../tests/fixtures/independent-png-roundtrip.docx',import.meta.url)));
+function editor(fn:(editor:ReturnType<typeof createDocsEditor>)=>void){const result=importDocsDocx(independent),instance=createDocsEditor(result.html,result.pageLayout);try{fn(instance)}finally{instance.destroy()}}
+function pictures(instance:ReturnType<typeof createDocsEditor>){const result:{src:string;alt:string}[]=[];instance.state.doc.descendants(node=>{if(node.type.name==='image')result.push({src:node.attrs.src,alt:node.attrs.alt})});return result}
+function change(update:(parts:Record<string,Uint8Array>)=>void){const parts=unzipSync(independent);update(parts);return zipSync(parts)}
+test('independent DOCX PNG pictures, surrounding text, tables, lists, marks and anchors survive editable native/export roundtrip',()=>{
+ const imported=importDocsDocx(independent);assert.ok(imported.warnings.some(value=>value.includes('other image formats')));assert.ok(imported.warnings.some(value=>value.includes('block-image layout')));assert.equal(imported.pageLayout?.orientation,'Landscape');assert.equal(imported.pageLayout?.pageColor,'#E6F0FF');
+ editor(instance=>{const images=pictures(instance);assert.equal(images.length,2);assert.equal(images[0].alt,'Independent PNG & text');assert.ok(instance.getText().replace(/\s+/g,' ').includes('Before inline image after inline image'));assert.equal(instance.view.dom.querySelectorAll('table img').length,1);assert.equal(instance.view.dom.querySelectorAll('ol').length,1);assert.equal(instance.view.dom.querySelectorAll('ul').length,1);assert.ok(instance.getHTML().includes('data-doc-bookmark="Target"'));assert.ok(instance.getHTML().includes('href="#Target"'));let marked=false;instance.state.doc.descendants(node=>{if(node.text==='Bold italic red')marked=node.marks.some(mark=>mark.type.name==='bold')&&node.marks.some(mark=>mark.type.name==='italic')});assert.equal(marked,true);
+  const native=JSON.parse(JSON.stringify({html:instance.getHTML(),docxSource:makeDocxSource(independent,'Independent.docx')}));assert.equal(isDocxSource(native.docxSource),true);assert.deepEqual(decodeDocxSource(native.docxSource),independent);const reopened=createDocsEditor(native.html,imported.pageLayout);try{assert.deepEqual(pictures(reopened),images);const roundtrip=importDocsDocx(exportDocsDocx(reopened,imported.pageLayout)),second=createDocsEditor(roundtrip.html,roundtrip.pageLayout);try{assert.deepEqual(pictures(second),images);assert.ok(second.getText().includes('Independent image roundtrip'));assert.equal(second.view.dom.querySelectorAll('table img').length,1)}finally{second.destroy()}}finally{reopened.destroy()}
+ });
+});
+test('image-only supported DOCX opens instead of being refused as unsupported content',()=>editor(instance=>{const source=createDocsEditor('<img src="'+pictures(instance)[0].src+'" alt="Only">');try{assert.equal(source.getText(),'');const imported=importDocsDocx(exportDocsDocx(source));const reopened=createDocsEditor(imported.html);try{assert.equal(pictures(reopened).length,1)}finally{reopened.destroy()}}finally{source.destroy()}}));
+test('malformed PNG and missing picture relationships refuse before mutating an existing document',()=>editor(instance=>{
+ const before=instance.getJSON();const crc=change(parts=>{const path=Object.keys(parts).find(name=>name.endsWith('.png'))!;parts[path]=parts[path].slice();parts[path][parts[path].length-1]^=1});assert.throws(()=>importDocsDocx(crc),/CRC|PNG/);assert.deepEqual(instance.getJSON(),before);
+ const missing=change(parts=>{const path='word/_rels/document.xml.rels';parts[path]=strToU8(strFromU8(parts[path]).replace(/Type="[^"]*\/image"/,'Type="invalid"'))});assert.throws(()=>importDocsDocx(missing),/picture relationship/);assert.deepEqual(instance.getJSON(),before);
+}));
+test('linked pictures never become external image requests and descriptions remain escaped',()=>{
+ const imported=importDocsDocx(change(parts=>{const rel='word/_rels/document.xml.rels';parts[rel]=strToU8(strFromU8(parts[rel]).replace(/(Type="[^"]*\/image" Target=")[^"]+"/,'$1https://example.test/never-fetch.png" TargetMode="External"'));const main='word/document.xml';parts[main]=strToU8(strFromU8(parts[main]).replace('Independent PNG &amp; text','&quot;&gt;&lt;script&gt;bad&lt;/script&gt;'));}));assert.ok(imported.warnings.some(value=>value.includes('Linked pictures')));assert.doesNotMatch(imported.html,/<img[^>]+src="https?:/);const instance=createDocsEditor(imported.html);try{assert.equal(instance.view.dom.querySelectorAll('script,[onerror]').length,0)}finally{instance.destroy()}
+});
