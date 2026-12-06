@@ -5,18 +5,20 @@ import type {PdfViewState} from './PdfSourceViewer';
 import {decodePdfSource,encodePdfSource,type PdfSource} from './pdf-source';
 import {editPdfPage,type PdfPageEdit} from './pdf-page-edit';
 import './pdf-ribbon.css';
+import type {PdfAreaTool} from './pdf-area-annotation';
 export type PdfRibbonProps={
  tab:string;view:PdfViewState;source?:PdfSource;
  onView:(patch:Partial<PdfViewState>)=>void;onOpen:()=>void;onDownload:()=>void;
  onPageTool:(id:'merge'|'split',mode?:'extract'|'split')=>void;
  onReplaceSource?:(source:PdfSource,page:number)=>void;
  onBusyChange?:(busy:boolean)=>void;
+ areaTool?:PdfAreaTool|null;onAreaTool?:(tool:PdfAreaTool|null)=>void;blocked?:boolean;
 };
 type PdfEditOperation={released:boolean;notify?:PdfRibbonProps['onBusyChange']};
 function releasePdfEdit(operation:PdfEditOperation){if(operation.released)return;operation.released=true;operation.notify?.(false)}
 function pdfStage(){return document.querySelector<HTMLElement>('.pdf-source-stage')}
 function pageCanvas(){return pdfStage()?.querySelector<HTMLCanvasElement>('.pdf-source-paper canvas:not([hidden])')}
-export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,onReplaceSource,onBusyChange}:PdfRibbonProps){
+export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,onReplaceSource,onBusyChange,areaTool,onAreaTool,blocked=false}:PdfRibbonProps){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[hand,setHand]=useState(false),alive=useRef(false),operation=useRef<PdfEditOperation|null>(null),sourceRef=useRef(source),replaceSourceRef=useRef(onReplaceSource);sourceRef.current=source;replaceSourceRef.current=onReplaceSource;
  // Invalidate queued completions before passive effects during tab changes/collapse.
  useLayoutEffect(()=>{alive.current=true;return()=>{alive.current=false;const pending=operation.current;operation.current=null;if(pending)releasePdfEdit(pending)}},[]);
@@ -49,7 +51,7 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=snapshot.sourceName.replace(/\.pdf$/i,'')+'-page-'+view.page+'.'+(format==='jpeg'?'jpg':'png');link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  async function edit(edit:PdfPageEdit){
-  if(!source||!onReplaceSource||operation.current)return;
+  if(!source||!onReplaceSource||operation.current||blocked)return;
   if(edit.type==='delete'&&!window.confirm('Delete page '+edit.page+' from this PDF project? Save or download the modified PDF to keep the change.'))return;
   const snapshot=source,pending:PdfEditOperation={released:false,notify:onBusyChange};operation.current=pending;setBusy(true);setError('');
   try{
@@ -65,9 +67,12 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
   }
  }
  function command(id:string){
+  if(blocked)return;
+  if(id.startsWith('pdf-highlight-')&&onAreaTool){setHand(false);onAreaTool({kind:'highlight',color:id.slice('pdf-highlight-'.length).replace(/^./,value=>value.toUpperCase()) as PdfAreaTool['color']});return}
+  if(id==='pdf-shape-rectangle'&&onAreaTool){setHand(false);onAreaTool({kind:'rectangle',color:areaTool?.color??'Blue'});return}
   setError('');switch(id){
    case 'pdf-open':onOpen();break;case 'pdf-download':onDownload();break;
-   case 'pdf-hand':setHand(previous=>!previous);break;
+   case 'pdf-hand':onAreaTool?.(null);setHand(previous=>!previous);break;
    case 'pdf-zoom-out':onView({zoom:Math.max(25,view.zoom-10)});break;
    case 'pdf-zoom-in':onView({zoom:Math.min(200,view.zoom+10)});break;
    case 'pdf-actual-size':onView({zoom:100});break;
@@ -88,6 +93,7 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
  }
  function availability(item:OfficeRibbonItem):OfficeRibbonItem{
   const next={...item,children:item.children?.map(availability)};
+  if(onAreaTool&&(item.id.startsWith('pdf-highlight-')||item.id==='pdf-shape-rectangle')){next.disabled=false;next.disabledReason=item.id==='pdf-shape-rectangle'?'Drag a persistent rectangle annotation.':'Drag an area highlight, not text selection.';next.kind='check';next.checked=item.id==='pdf-shape-rectangle'?areaTool?.kind==='rectangle':areaTool?.kind==='highlight'&&item.id==='pdf-highlight-'+areaTool.color.toLowerCase()}
   if(item.id==='pdf-hand'){next.kind='check';next.checked=hand}
   if(item.id==='pdf-thumbnails')next.checked=view.thumbnails;
   if(item.id==='pdf-single-page'){next.kind='check';next.checked=true}
@@ -97,7 +103,7 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
   if(item.id.startsWith('pdf-ai-')||['pdf-premium-proofreading','pdf-premium-translate','pdf-premium-summary'].includes(item.id))next.disabledReason='Adigun AI requires a configured real AI service; no generated result is simulated.';
   if(['pdf-to-word','pdf-to-excel','pdf-to-ppt'].includes(item.id))next.disabledReason='A genuine layout-aware Office conversion engine is not implemented.';
   if(['pdf-encrypt','pdf-redact','pdf-signature-draw','pdf-signature-type'].includes(item.id))next.disabledReason='Secure PDF encryption, irreversible redaction and signature placement are not implemented.';
-  if(item.id!=='pdf-open'&&!item.children&&!item.disabled&&(!source||busy)){next.disabled=true;next.disabledReason=busy?'PDF operation in progress.':'Open a PDF first.'}
+  if(item.id!=='pdf-open'&&!item.children&&!next.disabled&&(!source||busy||blocked)){next.disabled=true;next.disabledReason=busy||blocked?'PDF operation in progress.':'Open a PDF first.'}
   if(['pdf-insert-blank','pdf-delete-page','pdf-rotate-page-left','pdf-rotate-page-right'].includes(item.id)&&!onReplaceSource){next.disabled=true;next.disabledReason='PDF page editing is not connected to this workspace.'}
   if(item.id==='pdf-delete-page'&&source?.pageCount===1){next.disabled=true;next.disabledReason='A PDF must retain at least one page.'}
   if(item.id==='pdf-insert-blank'&&source?.pageCount===200){next.disabled=true;next.disabledReason='The 200-page limit has been reached.'}

@@ -33,7 +33,7 @@ const actions:Record<string,string>={
  'Align Right':'justifyRight','Justify':'justifyFull','Bullets':'insertUnorderedList','Numbering':'insertOrderedList',
  'Decrease Indent':'outdent','Increase Indent':'indent',
 };
-const dialogs:Record<string,string>={'Table':'Table','Pictures':'Picture','Link':'Link','Symbol':'Symbol','Word Count':'Word Count','Find and Replace':'Find & Replace'};
+const dialogs:Record<string,string>={'Table':'Table','Pictures':'Picture','Link':'Link','Symbol':'Symbol','Bookmark':'Bookmark','Cross-reference':'Cross-reference','Word Count':'Word Count','Find and Replace':'Find & Replace'};
 const controls=new Set(['font-family','font-size','change-case','paragraph-spacing','styles','highlight-color','font-color','shading','borders','select','paste']);
 const docsCommandIcons:Record<string,string>={
  'Text Effects':'Type','Text border icon':'Square','Character spacing icon':'ArrowLeftRight','Horizontal arrows icon':'ArrowLeftRight','Sort icon':'ArrowDownAZ','Ruler icon':'Ruler','Document formatting icon':'Text','Overlapping pages icon':'Copy',

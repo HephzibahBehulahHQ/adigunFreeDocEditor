@@ -19,6 +19,8 @@ export type SheetsRibbonCallbacks={
  zoom:()=>unknown;
  /** Must capture the current document/range and use the existing history transaction. */
  clearContents:()=>unknown;
+ clearFormats?:()=>unknown;
+ clearAll?:()=>unknown;
  /** Real calculation is reactive; this command must commit/focus the formula/grid input. */
  calculate:()=>unknown;
  unavailable:(label:string,reason:string)=>unknown;
@@ -41,6 +43,8 @@ export function runSheetsRibbonCommand(id:string,callbacks:SheetsRibbonCallbacks
  if(command==='filter'){callbacks.filter();return true;}
  if(command==='duplicates'){callbacks.duplicates();return true;}
  if(command.startsWith('find.')){callbacks.find(command.slice(5) as 'find'|'replace'|'goto'|'all');return true;}
+ if(command==='clear.formats'&&callbacks.clearFormats){callbacks.clearFormats();return true;}
+ if(command==='clear.all'&&callbacks.clearAll){callbacks.clearAll();return true;}
  if(command==='clear.contents'){callbacks.clearContents();return true;}
  if(command==='calculate'){callbacks.calculate();return true;}
  if(command==='view.zoom'){callbacks.zoom();return true;}
