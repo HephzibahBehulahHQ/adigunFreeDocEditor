@@ -29,7 +29,7 @@ test('Paste main split action dispatches the genuine asynchronous clipboard hand
  assert.equal(runSheetsRibbonCommand('sheets.paste-menu',callbacks),true);
  assert.equal(runSheetsRibbonCommand('sheets.clipboard.paste',callbacks),true);
  assert.deepEqual(events,['paste','paste']);
- const paste=sheetsRibbonCatalog.Home[0].items[0];assert.equal(paste.kind,'split');assert.ok(paste.children?.some(item=>item.id==='sheets.clipboard.paste'));
+ const paste=sheetsRibbonCatalog.Home[0].items.find(item=>item.id==='sheets.paste-menu')!;assert.equal(paste.kind,'split');assert.ok(paste.children?.some(item=>item.id==='sheets.clipboard.paste'));
 });
 test('single-ribbon split primary commands retain real existing callbacks',()=>{
  const events:string[]=[];const cb={aggregate:(value:string)=>events.push(value),fill:(value:string)=>events.push(value),sort:(value:string)=>events.push(value),find:(value:string)=>events.push(value)} as unknown as SheetsRibbonCallbacks;
@@ -51,4 +51,7 @@ test('real format dispatch preserves explicit false/defaults and bounds decimal 
  ] as const){assert.equal(runSheetsRibbonCommand('sheets.'+id,callbacks,current),true,id);assert.deepEqual(patches.at(-1),expected,id)}
  for(const id of ['number.accounting','number.date','comma'])assert.equal(runSheetsRibbonCommand('sheets.'+id,callbacks),false);
  assert.equal(missing.length,3);
+});
+test('photographed desktop clipboard order and nested choice routes remain inspectable',()=>{
+ const group=sheetsRibbonCatalog.Home.find(group=>group.id==='sheets.clipboard')!;assert.deepEqual(group.items.map(i=>i.label),['Format Painter','Paste','Cut','Copy']);const paste=group.items.find(i=>i.id==='sheets.paste-menu')!;assert.deepEqual(paste.children?.map(i=>i.label),['Paste','Keep Source Formatting','Values','Formulas','No Border','Transpose','Paste as Picture','Keep Text Only','Paste Special…']);const copy=group.items.find(i=>i.id==='sheets.clipboard.copy')!;assert.equal(copy.kind,'split');assert.deepEqual(copy.children?.map(i=>i.label),['Copy','Copy as Picture…']);const events:string[]=[];const cb={clipboard:(v:string)=>events.push(v),pasteValues:()=>events.push('values')} as unknown as SheetsRibbonCallbacks;runSheetsRibbonCommand('sheets.clipboard.copy-action',cb);assert.deepEqual(events,['copy']);assert.equal(paste.children?.find(item=>item.id==='sheets.paste.special')?.children,undefined);
 });
