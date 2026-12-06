@@ -610,6 +610,173 @@
         "remaining": "Placement counts establish interface visibility only. Unconnected operations remain disabled; later contextual/settings and real-file-opening batches are outside this UI release. Full native WPS functionality/pixel parity is incomplete."
       },
       "commandProfiles": []
+    },
+    {
+      "sourceCommit": "9ac90682827e2c36c28971e5afc6cba1ac2a0c2b",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Real supported PPTX local opening, editable imported scene, native save/reopen, edited PowerPoint download and separate byte-identical original download.",
+      "includedPullRequests": [
+        478
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47673485248",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47673485463",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47673485245",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47673485123"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 7,
+        "exactBuildAssetCount": 6
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 153994,
+          "path": "assets/index-BgJI7BtJ.css",
+          "sha256": "6945c8fec038c5b386e955a09a292951bc1da3c8daa7056826cf3e7d2ff1842f"
+        },
+        {
+          "bytes": 2132597,
+          "path": "assets/index-C3Qoxjb0.js",
+          "sha256": "ea114598447a8793b9e086bd7d05deee1915ef759fefeab75724c98b82e8fa1e"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 381680,
+          "path": "assets/slides-pptx-I-I3ruIx.js",
+          "sha256": "f81e00e86a09376bb25eb2e2eeb23191493f0837143feb954449ec51b1f51bec"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-DtSPqOJZ.js",
+          "sha256": "799148314034cc3822adbfcd4304e49109d2791bd4537ae315bbd76a29463a90"
+        }
+      ],
+      "verificationEnvironment": "Successful production Worker: required checks, compiled browser suite and independent file readers before publication; strict HTTPS exact source identity/routes/PDF runtime assets and all six build asset hashes afterward. Separate live browser checks exercised the published runtime using the TLS-verified forwarder described below.",
+      "liveBrowserVerification": {
+        "origin": "https://adigunfreedoceditor.hephzibahbehulah.com/",
+        "runtimeVerified": true,
+        "transport": "Cloud Chromium requests at the unchanged production origin were fulfilled by forwarding the actual origin response bodies through curl with normal TLS certificate verification. No insecure curl flags or substituted build assets were used.",
+        "normalChromiumCertificateTrustClaimed": false,
+        "environmentLimitation": "Cloud Chromium lacked the environment proxy CA; this result does not establish native Chromium certificate trust in that environment.",
+        "checks": [
+          "Actual Home file chooser accepts independent PPTX, preserves 2slides, image decode, 4:3 geometry and multiple editable boxes",
+          "Edited genuine PPTX download retains scene size/content/media; original download is byte-identical input",
+          "Imported text undo/redo and actual native file reopening restore editable scene",
+          "Malformed PPTX does not replace or mutate current document",
+          "New Slide in imported deck preserves editable text boxes and insertion undo"
+        ],
+        "errors": []
+      },
+      "commandProfiles": [],
+      "fileWorkflowProfile": {
+        "product": "Slides",
+        "format": "PPTX",
+        "originalBytesRetainedSeparately": true,
+        "nativeSaveAndReopenVerified": true,
+        "malformedInputPreservesOpenDocument": true,
+        "remaining": "Full native PowerPoint layout/master/animation/object and formatting compatibility remain incomplete; original bytes are preserved independently of the supported editable scene.",
+        "editedFileDownloadVerified": true,
+        "editedFileIndependentReaderVerified": true,
+        "editedFileBrowserReopenVerified": false,
+        "reopenScope": "The live browser log verifies native editable-project reopening; the edited PPTX download is checked by package/content assertions and independent file readers, not a separately claimed live-browser PPTX reopen."
+      }
+    },
+    {
+      "sourceCommit": "9f4c265718724643fd12daaab42a918e81435e8c",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Real supported DOCX local opening/editing, embedded PNG roundtrips, native save/reopen with original-source retention, edited Word download and separate byte-identical original download.",
+      "includedPullRequests": [
+        479
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47673851756",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47673851818",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47673851772",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47673852011"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 7,
+        "exactBuildAssetCount": 6
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2138929,
+          "path": "assets/index-BdzqD6hD.js",
+          "sha256": "082b8ce2788d0b7b6f73db146de1c86f84b82b042cca9761102266605cc65b29"
+        },
+        {
+          "bytes": 153994,
+          "path": "assets/index-BgJI7BtJ.css",
+          "sha256": "6945c8fec038c5b386e955a09a292951bc1da3c8daa7056826cf3e7d2ff1842f"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 381680,
+          "path": "assets/slides-pptx-BKCtvkH2.js",
+          "sha256": "a23104c778b775c3717835ddabafa3dca60dca70ea8fe31373c16f07c283f2c5"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-BSKLw2f6.js",
+          "sha256": "043af6316542039daa8c1c1fc4cf2171eb4e84f813fb9afa6cbdd57412963c19"
+        }
+      ],
+      "verificationEnvironment": "Successful production Worker: required checks, compiled browser suite and independent file readers before publication; strict HTTPS exact source identity/routes/PDF runtime assets and all six build asset hashes afterward. Separate live browser checks exercised the published runtime using the TLS-verified forwarder described below.",
+      "liveBrowserVerification": {
+        "origin": "https://adigunfreedoceditor.hephzibahbehulah.com/",
+        "runtimeVerified": true,
+        "transport": "Cloud Chromium requests at the unchanged production origin were fulfilled by forwarding the actual origin response bodies through curl with normal TLS certificate verification. No insecure curl flags or substituted build assets were used.",
+        "normalChromiumCertificateTrustClaimed": false,
+        "environmentLimitation": "Cloud Chromium lacked the environment proxy CA; this result does not establish native Chromium certificate trust in that environment.",
+        "checks": [
+          "actual laptop DOCX upload",
+          "supported PNG pixels/tables/lists/marks/anchors",
+          "visible unsupported-image/layout notes",
+          "real typing and Undo/Redo",
+          "actual native Save As download and reopen",
+          "actual DOCX download and reopen",
+          "malformed PNG refuses without replacing document"
+        ],
+        "errors": []
+      },
+      "commandProfiles": [],
+      "fileWorkflowProfile": {
+        "product": "Docs",
+        "format": "DOCX",
+        "originalBytesRetainedSeparately": true,
+        "nativeSaveAndReopenVerified": true,
+        "malformedInputPreservesOpenDocument": true,
+        "remaining": "Only the documented editable Word subset is preserved in edited export. Unsupported image formats, wrapping/crop/effects and exact Word pagination remain incomplete; the original DOCX is retained separately.",
+        "editedFileDownloadVerified": true,
+        "editedFileIndependentReaderVerified": true,
+        "editedFileBrowserReopenVerified": true
+      }
     }
   ]
 }
