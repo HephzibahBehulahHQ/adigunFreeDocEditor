@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "product": "AdigunFreeDocEditor",
+  "website": "https://adigunfreedoceditor.hephzibahbehulah.com/",
+  "scope": "Delivery of tested bounded profiles. Matrix counts and published code do not establish full WPS compatibility. AI remains paused.",
+  "evidenceInterpretation": "Interaction checks ran against local compiled builds; strict HTTPS proved every published build asset byte-identical to those tested builds. Root/rebuild release identity, classic entry and eight PDF runtime assets were independently verified. This is not a claim that every control works or that every interaction was exercised against the production origin.",
+  "matrixRule": "Command matrices describe their source snapshot. This append-only release registry records verified publication for the exact command profiles below; do not promote partial functionality to complete merely because it was published.",
+  "releases": [
+    {
+      "sourceCommit": "8d8410e4d26e61b574624d1247a2c20135af7b31",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Worksheet Clear commands and committed-DOM Slides Cut/Undo/Paste focus repair.",
+      "includedPullRequests": [
+        457,
+        461
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47593595319",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47593595316",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47593595323"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 5
+      },
+      "buildAssets": [
+        {
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "bytes": 33,
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "path": "assets/index-BLjx_ShX.js",
+          "bytes": 2040934,
+          "sha256": "b7273a79c6882f7d8642f165484f4f95e807f535d0e9f13cf4793277f284ad6f"
+        },
+        {
+          "path": "assets/index-DhrLWxYj.css",
+          "bytes": 118554,
+          "sha256": "4de049922a55284d1bc06300e146c5bc7626b316cbb029dedaa778cdd68edc76"
+        },
+        {
+          "path": "assets/pdf-AVAxhmeW.js",
+          "bytes": 501336,
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "path": "assets/slides-pptx-vS6wewpc.js",
+          "bytes": 377439,
+          "sha256": "c96054280bf80124518db9d071cb907adbacebfb9012327cb4e29545227f5497"
+        }
+      ],
+      "commandProfiles": [
+        {
+          "product": "Sheets",
+          "commandIds": [
+            "sheets.clear.formats",
+            "sheets.clear.all"
+          ],
+          "profile": "Direct formatting removal or atomic values-plus-direct-format clearing, with mixed undo and hidden-row refusal.",
+          "remaining": "Inherited template styles and full XLSX compatibility."
+        }
+      ],
+      "sharedBehaviorProfiles": [
+        "Slides keyboard Cut/Undo/Paste focus follows committed model and DOM; stale requests cannot steal focus."
+      ]
+    },
+    {
+      "sourceCommit": "30cf01fea14a12d13654f13e6795160382a8fe71",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "First four editor batches, including native-import, PDF pending-view/pointer and Slides focus guards.",
+      "includedPullRequests": [
+        457,
+        458,
+        459,
+        460,
+        461
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47593841198",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47593841257",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47593841340"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 5
+      },
+      "buildAssets": [
+        {
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "bytes": 33,
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "path": "assets/index-CyAN6k6H.css",
+          "bytes": 119831,
+          "sha256": "76b28b86451b5a007ec6adec34cf699c1cd59ede3769db2648c4a1bade39c014"
+        },
+        {
+          "path": "assets/index-DzASHOSr.js",
+          "bytes": 2058318,
+          "sha256": "e0bd1ab991cf26191032d0717696c239eea6d249aa0367bb27f1f34af57ecf3e"
+        },
+        {
+          "path": "assets/pdf-AVAxhmeW.js",
+          "bytes": 501336,
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "path": "assets/slides-pptx-JIeEynB-.js",
+          "bytes": 377439,
+          "sha256": "b9b1bb2c21c3293121739f78f03e23c5262218a1bddd377588f57436fee57bc4"
+        }
+      ],
+      "commandProfiles": [
+        {
+          "product": "Docs",
+          "commandIds": [
+            "docs.insert.bookmark",
+            "docs.references.cross-reference"
+          ],
+          "profile": "Named point anchors and static internal reference labels; add, navigate, delete/unlink, native and supported DOCX round trips; malformed native anchors refused.",
+          "remaining": "Range bookmarks and automatically updated page-number fields."
+        },
+        {
+          "product": "Sheets",
+          "commandIds": [
+            "sheets.clear.formats",
+            "sheets.clear.all"
+          ],
+          "profile": "Direct formatting removal or atomic values-plus-direct-format clearing, with mixed undo and hidden-row refusal.",
+          "remaining": "Inherited template styles and full XLSX compatibility."
+        },
+        {
+          "product": "Slides",
+          "commandIds": [
+            "slides.home.arrange.bring-to-front",
+            "slides.home.arrange.send-to-back",
+            "slides.home.arrange.bring-forward",
+            "slides.home.arrange.send-backward",
+            "slides.home.arrange.align-left",
+            "slides.home.arrange.align-center",
+            "slides.home.arrange.align-right",
+            "slides.home.arrange.align-top",
+            "slides.home.arrange.align-middle",
+            "slides.home.arrange.align-bottom"
+          ],
+          "profile": "One selected supported vector; align to slide and change supported text-layer order, with native/PPTX/history preservation.",
+          "remaining": "Multiple selection, grouping, distribution and rotation."
+        },
+        {
+          "product": "PDF",
+          "commandIds": [
+            "pdf-highlight",
+            "pdf-highlight-yellow",
+            "pdf-highlight-green",
+            "pdf-highlight-pink",
+            "pdf-highlight-blue",
+            "pdf-shape-rectangle"
+          ],
+          "profile": "Colored area highlights and rectangles, real standard annotations with vector appearance streams; coordinate/rotation, binary history and native persistence. Repeated menu placements share these IDs.",
+          "remaining": "Selected-text markup and editing existing annotations are not included in this release."
+        }
+      ],
+      "sharedBehaviorProfiles": [
+        "Slides keyboard Cut/Undo/Paste focus follows committed model and DOM; stale requests cannot steal focus."
+      ]
+    }
+  ]
+}
