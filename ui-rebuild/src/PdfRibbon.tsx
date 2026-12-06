@@ -71,6 +71,7 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
  function command(id:string){
   if(blocked)return;
   if(id.startsWith('pdf-highlight-')&&onAreaTool){setHand(false);onAreaTool({kind:'highlight',color:id.slice('pdf-highlight-'.length).replace(/^./,value=>value.toUpperCase()) as PdfAreaTool['color']});return}
+  if(['pdf-sticky-note','pdf-add-comment'].includes(id)&&onAreaTool){setHand(false);onAreaTool({kind:'note',color:areaTool?.color??'Yellow'});return}
   if(id==='pdf-shape-rectangle'&&onAreaTool){setHand(false);onAreaTool({kind:'rectangle',color:areaTool?.color??'Blue'});return}
   setError('');switch(id){
    case 'pdf-open':onOpen();break;case 'pdf-download':onDownload();break;
@@ -95,6 +96,7 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
  }
  function availability(item:OfficeRibbonItem):OfficeRibbonItem{
   const next={...item,children:item.children?.map(availability)};
+  if(onAreaTool&&['pdf-sticky-note','pdf-add-comment'].includes(item.id)){next.disabled=false;next.disabledReason='Place a standard PDF sticky note and enter its comment text.';next.kind='check';next.checked=areaTool?.kind==='note'}
   if(onAreaTool&&(item.id.startsWith('pdf-highlight-')||item.id==='pdf-shape-rectangle')){next.disabled=false;next.disabledReason=item.id==='pdf-shape-rectangle'?'Drag a persistent rectangle annotation.':'Drag an area highlight, not text selection.';next.kind='check';next.checked=item.id==='pdf-shape-rectangle'?areaTool?.kind==='rectangle':areaTool?.kind==='highlight'&&item.id==='pdf-highlight-'+areaTool.color.toLowerCase()}
   if(item.id==='pdf-hand'){next.kind='check';next.checked=hand}
   if(item.id==='pdf-thumbnails')next.checked=view.thumbnails;
