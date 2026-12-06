@@ -15,8 +15,8 @@ Remove the large yellow PowerPoint import comments from the slide canvas. PR487 
 
 ## Held functional PRs
 
-- PR485 `codex/docs-table-release`: genuine Table grid, source-backed nested menus, insertion focus/history, expanded exact interface audit and shared modal native-key isolation. Merged after all current-head checks passed as `06ca667776f1d26eeb9cdc8a210c3643bbdd34f9`. Worker47689136789 is running; live delivery remains pending. Preserve all scripts in one-line package conflicts.
-- PR486 `codex/pdf-notes-release`: standard sticky-note creation/read/edit/delete, source/page/task guards, no-op redo preservation, native/laptop output and independent PDF readers. Head before the latest upstream refresh `63d8d85`; update to the merged Docs/main before fresh normal checks. Retain the note-form native keyboard guards and stale-draft cleanup.
+- PR485 `codex/docs-table-release`: genuine Table grid, source-backed nested menus, insertion focus/history, expanded exact interface audit and shared modal native-key isolation. Merged after all current-head checks passed as `06ca667776f1d26eeb9cdc8a210c3643bbdd34f9`. Worker47689136789, main CI, Pages and CodeQL succeeded. Exact live source and all six independently built assets match. Live hierarchy93 and shared native-modal keyboard tests passed with no page errors. Preserve all scripts in one-line package conflicts.
+- PR486 `codex/pdf-notes-release`: standard sticky-note creation/read/edit/delete, source/page/task guards, no-op redo preservation, native/laptop output and independent PDF readers. Merged after all current-head checks passed as `403e137f30cbbe7e33165486756d8fb4f55d7425`; Worker47690613707 is running, so live delivery is still pending. Retain the note-form native keyboard guards and stale-draft cleanup.
 
 ## Preserved next interface batches — not live
 
@@ -28,3 +28,5 @@ These branches are backups of isolated module work. Their final composite still 
 - `codex/pdf-form-next-backup`, `c2ba5fa`: source-scoped contextual Form Editing UI. Original `60f4407` has local tests and regressions. Requires the Circle glyph from the gallery batch before publication. AcroForm processing remains unavailable; no binary-processing success is simulated.
 
 Keep exact original file downloads distinct from edited exports. Synced-folder writes/downloads do not establish direct provider authentication or cloud synchronization. Live browser checks use actual unchanged-origin responses forwarded by normal TLS-verified curl because Cloud Chromium lacks the proxy CA; native Chromium certificate trust is not claimed.
+
+Latest queue: PR488 combines the gallery API, source-backed Icon Sets/Data Bars previews and guarded Sheets context menus on current main. Root combined browser suites and read-only review pass; normal checks are pending. New independent Docs Review/Columns candidate1be4329, Slides combined settings and PDF combined context/Stamp candidates remain outside publication until their own gates pass.

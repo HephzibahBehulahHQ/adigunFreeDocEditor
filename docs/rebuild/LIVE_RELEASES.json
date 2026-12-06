@@ -1196,6 +1196,96 @@
         "documentHistoryPreservedVerified": true,
         "remaining": "This UI cleanup adds no new import/export fidelity or cloud-provider capabilities."
       }
+    },
+    {
+      "sourceCommit": "06ca667776f1d26eeb9cdc8a210c3643bbdd34f9",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Genuine Docs Table dropdown insertion with immediate typing and isolated history, source-backed nested menus and shared feature-dialog native shortcut isolation.",
+      "includedPullRequests": [
+        485
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47689136902",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47689136789",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47689136896",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47689136602"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 7,
+        "exactBuildAssetCount": 6
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2215801,
+          "path": "assets/index-5-TcnMEF.js",
+          "sha256": "e109c9b4536ff34d94a09e33221fe79a10121bc5ed624a53f7eaffe686121c25"
+        },
+        {
+          "bytes": 157640,
+          "path": "assets/index-Uk8Xqo-S.css",
+          "sha256": "24e3eeea6ec5b68006e83bcab7c80c75192f26cf68862729cd7ee160bc370abd"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 381680,
+          "path": "assets/slides-pptx-_0cgOCku.js",
+          "sha256": "21c60b3e97919611fa6df76da30500713e4cd4ba540330c422a16a45627fd518"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-C2yk32wv.js",
+          "sha256": "eff6c6b2d42400098f1f544cc2c318350a55ea26acf0a212793faf1f6505b1f6"
+        }
+      ],
+      "verificationEnvironment": "Required normal checks and production Worker succeeded. Root separately compared all deployed JS/CSS bytes with its exact tested local source build using normal HTTPS certificate verification and verified exact live source identity. Worker also verified main/rebuild/classic entries and PDF runtime.",
+      "liveBrowserVerification": {
+        "origin": "https://adigunfreedoceditor.hephzibahbehulah.com/",
+        "runtimeVerified": true,
+        "transport": "Unchanged actual live-origin responses forwarded through curl with normal TLS verification because Cloud Chromium lacks the proxy CA. No insecure flag or substituted build assets.",
+        "normalChromiumCertificateTrustClaimed": false,
+        "checks": [
+          "93 published-runtime hierarchy checks: exact source-backed choices, three-width Table grid insertion, immediate typing and separate typing/insertion undo",
+          "Shared unavailable-feature modal preserves real imported slide text across native Undo/Redo/cut/paste and leaves underlying history usable"
+        ],
+        "errors": []
+      },
+      "commandProfiles": [
+        {
+          "product": "Docs",
+          "commandIds": [
+            "docs.insert.table",
+            "docs.insert.table.insert-table",
+            "docs.insert.table.table-grid-1-10-columns-1-8-rows"
+          ],
+          "profile": "Existing insertion engine exposed through a 10-column/8-row grid with caret retention, immediate typing, native content and isolated undo/redo.",
+          "remaining": "307 placed controls in this named snapshot include unavailable processing. Full native WPS menus/settings/format interoperability remain incomplete."
+        },
+        {
+          "product": "Shared editor dialogs",
+          "commandIds": [],
+          "profile": "Non-text modal controls suppress native document undo/redo/clipboard defaults; text fields retain native editing. Real-component runtime errors fail the regression test.",
+          "remaining": "Only the documented dialog/keyboard boundary is verified; not all editor commands are implemented."
+        }
+      ],
+      "fileWorkflowProfile": {
+        "product": "Docs",
+        "format": "No new file-format capability",
+        "newFileFormatCapabilityClaimed": false,
+        "remaining": "Existing DOCX/native format profiles and broader suite limitations continue to apply."
+      }
     }
   ]
 }
