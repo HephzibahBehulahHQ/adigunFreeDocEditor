@@ -1,0 +1,11 @@
+.imported-slide-scene{position:relative;width:100%;height:auto;overflow:hidden;isolation:isolate;box-sizing:border-box}
+.pptx-scene-object{position:absolute;box-sizing:border-box;transform-origin:center center;min-width:0;min-height:0}
+.pptx-scene-object.is-selected{outline:1px solid #2966d9;outline-offset:1px}
+.pptx-scene-text-scale{position:absolute;left:0;top:0;transform-origin:top left;box-sizing:border-box;display:flex;flex-direction:column;overflow:visible}
+.pptx-scene-editor.slide-body{position:static!important;inset:auto!important;margin:0!important;padding:0!important;width:100%!important;height:auto!important;min-height:0!important;max-width:none!important;transform:none!important;color:inherit!important;font:inherit!important;line-height:1.15;text-align:inherit!important;box-sizing:border-box}
+.pptx-scene-editor .tiptap{position:static!important;width:100%;min-height:1em;outline:none;padding:0!important;margin:0!important;font:inherit!important;line-height:inherit!important;text-align:inherit}
+.pptx-scene-editor .tiptap p{margin:0;padding:0;line-height:inherit;white-space:pre-wrap}
+.pptx-scene-image-clip{position:absolute;inset:0;overflow:hidden}
+.pptx-scene-image-clip img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none!important;object-fit:fill;user-select:none;pointer-events:none}
+.pptx-scene-shape{position:absolute;left:0;top:0;width:100%;height:100%;min-width:1px;min-height:1px;overflow:visible;pointer-events:none}
+.pptx-scene-editor{white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:normal}
