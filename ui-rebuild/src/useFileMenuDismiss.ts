@@ -14,7 +14,7 @@ export function useFileMenuDismiss(open:boolean,onClose:()=>void){
    if(event.key==='Tab'){close.current();trigger.focus({preventScroll:true});return;}
    if(!menu.contains(document.activeElement)&&document.activeElement!==trigger)return;
    if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
-   event.preventDefault();const buttons=items(),index=buttons.indexOf(document.activeElement as HTMLButtonElement);
+   event.preventDefault();const scope=document.activeElement?.closest('.file-new-menu')||menu;const buttons=[...scope.querySelectorAll<HTMLButtonElement>(scope===menu?':scope > button:not(:disabled)':'button:not(:disabled)')],index=buttons.indexOf(document.activeElement as HTMLButtonElement);
    buttons[event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length]?.focus({preventScroll:true});
   };
   document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',keyboard);
