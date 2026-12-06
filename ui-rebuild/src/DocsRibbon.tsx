@@ -138,7 +138,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
    default:return undefined;
   }
  }
- return <div className="docs-font-controls docs-reference-ribbon" data-docs-ribbon="reference-catalog" data-font-controls="docs-native-formatting" data-docs-clipboard={activeTab==='Home'?'docs-clipboard':undefined}><OfficeRibbon inspectUnavailable groups={docsRibbonCatalog[activeTab].map(group=>({...group,launcher:activeTab==='Home'&&['Clipboard','Font','Paragraph'].includes(group.label)?{id:group.id+'.dialog',label:group.label+' settings',disabled:true,disabledReason:'Not connected yet. The source interface exposes this settings dialog launcher.'}:undefined,items:group.items.map(adapt)}))} onCommand={dispatch} renderControl={control} ariaLabel={'Docs '+activeTab+' ribbon'}/></div>;
+ return <div className="docs-font-controls docs-reference-ribbon" data-docs-ribbon="reference-catalog" data-font-controls="docs-native-formatting" data-docs-clipboard={activeTab==='Home'?'docs-clipboard':undefined}><OfficeRibbon inspectUnavailable={!pictureBusy} groups={docsRibbonCatalog[activeTab].map(group=>({...group,launcher:activeTab==='Home'&&['Clipboard','Font','Paragraph'].includes(group.label)?{id:group.id+'.dialog',label:group.label+' settings',disabled:true,disabledReason:'Not connected yet. The source interface exposes this settings dialog launcher.'}:undefined,items:group.items.map(adapt)}))} onCommand={dispatch} renderControl={control} ariaLabel={'Docs '+activeTab+' ribbon'}/></div>;
 }
 
 /** Per-slot native page controls retain the existing layout dialog keyboard contract. */
