@@ -64,3 +64,16 @@
 [data-sheets-ribbon] [data-ribbon-group] .office-ribbon-custom[data-ribbon-command="sheets.font-family"]>button.office-ribbon-dropdown>svg,
 [data-sheets-ribbon] [data-ribbon-group] .office-ribbon-custom[data-ribbon-command="sheets.font-size"]>button.office-ribbon-dropdown>svg,
 [data-sheets-ribbon] [data-ribbon-group] .office-ribbon-custom[data-ribbon-command="sheets.number"]>button.office-ribbon-dropdown>svg{display:block;width:8px;height:8px;}
+/* Photographed WPS desktop Clipboard order: painter, paste, then Cut/Copy stack. */
+[data-sheets-ribbon] [data-ribbon-group="sheets.clipboard"]>.office-ribbon-items{grid-template-columns:64px 60px 48px;grid-template-rows:repeat(3,22px);gap:2px 3px;grid-auto-flow:row;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.clipboard"]>.office-ribbon-items>[data-ribbon-command="sheets.format-painter"]{grid-column:1;grid-row:1/span 3;width:64px;min-width:0;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.clipboard"]>.office-ribbon-items>.office-ribbon-split:has(>[data-ribbon-command="sheets.paste-menu"]){grid-column:2;grid-row:1/span 3;width:60px;min-width:0;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.clipboard"]>.office-ribbon-items>[data-ribbon-command="sheets.clipboard.cut"]{grid-column:3;grid-row:1;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.clipboard"]>.office-ribbon-items>.office-ribbon-split:has(>[data-ribbon-command="sheets.clipboard.copy"]){grid-column:3;grid-row:2;min-width:0;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.clipboard"] .office-ribbon-split.small>.office-ribbon-command{min-width:0;width:29px;padding:2px;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.clipboard"] .office-ribbon-split.small .office-ribbon-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+.sheets-feature-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#0004;padding:20px;}
+.sheets-feature-panel{box-sizing:border-box;width:min(480px,100%);padding:24px;background:white;border:1px solid #d5d9df;border-radius:8px;box-shadow:0 12px 40px #0003;color:#26312c;font-size:14px;}
+.sheets-feature-panel h2{margin:0 0 16px;font-size:20px;}.sheets-feature-panel strong{color:#7a4c00;}.sheets-feature-panel button{padding:7px 20px;border:1px solid #217346;border-radius:4px;background:#217346;color:white;}
+.sheets-feature-selection{display:flex;align-items:center;gap:12px;margin:12px 0 24px;}.sheets-feature-selection input{width:140px;padding:6px;border:1px solid #d5d9df;border-radius:3px;}.sheets-feature-actions{display:flex;justify-content:flex-end;gap:8px;}.sheets-feature-panel button:disabled{background:#edf0ee;color:#87928b;border-color:#d5d9df;cursor:default;}
+.sheets-feature-options{margin:0 0 20px;border:1px solid #d5d9df;border-radius:4px;padding:12px;}.sheets-feature-options label{display:flex;align-items:center;gap:8px;margin:6px 0;}

@@ -1,3 +1,4 @@
+import {PdfLinkOptions} from './PdfLinkOptions';
 import {pdfViewZoom} from './pdf-view-profile';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {OfficeRibbon,type OfficeRibbonItem} from './OfficeRibbon';
@@ -104,6 +105,8 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
   if(item.id.startsWith('pdf-ai-')||['pdf-premium-proofreading','pdf-premium-translate','pdf-premium-summary'].includes(item.id))next.disabledReason='Adigun AI requires a configured real AI service; no generated result is simulated.';
   if(['pdf-to-word','pdf-to-excel','pdf-to-ppt'].includes(item.id))next.disabledReason='A genuine layout-aware Office conversion engine is not implemented.';
   if(['pdf-encrypt','pdf-redact','pdf-signature-draw','pdf-signature-type'].includes(item.id))next.disabledReason='Secure PDF encryption, irreversible redaction and signature placement are not implemented.';
+  // Disabled processing remains explicit without public implementation-status tooltips.
+  if(next.disabled)next.disabledReason=undefined;
   if(item.id!=='pdf-open'&&!item.children&&!next.disabled&&(!source||busy||blocked)){next.disabled=true;next.disabledReason=busy||blocked?'PDF operation in progress.':'Open a PDF first.'}
   if(['pdf-insert-blank','pdf-delete-page','pdf-rotate-page-left','pdf-rotate-page-right'].includes(item.id)&&!onReplaceSource){next.disabled=true;next.disabledReason='PDF page editing is not connected to this workspace.'}
   if(item.id==='pdf-delete-page'&&source?.pageCount===1){next.disabled=true;next.disabledReason='A PDF must retain at least one page.'}
@@ -113,5 +116,5 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
   return next;
  }
  const groups=(pdfRibbonTabs.find(value=>value.id===tab)??pdfRibbonTabs[0]).groups.map(group=>({...group,items:group.items.map(availability)}));
- return <div className="pdf-complete-ribbon" data-pdf-page-edit="pdf-page-edit" aria-busy={busy}><OfficeRibbon ariaLabel={'PDF '+tab+' ribbon'} groups={groups} onCommand={command} renderControl={item=>item.control==='pdf-zoom'?<label className="pdf-ribbon-zoom">Zoom<select aria-label="PDF zoom percentage" disabled={!source||busy} value={view.zoom} onChange={event=>onView({zoom:Number(event.target.value)})}>{![50,75,100,125,150,200].includes(view.zoom)&&<option value={view.zoom}>{view.zoom}%</option>}{[50,75,100,125,150,200].map(zoom=><option key={zoom} value={zoom}>{zoom}%</option>)}</select></label>:undefined}/>{busy&&<div role="status" className="pdf-ribbon-feedback">Updating PDF bytes…</div>}{error&&<p role="alert" className="pdf-ribbon-feedback">{error}</p>}</div>;
+ return <div className="pdf-complete-ribbon" data-pdf-page-edit="pdf-page-edit" aria-busy={busy}><OfficeRibbon inspectUnavailable renderPlaceholder={item=>item.id==='pdf-link-add-edit'?<PdfLinkOptions/>:undefined} ariaLabel={'PDF '+tab+' ribbon'} groups={groups} onCommand={command} renderControl={item=>item.control==='pdf-zoom'?<label className="pdf-ribbon-zoom">Zoom<select aria-label="PDF zoom percentage" disabled={!source||busy} value={view.zoom} onChange={event=>onView({zoom:Number(event.target.value)})}>{![50,75,100,125,150,200].includes(view.zoom)&&<option value={view.zoom}>{view.zoom}%</option>}{[50,75,100,125,150,200].map(zoom=><option key={zoom} value={zoom}>{zoom}%</option>)}</select></label>:undefined}/>{busy&&<div role="status" className="pdf-ribbon-feedback">Updating PDF bytes…</div>}{error&&<p role="alert" className="pdf-ribbon-feedback">{error}</p>}</div>;
 }

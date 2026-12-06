@@ -17,3 +17,15 @@ test('PDF owner tab order and dropdown inventories are complete',()=>{
 test('unimplemented PDF editing, security and AI commands do not falsely advertise functional engines',()=>{
  for(const id of ['Edit','Protect','Fill & Sign','Adigun AI'])for(const item of pdfRibbonTabs.find(tab=>tab.id===id)!.groups.flatMap(group=>flattenPdfRibbonItems(group.items)))if(!item.children)assert.equal(item.disabled,true,item.label);
 });
+
+test('current official PDF shape and hyperlink choices remain ordered and inspectable',()=>{
+ const find=(tab:string,id:string)=>pdfRibbonTabs.find(value=>value.id===tab)!.groups.flatMap(group=>flattenPdfRibbonItems(group.items)).find(item=>item.id===id)!;
+ const shapes=find('Comment','pdf-shapes');
+ assert.equal(shapes.disabled,false);
+ assert.deepEqual(shapes.children!.map(item=>item.label),['Line','Arrow','Rectangle','Oval','Polygon','Cloud','Customize Shape']);
+ assert.equal(shapes.children!.find(item=>item.id==='pdf-shape-rectangle')!.id,'pdf-shape-rectangle');
+ const link=find('Edit','pdf-link');
+ assert.equal(link.disabled,false);
+ assert.deepEqual(link.children!.map(item=>item.label),['Add/Edit Link','Remove All Links']);
+ for(const leaf of [...shapes.children!,...link.children!])assert.equal(leaf.disabled,true);
+});

@@ -1,3 +1,5 @@
+import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {RibbonIcon} from './OfficeRibbon';
 import {SheetsRibbon} from './SheetsRibbon';
 import {sheetsRibbonTabs,type SheetsRibbonTab} from './sheets-ribbon-catalog';
@@ -7,11 +9,14 @@ import type {SheetCellFormat,SheetFormatPatch} from './sheets-format';
 export type SheetsRibbonConnectedProps={tab:string;view:SheetViewState;filterActive:boolean;blocked:boolean;callbacks:SheetsRibbonCallbacks;cellFormat?:SheetCellFormat};
 /** One source-catalog ribbon; real commands retain their existing editing transaction handlers. */
 export function SheetsRibbonConnected({tab,view,filterActive,blocked,callbacks,cellFormat={}}:SheetsRibbonConnectedProps){
+ const [placeholder,setPlaceholder]=useState<{label:string;reason:string}|null>(null);const placeholderClose=useRef<HTMLButtonElement>(null),returnFocus=useRef<HTMLElement|null>(null);
+ useEffect(()=>{if(!placeholder)return;placeholderClose.current?.focus();const handle=(event:KeyboardEvent)=>{event.stopPropagation();if((event.ctrlKey||event.metaKey)&&['z','y','f','h','s'].includes(event.key.toLowerCase())){event.preventDefault();return}if(event.key==='Escape'){event.preventDefault();setPlaceholder(null);(returnFocus.current?.isConnected?returnFocus.current:document.querySelector<HTMLButtonElement>('.ribbon-menu nav .selected'))?.focus()}else if(event.key==='Tab'){event.preventDefault();const controls=Array.from(placeholderClose.current?.closest('section')?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not([readonly]):not(:disabled),select:not(:disabled)')??[]);const index=controls.indexOf(document.activeElement as HTMLElement);controls[(index+(event.shiftKey?-1:1)+controls.length)%controls.length]?.focus()}};window.addEventListener('keydown',handle,true);return()=>window.removeEventListener('keydown',handle,true)},[placeholder]);
+ const unavailable=(label:string,reason:string)=>{returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setPlaceholder({label,reason})};
  const activeTab=sheetsRibbonTabs.includes(tab as SheetsRibbonTab)?tab as SheetsRibbonTab:'Home';
  const disabled=blocked||!callbacks.format;
- const dispatch=(id:string)=>{if(!blocked)runSheetsRibbonCommand(id,callbacks,cellFormat)};
+ const dispatch=(id:string)=>{if(!blocked)runSheetsRibbonCommand(id,{...callbacks,unavailable},cellFormat)};
  const patch=(value:SheetFormatPatch)=>{if(!disabled)callbacks.format?.(value)};
- return <SheetsRibbon tab={activeTab} view={view} filterActive={filterActive} blocked={blocked} onCommand={dispatch}
+ return <><SheetsRibbon tab={activeTab} view={view} filterActive={filterActive} blocked={blocked} onCommand={dispatch}
   isChecked={id=>id==='sheets.bold'?!!cellFormat.bold:id==='sheets.italic'?!!cellFormat.italic:id==='sheets.underline'?!!cellFormat.underline:id==='sheets.align.left-align'?(cellFormat.align??'left')==='left':id==='sheets.align.center-align'?cellFormat.align==='center':id==='sheets.align.right-align'?cellFormat.align==='right':undefined}
   renderControl={item=>{
    if(item.id==='sheets.font-family'||item.id==='sheets.font-size'){
@@ -24,5 +29,5 @@ export function SheetsRibbonConnected({tab,view,filterActive,blocked,callbacks,c
    }
    if(item.id==='sheets.number')return <label className="sheets-font-field"><span>Number Format</span><select aria-label="Number format" disabled={disabled} value={cellFormat.numberFormat??'General'} onChange={event=>dispatch('sheets.number.'+event.target.value.toLowerCase())}>{(item.children??[]).map(child=><option key={child.id} data-ribbon-command={child.id} disabled={['Accounting','Date'].includes(child.label)} value={child.label}>{child.label==='Currency'?'Currency (USD)':child.label}</option>)}</select></label>;
    return undefined;
-  }}/>
+  }}/>{placeholder&&createPortal(<div className="sheets-feature-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="sheets-feature-title" className="sheets-feature-panel"><h2 id="sheets-feature-title">{placeholder.label}</h2><label className="sheets-feature-selection">Selection<input aria-label="Feature selection" readOnly value={document.querySelector<HTMLInputElement>('[aria-label="Name box"]')?.value??''}/></label>{placeholder.label==='Paste Special…'&&<fieldset className="sheets-feature-options"><legend>Paste</legend>{['Values','Formats','Paste Link'].map((label,index)=><label key={label}><input type="radio" name="paste-special-mode" defaultChecked={index===0}/>{label}</label>)}</fieldset>}<div className="sheets-feature-actions"><button disabled>Apply</button><button ref={placeholderClose} onClick={()=>{setPlaceholder(null);(returnFocus.current?.isConnected?returnFocus.current:document.querySelector<HTMLButtonElement>('.ribbon-menu nav .selected'))?.focus()}}>Close</button></div></section></div>,document.body)}</>
 }
