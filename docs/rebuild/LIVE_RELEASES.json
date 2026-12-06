@@ -1023,6 +1023,93 @@
         "editedFileIndependentReaderVerified": true,
         "remaining": "Documented 16-worksheet/A1\u2013Z100 limits and unsupported structural/format features remain. This is not full Excel/WPS parity or direct cloud-provider authentication."
       }
+    },
+    {
+      "sourceCommit": "9fabcc67354b51a58eca7fd68da9e8fb14cd5fad",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Real thumbnail New/Duplicate/Delete actions for editable slides, including deep independent imported PPTX scenes, structural history and keyboard/selection isolation.",
+      "includedPullRequests": [
+        483
+      ],
+      "checks": {
+        "pullRequestValidation": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47684405210",
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47685633517",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47685633503",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47685633439",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47685633613"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 7,
+        "exactBuildAssetCount": 6
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2207556,
+          "path": "assets/index-BYMw8FC3.js",
+          "sha256": "2c4470e6a300e22fb8a2f64505fd27800a162afaabd0d75c0c1e45b5a95e1af8"
+        },
+        {
+          "bytes": 156500,
+          "path": "assets/index-DsXGJqDb.css",
+          "sha256": "9fc658865f910b1bc3886562d40a81c6a53707d6da95df94bb5b29fd67e2eb97"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 381680,
+          "path": "assets/slides-pptx-CYiA7mzQ.js",
+          "sha256": "3733b37cdf5f5f02e0c5d34e13e4c7b0f569a2bc5f50fd065d300b38383f2005"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-CthuVoGy.js",
+          "sha256": "933f40cf4d13a8b5790de7aa14ad21ed783e3b1d69af9011057bdbc37c5ff534"
+        }
+      ],
+      "verificationEnvironment": "Required normal checks and production Worker succeeded. Root separately compared all deployed JS/CSS bytes with its exact tested local source build using normal HTTPS certificate verification and verified exact live source identity. Worker also verified main/rebuild/classic entries and PDF runtime.",
+      "liveBrowserVerification": {
+        "origin": "https://adigunfreedoceditor.hephzibahbehulah.com/",
+        "runtimeVerified": true,
+        "transport": "Unchanged actual live-origin responses forwarded through curl with normal TLS verification because Cloud Chromium lacks the proxy CA. No insecure flag or substituted build assets.",
+        "normalChromiumCertificateTrustClaimed": false,
+        "checks": [
+          "Actual independent imported PPTX, thumbnail duplication/deletion/new-slide actions and deep copy editing isolation at 1440/1024",
+          "Native save, undo/redo and unchanged retained original source bytes",
+          "Native menu shortcuts preserve underlying text; structural insert/delete and undo/redo clear stale index-based object selections",
+          "Independent python-pptx reads actual live-runtime exports: three editable slides, independent edited copy and preserved source content/dimensions"
+        ],
+        "errors": []
+      },
+      "commandProfiles": [
+        {
+          "product": "Slides",
+          "commandIds": [],
+          "profile": "Thumbnail New Slide, Duplicate Slide and Delete Slide; focused thumbnail Ctrl/Cmd+D and context-menu keyboard navigation. Original bytes remain separately downloadable.",
+          "remaining": "Only three source-confirmed thumbnail actions, not complete WPS context-menu parity. Full imported feature preservation and broader office-suite acceptance remain open."
+        }
+      ],
+      "fileWorkflowProfile": {
+        "product": "Slides",
+        "format": "PPTX supported editable duplication subset",
+        "originalBytesRetainedSeparately": true,
+        "nativeSaveAndReopenVerified": false,
+        "nativeDownloadVerified": true,
+        "editedFileDownloadVerified": true,
+        "editedFileIndependentReaderVerified": true,
+        "remaining": "This increment verifies native download content, not a new independent native-reopen claim. Existing supported PPTX limits and unrepresented original-only features remain. The import-banner cleanup is a separate pending release."
+      }
     }
   ]
 }
