@@ -31,3 +31,19 @@ Save accepts `{name,mimeType,bytes:Uint8Array}` and sends those actual bytes thr
 ## Verification boundaries
 
 `tests/cloud-config-worker.test.mjs` checks whitelist routing, no secret exposure, absent config, HEAD/method semantics and both Worker-first asset routes. `ui-rebuild/src/google-drive.test.ts` uses explicitly mocked HTTP responses to verify Drive API query/metadata/bounds/export/upload contracts; it does not prove a live Google OAuth consent or cloud upload. Real authenticated end-to-end testing remains blocked until operator configuration and a user Google consent are available. No fake login, cloud save or downloaded Office file is substituted.
+
+## No Google project IDs: synced-folder alternative
+
+The free Apache-2.0 `browser-fs-access` package is pinned at 0.39.0 (npm registry version/license verified). It opens the computer's actual file picker and saves through the File System Access API where supported, falling back to the browser's file-input/download mechanisms. This requires no Google client ID or app API key. An installed desktop Google Drive, OneDrive or Dropbox client may expose a synchronized folder in that picker; availability and subsequent synchronization depend on the user's computer/provider. This is not a direct website-to-Google account connection.
+
+`openSyncedFolderFile(accept?:string[])` returns a real selected `File`, or `undefined` when the picker reports cancellation. Pass the file to the shared document-opening pipeline. `saveSyncedFolderFile({name,mimeType,bytes})` returns `{status:'written'}` only after a native filesystem write/close completes; `{status:'download-requested'}` means the legacy browser download was requested, with no confirmation of its location or completion; `{status:'cancelled'}` means the native picker reported cancellation. None confirms cloud synchronization. Native write failures propagate and must not clear document dirty state. Older browsers which do not report file-input cancellation cannot guarantee prompt cancellation notification.
+
+`DriveFilesDialog` also accepts `onLocalOpen?` and `onLocalSave?` callbacks. Its synced-folder buttons are independent of Google configuration. Root owns these callbacks, snapshot generation, accepted-file validation and accurate result messages. The helper does not reuse an old filesystem handle or overwrite a file silently; the OS save picker determines the destination.
+
+`tests/synced-folder-files.test.mjs` executes the real installed OSS package in isolated native/fallback capability contexts with explicitly mocked OS picker/write transport. It checks exact bytes, successful-write-only status, disk failure, cancellation, fallback status, real File handoff and unsafe-name refusal. This is not evidence that a particular computer has a sync client or that a cloud provider received a file.
+
+## Free synced-folder alternative
+
+The Apache-2.0 `browser-fs-access`0.39.0 package provides actual OS Open/Save dialogs, with a browser download fallback. File > Open from synced folder / Save to synced folder and the cloud dialog offer this independently of Google app identifiers. Installed Google Drive, OneDrive, Dropbox or other sync clients may expose their directories in the user's OS picker. A successful native write confirms the local file only; it does not prove a provider uploaded it. Downloads are reported as requests rather than confirmed disk writes. This is not a direct cloud-account connection. The package license is served at `/rebuild/licenses/browser-fs-access.LICENSE.txt`.
+
+Research: Uppy Google Drive and its Picker still require the operator's Google app registration. Rclone's shared Google client ID is being retired during2026. Replacing the authorization SDK does not remove Google's authorization requirements. No borrowed app keys or paid hosted service are used.

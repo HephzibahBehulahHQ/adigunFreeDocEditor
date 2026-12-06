@@ -65,3 +65,15 @@ test('mock Google transport: closing during delayed editor open aborts the forwa
   await act(async()=>{resolveOpen(true);await pending});assert.equal(ui.closed,0);
  }catch(error){if(ui.host.isConnected)ui.cleanup();throw error}
 });
+test('local-only synced folder mode makes no Google requests and forwards cancellation to the real callback',async()=>{
+ let requests=0,signal,resolveOpen;const pending=new Promise(resolve=>resolveOpen=resolve);
+ globalThis.fetch=async()=>{requests++;throw Error('Google must not load in synced-folder mode')};
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+ try{
+  await act(async()=>{root.render(createElement(DriveFilesDialog,{mode:'open',localOnly:true,onOpen:()=>{},onClose:()=>{},onLocalOpen:value=>{signal=value;return pending}}));await new Promise(resolve=>setTimeout(resolve,0))});
+  assert.equal(host.querySelector('[role=dialog]').getAttribute('aria-label'),'Open from a synced folder');assert.equal(requests,0);
+  assert.equal(host.querySelector('a[href="https://drive.google.com"]'),null);assert.ok(!host.textContent.includes('Connect Google Drive'));assert.ok(!host.textContent.includes('Checking website'));
+  const trigger=[...host.querySelectorAll('button')].find(button=>button.textContent==='Open from a synced folder');act(()=>trigger.click());assert.ok(signal);assert.equal(signal.aborted,false);
+  act(()=>root.unmount());assert.equal(signal.aborted,true);await act(async()=>{resolveOpen();await pending});assert.equal(requests,0);
+ }finally{host.remove()}
+});
