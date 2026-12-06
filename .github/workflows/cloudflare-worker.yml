@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - ".well-known/**"
       - "cloudflare/**"
       - "ui-rebuild/**"
       - "wrangler.toml"
