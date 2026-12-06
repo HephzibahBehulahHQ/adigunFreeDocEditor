@@ -20,7 +20,7 @@ Slides evidence note: the cached adigun-slides-live.json identifies older head 8
 
 The active goal remains real local and cloud opening/editing/saving across the products, with the supplied WPS interface target. Verified native downloads, original-source retention and supported editable exports are distinct from complete format or cloud-provider compatibility. See FILE_WORKFLOW_STATUS.md.
 
-PR482 OS file/synced-folder work is implemented but pending publication at this checkpoint. Its latest root fix ba6ce0f addresses native Ctrl+Z while a modal is open; the targeted regression passed and CI is pending. No PR482/OS/synced-folder release is recorded as live here. Direct online provider accounts are not connected, and a Google online App ID/configuration requirement is separate from selecting a local synced folder.
+PR482 OS file/synced-folder work is published as 6692ca04ae99502e3f782c54cc1b32dd928c86f9, verified by successful Worker 47680809788, exact live asset bytes and a published-runtime browser fallback test with no page errors. LIVE_RELEASES.json records the evidence and its limits. The ba6ce0f modal Ctrl+Z correction is included. Direct online provider accounts are not connected, and a Google online App ID/configuration requirement is separate from selecting a local synced folder.
 
 ## Workspace recovery
 

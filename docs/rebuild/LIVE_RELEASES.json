@@ -857,6 +857,84 @@
         "typedCellUndoAndCrossWorksheetCacheInvalidationVerified": true,
         "remaining": "Only the documented supported typed-cell/direct-format/formula profile is verified. Full Excel calculation/features/layout interoperability remains incomplete. Direct cloud-account integration and pending PR482 OS-file/synced-folder workflow are not part of this verified release."
       }
+    },
+    {
+      "sourceCommit": "6692ca04ae99502e3f782c54cc1b32dd928c86f9",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Shared free OSS OS/synced-folder file opening and saving; browser fallback tested on published runtime. Direct cloud account consent and synchronization are not verified.",
+      "includedPullRequests": [
+        482
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47680809776",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47680809788",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47680809814",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47680809136"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 7,
+        "exactBuildAssetCount": 6,
+        "ossLicenseExactBytes": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 155938,
+          "path": "assets/index-C_0zHUdu.css",
+          "sha256": "10977eeb2fac825cd3671863d815f2fa7d218a2c3fc716f8b3b866649e6250ca"
+        },
+        {
+          "bytes": 2203348,
+          "path": "assets/index-sSGIwwLW.js",
+          "sha256": "4f0c8c6ef9a1510a85b8572fc7fd9ce9ee58cd3d3b38ccfd21c7fe085354646c"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 381680,
+          "path": "assets/slides-pptx-DPSGEiKh.js",
+          "sha256": "b3f7b866e3ed3acb4918986c7ded3395751329abe6842c643f3c30be2c541254"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-lUNAqgV1.js",
+          "sha256": "a6b749835202c788920abda87891a91028600168299ac4cb76b60303273b7946"
+        }
+      ],
+      "verificationEnvironment": "Successful production Worker required tests and independent file readers; strict TLS source identity/routes/PDF runtime assets and all build asset hashes verified after publication. OSS license compared byte-for-byte.",
+      "liveBrowserVerification": {
+        "origin": "https://adigunfreedoceditor.hephzibahbehulah.com/",
+        "runtimeVerified": true,
+        "transport": "Unchanged actual live-origin responses forwarded through curl with normal TLS verification because Cloud Chromium lacks the proxy CA. No insecure flag or substituted build assets.",
+        "normalChromiumCertificateTrustClaimed": false,
+        "checks": [
+          "Real OSS HTML chooser opens an independent PPTX as editable slides without Google configuration",
+          "Actual edited PPTX and native project downloads retain content and exact separately stored original",
+          "Modal Ctrl+Z preserves underlying edits; fallback reports download requested, never cloud success"
+        ],
+        "errors": []
+      },
+      "commandProfiles": [],
+      "fileWorkflowProfile": {
+        "product": "Shared Docs/Sheets/Slides/PDF file layer",
+        "ossDependency": "browser-fs-access@0.39.0 (Apache-2.0)",
+        "nativeWriteEvidence": "Separate real Chromium OPFS read/write/close test passed with picker selection mocked to genuine browser filesystem handles. This does not verify a user desktop folder or cloud sync.",
+        "nativeDesktopPickerVerified": false,
+        "cloudSynchronizationVerified": false,
+        "authenticGoogleConsentVerified": false,
+        "remaining": "Direct Google API access requires operator app configuration and real user consent; other direct cloud account integrations are not connected. Installed sync clients perform synchronization independently. Existing format and WPS parity limits remain active."
+      }
     }
   ]
 }

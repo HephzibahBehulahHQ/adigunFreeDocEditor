@@ -12,9 +12,11 @@ The global goal remains active: real opening, editing and saving across Docs, Sh
 
 Exact workflow links, production asset SHA256 values and evidence limits are in LIVE_RELEASES.json. The separate live browser checks exercised actual published runtime responses through the unchanged-origin curl forwarder using normal TLS certificate verification. The Cloud Chromium proxy-CA mismatch is not a claim that native Chromium certificate trust was verified in that environment. Existing PDF profiles remain governed by their earlier release evidence; this update adds no new PDF-provider publication claim.
 
-## OS files and synced folders — implemented, not yet deployed
+## OS files and synced folders — published and verified
 
-PR482 contains the OS file workflow and a synced-folder alternative. At this checkpoint it is pending CI/publication. The latest root fix `ba6ce0f` addresses native Ctrl+Z while a modal is open; its targeted regression passed, but that is not deployment verification. No PR482 release is added to the verified registry.
+PR482 merged as `6692ca04ae99502e3f782c54cc1b32dd928c86f9`. Production Worker `47680809788` and main validation `47680809776` succeeded. The exact live release, all six JS/CSS assets, seven PDF runtime assets and the Apache-2.0 library license passed delivery verification. The live browser fallback test opened an independent PPTX, retained edits and downloaded genuine edited PPTX/native project files without Google configuration or page errors. Modal Ctrl+Z protection passed.
+
+The free implementation uses `browser-fs-access@0.39.0`. A separate local Chromium test exercised actual OPFS filesystem read/write/close using genuine handles with only picker selection mocked. This proves browser filesystem bytes, not a user's desktop directory or provider cloud sync. Published fallback tests deliberately removed native picker support and verified the real HTML chooser/download transport. No authentic Google consent/upload or provider synchronization is claimed.
 
 The implementation uses actual OS/browser file-system access where supported, with user file selection and permissions. Selecting a Dropbox/OneDrive/Google Drive/other locally synced folder is ordinary local file access to that folder. Synchronization belongs to the provider's separate desktop client; the web application does not thereby establish, initiate or verify cloud synchronization. OS access, synced-folder storage and direct online-provider integration must remain distinct claims.
 
