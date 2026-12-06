@@ -118,6 +118,7 @@ import {DocsEditor,DocsOutline} from './DocsEditor';
 import {getDocsSession,destroyDocsSession,runDocsCommand,insertDocsTable,insertDocsLink,docsOutline,docsWordCount} from './docs-engine';
 import {DocsInsertPanel} from './DocsInsertPanel';
 import'./style.css';
+import './product-shell';
 const iconMap={Search,Home,FileText,Presentation,Sheet,File,Plus,ChevronDown,ChevronRight,ChevronLeft,ChevronsLeft,ChevronsRight,ChevronUp,FolderOpen,Clock,Star,Share2,Cloud,CloudOff,Monitor,Download,Folder,Globe,Gift,Bell,Grid2X2,Headphones,Settings,User,Minus,Square,X,PanelLeft,RefreshCw,Eye,List,MoreHorizontal,Sparkles,Save,Undo2,Redo2,Printer,Clipboard,Scissors,Copy,Paintbrush,Bold,Italic,Underline,Strikethrough,Highlighter,AlignLeft,AlignCenter,AlignRight,AlignJustify,ListOrdered,BulletList,IndentIncrease,IndentDecrease,Table,Image,Link,MessageSquare,Play,ArrowRight,RotateCw,RotateCcw,ZoomIn,ZoomOut,Hand,MousePointer2,Check,Columns2,LayoutTemplate,LayoutGrid,GripVertical,Trash2,ArrowUp,ArrowDown,Send,Shield,Mail,TriangleAlert,Omega};
 type IconName=keyof typeof iconMap;
 const fileMenuIcons:Record<string,IconName>={New:'Plus','Open...':'FolderOpen',Save:'Save','Save As...':'Save','Export DOCX':'FileText','Export PPTX':'Presentation','Export CSV':'Sheet','Export to PDF':'File','Export to Picture':'Image',Print:'Printer','Document Encryption':'Shield',Options:'Settings','Close Tab':'X'};
