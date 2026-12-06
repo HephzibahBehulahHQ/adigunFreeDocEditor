@@ -7,7 +7,11 @@ import type {ReactNode} from 'react';
 import type {DocsViewState} from './docs-view';
 import {OfficeRibbon,RibbonIcon,type OfficeRibbonItem} from './OfficeRibbon';
 import {marginPresets,paperSizes,isDocsPageLayout,type DocsPageLayout} from './docs-page-layout';
-import {docsRibbonCatalog,docsRibbonCommand,type DocsRibbonTab} from './docs-ribbon-catalog';
+import type {DocsRibbonTab} from './docs-ribbon-catalog';
+import {docsVisibleRibbonCatalog as docsRibbonCatalog,docsVisibleRibbonCommand as docsRibbonCommand,docsNewMenuIds} from './docs-visible-menus';
+import {DocsFeatureOptions,DocsTableGrid} from './DocsFeatureOptions';
+import {insertDocsTable} from './docs-engine';
+import {runDocsAction} from './docs-history';
 import {docFontFamilies,docPointSizes,readDocsFormat} from './docs-format';
 import {DocsCaseControl} from './DocsCaseControl';
 import {DocsSpacingControl} from './DocsSpacingControl';
@@ -60,6 +64,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
  const activeTab=Object.hasOwn(docsRibbonCatalog,tab)?tab as DocsRibbonTab:'Home';
  const selection=editor?readDocsFormat(editor):{fontFamily:'Calibri',fontSizePt:11,color:'#000000',highlight:'#fff09b'};
  function canRun(item:OfficeRibbonItem){
+  if(docsNewMenuIds.has(item.id)&&item.id!=='docs.insert.table.insert-table')return false;
   if(item.id==='docs.page-layout.page-color')return !!editor?.isEditable&&!!layout&&!!onLayoutChange;
   if(item.id==='docs.view.full-screen-mode')return !!view&&!!onViewCommand&&fullscreenAvailable;
   if(view&&onViewCommand&&supportedViewIds.has(item.id))return true;
@@ -79,7 +84,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
   if(id.startsWith('docs.home.paste.')){const mode=item.label==='Keep Source'?'source':item.label==='Merge Formatting'?'merge':'text';return ()=>{if(editor)void readDocsClipboard(editor,mode).catch(error=>onMessage(error instanceof Error?error.message:'Paste failed.'))}}
   if(id.startsWith('docs.home.line-paragraph-spacing.')&&['1','1.15','1.5','2','2.5','3'].includes(item.label))return ()=>{if(editor)setDocsSpacing(editor,'lineHeight',item.label)};
   if(id.startsWith('docs.home.line-paragraph-spacing.')&&item.label==='Use style defaults')return ()=>{if(editor)setDocsSpacingBatch(editor,{lineHeight:null,spacingBefore:null,spacingAfter:null})};
-  if(id.startsWith('docs.insert.table.'))return ()=>onCommand('Table');
+  if(id==='docs.insert.table.table-grid-1-10-columns-1-8-rows'||id==='docs.insert.table.insert-table')return ()=>onCommand('Table');
   if(id==='docs.home.find-and-replace.find'||id==='docs.home.find-and-replace.replace')return ()=>onCommand('Find & Replace');
   return undefined;
  }
@@ -138,7 +143,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
    default:return undefined;
   }
  }
- return <div className="docs-font-controls docs-reference-ribbon" data-docs-ribbon="reference-catalog" data-font-controls="docs-native-formatting" data-docs-clipboard={activeTab==='Home'?'docs-clipboard':undefined}><OfficeRibbon inspectUnavailable={!pictureBusy} groups={docsRibbonCatalog[activeTab].map(group=>({...group,launcher:activeTab==='Home'&&['Clipboard','Font','Paragraph'].includes(group.label)?{id:group.id+'.dialog',label:group.label+' settings',disabled:true,disabledReason:'Not connected yet. The source interface exposes this settings dialog launcher.'}:undefined,items:group.items.map(adapt)}))} onCommand={dispatch} renderControl={control} ariaLabel={'Docs '+activeTab+' ribbon'}/></div>;
+ return <div className="docs-font-controls docs-reference-ribbon" data-docs-ribbon="reference-catalog" data-font-controls="docs-native-formatting" data-docs-clipboard={activeTab==='Home'?'docs-clipboard':undefined}><OfficeRibbon inspectUnavailable={!pictureBusy} renderPlaceholder={item=><DocsFeatureOptions key={item.id} item={item}/>} renderMenuHeader={(id,close)=>id==='docs.insert.table'&&editor?.isEditable?<DocsTableGrid onChoose={(rows,columns)=>{if(editor?.isEditable){if(runDocsAction(editor,()=>insertDocsTable(editor,rows,columns))){close(false);editor.view.focus()}else{onMessage('A table cannot be inserted at the current selection.');close()}}}}/>:undefined} groups={docsRibbonCatalog[activeTab].map(group=>({...group,launcher:activeTab==='Home'&&['Clipboard','Font','Paragraph'].includes(group.label)?{id:group.id+'.dialog',label:group.label+' settings',disabled:true,disabledReason:'Not connected yet. The source interface exposes this settings dialog launcher.'}:undefined,items:group.items.map(adapt)}))} onCommand={dispatch} renderControl={control} ariaLabel={'Docs '+activeTab+' ribbon'}/></div>;
 }
 
 /** Per-slot native page controls retain the existing layout dialog keyboard contract. */

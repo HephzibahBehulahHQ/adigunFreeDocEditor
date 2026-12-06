@@ -21,6 +21,7 @@ export interface OfficeRibbonProps {
  renderControl?:(item:OfficeRibbonItem)=>ReactNode|undefined;ariaLabel?:string;
  /** Expose unavailable commands for interface review; never dispatch their processing. */
  inspectUnavailable?:boolean;renderPlaceholder?:(item:OfficeRibbonItem)=>ReactNode;
+ renderMenuHeader?:(ownerId:string,close:(restoreFocus?:boolean)=>void)=>ReactNode;
 }
 
 /** Count every placed command, including nested menu entries, without claiming engine support. */
@@ -55,7 +56,7 @@ export function RibbonIcon({name,size=21}:{name?:string;size?:number}){
 /** Developer implementation notes stay in repository metadata, never public tooltips. */
 function publicRibbonTitle(item:OfficeRibbonItem){const reason=item.disabledReason;return reason&& !/not implemented|not connected|not available in this editor yet|engine|not configured|configured real|simulat|supplemental shared|interface preview/i.test(reason)?reason:item.label;}
 type OpenMenu={items:readonly OfficeRibbonItem[];anchor:HTMLElement;ownerId:string;anchorLeft:number;anchorTop:number};
-export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document ribbon',inspectUnavailable=false,renderPlaceholder}:OfficeRibbonProps){
+export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document ribbon',inspectUnavailable=false,renderPlaceholder,renderMenuHeader}:OfficeRibbonProps){
  const [pending,setPending]=useState<OfficeRibbonItem|null>(null);const pendingTrigger=useRef<HTMLElement|null>(null),pendingPanel=useRef<HTMLDivElement>(null);
  const [menus,setMenus]=useState<OpenMenu[]>([]);const rootTrigger=useRef<HTMLElement|null>(null);
  const menuRefs=useRef<(HTMLDivElement|null)[]>([]);const ribbonRef=useRef<HTMLDivElement>(null);
@@ -72,7 +73,7 @@ export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document
   const trap=(event:globalThis.KeyboardEvent)=>{if(event.key==='Escape'||event.key==='Tab')key(event)};
   // Child React controls handle arrows/typing before the document bubble guard;
   // window-level editor shortcuts must still never see modal keystrokes.
-  const isolate=(event:globalThis.KeyboardEvent)=>{event.stopPropagation();if(event.key==='F5'||(event.ctrlKey||event.metaKey)&&['s','p'].includes(event.key.toLowerCase()))event.preventDefault()};
+  const isolate=(event:globalThis.KeyboardEvent)=>{event.stopPropagation();const target=event.target;const textField=target instanceof HTMLElement&&(target.isContentEditable||target.tagName==='TEXTAREA'||target.tagName==='INPUT'&&!['button','submit','reset','checkbox','radio','file','color','range','hidden','image'].includes((target as HTMLInputElement).type));if(event.key==='F5'||(event.ctrlKey||event.metaKey)&&(['s','p'].includes(event.key.toLowerCase())||!textField&&['z','y','x','c','v'].includes(event.key.toLowerCase())))event.preventDefault()};
   document.addEventListener('keydown',trap,true);document.addEventListener('keydown',isolate);return()=>{document.removeEventListener('keydown',trap,true);document.removeEventListener('keydown',isolate)};
  },[pending]);
  function open(item:OfficeRibbonItem,anchor:HTMLElement,level=-1,last=false){
@@ -92,7 +93,7 @@ export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document
    x=Math.max(8,x);y=Math.max(8,Math.min(y,window.innerHeight-height-8));
    panel.style.left=`${x}px`;panel.style.top=`${y}px`;
   });
-  if(focusRequest.current){const panel=menuRefs.current[menus.length-1];const buttons=panel?.querySelectorAll<HTMLButtonElement>(':scope > button:not(:disabled)');
+  if(focusRequest.current){const panel=menuRefs.current[menus.length-1];const buttons=panel?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
    const item=focusRequest.current==='last'?buttons?.[buttons.length-1]:buttons?.[0];if(item)item.focus({preventScroll:true});else panel?.focus({preventScroll:true});focusRequest.current=null;}
  },[menus]);
  useEffect(()=>{
@@ -143,6 +144,7 @@ export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document
   </div>
   {pending&&createPortal(<div className="office-ribbon-pending-backdrop" onPointerDown={event=>{if(event.target===event.currentTarget)closePending()}}><div ref={pendingPanel} className="office-ribbon-pending-panel" role="dialog" aria-modal="true" aria-label={pending.label}><header><h2>{pending.label}</h2><button type="button" aria-label="Close feature panel" onClick={closePending}><X size={18}/></button></header>{renderPlaceholder?.(pending)}<footer><button type="button" disabled>Apply</button><button type="button" onClick={closePending}>Close</button></footer></div></div>,document.body)}
   {menus.length>0&&createPortal(<>{menus.map((menu,level)=><div key={`${level}-${menu.ownerId}`} ref={node=>{menuRefs.current[level]=node;}} className="office-ribbon-menu" role="menu" tabIndex={-1} aria-label={(menu.anchor.getAttribute('aria-label')??menu.anchor.textContent??'Ribbon').trim().replace(/(?: options)?$/,' options')} onKeyDown={event=>menuKey(event,level)}>
+   {renderMenuHeader?.(menu.ownerId,(restoreFocus=true)=>close(restoreFocus))}
    {menu.items.map(item=><button key={item.id} type="button" role={item.kind==='check'?'menuitemcheckbox':item.kind==='radio'?'menuitemradio':'menuitem'} aria-label={item.label} aria-checked={item.kind==='check'||item.kind==='radio'?!!item.checked:undefined} tabIndex={-1} data-command-id={item.id} data-ribbon-command={item.id} data-separator-before={item.separatorBefore||undefined} disabled={blocked(item)} title={publicRibbonTitle(item)} aria-haspopup={hasMenu(item)?item.children?.length?'menu':'dialog':undefined} aria-expanded={hasMenu(item)?menus[level+1]?.ownerId===item.id:undefined} onClick={event=>hasMenu(item)?open(item,event.currentTarget,level):dispatch(item,rootTrigger.current??event.currentTarget)}>
     <RibbonIcon name={item.icon} size={17}/><span>{item.label}</span>{(item.kind==='check'||item.kind==='radio')&&item.checked&&<Check size={14}/>} {hasMenu(item)&&<ChevronRight size={14}/>}
    </button>)}
