@@ -25,6 +25,7 @@ jobs:
         run: |
           npm ci --prefix ui-rebuild
           npm run build --prefix ui-rebuild
+          python3 -m unittest discover -s tests -p test_live_build_assets.py
           npm test --prefix ui-rebuild
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome npm run test:browser --prefix ui-rebuild
           python3 ui-rebuild/tests/validate-csv.py
