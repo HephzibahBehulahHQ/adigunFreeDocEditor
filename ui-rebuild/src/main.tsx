@@ -1,4 +1,5 @@
 import {pdfViewZoom} from './pdf-view-profile';
+import './slides-interface.css';
 import {arrangeSlideShape,type SlideArrangeAction} from './slides-arrange';
 import {useFileMenuDismiss} from './useFileMenuDismiss';
 import {listDocsBookmarks} from './docs-bookmarks';
