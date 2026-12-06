@@ -32,7 +32,7 @@ export const slidesRibbonTabs:SlidesRibbonTab[]=[
  group('Insert','Comments',['Comment']),group('Insert','Header & Footer',[['Header & Footer',['Date and Time','Slide Number','Footer','Apply','Apply to All']]]),
  group('Insert','Links',['Action Settings',['Link',['Insert Link','Edit Link','Remove Link']]]),group('Insert','Objects',['Object','Attachments'])
 ]},
-{id:'Design',label:'Design',groups:[group('Design','Themes',['Modern Corporate','Dark Tech','Minimal Light','Coral Accent','Midnight Blue']),group('Design','Customize',[['Slide Size',['Widescreen 16:9','Standard 4:3']],['Format Background',['Solid Fill','Gradient Fill']]])]},
+{id:'Design',label:'Design',groups:[group('Design','Themes',['Modern Corporate','Dark Tech','Minimal Light','Coral Accent','Midnight Blue']),group('Design','Customize',['Page Setup',['Slide Size',['Widescreen 16:9','Standard 4:3','Custom Size']],['Format Background',['Solid Fill','Gradient Fill']]])]},
 {id:'Transitions',label:'Transitions',groups:[group('Transitions','Transition to This Slide',['None','Fade','Push','Wipe','Split','Zoom']),group('Transitions','Timing',[['Duration',undefined,'transition-duration'],'Apply to All'])]},
 {id:'Animations',label:'Animations',groups:[group('Animations','Entrance Animations',['Appear','Fade In','Fly In','Zoom']),group('Animations','Advanced Animation',['Animation Pane'])]},
 {id:'Slide Show',label:'Slide Show',groups:[group('Slide Show','Start Slide Show',['From Beginning','From Current Slide']),group('Slide Show','Set Up',['Presenter View','Set Up Slide Show'])]},

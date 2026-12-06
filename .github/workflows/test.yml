@@ -60,6 +60,10 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-arrange.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-clipboard.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-design.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-gradient.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-shape-style.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-layouts.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx-open.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/independent/sheets_xlsx_reader.py --check ui-rebuild/work/browser/xlsx-open/unchanged.xlsx
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-xlsx-open.py

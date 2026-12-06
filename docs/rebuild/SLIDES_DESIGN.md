@@ -1,0 +1,15 @@
+> Preserved prepared-source documentation. For current-editor guards, validation and release limits, see [SLIDES_HELD_PORTS.md](SLIDES_HELD_PORTS.md). Historical test counts below describe the earlier source batch, not current live delivery.
+
+# Slides theme and solid-background increment
+
+Design now applies the five source-defined theme choices to the current slide: Modern Corporate, Dark Tech, Minimal Light, Coral Accent and Midnight Blue. These are local Adigun palettes, not a claim to reproduce proprietary theme masters or exact missing reference artwork. Theme title/body/accent colors are consistent across canvas, thumbnail, readonly slideshow and editable PPTX export. Explicit rich-text colors and vector styles remain unchanged. Existing/unknown legacy theme names retain the default corporate fallback.
+
+Design → Format Background → Solid Fill opens a current-slide background pane with a real RGB picker and Reset to Theme Background. Solid color metadata is strictly validated in the native project model; invalid/extra attributes and unsupported gradients are refused. Custom backgrounds persist when another theme is chosen until reset. Every theme/color/reset action uses the existing discrete slide history; undo/redo and native save/reopen retain the results. The background pane is not a fabricated advanced settings screen.
+
+Gradient Fill, Slide Size, additional theme masters/layouts and Apply to All are not implemented. Unsupported source menus remain inspectable and unavailable. No AI, account, service or paid feature is added.
+
+Verification: `slides-design.test.ts` validates metadata, legacy fallback, immutable history, explicit text colors and real PPTX XML. `browser-slides-design.mjs` exercises all five ribbon themes, contextual gradient unavailability, canvas/thumbnail colors, solid picker/reset, undo/redo, readonly playback, native reopen and invalid-file refusal, then exports actual PPTX. `validate-slides-design.py` checks editable background/title/body/accent colors and resave with python-pptx. Slideshow focus is established in a layout effect so immediate keyboard exit cannot land on the underlying background picker before the modal receives focus. The complete matrix remains `SLIDES_COMMAND_STATUS.json`.
+
+Publication and live verification are coordinated by the root agent. Local checks do not establish deployment or full WPS visual/functional parity.
+
+Prepared local evidence: production build passed; all 196 `src/*.test.ts` tests passed; the actual five-theme/background browser case passed with no page errors, native reopen and invalid-file refusal; python-pptx verified editable backgrounds/theme colors and resave; the existing full Slides browser regression passed. The reader is wired into both existing CI/deployment workflows and the browser case into `test:browser`. Deferred focus restoration now also refuses to steal focus from an open modal after Undo → F5. Contextually unavailable Arrange actions explain selection/pending-operation requirements, and browser preview launch failures use shared cleanup.

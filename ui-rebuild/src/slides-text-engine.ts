@@ -33,4 +33,4 @@ export function runSlideFontCommand(editor:Editor,command:string,value?:string){
  }
 }
 
-export function readSlideAlignment(editor:Editor|undefined){if(!editor)return null;const values=new Set<string>();const {from,to}=editor.state.selection;editor.state.doc.nodesBetween(from,to,node=>{if(node.type.name==='paragraph')values.add(node.attrs.textAlign??'left')});return values.size===1?[...values][0]:null}
+export function readSlideAlignment(editor:Editor|undefined,fallback:'left'|'center'='left'){if(!editor)return null;const values=new Set<string>();const {from,to}=editor.state.selection;editor.state.doc.nodesBetween(from,to,node=>{if(node.type.name==='paragraph')values.add(node.attrs.textAlign??fallback)});return values.size===1?[...values][0]:null}
