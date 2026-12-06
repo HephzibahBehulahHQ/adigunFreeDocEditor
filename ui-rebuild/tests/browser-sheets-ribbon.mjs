@@ -32,7 +32,7 @@ try{
   await selectTab(tab);const expectedGroups=sheetsRibbonCatalog[tab];
   assert.deepEqual(await ribbon.locator('[data-ribbon-group]').evaluateAll(nodes=>nodes.map(node=>node.dataset.ribbonGroup)),expectedGroups.map(group=>group.id),tab+' groups');
   const record={tab,groups:expectedGroups.length,topControls:0,entries:[]};
-  for(const group of expectedGroups)for(const item of group.items){
+  for(const group of expectedGroups)for(const item of [...group.items,...(group.launcher?[group.launcher]:[])]){
    await command(item.id).scrollIntoViewIfNeeded();assert.equal(await command(item.id).isVisible(),true,item.id);record.topControls++;record.entries.push(item.id);
    const visit=async(path,entry)=>{
     if(!entry.children)return;
