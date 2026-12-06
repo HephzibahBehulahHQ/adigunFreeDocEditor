@@ -20,7 +20,7 @@ try{
  const nav=page.locator('.ribbon-menu nav');
  const view=()=>page.getByRole('region',{name:'Docs View ribbon',exact:true});
  async function openView(){await nav.getByRole('button',{name:'View',exact:true}).click();await view().waitFor()}
- async function command(suffix){await view().locator(`[data-command-id="docs.view.${suffix}"]`).click()}
+ async function command(suffix){await view().locator(`[data-command-id="docs.view.${suffix}"]:not(.office-ribbon-dropdown)`).click()}
  async function snapshot(){return editor.evaluate(element=>{const engine=element.editor;const history=Object.keys(engine.state).filter(key=>key.toLowerCase().includes('history')).map(key=>({key,done:engine.state[key]?.done?.eventCount,undone:engine.state[key]?.undone?.eventCount}));return {html:engine.getHTML(),undo:engine.can().undo(),redo:engine.can().redo(),history,dirty:document.querySelectorAll('.tab-unsaved').length}})}
  async function unchanged(){assert.deepEqual(await snapshot(),baseline)}
  async function zoomValue(){return Number(await page.locator('footer.status-bar input[aria-label="Zoom"]').inputValue())}
@@ -28,7 +28,7 @@ try{
  await openView();
  assert.equal(await view().locator('[data-command-id="docs.view.ruler"]').getAttribute('aria-checked'),'true');
  await command('ruler');assert.equal(await page.locator('.docs-page-ruler').count(),0);await unchanged();await command('ruler');await page.locator('.docs-page-ruler').waitFor();
- await command('navigation-pane');assert.equal(await page.locator('aside.outline').count(),0);assert.equal(await view().locator('[data-command-id="docs.view.navigation-pane"]').getAttribute('aria-pressed'),'false');await unchanged();await command('navigation-pane');await page.locator('aside.outline').waitFor();
+ await command('navigation-pane');assert.equal(await page.locator('aside.outline').count(),0);assert.equal(await view().locator('[data-command-id="docs.view.navigation-pane"]:not(.office-ribbon-dropdown)').getAttribute('aria-pressed'),'false');await unchanged();await command('navigation-pane');await page.locator('aside.outline').waitFor();
  await command('gridlines');assert.match(await stage.getAttribute('class'),/docs-view-grid/);assert.match(await paper.evaluate(element=>getComputedStyle(element).backgroundImage),/linear-gradient/);assert.equal(await view().locator('[data-command-id="docs.view.gridlines"]').getAttribute('aria-checked'),'true');await unchanged();
  await command('eye-protection-mode');assert.match(await stage.getAttribute('class'),/docs-view-eye/);assert.equal(await paper.evaluate(element=>getComputedStyle(element).backgroundColor),'rgb(228, 238, 219)');await page.emulateMedia({media:'print'});assert.equal(await paper.evaluate(element=>getComputedStyle(element).backgroundImage),'none');assert.equal(await paper.evaluate(element=>getComputedStyle(element).backgroundColor),'rgb(255, 255, 255)');await page.emulateMedia({media:'screen'});assert.equal(await view().locator('[data-command-id="docs.view.eye-protection-mode"]').getAttribute('aria-pressed'),'true');await unchanged();checks.push('Four genuine View toggles change visual state without document, dirty-state or history changes');
  await command('zoom');const dialog=page.getByRole('dialog',{name:'Zoom',exact:true});await dialog.waitFor();
