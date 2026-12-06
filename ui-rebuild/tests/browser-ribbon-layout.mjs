@@ -14,7 +14,8 @@ try{
   const page=await browser.newPage({viewport:{width:2027,height:1000}});page.on('pageerror',error=>errors.push(String(error)));await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:name}).click();await page.locator('.office-ribbon').waitFor();
   const nav=page.locator('.ribbon-menu nav');assert.match(await page.locator('.menu-button').innerText(),/^☰\s+File$/);
   assert.equal(await page.locator('.window-controls .sign-in').count(),1);assert.equal(await page.locator('.ribbon-menu .ai-pill').count(),0);assert.equal(await nav.getByRole('button',{name:'Adigun AI',exact:true}).count(),1);
-  assert.equal(await nav.locator('button').first().evaluate(element=>getComputedStyle(element).fontSize),'14px');
+  // Slides follows its supplied reference crop; other products retain their documented density.
+  assert.equal(await nav.locator('button').first().evaluate(element=>getComputedStyle(element).fontSize),kind==='slides'?'16px':'14px');
   if(kind==='pdf'&&await page.getByRole('button',{name:'Load Sample PDF',exact:true}).count()){await page.getByRole('button',{name:'Load Sample PDF',exact:true}).click();await page.locator('.pdf-source-paper canvas:not([hidden])').waitFor()}
   for(const width of [2027,1440,1024]){
    await page.setViewportSize({width,height:1000});

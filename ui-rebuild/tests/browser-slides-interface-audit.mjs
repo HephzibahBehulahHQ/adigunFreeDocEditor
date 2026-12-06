@@ -5,7 +5,7 @@ import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {slidesRibbonTabs} from '../src/slides-ribbon-catalog.ts';
-const out=fileURLToPath(new URL('../work/slides-interface/',import.meta.url));mkdirSync(out,{recursive:true});
+const out=fileURLToPath(new URL('../work/browser/slides-interface/',import.meta.url));mkdirSync(out,{recursive:true});
 const executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync);
 let browser,server;
 const report={scope:'Rendered interface geometry/focus/inventory. Only Home/Insert supplied reference screenshots establish appearance; other tab/menu details remain reference gaps.',complete:false,pages:[],findings:[],errors:[]};
