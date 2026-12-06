@@ -1,0 +1,13 @@
+.pdf-encryption-settings{display:grid;gap:16px;padding:4px 0;color:#252830;font:13px Arial,sans-serif}
+.pdf-encryption-settings fieldset{border:1px solid #dfe2e7;border-radius:3px;min-width:0;padding:12px 14px 14px;margin:0}
+.pdf-encryption-settings legend{padding:0 6px}
+.pdf-encryption-settings legend label,.pdf-encryption-permissions label,.pdf-encryption-permission-heading label{display:flex;align-items:center;gap:6px}
+.pdf-encryption-settings input[type=checkbox]{flex:none;width:14px;height:14px;margin:0;accent-color:#2467e8}
+.pdf-encryption-passwords{display:grid;gap:9px;max-width:380px}
+.pdf-encryption-passwords label{display:grid;grid-template-columns:125px minmax(0,1fr);align-items:center;gap:8px}
+.pdf-encryption-passwords input{width:100%;min-width:0;height:29px;border:1px solid #c9ced7;border-radius:3px;background:#fff;padding:4px 8px;font:13px Arial,sans-serif}
+.pdf-encryption-settings fieldset:disabled .pdf-encryption-passwords,.pdf-encryption-settings fieldset:disabled .pdf-encryption-permissions,.pdf-encryption-settings fieldset:disabled .pdf-encryption-permission-heading{opacity:.5}
+.pdf-encryption-permission-heading{display:flex;align-items:center;gap:12px;margin:16px 0 12px;flex-wrap:wrap}
+.pdf-encryption-permissions{display:grid;grid-template-columns:70px 70px 70px minmax(0,1fr);gap:12px 10px}
+.pdf-encryption-permissions label:last-child{grid-column:1/-1}
+@media(max-width:600px){.pdf-encryption-passwords label{grid-template-columns:1fr;gap:4px}.pdf-encryption-permissions{grid-template-columns:1fr}.pdf-encryption-permissions label:nth-child(4),.pdf-encryption-permissions label:last-child{grid-column:auto}}

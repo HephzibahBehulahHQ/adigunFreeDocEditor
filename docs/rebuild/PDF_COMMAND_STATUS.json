@@ -750,8 +750,8 @@
       "id": "pdf-encrypt",
       "label": "Encrypt with Password",
       "path": "Encrypt with Password",
-      "status": "unavailable",
-      "detail": "Required processing or interaction engine not implemented; AI paused."
+      "status": "partial",
+      "detail": "Source-backed password/permission draft settings visible; Apply disabled. No encryption or security enforcement; drafts cleared on close."
     },
     {
       "tab": "Protect",

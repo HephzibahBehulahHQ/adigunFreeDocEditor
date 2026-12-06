@@ -87,7 +87,7 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Page|Page Settings|Rotate Pages → Rotate Current Page Left|working|Connected local workflow; bounded declared subset only.|
 |Page|Page Settings|Rotate Pages → Rotate Current Page Right|working|Connected local workflow; bounded declared subset only.|
 |Page|Page Settings|Page Number|unavailable|Required processing or interaction engine not implemented; AI paused.|
-|Protect|Security|Encrypt with Password|unavailable|Required processing or interaction engine not implemented; AI paused.|
+|Protect|Security|Encrypt with Password|partial|Source-backed password/permission draft settings visible; Apply disabled. No encryption or security enforcement; drafts cleared on close.|
 |Protect|Security|Signature|partial|Menu opens; child capabilities remain individually listed.|
 |Protect|Security|Signature → Draw Signature|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Protect|Security|Signature → Type Signature|unavailable|Required processing or interaction engine not implemented; AI paused.|
