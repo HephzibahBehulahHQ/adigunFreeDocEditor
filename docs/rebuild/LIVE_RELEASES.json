@@ -1370,6 +1370,74 @@
         "noOpExactBinaryPreservationVerified": true,
         "remaining": "Only the documented note/annotation profile is verified; full PDF/WPS editing remains incomplete."
       }
+    },
+    {
+      "sourceCommit": "c139e6c1ffedbc9c364c87d3e74fd10029ccfc4e",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Grouped spreadsheet menus, source-backed gallery previews and Format Cells draft; guarded context actions, fullscreen menu focus and safe slide overflow.",
+      "includedPullRequests": [
+        488
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47697362563",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47697362524",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47697362492"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 7,
+        "exactBuildAssetCount": 6
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 170886,
+          "path": "assets/index-B3VeCetU.css",
+          "sha256": "7ceb288a5f540cf2c6bc13afcec5363ab5a433fa4244132f87a5090d1a61e3fe"
+        },
+        {
+          "bytes": 2258090,
+          "path": "assets/index-DQJIUUDa.js",
+          "sha256": "a37231a7e5f832b4d0fb067f75dbedb4267baac77ed109e36f5798f47792deb1"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 381680,
+          "path": "assets/slides-pptx-CM-aDCVw.js",
+          "sha256": "4041fb8e05ead00669cad125b25ed0393b75f37d4860b8cee7ff40419e08e3c5"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-CyicmeSA.js",
+          "sha256": "46fd76bde7ccce48f84cd5bba6e1af2dabd2ae259a90d21825b5ec90cdb77cda"
+        }
+      ],
+      "liveBrowserVerification": {
+        "origin": "https://adigunfreedoceditor.hephzibahbehulah.com/",
+        "runtimeVerified": true,
+        "transport": "Unchanged actual live-origin responses forwarded through normal TLS-verified curl because Cloud Chromium lacks the proxy CA. No substituted assets or insecure TLS.",
+        "normalChromiumCertificateTrustClaimed": false,
+        "checks": [
+          "Context menu11 scenarios across three widths, real clipboard and atomic typed clear/undo",
+          "Six-tab Format Cells draft inspection and exact typed workbook/source/history preservation",
+          "Native fullscreen menus, insertion, modal shortcuts and focus at three widths"
+        ],
+        "errors": []
+      },
+      "remaining": [
+        "Conditional-format galleries and Format Cells processing are unavailable; settings drafts are not applied formatting. Full WPS parity remains unfinished and paused under owner instruction."
+      ]
     }
   ]
 }

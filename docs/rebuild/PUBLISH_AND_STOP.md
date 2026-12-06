@@ -22,3 +22,7 @@ The four supported native slide layouts are Title Slide, Title and Content, Sect
 The unwired Insert Document prototype is preserved verbatim as text in [local-work-archive/document-insert](local-work-archive/document-insert/README.md), excluded from compiled runtime and not reported as live functionality. Older duplicate ribbon/CSS copies, superseded single-sheet XLSX prototypes and duplicate slide helpers were retained in their original worktrees rather than used to overwrite newer working implementations. The prepared Sheets Format Cells draft and older genuine Slides/PDF engines were validated and integrated in the releases above.
 
 All module agents are stopped. After verified publication, do not automatically resume product development. The remaining WPS acceptance scope is a future reference only.
+
+## Final application source and delivery evidence
+
+All four prepared releases passed normal current-head checks and merged at application source `6a6f076c8e0b8e05ee9f5b14074497525b2fc1ce`. Production delivery and root verification are recorded in [PR492](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/492) and [Worker47700059210](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47700059210). Consult successful final evidence rather than inferring delivery from merge status. This documentation does not promote unavailable processing to working functionality.
