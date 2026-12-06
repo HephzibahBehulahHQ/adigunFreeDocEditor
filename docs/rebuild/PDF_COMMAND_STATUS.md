@@ -27,7 +27,7 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Home|Quick Annotate & Convert|Highlight → Blue|partial|Area drag Highlight annotation, not text selection.|
 |Home|Quick Annotate & Convert|Underline|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Quick Annotate & Convert|Add Text|unavailable|Required processing or interaction engine not implemented; AI paused.|
-|Home|Quick Annotate & Convert|Add Comment|partial|Place/read/edit/remove standard PDF Text notes with persistent history; movement unavailable; removal is not secure redaction.|
+|Home|Quick Annotate & Convert|Add Comment|partial|Standard PDF Text sticky notes: placement, bounded Unicode comments, readback/edit/remove, binary undo/redo and native/PDF/laptop save; movement unavailable. Existing rich RC removed on plain edit; removal is not secure erasure.|
 |Home|Quick Annotate & Convert|PDF to Word|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Quick Annotate & Convert|PDF to Excel|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Quick Annotate & Convert|PDF to PPT|unavailable|Required processing or interaction engine not implemented; AI paused.|
@@ -41,7 +41,7 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Comment|Text Markup|Underline|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Text Markup|Strikethrough|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Text Markup|Squiggly|unavailable|Required processing or interaction engine not implemented; AI paused.|
-|Comment|Notes & Drawing|Sticky Note|partial|Place/read/edit/remove standard PDF Text notes with persistent history; movement unavailable; removal is not secure redaction.|
+|Comment|Notes & Drawing|Sticky Note|partial|Standard PDF Text sticky notes: placement, bounded Unicode comments, readback/edit/remove, binary undo/redo and native/PDF/laptop save; movement unavailable. Existing rich RC removed on plain edit; removal is not secure erasure.|
 |Comment|Notes & Drawing|Freehand Draw (Ink)|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Notes & Drawing|Eraser|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Drawing & Stamps|Shapes|partial|Menu opens; child capabilities remain individually listed.|
@@ -62,6 +62,16 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Edit|Content|Link|partial|Documented submenu and settings visible; PDF hyperlink creation/removal unavailable.|
 |Edit|Content|Link → Add/Edit Link|unavailable|Source-backed visible choice/settings; persistent processing remains unavailable.|
 |Edit|Content|Link → Remove All Links|unavailable|Source-backed visible choice/settings; persistent processing remains unavailable.|
+|Edit|Content|Stamp|partial|Documented presets/custom-stamp route visible; persistent stamp processing unavailable. Preset list limited to visible authoritative screenshot.|
+|Edit|Content|Stamp → Add Custom Stamp|unavailable|Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable.|
+|Edit|Content|Stamp → Witness|unavailable|Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable.|
+|Edit|Content|Stamp → Sign Here|unavailable|Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable.|
+|Edit|Content|Stamp → Initial Here|unavailable|Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable.|
+|Edit|Content|Stamp → Check Mark|unavailable|Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable.|
+|Edit|Content|Stamp → Cross Mark|unavailable|Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable.|
+|Edit|Content|Stamp → Approved|unavailable|Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable.|
+|Edit|Content|Stamp → Not Approved|unavailable|Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable.|
+|Edit|Content|Stamp → Void|unavailable|Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable.|
 |Edit|Page Design|Crop Page|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Edit|Page Design|Watermark|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Edit|Page Design|Header & Footer|unavailable|Required processing or interaction engine not implemented; AI paused.|
@@ -99,6 +109,7 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Tools|Navigation|Previous Page|working|Connected local workflow; bounded declared subset only.|
 |Tools|Navigation|Next Page|working|Connected local workflow; bounded declared subset only.|
 |Tools|Navigation|Last Page|working|Connected local workflow; bounded declared subset only.|
+|Fill & Sign||Edit Form|partial|Source-backed contextual Form Editing activation and Exit; no persistent form insertion or property engine.|
 |Fill & Sign|Fill|Add Text|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Fill & Sign|Fill|Check Mark|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Fill & Sign|Fill|Cross Mark|unavailable|Required processing or interaction engine not implemented; AI paused.|

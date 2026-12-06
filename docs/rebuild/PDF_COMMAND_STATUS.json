@@ -8,9 +8,12 @@
     "browser-pdf-hierarchy.mjs",
     "pdf-note-edit.test.ts",
     "browser-pdf-notes.mjs",
-    "validate-pdf-notes.py"
+    "validate-pdf-notes.py",
+    "pdf-form-context-catalog.test.ts",
+    "browser-pdf-form-editing.mjs",
+    "browser-pdf-form-context.mjs"
   ],
-  "placements": 113,
+  "placements": 124,
   "commands": [
     {
       "tab": "Home",
@@ -518,6 +521,96 @@
     },
     {
       "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-edit-stamp",
+      "label": "Stamp",
+      "path": "Stamp",
+      "status": "partial",
+      "detail": "Documented presets/custom-stamp route visible; persistent stamp processing unavailable. Preset list limited to visible authoritative screenshot."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-stamp-custom-add",
+      "label": "Add Custom Stamp",
+      "path": "Stamp → Add Custom Stamp",
+      "status": "unavailable",
+      "detail": "Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-edit-stamp-witness",
+      "label": "Witness",
+      "path": "Stamp → Witness",
+      "status": "unavailable",
+      "detail": "Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-edit-stamp-sign-here",
+      "label": "Sign Here",
+      "path": "Stamp → Sign Here",
+      "status": "unavailable",
+      "detail": "Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-edit-stamp-initial-here",
+      "label": "Initial Here",
+      "path": "Stamp → Initial Here",
+      "status": "unavailable",
+      "detail": "Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-edit-stamp-check-mark",
+      "label": "Check Mark",
+      "path": "Stamp → Check Mark",
+      "status": "unavailable",
+      "detail": "Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-edit-stamp-cross-mark",
+      "label": "Cross Mark",
+      "path": "Stamp → Cross Mark",
+      "status": "unavailable",
+      "detail": "Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-edit-stamp-approved",
+      "label": "Approved",
+      "path": "Stamp → Approved",
+      "status": "unavailable",
+      "detail": "Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-edit-stamp-not-approved",
+      "label": "Not Approved",
+      "path": "Stamp → Not Approved",
+      "status": "unavailable",
+      "detail": "Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable."
+    },
+    {
+      "tab": "Edit",
+      "group": "Content",
+      "id": "pdf-edit-stamp-void",
+      "label": "Void",
+      "path": "Stamp → Void",
+      "status": "unavailable",
+      "detail": "Source-backed visible stamp choice/settings; persistent stamp processing remains unavailable."
+    },
+    {
+      "tab": "Edit",
       "group": "Page Design",
       "id": "pdf-crop",
       "label": "Crop Page",
@@ -848,6 +941,15 @@
       "path": "Last Page",
       "status": "working",
       "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Fill & Sign",
+      "group": "",
+      "id": "pdf-edit-form",
+      "label": "Edit Form",
+      "path": "Edit Form",
+      "status": "partial",
+      "detail": "Source-backed contextual Form Editing activation and Exit; no persistent form insertion or property engine."
     },
     {
       "tab": "Fill & Sign",

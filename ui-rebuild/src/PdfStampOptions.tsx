@@ -1,0 +1,12 @@
+import {useState,useRef,useId,useLayoutEffect} from 'react';
+import './pdf-link-options.css';
+const types=['Round Stamp','Rectangular Stamp','Import Picture'] as const;
+export function PdfStampOptions({scopeKey}:{scopeKey?:unknown}){const [type,setType]=useState<typeof types[number]>('Round Stamp'),host=useRef<HTMLDivElement>(null),panelId=useId();useLayoutEffect(()=>{setType('Round Stamp');const root=host.current;return()=>{root?.querySelectorAll<HTMLInputElement|HTMLTextAreaElement>('input,textarea').forEach(field=>{if(field instanceof HTMLInputElement&&(field.type==='checkbox'||field.type==='radio'))field.checked=false;else field.value=''})}},[scopeKey]);return <div ref={host} className="pdf-link-settings">
+ <div role="tablist" aria-label="Custom stamp type" className="pdf-stamp-tabs">{types.map(value=><button type="button" role="tab" key={value} tabIndex={value===type?0:-1} aria-selected={value===type} aria-controls={panelId} onClick={()=>setType(value)} onKeyDown={event=>{const index=types.indexOf(value),next=event.key==='ArrowRight'?(index+1)%types.length:event.key==='ArrowLeft'?(index+types.length-1)%types.length:event.key==='Home'?0:event.key==='End'?types.length-1:-1;if(next<0)return;event.preventDefault();setType(types[next]);(event.currentTarget.parentElement?.children[next] as HTMLButtonElement)?.focus()}}>{value}</button>)}</div>
+ <div key={type} role="tabpanel" id={panelId} aria-label={type} className="pdf-link-fields">
+ {type==='Import Picture'?<label className="pdf-link-file">Picture<input type="file" accept="image/png,image/jpeg" aria-label="Stamp Picture"/></label>:type==='Round Stamp'?<>{['Content 1','Content 2','Content 3'].map(label=><label key={label}>{label}<input aria-label={label}/></label>)}</>:<label className="pdf-link-file">Text<textarea aria-label="Stamp Text" rows={3}/></label>}
+ <label>Width<input type="number" aria-label="Stamp Width"/></label><label>Height<input type="number" aria-label="Stamp Height"/></label>
+ {type==='Import Picture'?<label className="pdf-stamp-checkbox"><input type="checkbox"/>Keep aspect ratio</label>:<><label>Color<input type="color" aria-label="Stamp Color"/></label><label>Font Size<input type="number" aria-label="Stamp Font Size"/></label>{type==='Rectangular Stamp'&&<button type="button" disabled>Insert Date/Time</button>}</>}
+ <label className="pdf-stamp-checkbox"><input type="checkbox"/>Save as custom stamp</label>
+ </div>
+ </div>}
