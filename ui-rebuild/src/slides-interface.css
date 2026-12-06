@@ -91,3 +91,6 @@
 .app:has(.slides-stage) .slides-shape-style-field:not([style*="border-bottom-color"]) input[type=color]{position:static;opacity:1;width:18px;height:20px}
 .app:has(.slides-stage) .window-controls .upgrade{height:30px;min-width:155px;border-radius:4px;padding:4px 15px;font-size:14px;background:linear-gradient(110deg,#3eb2fc,#8b49ef)}
 @media(min-width:1800px){.app:has(.slides-stage) .window-controls .upgrade{margin-right:46px}}
+/* At the reference width all Home controls fit; do not reserve an extra
+   trailing gutter beyond the final group and create a spurious scrollbar. */
+.app:has(.slides-stage) .office-ribbon:has(>[data-ribbon-group="slides.home.group.clipboard"]){padding-right:1px}
