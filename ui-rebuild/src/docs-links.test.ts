@@ -22,3 +22,8 @@ test('internal links resolve existing case-insensitive bookmark targets and pres
 test('inserted display text retains active marks and read-only destinations reject edits',()=>withEditor(editor=>{
  editor.commands.setTextSelection(3);assert.equal(insertDocsLink(editor,'mailto:user@example.test','Email'),true);const inserted=editor.getJSON().content![0].content!.find(node=>node.text?.includes('Email'))!;assert.ok(inserted.marks?.some(mark=>mark.type==='bold'));const before=editor.getJSON();editor.setEditable(false);assert.equal(insertDocsLink(editor,'https://example.test','Blocked'),false);assert.deepEqual(editor.getJSON(),before);
 }));
+
+test('labeled own-target replacement refuses before transactions while unlabeled format wrapping preserves its anchor',()=>withEditor(editor=>{
+ addDocsBookmark(editor,'Start');editor.commands.selectAll();const before=editor.getJSON(),selection=editor.state.selection;let transactions=0;const changed=()=>transactions++;editor.on('transaction',changed);assert.equal(insertDocsLink(editor,'#Start','Go'),false);editor.off('transaction',changed);assert.equal(transactions,0);assert.deepEqual(editor.getJSON(),before);assert.ok(editor.state.selection.eq(selection));
+ assert.equal(insertDocsLink(editor,'#Start'),true);assert.equal(editor.getText(),'Alpha beta\n\nText');assert.match(editor.getHTML(),/data-doc-bookmark="Start"/);assert.match(editor.getHTML(),/href="#Start"/);editor.commands.undo();assert.deepEqual(editor.getJSON(),before);editor.commands.undo();assert.doesNotMatch(editor.getHTML(),/data-doc-bookmark/);
+}));

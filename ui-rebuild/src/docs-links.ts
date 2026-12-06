@@ -8,12 +8,14 @@ export function validDocsLinkAddress(value:string):boolean{
 }
 export function insertDocsHyperlink(editor:Editor,href:string,label?:string):boolean{
  if(editor.isDestroyed||!editor.isEditable||typeof href!=='string'||(label!==undefined&&typeof label!=='string'))return false;
- let clean=href.trim(),internal=false;
+ let clean=href.trim(),internal=false;let targetPosition:number|undefined;
  if(clean.startsWith('#')){
   const name=clean.slice(1);if(!validDocsBookmarkName(name))return false;
-  const target=listDocsBookmarks(editor).find(bookmark=>bookmark.name.toLowerCase()===name.toLowerCase());if(!target)return false;clean='#'+target.name;internal=true;
+  const target=listDocsBookmarks(editor).find(bookmark=>bookmark.name.toLowerCase()===name.toLowerCase());if(!target)return false;clean='#'+target.name;internal=true;targetPosition=target.position;
  }else if(!validDocsLinkAddress(clean))return false;
- const {from,to,empty}=editor.state.selection,mark=editor.schema.marks.link.create({href:clean,target:internal?null:'_blank',rel:internal?null:'noopener noreferrer nofollow'}),tr=editor.state.tr;
+ const {from,to,empty}=editor.state.selection;
+ if(label&&targetPosition!==undefined&&targetPosition>=from&&targetPosition<to)return false;
+ const mark=editor.schema.marks.link.create({href:clean,target:internal?null:'_blank',rel:internal?null:'noopener noreferrer nofollow'}),tr=editor.state.tr;
  if(label||empty){const text=label||(internal?clean.slice(1):clean),marks=(editor.state.storedMarks??editor.state.selection.$from.marks()).filter(mark=>mark.type.name!=='link');tr.replaceSelectionWith(editor.schema.text(text,[...marks,mark]),false)}
  else tr.addMark(from,to,mark);
  if(tr.docChanged)dispatchDocsAction(editor,tr);return true;
