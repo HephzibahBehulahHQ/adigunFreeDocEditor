@@ -32,7 +32,7 @@ export function SlidesRibbonConnected({tab,editor,onAction,onCommand,onShape,arr
  const selection=active?readDocsFormat(active):{fontFamily:'Calibri',fontSizePt:11,color:'#000000',highlight:'#fff09b'};
  const clipboardAvailable=(id:string)=>Boolean(clipboard&&!busy&&(clipboardActions[id]==='paste'||shapeSelected&&clipboardActions[id]));
  const family=active?selection.fontFamily??'':'',pointSize=!active||selection.fontSizePt===null?'':selection.fontSizePt+'pt';
- return <SlidesRibbon tab={tab}
+ return <SlidesRibbon tab={tab} inspectionBlocked={busy}
   unavailableReason={id=>slideArrangeCommand(id)?busy?'Finish the pending clipboard operation before arranging shapes.':'Select an editable shape to arrange it.':undefined}
   isAvailable={id=>Boolean(arrange&&shapeSelected&&!busy&&slideArrangeCommand(id)||clipboardAvailable(id)||slideShapeCommandTypes[id]||direct[id]||(active&&slideTextCommandNames[id]))}
   isChecked={id=>marks[id]?active?.isActive(marks[id])??false:align[id]?readSlideAlignment(active)===align[id]:undefined}

@@ -1,5 +1,5 @@
 /** Bounded native cell presentation metadata. Does not change cell contents or calculation. */
-export const sheetFontFamilies=['Calibri','Arial','Times New Roman','Cambria','Courier New','Verdana','Georgia','Tahoma','Trebuchet MS'] as const;
+export const sheetFontFamilies=['Aptos','Aptos Narrow','Calibri','Arial','Times New Roman','Cambria','Courier New','Verdana','Georgia','Tahoma','Trebuchet MS'] as const;
 export type SheetFontFamily=typeof sheetFontFamilies[number];
 export type SheetNumberFormat='General'|'Number'|'Currency'|'Percentage';
 export type SheetCellFormat={bold?:boolean;italic?:boolean;underline?:boolean;fontFamily?:SheetFontFamily;fontSize?:number;color?:string;fill?:string;align?:'left'|'center'|'right';numberFormat?:SheetNumberFormat;decimals?:number};

@@ -16,8 +16,8 @@ Source: `ui-rebuild/src/pdf-ribbon-catalog.ts`. The corresponding catalog test c
 | Tab, in application order | Groups | Root controls | All placements including nested entries |
 | --- | ---: | ---: | ---: |
 | Home | 5 | 23 | 27 |
-| Comment | 3 | 9 | 19 |
-| Edit | 2 | 8 | 8 |
+| Comment | 3 | 9 | 23 |
+| Edit | 2 | 8 | 10 |
 | Page | 2 | 7 | 11 |
 | Protect | 1 | 3 | 5 |
 | Convert | 2 | 4 | 7 |
@@ -25,9 +25,9 @@ Source: `ui-rebuild/src/pdf-ribbon-catalog.ts`. The corresponding catalog test c
 | Fill & Sign | 2 | 6 | 8 |
 | Premium | 2 | 7 | 9 |
 | Adigun AI | 1 | 3 | 3 |
-| **Total** | **23** | **80** | **107** |
+| **Total** | **23** | **80** | **113** |
 
-Home retains the existing genuine Open PDF/Download Original PDF controls in an additional Source PDF group. Comment exposes Yellow/Green/Pink/Blue highlight choices, Rectangle/Oval/Arrow shapes and Approved/Confidential/Draft stamps. Page exposes blank insertion and selected-page rotation submenus. Protect and Fill & Sign expose Draw/Type Signature choices. Convert exposes current-page PNG/JPG plus an explicitly unavailable all-pages conversion entry.
+Home retains the existing genuine Open PDF/Download Original PDF controls in an additional Source PDF group. Comment exposes Yellow/Green/Pink/Blue highlight choices, Line/Arrow/Rectangle/Oval/Polygon/Cloud/Customize Shape choices and Approved/Confidential/Draft stamps. Page exposes blank insertion and selected-page rotation submenus. Protect and Fill & Sign expose Draw/Type Signature choices. Convert exposes current-page PNG/JPG plus an explicitly unavailable all-pages conversion entry.
 
 ## Connected behavior in this increment
 
@@ -65,3 +65,19 @@ node --experimental-strip-types --test ui-rebuild/src/pdf-page-edit.test.ts ui-r
 TypeScript `tsc --noEmit` passed against the integrated workspace during this increment. An independent **pypdf** reader parsed separately written source/rotated/inserted/deleted PDFs. It confirmed page counts **3 → 3 → 4 → 3**, stored 90-degree rotation, retained original page text and order, an actual empty inserted page, matching media dimensions, and removal of the selected original page. Local artifacts and reader report: `/tmp/adigun-pdf-page-review/` (ephemeral evidence, not a repository fixture or deployment claim).
 
 `ui-rebuild/tests/browser-pdf-ribbon.mjs` measures the rendered catalog, opens every defined dropdown, checks actual PNG bytes, exercises fit/hand mode, performs insert/rotate/delete, parses a downloaded edited PDF and saves the modified source. **At this handoff this browser script has not yet been executed against the final integrated build.** Root coordinates sequential actual-browser tests, release checks, merge and deployment. No live verification or exact visual WPS match is claimed by this document.
+
+## Source-backed hierarchy visibility increment
+
+The owner now prioritizes inspectable menus/settings before connecting additional engines. Public panels use clean feature names; unavailable Apply operations stay disabled. This is interface visibility, not a claim that the underlying feature works. AI processing stays paused.
+
+- [Official Shapes guide](https://help.wps.com/c/wps-pdf-annotation-protection/2080534320661155842-guide-to-using-shape-annotation-feature-in-wps-pdf?entry=category) and its actual current screenshot confirm seven choices. Preserve the owner's **Oval** label (native screenshot uses **Circle**). Rectangle remains connected to the existing persistent area-annotation engine. Other added shape processing remains unavailable.
+- [Official hyperlink guide](https://help.wps.com/c/wps-pdf-editing-collaboration/2080534286859259905-guide-to-using-insert-hyperlink-feature-in-wps-pdf?entry=category) confirms Edit → Link → Add/Edit Link / Remove All Links. The settings panel exposes documented line appearance and four action categories. Only the documented visible-rectangle type is listed; no unverified type choices are invented. Settings do not create or remove PDF links; Apply remains disabled.
+- Shared renderer dependency is owned by the Docs agent. This increment opts PDF into inspectable disabled controls; existing working command dispatch is preserved. No new annotation/binary/history engine is integrated.
+
+### Coverage still unresolved
+
+Current native screenshots differ from the original owner prompt in top-tab order and Tool/Tools naming; retain the owner order until reconciled. Native Comment text-box/replace-text/insert-text/attachment/measuring routes, contextual Drawing Tools palettes, Edit Stamp/custom-stamp galleries, Fill Form/Form Edit hierarchies, annotation context menus and status/header details require subsequent source-backed batches. Exact unknown palette values and native premium menus are not fabricated. Shared File → New and header routes are coordinated by the primary agent. The 113 placements measure the current catalog only and do not establish exhaustive native coverage.
+
+### Verification
+
+`pdf-ribbon-catalog.test.ts` checks source-backed ordered shape/link choices and disabled unsupported leaves. `tests/browser-pdf-hierarchy.mjs` traverses both menus and actual appearance/action settings at 2027, 1440 and 1024 pixels, captures screenshots, checks disabled Apply and clean labels, and compares saved PDF bytes plus dirty/undo/redo state before/after inspection. See `ui-rebuild/work/browser/pdf-hierarchy/report.json` after execution.

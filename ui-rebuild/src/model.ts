@@ -1,3 +1,9 @@
+import {isXlsxSource,type XlsxSource} from './xlsx-source.ts';
+import {isDocxSource,type DocxSource} from './docx-source.ts';
+import {isPptxSlideScene,isPptxScenes,type PptxSlideScene} from './pptx-scene.ts';
+import {isSheetWorkbook,type SheetWorkbook} from './sheets-workbook.ts';
+import type {OfficeImportInfo} from './OfficeImportNotice';
+import {isPptxSource,type PptxSource} from './pptx-source.ts';
 import {hasValidDocsBookmarkHtml} from './docs-bookmark-html.ts';
 import {isSheetFormats,type SheetFormats} from './sheets-format.ts';
 import {isSlideShapes,type SlideShape} from './slides-shapes.ts';
@@ -6,10 +12,10 @@ import {samplePdfSource,blankPdfSource} from './pdf-samples.ts';
 import {isPdfSource,type PdfSource} from './pdf-source.ts';
 import {isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
 export type Kind='docs'|'sheets'|'slides'|'pdf'|'ai';
-export type Slide={title:string;subtitle:string;notes:string;theme:string;titleRich?:SlideRich;subtitleRich?:SlideRich;shapes?:SlideShape[]};
+export type Slide={pptxScene?:PptxSlideScene;title:string;subtitle:string;notes:string;theme:string;titleRich?:SlideRich;subtitleRich?:SlideRich;shapes?:SlideShape[]};
 export type DocxImportInfo={format:'docx';profile:'docx-subset-v1';sourceName:string;warnings:string[]};
 export type ToolImportInfo={tool:'markdown';format:'markdown'|'html';sourceName:string;warnings:string[]};
-export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;cellFormats?:SheetFormats;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;pdfSource?:PdfSource};
+export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;xlsxSource?:XlsxSource;workbook?:SheetWorkbook;cellFormats?:SheetFormats;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;officeImportInfo?:OfficeImportInfo;docxSource?:DocxSource;pptxSource?:PptxSource;pdfSource?:PdfSource};
 export const meta:Record<Kind,{label:string;badge:string;color:string;ext:string}>={docs:{label:'Docs',badge:'W',color:'#2b579a',ext:'.docx'},sheets:{label:'Sheets',badge:'S',color:'#217346',ext:'.xlsx'},slides:{label:'Slides',badge:'P',color:'#d24726',ext:'.pptx'},pdf:{label:'PDF',badge:'PDF',color:'#dc2626',ext:'.pdf'},ai:{label:'AI Slides',badge:'S',color:'#7c3aed',ext:'.pptx'}};
 export const letters=Array.from({length:26},(_,i)=>String.fromCharCode(65+i));
 export {calculate} from './sheet-formulas.ts';
@@ -33,12 +39,18 @@ export function isFileDoc(value:unknown):value is FileDoc{
  const stringFields=['id','name','location','modified','size','html'];
  if(!stringFields.every(k=>typeof v[k]==='string')||typeof v.starred!=='boolean'||typeof v.kind!=='string'||!Object.hasOwn(meta,v.kind))return false;
  if(v.kind==='docs'&&!hasValidDocsBookmarkHtml(v.html as string))return false;
+ if(v.officeImportInfo!==undefined){const info=v.officeImportInfo as Record<string,unknown>;if(v.kind!=='slides'||!info||typeof info!=='object'||Array.isArray(info)||info.format!=='pptx'||typeof info.sourceName!=='string'||info.sourceName.length>1024||!Array.isArray(info.warnings)||info.warnings.length>128||!info.warnings.every(w=>typeof w==='string'&&w.length<=500))return false}
+ if(v.docxSource!==undefined&&(v.kind!=='docs'||!isDocxSource(v.docxSource)))return false;
+ if(v.pptxSource!==undefined&&(v.kind!=='slides'||!isPptxSource(v.pptxSource)))return false;
  if(v.pdfSource!==undefined&&(v.kind!=='pdf'||!isPdfSource(v.pdfSource)))return false;
+ if(v.xlsxSource!==undefined&&(v.kind!=='sheets'||!isXlsxSource(v.xlsxSource)))return false;
+ if(v.workbook!==undefined){if(v.kind!=='sheets'||!isSheetWorkbook(v.workbook))return false;const sheet=v.workbook.worksheets[v.workbook.activeSheet];if(!v.cells||typeof v.cells!=='object'||Array.isArray(v.cells)||Object.keys(v.cells).length!==Object.keys(sheet.cells).length||!Object.entries(sheet.cells).every(([key,value])=>(v.cells as Record<string,unknown>)[key]===value))return false;const formats=(v.cellFormats??{}) as Record<string,Record<string,unknown>>;if(Object.keys(formats).length!==Object.keys(sheet.cellFormats).length||!Object.entries(sheet.cellFormats).every(([key,format])=>formats[key]&&Object.keys(formats[key]).length===Object.keys(format).length&&Object.entries(format).every(([property,value])=>formats[key][property]===value)))return false}
  if(v.cellFormats!==undefined&&(v.kind!=='sheets'||!isSheetFormats(v.cellFormats)))return false;
  if(v.pageLayout!==undefined&&(v.kind!=='docs'||!isDocsPageLayout(v.pageLayout)))return false;
  if(v.importInfo!==undefined){const info=v.importInfo as Record<string,unknown>;if(v.kind!=='docs'||!info||typeof info!=='object'||Array.isArray(info)||info.format!=='docx'||info.profile!=='docx-subset-v1'||typeof info.sourceName!=='string'||info.sourceName.length>1024||!Array.isArray(info.warnings)||info.warnings.length>64||!info.warnings.every(warning=>typeof warning==='string'&&warning.length<=500))return false}
  if(v.toolInfo!==undefined){const info=v.toolInfo as Record<string,unknown>;if(v.kind!=='docs'||!info||typeof info!=='object'||Array.isArray(info)||info.tool!=='markdown'||!['markdown','html'].includes(String(info.format))||typeof info.sourceName!=='string'||info.sourceName.length>1024||!Array.isArray(info.warnings)||info.warnings.length>128||!info.warnings.every(warning=>typeof warning==='string'&&warning.length<=500))return false}
  if(!Number.isInteger(v.page)||Number(v.page)<1||(v.pdfSource!==undefined&&Number(v.page)>(v.pdfSource as PdfSource).pageCount))return false;
  if(!v.cells||typeof v.cells!=='object'||Array.isArray(v.cells)||!Object.values(v.cells).every(x=>typeof x==='string'))return false;
- return Array.isArray(v.slides)&&v.slides.length>0&&v.slides.every(s=>s&&typeof s==='object'&&['title','subtitle','notes','theme'].every(k=>typeof s[k]==='string')&&(s.shapes===undefined||isSlideShapes(s.shapes))&&(['title','subtitle'] as const).every(k=>s[k+'Rich']===undefined||(isSlideRich(s[k+'Rich'])&&slideRichText(s[k+'Rich'])===s[k])));
+ if(Array.isArray(v.slides)){const scenes=v.slides.flatMap(s=>s?.pptxScene?[s.pptxScene]:[]);if(scenes.length&&!isPptxScenes(scenes))return false}
+ return Array.isArray(v.slides)&&v.slides.length>0&&v.slides.every(s=>s&&typeof s==='object'&&['title','subtitle','notes','theme'].every(k=>typeof s[k]==='string')&&(s.pptxScene===undefined||isPptxSlideScene(s.pptxScene))&&(s.shapes===undefined||isSlideShapes(s.shapes))&&(['title','subtitle'] as const).every(k=>s[k+'Rich']===undefined||(isSlideRich(s[k+'Rich'])&&slideRichText(s[k+'Rich'])===s[k])));
 }

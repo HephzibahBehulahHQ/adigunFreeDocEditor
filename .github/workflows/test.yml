@@ -48,6 +48,7 @@ jobs:
           /tmp/adigun-docx-validator/bin/python -m pip install --disable-pip-version-check -r ui-rebuild/tests/docx-validation-requirements.txt
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-pictures.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx-laptop-roundtrip.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-metadata.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-history.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-annotations.py
@@ -57,6 +58,10 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-arrange.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-clipboard.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx-open.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/independent/sheets_xlsx_reader.py --check ui-rebuild/work/browser/xlsx-open/unchanged.xlsx
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-xlsx-open.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx-scene-visual.py
       - name: Install pinned editor schema dependencies
         run: npm ci
       - name: Build the bundled live editor runtime
