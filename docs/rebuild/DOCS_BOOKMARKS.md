@@ -1,0 +1,13 @@
+# Docs bookmarks and cross-references
+
+This conventional Docs increment connects **Insert → Bookmark** and **References → Cross-reference** to actual structured editing. Names start with an ASCII letter, then contain letters, digits or underscores, up to 40 characters. Names are unique without regard to case, with a 1,000-anchor bound.
+
+Bookmark adds a named **point anchor at the beginning of the selection**, preserving selected text. The dialog lists anchors, navigates without changing document content/history, and deletes an anchor. Deletion retains reference labels and removes their internal hyperlinks in the same undo event. Cross-reference inserts editable static label text linking to an existing anchor. Clicking the internal link navigates within its document. Inserting a reference over its own target is rejected.
+
+Each add, delete and reference insertion has an isolated undo boundary. Validation failures do not mutate history or content. Read-only and destroyed editors reject editing actions. Native HTML preserves structured anchors and internal links. The DOCX writer emits real `w:bookmarkStart`, `w:bookmarkEnd` and `w:hyperlink w:anchor` records without external relationships. The DOCX importer preserves supported anchors and links; existing bookmark ranges are explicitly flattened to their starting point with a compatibility warning. Hidden/unsupported bookmark names are omitted with a warning. Duplicate native/imported names are rejected and duplicate pasted anchors cannot create ambiguous targets.
+
+This is a supported subset: range bookmarks, page-number references, captions/figure references, REF/PAGEREF fields, automatic numbering and field updates remain unavailable. The owner supplied top-level commands but not screenshots of these opened dialogs. The modal is an accessible Adigun implementation with focus handling, not a verified exact WPS dialog replica. Existing external Link behavior remains unchanged.
+
+Validation evidence: `ui-rebuild/src/docs-bookmarks.test.ts`; existing `ui-rebuild/tests/docs-engine.test.mjs`; real Chromium `ui-rebuild/tests/browser-docs-bookmarks.mjs` using the assigned port 4174; independently parsed exported DOCX XML/ZIP. Browser screenshots/report are generated in ignored `ui-rebuild/work/browser/`. Root coordinates integration, full checks and live-release verification; local test success is not a deployment claim.
+
+The complete per-placement conventional command audit is [DOCS_COMMAND_STATUS.json](DOCS_COMMAND_STATUS.json). It retains all 276 known placements and distinguishes working supported subsets, partial behaviors and unavailable features. AI remains paused. Counts do not establish feature or visual parity.
