@@ -36,3 +36,19 @@ test('single-ribbon split primary commands retain real existing callbacks',()=>{
  for(const id of ['autosum','fill','sort-filter','find-select'])assert.equal(runSheetsRibbonCommand('sheets.'+id,cb),true);
  assert.deepEqual(events,['SUM','down','asc','find']);
 });
+
+test('real format dispatch preserves explicit false/defaults and bounds decimal changes without enabling unsupported modes',()=>{
+ const patches:unknown[]=[],missing:unknown[]=[];
+ const callbacks={format:(patch:unknown)=>patches.push(patch),unavailable:(label:string)=>missing.push(label)} as unknown as SheetsRibbonCallbacks;
+ for(const [id,current,expected] of [
+  ['bold',{bold:true},{bold:false}],['italic',{}, {italic:true}],['underline',{underline:true},{underline:false}],
+  ['font.times-new-roman',{}, {fontFamily:'Times New Roman'}],['size.24',{}, {fontSize:24}],
+  ['font-color.automatic',{}, {color:'#000000'}],['fill-color.no-fill',{}, {fill:null}],['fill-color.white',{}, {fill:'#ffffff'}],
+  ['align.left-align',{align:'right'}, {align:'left'}],['align.center-align',{}, {align:'center'}],['align.right-align',{}, {align:'right'}],
+  ['number.general',{numberFormat:'Currency'}, {numberFormat:'General'}],['currency',{}, {numberFormat:'Currency'}],['percent',{}, {numberFormat:'Percentage'}],
+  ['decimal-increase',{numberFormat:'Percentage'}, {decimals:1}],['decimal-increase',{numberFormat:'Number',decimals:10}, {decimals:10}],
+  ['decimal-decrease',{numberFormat:'Number',decimals:0}, {decimals:0}],['decimal-decrease',{}, {decimals:1,numberFormat:'Number'}]
+ ] as const){assert.equal(runSheetsRibbonCommand('sheets.'+id,callbacks,current),true,id);assert.deepEqual(patches.at(-1),expected,id)}
+ for(const id of ['number.accounting','number.date','comma'])assert.equal(runSheetsRibbonCommand('sheets.'+id,callbacks),false);
+ assert.equal(missing.length,3);
+});

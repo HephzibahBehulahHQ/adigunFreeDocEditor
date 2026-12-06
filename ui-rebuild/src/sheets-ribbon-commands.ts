@@ -1,3 +1,4 @@
+import type {SheetCellFormat,SheetFormatPatch} from './sheets-format';
 import {clearedSheetRange} from './sheets-clipboard.ts';
 import type {SheetRange} from './sheets-selection';
 import type {SheetAggregateFunction} from './sheets-autosum';
@@ -5,6 +6,7 @@ import type {SheetFillDirection} from './sheets-fill';
 import type {SheetViewState} from './SheetViewControls';
 import {sheetsRibbonCommand} from './sheets-ribbon-catalog.ts';
 export type SheetsRibbonCallbacks={
+ format?:(patch:SheetFormatPatch)=>unknown;
  clipboard:(operation:'copy'|'cut'|'paste')=>unknown;
  aggregate:(operation:SheetAggregateFunction)=>unknown;
  fill:(direction:SheetFillDirection)=>unknown;
@@ -22,9 +24,11 @@ export type SheetsRibbonCallbacks={
  unavailable:(label:string,reason:string)=>unknown;
 };
 /** Never dispatch unsupported commands to generic panels or success messages. */
-export function runSheetsRibbonCommand(id:string,callbacks:SheetsRibbonCallbacks):boolean{
+export function runSheetsRibbonCommand(id:string,callbacks:SheetsRibbonCallbacks,cellFormat:SheetCellFormat={}):boolean{
  const entry=sheetsRibbonCommand(id);if(!entry)return false;
  const command=id.replace(/^sheets\./,'');
+ const patch=sheetRibbonFormatPatch(command,cellFormat);
+ if(patch&&callbacks.format){callbacks.format(patch);return true;}
  if(command==='autosum'){callbacks.aggregate('SUM');return true;}
  if(command==='fill'){callbacks.fill('down');return true;}
  if(command==='sort-filter'){callbacks.sort('asc');return true;}
@@ -56,3 +60,21 @@ export function sheetsRibbonGap(command:string){
  return 'This spreadsheet command is not implemented in the current cell-content model. Your cells remain unchanged. Available commands include clipboard, aggregate formulas, fill, clear contents, sorting, filters, duplicate removal, find/replace and view settings.';
 }
 export function planSheetsRibbonClear(cells:Record<string,string>,range:SheetRange){return {cells:clearedSheetRange({cells,range}),range:{...range}};}
+
+/** Maps only implemented presentation commands; explicit false/defaults override inherited CSS. */
+export function sheetRibbonFormatPatch(command:string,current:SheetCellFormat={}):SheetFormatPatch|undefined{
+ if(['bold','italic','underline'].includes(command)){const key=command as 'bold'|'italic'|'underline';return {[key]:!current[key]};}
+ const fonts:Record<string,SheetCellFormat['fontFamily']>={'calibri':'Calibri','arial':'Arial','times-new-roman':'Times New Roman','cambria':'Cambria','courier-new':'Courier New'};
+ if(command.startsWith('font.')&&fonts[command.slice(5)])return {fontFamily:fonts[command.slice(5)]};
+ if(/^size\.(8|9|10|11|12|14|16|18|20|24|28|36|48|72)$/.test(command))return {fontSize:Number(command.slice(5))};
+ const colors:Record<string,string>={automatic:'#000000',black:'#000000',white:'#ffffff',red:'#ff0000',yellow:'#ffff00',green:'#008000',blue:'#0000ff',purple:'#800080'};
+ if(command.startsWith('font-color.')&&colors[command.slice(11)])return {color:colors[command.slice(11)]};
+ if(command==='fill-color.no-fill')return {fill:null};
+ if(command.startsWith('fill-color.')&&colors[command.slice(11)])return {fill:colors[command.slice(11)]};
+ const aligns:Record<string,'left'|'center'|'right'>={'align.left-align':'left','align.center-align':'center','align.right-align':'right'};
+ if(aligns[command])return {align:aligns[command]};
+ const modes:Record<string,SheetCellFormat['numberFormat']>={'number.general':'General','number.number':'Number','number.currency':'Currency','number.percentage':'Percentage',currency:'Currency',percent:'Percentage'};
+ if(modes[command])return {numberFormat:modes[command]};
+ if(command==='decimal-increase'||command==='decimal-decrease'){const mode=current.numberFormat??'General',initial=current.decimals??(mode==='Percentage'?0:2);return {decimals:Math.max(0,Math.min(10,initial+(command==='decimal-increase'?1:-1))),...(mode==='General'?{numberFormat:'Number' as const}:{})};}
+ return undefined;
+}
