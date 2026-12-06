@@ -1,3 +1,4 @@
+import {inspectPng} from './tool-metadata.ts';
 import {validDocsBookmarkName} from './docs-bookmarks.ts';
 import {paperSizes,defaultDocsPageLayout,isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
 import {OfficeZipPackage,officeZipLimits} from './office-package.ts';
@@ -19,6 +20,7 @@ const toggle=(layers:Element[],name:string)=>{let result:boolean|undefined;for(c
 export function importDocsDocx(bytes:Uint8Array):DocxImportResult{
  const pkg=new OfficeZipPackage(bytes),warnings=new Set<string>(),documents=new Map<string,XMLDocument>();
  const warn=(message:string)=>{if(warnings.size<64)warnings.add(message)};
+ let imageCount=0,imageBytes=0,imagePixels=0;
  function xml(path:string){
   const cached=documents.get(path);if(cached)return cached;
   const result=new DOMParser().parseFromString(pkg.readXmlText(path),'application/xml');if(result.getElementsByTagName('parsererror').length)throw Error('Malformed DOCX XML: '+path);
@@ -40,6 +42,18 @@ export function importDocsDocx(bytes:Uint8Array):DocxImportResult{
  const bookmarkNames=new Map<string,string>(),bookmarkCases=new Set<string>();
  for(const entry of body.getElementsByTagNameNS(W,'bookmarkStart')){const name=value(entry,'name'),id=value(entry,'id');if(!validDocsBookmarkName(name)){warn('Unsupported or hidden bookmark names were omitted.');continue;}if(!id||!/^\d+$/.test(id)||bookmarkNames.has(id)||bookmarkCases.has(name.toLowerCase())||bookmarkNames.size>=1000)throw Error('DOCX bookmarks contain duplicate, invalid or excessive identifiers.');bookmarkNames.set(id,name);bookmarkCases.add(name.toLowerCase());const end=entry.nextElementSibling;if(end?.localName!=='bookmarkEnd'||value(end,'id')!==id)warn('Bookmark ranges were opened as point anchors at their starting position.');}
  const slash=mainPath.lastIndexOf('/'),relsPath=mainPath.slice(0,slash+1)+'_rels/'+mainPath.slice(slash+1)+'.rels',relations=relationships(relsPath);
+ function embeddedPicture(drawing:Element):HTMLImageElement|undefined{
+  const blips=[...drawing.getElementsByTagNameNS(A,'blip')];if(blips.length!==1){warn('Unsupported drawing images or effects were omitted.');return undefined}
+  const embed=blips[0].getAttributeNS(R,'embed');if(!embed){warn('Linked pictures are not downloaded or retained.');return undefined}
+  const relation=relations.get(embed);if(!relation||relation.type!==R+'/image')throw Error('DOCX picture relationship is missing or invalid.');if(relation.external){warn('Linked pictures are not downloaded or retained.');return undefined}
+  const bytes=pkg.readPart(partTarget(mainPath,relation.target));
+  if(bytes.length<8||![137,80,78,71,13,10,26,10].every((value,index)=>bytes[index]===value)){warn('Only embedded PNG pictures are retained; other image formats were omitted.');return undefined}
+  if(bytes.length>8*1024*1024)throw Error('DOCX PNG picture exceeds 8 MiB.');inspectPng(bytes);
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),pixels=view.getUint32(16)*view.getUint32(20);if(++imageCount>32||(imageBytes+=bytes.length)>16*1024*1024||(imagePixels+=pixels)>32_000_000)throw Error('DOCX PNG pictures exceed 32 images, 16 MiB or 32 million total pixels.');
+  const properties=drawing.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing','docPr')[0],description=properties?.getAttribute('descr')??properties?.getAttribute('title')??'';if(description.length>1024)throw Error('DOCX picture description exceeds 1024 characters.');
+  let raw='';for(let at=0;at<bytes.length;at+=8192)raw+=String.fromCharCode(...bytes.subarray(at,at+8192));const image=document.createElement('img');image.src='data:image/png;base64,'+btoa(raw);image.alt=description;
+  warn('Embedded PNG pictures use editable block-image layout; original size, wrapping, crop and drawing effects may differ.');return image;
+ }
  function related(suffix:string){const relation=[...relations.values()].find(rel=>rel.type===R+'/'+suffix);if(!relation)return undefined;if(relation.external)throw Error('External DOCX style/numbering resources are unsupported.');return xml(partTarget(mainPath,relation.target)).documentElement}
  const settings=related('settings'),protection=child(settings,'documentProtection');if(protection&&!['0','false','off'].includes(value(protection,'enforcement')??'false'))throw Error('Protected DOCX editing is unsupported. Open an authorised unprotected copy.');if(pkg.partNames.some(name=>name.startsWith('_xmlsignatures/')))warn('Digital signatures are not retained or validated; keep the original signed file.');
  const stylesRoot=related('styles'),numberingRoot=related('numbering'),themeRoot=related('theme');if(stylesRoot)warn('Word style definitions were flattened to supported editable formatting.');const background=child(root,'background'),backgroundColor=value(background,'color'),pageColor=backgroundColor&&/^[0-9a-f]{6}$/i.test(backgroundColor)?'#'+backgroundColor.toUpperCase():undefined;if(background&&!pageColor)warn('Unsupported page background uses the default page color.');if(background&&(background.children.length||value(background,'themeColor')))warn('Only explicit solid RGB page backgrounds are retained; background themes and drawings are omitted.');
@@ -125,7 +139,8 @@ export function importDocsDocx(bytes:Uint8Array):DocxImportResult{
     else if(node.localName==='bookmarkStart'){const name=bookmarkNames.get(value(node,'id')??'');if(name){const anchor=document.createElement('span');anchor.setAttribute('data-doc-bookmark',name);anchor.id=name;host.appendChild(anchor)}}
     else if(['bookmarkEnd','proofErr','lastRenderedPageBreak'].includes(node.localName)){}
     else if(node.localName==='instrText'||node.localName==='fldChar')warn('Fields and generated references were opened as cached text.');
-    else if(node.localName==='drawing'||node.localName==='pict'||node.localName==='object')warn('Images, shapes and embedded objects are not imported in this profile.');
+    else if(node.localName==='drawing'){const image=embeddedPicture(node);if(image)host.appendChild(image)}
+    else if(node.localName==='pict'||node.localName==='object')warn('Legacy pictures, shapes and embedded objects are not imported in this profile.');
     else if(['footnoteReference','endnoteReference','commentReference','commentRangeStart','commentRangeEnd'].includes(node.localName))warn('Footnotes, endnotes and comments are not retained.');
     else{warn('Some unsupported inline content was omitted.');if(node.getElementsByTagNameNS(W,'t').length)inline(node,host,depth+1)}
    }
@@ -183,7 +198,7 @@ export function importDocsDocx(bytes:Uint8Array):DocxImportResult{
   if(!pageLayout)warn('Unsupported or incomplete page size/margins use the existing editor defaults.');if(value(margins,'gutter')&&value(margins,'gutter')!=='0')warn('Page gutters and mirrored margins are not retained.');
  }else if(sections.length)warn('Multiple or nested sections use the existing editor page defaults.');
  if(pageColor){const base=pageLayout??defaultDocsPageLayout;pageLayout={...base,margins:{...base.margins},pageColor};}
- const output=document.createElement('div');container(body,output);if(!output.textContent?.trim()&&!output.querySelector('table,[data-page-break]')&&['drawing','pict','object','footnoteReference','endnoteReference'].some(name=>mainXml.getElementsByTagNameNS(W,name).length))throw Error('This DOCX has no supported editable body content; its objects or notes are unsupported.');return {html:output.innerHTML||'<p></p>',warnings:[...warnings],...(pageLayout?{pageLayout}:{})};
+ const output=document.createElement('div');container(body,output);if(!output.textContent?.trim()&&!output.querySelector('table,img,[data-page-break]')&&['drawing','pict','object','footnoteReference','endnoteReference'].some(name=>mainXml.getElementsByTagNameNS(W,name).length))throw Error('This DOCX has no supported editable body content; its objects or notes are unsupported.');return {html:output.innerHTML||'<p></p>',warnings:[...warnings],...(pageLayout?{pageLayout}:{})};
 }
 
 export async function readDocxFile(file:File){
