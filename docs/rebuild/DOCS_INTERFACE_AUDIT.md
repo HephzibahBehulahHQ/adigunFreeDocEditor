@@ -29,3 +29,9 @@ Current generated captures and machine-readable geometry are under ignored `ui-r
 - AI remains paused. Its required tabs/labels and Adigun branding are preserved; no assistant/service/generation work is included.
 
 Root coordinates review, CI, merge and live verification. Local UI audit success is not a deployment claim or completion of the broader office-suite goal.
+
+## Remaining shared chrome reconciliation
+
+Later reference crops override the older descriptions of a white header and colored Menu button, whose header heights conflict (32 versus 34 px). The current Docs tabs are 14px and centered in remaining row space; their first wide-screen tab sits near x715 while supplied crops put it roughly x560–595. Reference font sizing/DPI remains unverified, so this audit does not claim exact shared-chrome parity. The known Quick Access buttons appear in Save/Print/Undo/Redo reference order, differing from the original written Save/Undo/Redo/Print; two additional glyph identities and dropdown contents are unresolved. The reference Share button is filled blue with a white sharing glyph; the current small outlined text button still needs a focused visual follow-up. A reference magnifier after the assistant entry has unverified behavior and was not replaced with an invented command.
+
+[Official WPS Docs quick start](https://help.wps.com/d/2104741989660086273?entry=category) confirms that Quick Access is customizable, including optional New/Open/Export PDF; shape alone does not establish an unknown quick action. These remaining gaps are separate from the verified control-fit and focus repairs in this increment.
