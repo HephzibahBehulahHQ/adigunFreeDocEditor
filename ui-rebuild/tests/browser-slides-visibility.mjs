@@ -15,7 +15,7 @@ try{
  async function panel(label,open){await open();const dialog=page.getByRole('dialog',{name:label,exact:true});await dialog.waitFor();assert.equal(await dialog.getByText(/Not connected yet|placeholder|Processing is not connected/i).count(),0);await page.screenshot({path:new URL(label.replace(/\W+/g,'-')+'.png',out).pathname,fullPage:true});return dialog}
  for(const name of ['Clipboard','Font','Paragraph']){
   const dialog=await panel(name+' settings',()=>page.getByRole('button',{name:name+' settings',exact:true}).click());
-  if(name==='Font'){await dialog.getByLabel('Character spacing',{exact:true}).selectOption('Expanded');await dialog.getByLabel('Character spacing amount',{exact:true}).fill('5')}
+  if(name==='Font'){await dialog.getByRole('tab',{name:'Character Spacing',exact:true}).click();await dialog.getByLabel('Character spacing',{exact:true}).selectOption('Expanded');await dialog.getByLabel('Character spacing amount',{exact:true}).fill('5')}
   if(name==='Paragraph'){await dialog.getByLabel('Line spacing',{exact:true}).selectOption('Exactly');await dialog.getByLabel('Paragraph spacing before',{exact:true}).fill('12')}
   await page.keyboard.press('Escape');assert.equal(await dialog.count(),0);assert.equal(await page.getByRole('button',{name:name+' settings',exact:true}).evaluate(el=>el===document.activeElement),true);checks.push(name+' corner launcher/inspectable draft/close focus');
  }
