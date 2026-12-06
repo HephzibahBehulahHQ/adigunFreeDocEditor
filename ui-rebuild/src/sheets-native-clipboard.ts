@@ -1,24 +1,26 @@
 import {sheetClipboardText,planSheetPaste,clearedSheetRange,type SheetClipboardSnapshot} from './sheets-clipboard.ts';
 import {sheetBounds,type SheetRange} from './sheets-selection.ts';
 import {normalizeSheetFormats,type SheetFormats} from './sheets-format.ts';
-import {serializeTsv} from './sheets-csv.ts';
+import {serializeTsv,csvLimits} from './sheets-csv.ts';
 export const sheetNativeClipboardMime='web application/x-adigun-sheet+json';
-export const sheetNativeClipboardLimits={bytes:8*1024*1024,units:4*1024*1024,cells:2600} as const;
+export const sheetNativeClipboardLimits={bytes:8*1024*1024,units:csvLimits.bytes,companionBytes:csvLimits.bytes,cells:2600} as const;
 export type FormattedSheetSnapshot=SheetClipboardSnapshot&{formats:SheetFormats};
 type NativePayload={format:'adigun-sheet-clipboard';version:1;width:number;height:number;cells:Record<string,string>;formats:SheetFormats};
 type ClipboardPort={writeText?:(text:string)=>Promise<void>;write?:(items:ClipboardItem[])=>Promise<void>;readText?:()=>Promise<string>;read?:()=>Promise<ClipboardItem[]>};
 const key=(column:number,row:number)=>String.fromCharCode(65+column)+row;
+function nativeCompanion(cells:Record<string,string>,width:number,height:number){try{return serializeTsv(Array.from({length:height},(_,row)=>Array.from({length:width},(_,column)=>cells[key(column,row+1)])))}catch(error){if(error instanceof Error&&/2 MiB/.test(error.message))throw Error('Native clipboard requires a plain TSV companion within 2 MiB after UTF-8 encoding, escaping and line endings. Use native Save As for larger ranges.');throw error;}}
 function ownRecord(value:unknown,label:string):Record<string,unknown>{if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))throw Error('Invalid native clipboard '+label+'.');const descriptors=Object.getOwnPropertyDescriptors(value);if(Object.getOwnPropertySymbols(value).length||Object.values(descriptors).some(item=>!Object.hasOwn(item,'value')||!item.enumerable))throw Error('Invalid native clipboard '+label+'.');return Object.fromEntries(Object.entries(descriptors).map(([name,item])=>[name,item.value]));}
 export function encodeNativeSheetClipboard(snapshot:FormattedSheetSnapshot){
  const b=sheetBounds(snapshot.range),width=b.right-b.left+1,height=b.bottom-b.top+1,source=normalizeSheetFormats(snapshot.formats),cells:Record<string,string>=Object.create(null),formats:SheetFormats=Object.create(null);let units=0;
  for(let row=0;row<height;row++)for(let column=0;column<width;column++){const origin=key(b.left+column,b.top+row),target=key(column,row+1),value=snapshot.cells[origin]??'';if(typeof value!=='string')throw Error('Clipboard requires text cell values.');units+=value.length;if(units>sheetNativeClipboardLimits.units)throw Error('Clipboard cell text exceeds the native payload limit.');cells[target]=value;if(source[origin])formats[target]={...source[origin]};}
- const native=JSON.stringify({format:'adigun-sheet-clipboard',version:1,width,height,cells,formats} satisfies NativePayload);if(new TextEncoder().encode(native).length>sheetNativeClipboardLimits.bytes)throw Error('Native clipboard payload is too large.');return {native,text:sheetClipboardText(snapshot)};
+ const text=nativeCompanion(cells,width,height),native=JSON.stringify({format:'adigun-sheet-clipboard',version:1,width,height,cells,formats} satisfies NativePayload);if(new TextEncoder().encode(native).length>sheetNativeClipboardLimits.bytes)throw Error('Native clipboard payload is too large.');return {native,text};
 }
 export function parseNativeSheetClipboard(text:string):NativePayload{
  if(typeof text!=='string'||text.length>sheetNativeClipboardLimits.bytes||new TextEncoder().encode(text).length>sheetNativeClipboardLimits.bytes)throw Error('Native clipboard payload is too large.');let parsed:unknown;try{parsed=JSON.parse(text)}catch{throw Error('Native clipboard data is not valid JSON.')}
  const v=ownRecord(parsed,'payload');if(Object.keys(v).sort().join(',')!=='cells,format,formats,height,version,width'||v.format!=='adigun-sheet-clipboard'||v.version!==1||!Number.isInteger(v.width)||!Number.isInteger(v.height)||Number(v.width)<1||Number(v.width)>26||Number(v.height)<1||Number(v.height)>100)throw Error('Unsupported native clipboard profile or dimensions.');
  const cells=ownRecord(v.cells,'cells'),width=Number(v.width),height=Number(v.height);if(Object.keys(cells).length!==width*height)throw Error('Native clipboard cell dimensions are inconsistent.');let units=0;
  for(let row=1;row<=height;row++)for(let column=0;column<width;column++){const value=cells[key(column,row)];if(typeof value!=='string')throw Error('Native clipboard cells must contain text.');units+=value.length;if(units>sheetNativeClipboardLimits.units)throw Error('Native clipboard text budget exceeded.');}
+ nativeCompanion(cells as Record<string,string>,width,height);
  const rawFormats=ownRecord(v.formats,'formats'),formats=normalizeSheetFormats(rawFormats);for(const address of Object.keys(rawFormats))if(address.charCodeAt(0)-65>=width||Number(address.slice(1))>height)throw Error('Native clipboard styles exceed their cell rectangle.');
  return {format:'adigun-sheet-clipboard',version:1,width,height,cells:cells as Record<string,string>,formats};
 }
