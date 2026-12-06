@@ -24,7 +24,7 @@ export class SlideHistory{
  private move(direction:'undo'|'redo'){
   this.commit();const entry=this.entries[direction==='undo'?this.cursor-1:this.cursor];if(!entry)return undefined;
   this.cursor+=direction==='undo'?-1:1;this.current=direction==='undo'?entry.before:entry.after;
-  return {...this.current,field:entry.key?.split(':').at(-1)??'title',target:entry.key?.split(':')[1]==='shape'?'shape':'text'};
+  return {...this.current,field:entry.key?.split(':').at(-1)??'title',target:entry.key?.split(':')[1]==='shape'?'shape':['scene','object'].includes(entry.key?.split(':')[1]??'')?'scene':'text'};
  }
  undo(){return this.move('undo')}redo(){return this.move('redo')}
 }
