@@ -67,7 +67,11 @@ export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document
  useEffect(()=>{
   if(!pending)return;pendingPanel.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
   const key=(event:globalThis.KeyboardEvent)=>{event.stopPropagation();if(event.key==='F5'||(event.ctrlKey||event.metaKey)&&['s','p'].includes(event.key.toLowerCase()))event.preventDefault();if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closePending()}else if(event.key==='Tab'){const fields=[...pendingPanel.current!.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]')];const first=fields[0],last=fields.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}};
-  document.addEventListener('keydown',key,true);return()=>document.removeEventListener('keydown',key,true);
+  const trap=(event:globalThis.KeyboardEvent)=>{if(event.key==='Escape'||event.key==='Tab')key(event)};
+  // Child React controls handle arrows/typing before the document bubble guard;
+  // window-level editor shortcuts must still never see modal keystrokes.
+  const isolate=(event:globalThis.KeyboardEvent)=>{event.stopPropagation();if(event.key==='F5'||(event.ctrlKey||event.metaKey)&&['s','p'].includes(event.key.toLowerCase()))event.preventDefault()};
+  document.addEventListener('keydown',trap,true);document.addEventListener('keydown',isolate);return()=>{document.removeEventListener('keydown',trap,true);document.removeEventListener('keydown',isolate)};
  },[pending]);
  function open(item:OfficeRibbonItem,anchor:HTMLElement,level=-1,last=false){
   if(blocked(item)||!hasMenu(item))return;
