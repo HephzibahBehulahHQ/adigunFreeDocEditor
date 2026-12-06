@@ -1,0 +1,9 @@
+import {slideAppearance,type SlideBackground} from './slides-design';
+export function SlideBackgroundControls({theme,background,onChange,onClose}:{theme:string;background?:SlideBackground;onChange:(background:SlideBackground|undefined)=>void;onClose:()=>void}){
+ const color=slideAppearance({theme,background}).background.toLowerCase(),gradient=background?.type==='linear-gradient'?background:undefined;
+ return <aside className="slide-shape-properties" aria-label="Format slide background"><header><strong>Format Background</strong><button aria-label="Close background formatting" onClick={onClose}>×</button></header>
+ <label>Fill type<select aria-label="Background fill type" value={gradient?'gradient':'solid'} onChange={event=>onChange(event.target.value==='gradient'?{type:'linear-gradient',color,endColor:'#FFFFFF',angle:90}:{type:'solid',color})}><option value="solid">Solid fill</option><option value="gradient">Gradient fill</option></select></label>
+ <label>{gradient?'Start color':'Solid fill'}<input aria-label="Slide background color" type="color" value={color} onChange={event=>onChange(gradient?{...gradient,color:event.target.value}:{type:'solid',color:event.target.value})}/></label>
+ {gradient&&<><label>End color<input aria-label="Gradient end color" type="color" value={gradient.endColor.toLowerCase()} onChange={event=>onChange({...gradient,endColor:event.target.value})}/></label><label>Direction (degrees)<input aria-label="Gradient angle" type="number" min="0" max="359" step="1" value={gradient.angle} onChange={event=>{const angle=Number(event.target.value);if(event.target.value!==''&&Number.isInteger(angle)&&angle>=0&&angle<=359)onChange({...gradient,angle})}}/></label></>}
+ <button onClick={()=>onChange(undefined)}>Reset to theme background</button><p>Applies to the current slide. Native save and editable PPTX retain the fill. Explicit text colors are preserved.</p></aside>;
+}

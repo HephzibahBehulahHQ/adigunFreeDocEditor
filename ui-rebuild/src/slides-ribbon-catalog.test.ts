@@ -7,7 +7,7 @@ for(const tab of slidesRibbonTabs)for(const group of tab.groups)collect(group.it
 test('Slides inventory preserves the owner’s ordered tabs and uniquely addressable nested commands',()=>{
  assert.deepEqual(slidesRibbonTabs.map(tab=>tab.id),['Home','Insert','Design','Transitions','Animations','Slide Show','Review','View','Tools','Premium','Adigun AI']);
  assert.equal(new Set(entries.map(item=>item.id)).size,entries.length);
- assert.equal(entries.length,296);
+ assert.equal(entries.length,298);
  assert.equal(slidesRibbonInventory().reduce((n,tab)=>n+tab.groups,0),39);
  assert.ok(!entries.some(item=>/WPS/.test(item.label)));
 });
