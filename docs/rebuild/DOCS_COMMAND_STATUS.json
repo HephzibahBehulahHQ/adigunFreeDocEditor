@@ -1,0 +1,2772 @@
+{
+  "scope": "Complete 276-placement catalog audit. Status describes actual supported subset, not exact WPS parity or deployment. Root release verification remains separate.",
+  "baseline": "4e1b926e60d8788bcc6f4ceac8cbd94c2cd99fdf",
+  "count": 276,
+  "counts": {
+    "working": 99,
+    "partial": 12,
+    "unavailable": 165
+  },
+  "commands": [
+    {
+      "id": "docs.home.format-painter",
+      "tab": "Home",
+      "group": "Clipboard",
+      "parent": null,
+      "label": "Format Painter",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.paste",
+      "tab": "Home",
+      "group": "Clipboard",
+      "parent": null,
+      "label": "Paste",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.home.paste.keep-source",
+      "tab": "Home",
+      "group": "Clipboard",
+      "parent": "docs.home.paste",
+      "label": "Keep Source",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.paste.merge-formatting",
+      "tab": "Home",
+      "group": "Clipboard",
+      "parent": "docs.home.paste",
+      "label": "Merge Formatting",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.paste.keep-text-only",
+      "tab": "Home",
+      "group": "Clipboard",
+      "parent": "docs.home.paste",
+      "label": "Keep Text Only",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.cut",
+      "tab": "Home",
+      "group": "Clipboard",
+      "parent": null,
+      "label": "Cut",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.copy",
+      "tab": "Home",
+      "group": "Clipboard",
+      "parent": null,
+      "label": "Copy",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-family",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Font Family",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.home.font-family.calibri",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-family",
+      "label": "Calibri",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-family.arial",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-family",
+      "label": "Arial",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-family.times-new-roman",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-family",
+      "label": "Times New Roman",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-family.inter",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-family",
+      "label": "Inter",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Font Size",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.home.font-size.8",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "8",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.9",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "9",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.10",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "10",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.11",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "11",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.12",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "12",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.14",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "14",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.16",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "16",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.18",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "18",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.20",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "20",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.24",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "24",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.28",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "28",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.36",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "36",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.48",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "48",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.font-size.72",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.font-size",
+      "label": "72",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.grow-font",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Grow Font",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.shrink-font",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Shrink Font",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.change-case",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Change Case",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.home.change-case.sentence-case",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.change-case",
+      "label": "Sentence case",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.change-case.lowercase",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.change-case",
+      "label": "lowercase",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.change-case.uppercase",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.change-case",
+      "label": "UPPERCASE",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.change-case.capitalize-each-word",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.change-case",
+      "label": "Capitalize Each Word",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.change-case.toggle-case",
+      "tab": "Home",
+      "group": "Font",
+      "parent": "docs.home.change-case",
+      "label": "tOGGLE cASE",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.clear-formatting",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Clear Formatting",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.bold",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Bold",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.italic",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Italic",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.underline",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Underline",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.home.strikethrough",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Strikethrough",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.home.subscript",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Subscript",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.superscript",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Superscript",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.home.text-effects-unverified-tooltip",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Text Effects (unverified tooltip)",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Tooltip unverified; source glyph ambiguity retained."
+    },
+    {
+      "id": "docs.home.text-highlight-color",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Text Highlight Color",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.home.font-color",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Font Color",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.home.text-border-icon-unverified-tooltip",
+      "tab": "Home",
+      "group": "Font",
+      "parent": null,
+      "label": "Text border icon (unverified tooltip)",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Tooltip unverified; source glyph ambiguity retained."
+    },
+    {
+      "id": "docs.home.bullets",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Bullets",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.home.numbering",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Numbering",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.home.multilevel-list",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Multilevel List",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.decrease-indent",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Decrease Indent",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.increase-indent",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Increase Indent",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.character-spacing-icon-unverified-tooltip",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Character spacing icon (unverified tooltip)",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Tooltip unverified; source glyph ambiguity retained."
+    },
+    {
+      "id": "docs.home.horizontal-arrows-icon-unverified-tooltip",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Horizontal arrows icon (unverified tooltip)",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Tooltip unverified; source glyph ambiguity retained."
+    },
+    {
+      "id": "docs.home.sort-icon-unverified-tooltip",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Sort icon (unverified tooltip)",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Tooltip unverified; source glyph ambiguity retained."
+    },
+    {
+      "id": "docs.home.ruler-icon-unverified-tooltip",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Ruler icon (unverified tooltip)",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Tooltip unverified; source glyph ambiguity retained."
+    },
+    {
+      "id": "docs.home.align-left",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Align Left",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.center",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Center",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.align-right",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Align Right",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.justify",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Justify",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.distributed-alignment",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Distributed Alignment",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Line & Paragraph Spacing",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing.1",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": "docs.home.line-paragraph-spacing",
+      "label": "1",
+      "status": "working",
+      "evidence": "Preset engine works; equivalent numeric controls are available within the genuine spacing dialog; standalone catalog leaf routing is incomplete.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing.1-15",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": "docs.home.line-paragraph-spacing",
+      "label": "1.15",
+      "status": "working",
+      "evidence": "Preset engine works; equivalent numeric controls are available within the genuine spacing dialog; standalone catalog leaf routing is incomplete.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing.1-5",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": "docs.home.line-paragraph-spacing",
+      "label": "1.5",
+      "status": "working",
+      "evidence": "Preset engine works; equivalent numeric controls are available within the genuine spacing dialog; standalone catalog leaf routing is incomplete.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing.2",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": "docs.home.line-paragraph-spacing",
+      "label": "2",
+      "status": "working",
+      "evidence": "Preset engine works; equivalent numeric controls are available within the genuine spacing dialog; standalone catalog leaf routing is incomplete.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing.2-5",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": "docs.home.line-paragraph-spacing",
+      "label": "2.5",
+      "status": "working",
+      "evidence": "Preset engine works; equivalent numeric controls are available within the genuine spacing dialog; standalone catalog leaf routing is incomplete.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing.3",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": "docs.home.line-paragraph-spacing",
+      "label": "3",
+      "status": "working",
+      "evidence": "Preset engine works; equivalent numeric controls are available within the genuine spacing dialog; standalone catalog leaf routing is incomplete.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing.custom-multiple",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": "docs.home.line-paragraph-spacing",
+      "label": "Custom multiple",
+      "status": "partial",
+      "evidence": "Preset engine works; equivalent numeric controls are available within the genuine spacing dialog; standalone catalog leaf routing is incomplete.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing.before-pt",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": "docs.home.line-paragraph-spacing",
+      "label": "Before (pt)",
+      "status": "partial",
+      "evidence": "Preset engine works; equivalent numeric controls are available within the genuine spacing dialog; standalone catalog leaf routing is incomplete.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing.after-pt",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": "docs.home.line-paragraph-spacing",
+      "label": "After (pt)",
+      "status": "partial",
+      "evidence": "Preset engine works; equivalent numeric controls are available within the genuine spacing dialog; standalone catalog leaf routing is incomplete.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing.apply-spacing",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": "docs.home.line-paragraph-spacing",
+      "label": "Apply spacing",
+      "status": "partial",
+      "evidence": "Preset engine works; equivalent numeric controls are available within the genuine spacing dialog; standalone catalog leaf routing is incomplete.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.line-paragraph-spacing.use-style-defaults",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": "docs.home.line-paragraph-spacing",
+      "label": "Use style defaults",
+      "status": "working",
+      "evidence": "Preset engine works; equivalent numeric controls are available within the genuine spacing dialog; standalone catalog leaf routing is incomplete.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.shading",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Shading",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.home.borders",
+      "tab": "Home",
+      "group": "Paragraph",
+      "parent": null,
+      "label": "Borders",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.home.normal",
+      "tab": "Home",
+      "group": "Styles",
+      "parent": null,
+      "label": "Normal",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.heading-1",
+      "tab": "Home",
+      "group": "Styles",
+      "parent": null,
+      "label": "Heading 1",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.styles-gallery",
+      "tab": "Home",
+      "group": "Styles",
+      "parent": null,
+      "label": "Styles Gallery",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.home.styles-gallery.normal",
+      "tab": "Home",
+      "group": "Styles",
+      "parent": "docs.home.styles-gallery",
+      "label": "Normal",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.styles-gallery.no-spacing",
+      "tab": "Home",
+      "group": "Styles",
+      "parent": "docs.home.styles-gallery",
+      "label": "No Spacing",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.styles-gallery.heading-1",
+      "tab": "Home",
+      "group": "Styles",
+      "parent": "docs.home.styles-gallery",
+      "label": "Heading 1",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.styles-gallery.heading-2",
+      "tab": "Home",
+      "group": "Styles",
+      "parent": "docs.home.styles-gallery",
+      "label": "Heading 2",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.styles-gallery.heading-3",
+      "tab": "Home",
+      "group": "Styles",
+      "parent": "docs.home.styles-gallery",
+      "label": "Heading 3",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.styles-gallery.title",
+      "tab": "Home",
+      "group": "Styles",
+      "parent": "docs.home.styles-gallery",
+      "label": "Title",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.styles-gallery.subtitle",
+      "tab": "Home",
+      "group": "Styles",
+      "parent": "docs.home.styles-gallery",
+      "label": "Subtitle",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.find-and-replace",
+      "tab": "Home",
+      "group": "Editing",
+      "parent": null,
+      "label": "Find and Replace",
+      "status": "partial",
+      "evidence": "Supported bounded subset only; original full command behavior not established.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.home.find-and-replace.find",
+      "tab": "Home",
+      "group": "Editing",
+      "parent": "docs.home.find-and-replace",
+      "label": "Find",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.find-and-replace.replace",
+      "tab": "Home",
+      "group": "Editing",
+      "parent": "docs.home.find-and-replace",
+      "label": "Replace",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.ai-spell-check",
+      "tab": "Home",
+      "group": "Editing",
+      "parent": null,
+      "label": "AI Spell Check",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.home.parallel-translate",
+      "tab": "Home",
+      "group": "Editing",
+      "parent": null,
+      "label": "Parallel Translate",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.select",
+      "tab": "Home",
+      "group": "Editing",
+      "parent": null,
+      "label": "Select",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.home.select.select-all",
+      "tab": "Home",
+      "group": "Editing",
+      "parent": "docs.home.select",
+      "label": "Select All",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.select.select-current-paragraph",
+      "tab": "Home",
+      "group": "Editing",
+      "parent": "docs.home.select",
+      "label": "Select Current Paragraph",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.select.select-current-table",
+      "tab": "Home",
+      "group": "Editing",
+      "parent": "docs.home.select",
+      "label": "Select Current Table",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.select.clear-selection",
+      "tab": "Home",
+      "group": "Editing",
+      "parent": "docs.home.select",
+      "label": "Clear Selection",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.select-translate",
+      "tab": "Home",
+      "group": "Editing",
+      "parent": null,
+      "label": "Select & Translate",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.home.ai-formatting",
+      "tab": "Home",
+      "group": "AI formatting",
+      "parent": null,
+      "label": "AI Formatting",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.home.document-formatting-icon-unverified-tooltip",
+      "tab": "Home",
+      "group": "AI formatting",
+      "parent": null,
+      "label": "Document formatting icon (unverified tooltip)",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Tooltip unverified; source glyph ambiguity retained."
+    },
+    {
+      "id": "docs.home.overlapping-pages-icon-unverified-tooltip",
+      "tab": "Home",
+      "group": "AI formatting",
+      "parent": null,
+      "label": "Overlapping pages icon (unverified tooltip)",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Tooltip unverified; source glyph ambiguity retained."
+    },
+    {
+      "id": "docs.insert.blank-page",
+      "tab": "Insert",
+      "group": "Pages",
+      "parent": null,
+      "label": "Blank Page",
+      "status": "partial",
+      "evidence": "Supported bounded subset only; original full command behavior not established.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.cover-page",
+      "tab": "Insert",
+      "group": "Pages",
+      "parent": null,
+      "label": "Cover Page",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.breaks",
+      "tab": "Insert",
+      "group": "Pages",
+      "parent": null,
+      "label": "Breaks",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.page-number",
+      "tab": "Insert",
+      "group": "Pages",
+      "parent": null,
+      "label": "Page Number",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.header-footer",
+      "tab": "Insert",
+      "group": "Pages",
+      "parent": null,
+      "label": "Header & Footer",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.table",
+      "tab": "Insert",
+      "group": "Tables",
+      "parent": null,
+      "label": "Table",
+      "status": "partial",
+      "evidence": "Supported bounded subset only; original full command behavior not established.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.insert.table.table-grid-1-10-columns-1-8-rows",
+      "tab": "Insert",
+      "group": "Tables",
+      "parent": "docs.insert.table",
+      "label": "Table grid (1–10 columns × 1–8 rows)",
+      "status": "partial",
+      "evidence": "Opens real bounded table picker rather than directly selecting a grid cell.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.pictures",
+      "tab": "Insert",
+      "group": "Illustrations",
+      "parent": null,
+      "label": "Pictures",
+      "status": "partial",
+      "evidence": "Supported bounded subset only; original full command behavior not established.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.document",
+      "tab": "Insert",
+      "group": "Illustrations",
+      "parent": null,
+      "label": "Document",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.screenshot",
+      "tab": "Insert",
+      "group": "Illustrations",
+      "parent": null,
+      "label": "Screenshot",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.shapes",
+      "tab": "Insert",
+      "group": "Illustrations",
+      "parent": null,
+      "label": "Shapes",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.insert.shapes.lines",
+      "tab": "Insert",
+      "group": "Illustrations",
+      "parent": "docs.insert.shapes",
+      "label": "Lines",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.shapes.rectangles",
+      "tab": "Insert",
+      "group": "Illustrations",
+      "parent": "docs.insert.shapes",
+      "label": "Rectangles",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.shapes.arrows",
+      "tab": "Insert",
+      "group": "Illustrations",
+      "parent": "docs.insert.shapes",
+      "label": "Arrows",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.shapes.callouts",
+      "tab": "Insert",
+      "group": "Illustrations",
+      "parent": "docs.insert.shapes",
+      "label": "Callouts",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.icons",
+      "tab": "Insert",
+      "group": "Illustrations",
+      "parent": null,
+      "label": "Icons",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.text-box",
+      "tab": "Insert",
+      "group": "Text and charts",
+      "parent": null,
+      "label": "Text Box",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.wordart",
+      "tab": "Insert",
+      "group": "Text and charts",
+      "parent": null,
+      "label": "WordArt",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.chart",
+      "tab": "Insert",
+      "group": "Text and charts",
+      "parent": null,
+      "label": "Chart",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.adigun-art",
+      "tab": "Insert",
+      "group": "Text and charts",
+      "parent": null,
+      "label": "Adigun Art",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.symbol",
+      "tab": "Insert",
+      "group": "Symbols",
+      "parent": null,
+      "label": "Symbol",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.equation",
+      "tab": "Insert",
+      "group": "Symbols",
+      "parent": null,
+      "label": "Equation",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.comment",
+      "tab": "Insert",
+      "group": "Comments",
+      "parent": null,
+      "label": "Comment",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.envelopes",
+      "tab": "Insert",
+      "group": "Comments",
+      "parent": null,
+      "label": "Envelopes",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.link",
+      "tab": "Insert",
+      "group": "Links",
+      "parent": null,
+      "label": "Link",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.bookmark",
+      "tab": "Insert",
+      "group": "Links",
+      "parent": null,
+      "label": "Bookmark",
+      "status": "partial",
+      "evidence": "docs-bookmarks.test.ts and browser-docs-bookmarks.mjs: named point anchors and static linked labels; range bookmarks and dynamic field/page-number references unavailable.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.insert.quick-parts",
+      "tab": "Insert",
+      "group": "Document parts",
+      "parent": null,
+      "label": "Quick Parts",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.attachments",
+      "tab": "Insert",
+      "group": "Document parts",
+      "parent": null,
+      "label": "Attachments",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.drop-cap",
+      "tab": "Insert",
+      "group": "Document parts",
+      "parent": null,
+      "label": "Drop Cap",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.insert.resources",
+      "tab": "Insert",
+      "group": "Resources",
+      "parent": null,
+      "label": "Resources",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.margins",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": null,
+      "label": "Margins",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.page-layout.margins.normal",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.margins",
+      "label": "Normal",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.margins.narrow",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.margins",
+      "label": "Narrow",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.margins.moderate",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.margins",
+      "label": "Moderate",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.margins.wide",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.margins",
+      "label": "Wide",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.top-margin",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": null,
+      "label": "Top margin",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.bottom-margin",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": null,
+      "label": "Bottom margin",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.left-margin",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": null,
+      "label": "Left margin",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.right-margin",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": null,
+      "label": "Right margin",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.orientation",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": null,
+      "label": "Orientation",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.page-layout.orientation.portrait",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.orientation",
+      "label": "Portrait",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.orientation.landscape",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.orientation",
+      "label": "Landscape",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.size",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": null,
+      "label": "Size",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.page-layout.size.a4",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.size",
+      "label": "A4",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.size.letter",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.size",
+      "label": "Letter",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.size.a3",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.size",
+      "label": "A3",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.columns",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": null,
+      "label": "Columns",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Source-known nested choices listed; exact opened-menu appearance not verified."
+    },
+    {
+      "id": "docs.page-layout.columns.one",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.columns",
+      "label": "One",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.columns.two",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.columns",
+      "label": "Two",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.columns.three",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": "docs.page-layout.columns",
+      "label": "Three",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.text-direction",
+      "tab": "Page Layout",
+      "group": "Page setup",
+      "parent": null,
+      "label": "Text Direction",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.page-layout.themes",
+      "tab": "Page Layout",
+      "group": "Page background",
+      "parent": null,
+      "label": "Themes",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.page-layout.cover-page",
+      "tab": "Page Layout",
+      "group": "Page background",
+      "parent": null,
+      "label": "Cover Page",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.page-layout.page-borders",
+      "tab": "Page Layout",
+      "group": "Page background",
+      "parent": null,
+      "label": "Page Borders",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.page-color",
+      "tab": "Page Layout",
+      "group": "Page background",
+      "parent": null,
+      "label": "Page Color",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.page-layout.watermark",
+      "tab": "Page Layout",
+      "group": "Page background",
+      "parent": null,
+      "label": "Watermark",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.page-layout.genko-setting",
+      "tab": "Page Layout",
+      "group": "Page background",
+      "parent": null,
+      "label": "Genko Setting",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.line-numbers",
+      "tab": "Page Layout",
+      "group": "Page background",
+      "parent": null,
+      "label": "Line Numbers",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.page-layout.blank-page",
+      "tab": "Page Layout",
+      "group": "Sections",
+      "parent": null,
+      "label": "Blank Page",
+      "status": "partial",
+      "evidence": "Supported bounded subset only; original full command behavior not established.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.page-layout.breaks",
+      "tab": "Page Layout",
+      "group": "Sections",
+      "parent": null,
+      "label": "Breaks",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.page-layout.section-pane",
+      "tab": "Page Layout",
+      "group": "Sections",
+      "parent": null,
+      "label": "Section Pane",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.delete-section",
+      "tab": "Page Layout",
+      "group": "Sections",
+      "parent": null,
+      "label": "Delete Section",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.header-footer",
+      "tab": "Page Layout",
+      "group": "Headers and footers",
+      "parent": null,
+      "label": "Header & Footer",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.page-layout.page-number",
+      "tab": "Page Layout",
+      "group": "Headers and footers",
+      "parent": null,
+      "label": "Page Number",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.references.table-of-contents",
+      "tab": "References",
+      "group": "Table of contents",
+      "parent": null,
+      "label": "Table of Contents",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.add-text",
+      "tab": "References",
+      "group": "Table of contents",
+      "parent": null,
+      "label": "Add Text",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.insert-ai-directory",
+      "tab": "References",
+      "group": "Table of contents",
+      "parent": null,
+      "label": "Insert AI Directory",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.update-table",
+      "tab": "References",
+      "group": "Table of contents",
+      "parent": null,
+      "label": "Update Table",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.table-of-contents-levels",
+      "tab": "References",
+      "group": "Table of contents",
+      "parent": null,
+      "label": "Table of Contents Levels",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.references.insert-footnote",
+      "tab": "References",
+      "group": "Footnotes",
+      "parent": null,
+      "label": "Insert Footnote",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.previous-footnote",
+      "tab": "References",
+      "group": "Footnotes",
+      "parent": null,
+      "label": "Previous Footnote",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.next-footnote",
+      "tab": "References",
+      "group": "Footnotes",
+      "parent": null,
+      "label": "Next Footnote",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.insert-endnote",
+      "tab": "References",
+      "group": "Footnotes",
+      "parent": null,
+      "label": "Insert Endnote",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.previous-endnote",
+      "tab": "References",
+      "group": "Footnotes",
+      "parent": null,
+      "label": "Previous Endnote",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.next-endnote",
+      "tab": "References",
+      "group": "Footnotes",
+      "parent": null,
+      "label": "Next Endnote",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.footnote-endnote-separator",
+      "tab": "References",
+      "group": "Footnotes",
+      "parent": null,
+      "label": "Footnote/Endnote Separator",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.references.citations",
+      "tab": "References",
+      "group": "Citations",
+      "parent": null,
+      "label": "Citations",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.references.literature-library",
+      "tab": "References",
+      "group": "Citations",
+      "parent": null,
+      "label": "Literature Library",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.captions",
+      "tab": "References",
+      "group": "Captions",
+      "parent": null,
+      "label": "Captions",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.insert-table-of-figures",
+      "tab": "References",
+      "group": "Captions",
+      "parent": null,
+      "label": "Insert Table of Figures",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.cross-reference",
+      "tab": "References",
+      "group": "Captions",
+      "parent": null,
+      "label": "Cross-reference",
+      "status": "partial",
+      "evidence": "docs-bookmarks.test.ts and browser-docs-bookmarks.mjs: named point anchors and static linked labels; range bookmarks and dynamic field/page-number references unavailable.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.mark-entry",
+      "tab": "References",
+      "group": "Index",
+      "parent": null,
+      "label": "Mark Entry",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.insert-index",
+      "tab": "References",
+      "group": "Index",
+      "parent": null,
+      "label": "Insert Index",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.update-index",
+      "tab": "References",
+      "group": "Index",
+      "parent": null,
+      "label": "Update Index",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.references.mail-merge",
+      "tab": "References",
+      "group": "Mail merge",
+      "parent": null,
+      "label": "Mail Merge",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.review.ai-read-aloud",
+      "tab": "Review",
+      "group": "Proofing",
+      "parent": null,
+      "label": "AI Read Aloud",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.review.ai-spell-check",
+      "tab": "Review",
+      "group": "Proofing",
+      "parent": null,
+      "label": "AI Spell Check",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.review.compare",
+      "tab": "Review",
+      "group": "Proofing",
+      "parent": null,
+      "label": "Compare",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.review.word-count",
+      "tab": "Review",
+      "group": "Proofing",
+      "parent": null,
+      "label": "Word Count",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.review.thesaurus",
+      "tab": "Review",
+      "group": "Proofing",
+      "parent": null,
+      "label": "Thesaurus",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.review.new-comment",
+      "tab": "Review",
+      "group": "Comments",
+      "parent": null,
+      "label": "New Comment",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.review.delete",
+      "tab": "Review",
+      "group": "Comments",
+      "parent": null,
+      "label": "Delete",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.review.previous-comment",
+      "tab": "Review",
+      "group": "Comments",
+      "parent": null,
+      "label": "Previous Comment",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.review.next-comment",
+      "tab": "Review",
+      "group": "Comments",
+      "parent": null,
+      "label": "Next Comment",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.review.track-changes",
+      "tab": "Review",
+      "group": "Tracking",
+      "parent": null,
+      "label": "Track Changes",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.review.final-showing-markup",
+      "tab": "Review",
+      "group": "Tracking",
+      "parent": null,
+      "label": "Final Showing Markup",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.review.show-markup",
+      "tab": "Review",
+      "group": "Tracking",
+      "parent": null,
+      "label": "Show Markup",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.review.review",
+      "tab": "Review",
+      "group": "Tracking",
+      "parent": null,
+      "label": "Review",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.review.accept",
+      "tab": "Review",
+      "group": "Changes",
+      "parent": null,
+      "label": "Accept",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.review.reject",
+      "tab": "Review",
+      "group": "Changes",
+      "parent": null,
+      "label": "Reject",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.review.previous-change",
+      "tab": "Review",
+      "group": "Changes",
+      "parent": null,
+      "label": "Previous Change",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.review.next-change",
+      "tab": "Review",
+      "group": "Changes",
+      "parent": null,
+      "label": "Next Change",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.review.draw",
+      "tab": "Review",
+      "group": "Draw",
+      "parent": null,
+      "label": "Draw",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.review.select-translate",
+      "tab": "Review",
+      "group": "Translation",
+      "parent": null,
+      "label": "Select & Translate",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.review.parallel-translate",
+      "tab": "Review",
+      "group": "Translation",
+      "parent": null,
+      "label": "Parallel Translate",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.review.restrict-editing",
+      "tab": "Review",
+      "group": "Protection",
+      "parent": null,
+      "label": "Restrict Editing",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.full-screen-mode",
+      "tab": "View",
+      "group": "Document views",
+      "parent": null,
+      "label": "Full Screen Mode",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.read-mode",
+      "tab": "View",
+      "group": "Document views",
+      "parent": null,
+      "label": "Read Mode",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.page-layout",
+      "tab": "View",
+      "group": "Document views",
+      "parent": null,
+      "label": "Page Layout",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.outline",
+      "tab": "View",
+      "group": "Document views",
+      "parent": null,
+      "label": "Outline",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.web-layout",
+      "tab": "View",
+      "group": "Document views",
+      "parent": null,
+      "label": "Web Layout",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.navigation-pane",
+      "tab": "View",
+      "group": "Navigation",
+      "parent": null,
+      "label": "Navigation Pane",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.view.ruler",
+      "tab": "View",
+      "group": "Show",
+      "parent": null,
+      "label": "Ruler",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.markers",
+      "tab": "View",
+      "group": "Show",
+      "parent": null,
+      "label": "Markers",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.table-gridlines",
+      "tab": "View",
+      "group": "Show",
+      "parent": null,
+      "label": "Table Gridlines",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.task-pane",
+      "tab": "View",
+      "group": "Show",
+      "parent": null,
+      "label": "Task Pane",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.gridlines",
+      "tab": "View",
+      "group": "Show",
+      "parent": null,
+      "label": "Gridlines",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.zoom",
+      "tab": "View",
+      "group": "Zoom",
+      "parent": null,
+      "label": "Zoom",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.100",
+      "tab": "View",
+      "group": "Zoom",
+      "parent": null,
+      "label": "100%",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.page-width",
+      "tab": "View",
+      "group": "Zoom",
+      "parent": null,
+      "label": "Page Width",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.single-page",
+      "tab": "View",
+      "group": "Zoom",
+      "parent": null,
+      "label": "Single Page",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.multiple-pages",
+      "tab": "View",
+      "group": "Zoom",
+      "parent": null,
+      "label": "Multiple Pages",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.eye-protection-mode",
+      "tab": "View",
+      "group": "Eye protection",
+      "parent": null,
+      "label": "Eye Protection Mode",
+      "status": "working",
+      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.arrange-all",
+      "tab": "View",
+      "group": "Window",
+      "parent": null,
+      "label": "Arrange All",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.new-window",
+      "tab": "View",
+      "group": "Window",
+      "parent": null,
+      "label": "New Window",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.split-window",
+      "tab": "View",
+      "group": "Window",
+      "parent": null,
+      "label": "Split Window",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.view.view-side-by-side",
+      "tab": "View",
+      "group": "Window",
+      "parent": null,
+      "label": "View Side by Side",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.synchronous-scrolling",
+      "tab": "View",
+      "group": "Window",
+      "parent": null,
+      "label": "Synchronous Scrolling",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.view.reset-position",
+      "tab": "View",
+      "group": "Window",
+      "parent": null,
+      "label": "Reset Position",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.tools.run-macro",
+      "tab": "Tools",
+      "group": "Macros",
+      "parent": null,
+      "label": "Run Macro",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.tools.macro-security",
+      "tab": "Tools",
+      "group": "Macros",
+      "parent": null,
+      "label": "Macro Security",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.tools.add-ins",
+      "tab": "Tools",
+      "group": "Add-ins",
+      "parent": null,
+      "label": "Add-ins",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.tools.com-add-ins",
+      "tab": "Tools",
+      "group": "Add-ins",
+      "parent": null,
+      "label": "COM Add-ins",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.tools.adigun-add-ins",
+      "tab": "Tools",
+      "group": "Add-ins",
+      "parent": null,
+      "label": "Adigun Add-ins",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.tools.development-tools",
+      "tab": "Tools",
+      "group": "Add-ins",
+      "parent": null,
+      "label": "Development Tools",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.export-to-image",
+      "tab": "Premium",
+      "group": "Conversion",
+      "parent": null,
+      "label": "Export to Image",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.premium.image-to-text",
+      "tab": "Premium",
+      "group": "Conversion",
+      "parent": null,
+      "label": "Image to Text",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.premium.export-to-pdf",
+      "tab": "Premium",
+      "group": "Conversion",
+      "parent": null,
+      "label": "Export to PDF",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.screenshot-and-ocr",
+      "tab": "Premium",
+      "group": "Conversion",
+      "parent": null,
+      "label": "Screenshot and OCR",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.premium.output-conversion",
+      "tab": "Premium",
+      "group": "Conversion",
+      "parent": null,
+      "label": "Output Conversion",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.premium.screen-recorder",
+      "tab": "Premium",
+      "group": "Conversion",
+      "parent": null,
+      "label": "Screen Recorder",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.smart-create",
+      "tab": "Premium",
+      "group": "Writing",
+      "parent": null,
+      "label": "Smart Create",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.smart-edit",
+      "tab": "Premium",
+      "group": "Writing",
+      "parent": null,
+      "label": "Smart Edit",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.premium.continue-writing",
+      "tab": "Premium",
+      "group": "Writing",
+      "parent": null,
+      "label": "Continue Writing",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.rewrite",
+      "tab": "Premium",
+      "group": "Writing",
+      "parent": null,
+      "label": "Rewrite",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.expand",
+      "tab": "Premium",
+      "group": "Writing",
+      "parent": null,
+      "label": "Expand",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.shorten",
+      "tab": "Premium",
+      "group": "Writing",
+      "parent": null,
+      "label": "Shorten",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.polish",
+      "tab": "Premium",
+      "group": "Writing",
+      "parent": null,
+      "label": "Polish",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.premium.ai-formatting",
+      "tab": "Premium",
+      "group": "Writing",
+      "parent": null,
+      "label": "AI Formatting",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.premium.ai-spell-check",
+      "tab": "Premium",
+      "group": "Proofing",
+      "parent": null,
+      "label": "AI Spell Check",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.ai-proofing",
+      "tab": "Premium",
+      "group": "Proofing",
+      "parent": null,
+      "label": "AI Proofing",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.refine",
+      "tab": "Premium",
+      "group": "Proofing",
+      "parent": null,
+      "label": "Refine",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.academic-assistant",
+      "tab": "Premium",
+      "group": "Assistant",
+      "parent": null,
+      "label": "Academic Assistant",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.parallel-translate",
+      "tab": "Premium",
+      "group": "Assistant",
+      "parent": null,
+      "label": "Parallel Translate",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.ai-generate-slides",
+      "tab": "Premium",
+      "group": "Assistant",
+      "parent": null,
+      "label": "AI Generate Slides",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.ai-contract-review",
+      "tab": "Premium",
+      "group": "Assistant",
+      "parent": null,
+      "label": "AI Contract Review",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.premium.tools",
+      "tab": "Premium",
+      "group": "More tools",
+      "parent": null,
+      "label": "Tools",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.adigun-ai.smart-create",
+      "tab": "Adigun AI",
+      "group": "Writing",
+      "parent": null,
+      "label": "Smart Create",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.smart-edit",
+      "tab": "Adigun AI",
+      "group": "Writing",
+      "parent": null,
+      "label": "Smart Edit",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.adigun-ai.continue-writing",
+      "tab": "Adigun AI",
+      "group": "Writing",
+      "parent": null,
+      "label": "Continue Writing",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.rewrite",
+      "tab": "Adigun AI",
+      "group": "Writing",
+      "parent": null,
+      "label": "Rewrite",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.expand",
+      "tab": "Adigun AI",
+      "group": "Writing",
+      "parent": null,
+      "label": "Expand",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.shorten",
+      "tab": "Adigun AI",
+      "group": "Writing",
+      "parent": null,
+      "label": "Shorten",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.polish",
+      "tab": "Adigun AI",
+      "group": "Writing",
+      "parent": null,
+      "label": "Polish",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.adigun-ai.co-writing",
+      "tab": "Adigun AI",
+      "group": "Writing",
+      "parent": null,
+      "label": "Co-Writing",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.ai-spell-check",
+      "tab": "Adigun AI",
+      "group": "Proofing",
+      "parent": null,
+      "label": "AI Spell Check",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.ai-proofing",
+      "tab": "Adigun AI",
+      "group": "Proofing",
+      "parent": null,
+      "label": "AI Proofing",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.refine",
+      "tab": "Adigun AI",
+      "group": "Proofing",
+      "parent": null,
+      "label": "Refine",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.ai-formatting",
+      "tab": "Adigun AI",
+      "group": "Proofing",
+      "parent": null,
+      "label": "AI Formatting",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Dropdown seen in screenshot; internal choices not supplied."
+    },
+    {
+      "id": "docs.adigun-ai.parallel-translate",
+      "tab": "Adigun AI",
+      "group": "Document assistant",
+      "parent": null,
+      "label": "Parallel Translate",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.chat-doc",
+      "tab": "Adigun AI",
+      "group": "Document assistant",
+      "parent": null,
+      "label": "Chat Doc",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.summarize",
+      "tab": "Adigun AI",
+      "group": "Document assistant",
+      "parent": null,
+      "label": "Summarize",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.generate-slides-from-doc",
+      "tab": "Adigun AI",
+      "group": "Generation",
+      "parent": null,
+      "label": "Generate Slides from Doc",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.generate-contract",
+      "tab": "Adigun AI",
+      "group": "Generation",
+      "parent": null,
+      "label": "Generate contract",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.ai-contract-review",
+      "tab": "Adigun AI",
+      "group": "Generation",
+      "parent": null,
+      "label": "AI Contract Review",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.academic-assistant",
+      "tab": "Adigun AI",
+      "group": "Academic",
+      "parent": null,
+      "label": "Academic Assistant",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.chat-history",
+      "tab": "Adigun AI",
+      "group": "History and settings",
+      "parent": null,
+      "label": "Chat History",
+      "status": "unavailable",
+      "evidence": "AI/assistant/generation/translation work is paused by owner; no simulated service.",
+      "reference": "Owner screenshot/catalog requirement."
+    },
+    {
+      "id": "docs.adigun-ai.settings",
+      "tab": "Adigun AI",
+      "group": "History and settings",
+      "parent": null,
+      "label": "Settings",
+      "status": "unavailable",
+      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "reference": "Owner screenshot/catalog requirement."
+    }
+  ]
+}
