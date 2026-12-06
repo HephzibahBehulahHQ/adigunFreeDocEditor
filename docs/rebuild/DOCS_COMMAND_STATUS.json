@@ -3,9 +3,9 @@
   "baseline": "4e1b926e60d8788bcc6f4ceac8cbd94c2cd99fdf",
   "count": 276,
   "counts": {
-    "working": 99,
+    "working": 100,
     "partial": 12,
-    "unavailable": 165
+    "unavailable": 164
   },
   "commands": [
     {
@@ -1053,7 +1053,7 @@
       "tab": "Insert",
       "group": "Tables",
       "parent": "docs.insert.table",
-      "label": "Table grid (1–10 columns × 1–8 rows)",
+      "label": "Table grid (1\u201310 columns \u00d7 1\u20138 rows)",
       "status": "partial",
       "evidence": "Opens real bounded table picker rather than directly selecting a grid cell.",
       "reference": "Owner screenshot/catalog requirement."
@@ -2054,8 +2054,8 @@
       "group": "Document views",
       "parent": null,
       "label": "Full Screen Mode",
-      "status": "unavailable",
-      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "status": "working",
+      "evidence": "docs-fullscreen.test.ts and browser-docs-fullscreen.mjs: native browser full-screen entry/exit, Escape, editing/undo and denial; available only with browser Fullscreen API support.",
       "reference": "Owner screenshot/catalog requirement."
     },
     {

@@ -21,7 +21,7 @@ import {docsSelectionActions,selectDocsContent} from './docs-selection';
 import {setDocsSpacing,setDocsSpacingBatch} from './docs-spacing';
 
 export interface DocsRibbonProps {
- editor:Editor|undefined;tab:string;pictureBusy?:boolean;view?:DocsViewState;onViewCommand?:(id:string)=>void;layout?:DocsPageLayout;onLayoutChange?:(layout:DocsPageLayout)=>void;
+ editor:Editor|undefined;tab:string;fullscreen?:boolean;fullscreenAvailable?:boolean;pictureBusy?:boolean;view?:DocsViewState;onViewCommand?:(id:string)=>void;layout?:DocsPageLayout;onLayoutChange?:(layout:DocsPageLayout)=>void;
  onAction:(command:string,value?:string)=>void;
  onCommand:(label:string)=>void;
  onMessage:(message:string)=>void;
@@ -36,6 +36,7 @@ const actions:Record<string,string>={
 const dialogs:Record<string,string>={'Table':'Table','Pictures':'Picture','Link':'Link','Symbol':'Symbol','Bookmark':'Bookmark','Cross-reference':'Cross-reference','Word Count':'Word Count','Find and Replace':'Find & Replace'};
 const controls=new Set(['font-family','font-size','change-case','paragraph-spacing','styles','highlight-color','font-color','shading','borders','select','paste']);
 const docsCommandIcons:Record<string,string>={
+ 'Full Screen Mode':'Maximize',
  'Text Effects':'Type','Text border icon':'Square','Character spacing icon':'ArrowLeftRight','Horizontal arrows icon':'ArrowLeftRight','Sort icon':'ArrowDownAZ','Ruler icon':'Ruler','Document formatting icon':'Text','Overlapping pages icon':'Copy',
  'Grow Font':'AArrowUp','Shrink Font':'AArrowDown','Change Case':'CaseSensitive','Clear Formatting':'Eraser',
  Bold:'Bold',Italic:'Italic',Underline:'Underline',Strikethrough:'Strikethrough',Subscript:'Subscript',Superscript:'Superscript',
@@ -44,13 +45,14 @@ const docsCommandIcons:Record<string,string>={
  'Find and Replace':'Search','AI Spell Check':'SpellCheck','Parallel Translate':'Languages',Select:'MousePointer2','Select & Translate':'Languages','AI Formatting':'Sparkles',
  'Blank Page':'FilePlus','Cover Page':'FileText',Breaks:'Section','Page Number':'Hash','Header & Footer':'PanelBottom',Table:'Table',Pictures:'Image',Document:'FileText',Screenshot:'Camera',Shapes:'Shapes',Icons:'Boxes','Text Box':'TextCursorInput',WordArt:'Type',Chart:'ChartColumn','Adigun Art':'Network',Symbol:'Omega',Equation:'Radical',Comment:'MessageSquarePlus',Envelopes:'Mail',Link:'Link',Bookmark:'Bookmark','Quick Parts':'FileBox',Attachments:'Paperclip','Drop Cap':'CaseSensitive',Resources:'Library',
 };
-const supportedViewIds=new Set(['docs.view.ruler','docs.view.navigation-pane','docs.view.gridlines','docs.view.eye-protection-mode','docs.view.zoom','docs.view.100','docs.view.page-width']);
+const supportedViewIds=new Set(['docs.view.full-screen-mode','docs.view.ruler','docs.view.navigation-pane','docs.view.gridlines','docs.view.eye-protection-mode','docs.view.zoom','docs.view.100','docs.view.page-width']);
 const styleNames=new Set(['Normal','No Spacing','Heading 1','Heading 2','Heading 3','Title','Subtitle']);
 /** Full reference catalog with genuine engines enabled; unsupported services remain explicitly unavailable. */
-export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLayoutChange,view,onViewCommand,pictureBusy=false}:DocsRibbonProps){
+export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLayoutChange,view,onViewCommand,pictureBusy=false,fullscreen=false,fullscreenAvailable=false}:DocsRibbonProps){
  const activeTab=Object.hasOwn(docsRibbonCatalog,tab)?tab as DocsRibbonTab:'Home';
  const selection=editor?readDocsFormat(editor):{fontFamily:'Calibri',fontSizePt:11,color:'#000000',highlight:'#fff09b'};
  function canRun(item:OfficeRibbonItem){
+  if(item.id==='docs.view.full-screen-mode')return !!view&&!!onViewCommand&&fullscreenAvailable;
   if(view&&onViewCommand&&supportedViewIds.has(item.id))return true;
   return !!editor&&((!!layout&&!!onLayoutChange&&['margins','orientation','paper-size','margin-top','margin-bottom','margin-left','margin-right'].includes(item.control??''))||nestedAction(item)!==undefined||controls.has(item.control??'')||!!actions[item.label]||!!dialogs[item.label]||styleNames.has(item.label)||['Format Painter','Cut','Copy','Blank Page'].includes(item.label));
  }
@@ -78,7 +80,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
   const available=direct||!!children?.length;
   const marks:Record<string,string>={Bold:'bold',Italic:'italic',Underline:'underline',Strikethrough:'strike',Subscript:'subscript',Superscript:'superscript'};
   const align:Record<string,string>={'Align Left':'left',Center:'center','Align Right':'right',Justify:'justify'};
-  const viewChecked:Record<string,boolean|undefined>={'docs.view.ruler':view?.ruler,'docs.view.navigation-pane':view?.navigation,'docs.view.gridlines':view?.gridlines,'docs.view.eye-protection-mode':view?.eyeProtection,'docs.view.page-width':view?.fitWidth,'docs.view.100':view?view.zoom===100&&!view.fitWidth:undefined};
+  const viewChecked:Record<string,boolean|undefined>={'docs.view.full-screen-mode':fullscreen,'docs.view.ruler':view?.ruler,'docs.view.navigation-pane':view?.navigation,'docs.view.gridlines':view?.gridlines,'docs.view.eye-protection-mode':view?.eyeProtection,'docs.view.page-width':view?.fitWidth,'docs.view.100':view?view.zoom===100&&!view.fitWidth:undefined};
   const checked=view&&Object.hasOwn(viewChecked,item.id)?viewChecked[item.id]:marks[item.label]?editor?.isActive(marks[item.label])??false:align[item.label]?editor?.isActive({textAlign:align[item.label]})??false:item.checked;
   const label=item.label.replace(/ \(unverified tooltip\)/g,'');
   const styleChoice=item.id.startsWith('docs.home.styles-gallery.');
@@ -87,6 +89,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
  }
  function dispatch(id:string){
   const item=docsRibbonCommand(id);if(!item)return;
+  if(id==='docs.view.full-screen-mode'&&!fullscreenAvailable)return;
   if(view&&onViewCommand&&supportedViewIds.has(id)){onViewCommand(id);return;}
   if(!editor)return;
   const nested=nestedAction(item);if(nested){nested();return;}
