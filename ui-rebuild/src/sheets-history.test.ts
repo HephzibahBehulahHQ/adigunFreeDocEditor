@@ -50,3 +50,33 @@ test('save commits preserve mixed history; native reopening starts a separate hi
  const h=new SheetHistory({A1:'old'});h.beginCell('A1');h.editCell('A1','new');h.replaceFormats({A1:{fontFamily:'Arial',fontSize:14,fill:'#fff000'}});h.commit();assert.equal(h.canUndo,true);
  const native=JSON.parse(JSON.stringify({cells:h.cells,formats:h.formats})),reopened=new SheetHistory(native.cells,{},native.formats);assert.equal(reopened.cells.A1,'new');assert.equal(reopened.formats.A1.fontFamily,'Arial');assert.equal(reopened.canUndo,false);assert.equal(reopened.undo(),undefined);h.undo();assert.equal(h.formats.A1,undefined);assert.equal(h.cells.A1,'new');h.undo();assert.equal(h.cells.A1,'old');
 });
+
+test('typed numeric-looking strings, caches and number codes share grouped typing and mixed format chronology',()=>{
+ const cells={A1:'123',B1:'=SUM(A1)'},metadata={cellTypes:{A1:'string' as const,B1:'formula' as const},formulaCaches:{B1:{type:'number' as const,value:'0'}},formatCodes:{A1:'00000'}};
+ const h=new SheetHistory(cells,{}, {},metadata);h.beginCell('A1');h.editCell('A1','4');h.editCell('A1','45');assert.equal(h.metadata!.cellTypes.A1,'number');assert.deepEqual({...h.metadata!.formulaCaches},{});assert.equal(h.metadata!.formatCodes!.A1,'00000');
+ h.replaceFormats({A1:{bold:true}});assert.equal(h.metadata!.cellTypes.A1,'number');h.undo();assert.equal(h.cells.A1,'45');assert.equal(h.metadata!.cellTypes.A1,'number');const original=h.undo()!;assert.equal(original.cells.A1,'123');assert.equal(original.metadata!.cellTypes.A1,'string');assert.equal(original.metadata!.formulaCaches.B1.value,'0');assert.equal(original.metadata!.formatCodes!.A1,'00000');assert.equal(h.canUndo,false);
+ h.redo();h.redo();assert.equal(h.cells.A1,'45');assert.equal(h.formats.A1.bold,true);assert.equal(h.metadata!.cellTypes.A1,'number');assert.equal(h.metadata!.formulaCaches.B1,undefined);
+ h.replaceFormats({A1:{bold:true,numberFormat:'Number'}});assert.equal(h.metadata!.formatCodes,undefined);h.undo();assert.equal(h.metadata!.formatCodes!.A1,'00000');
+});
+test('typed metadata snapshots deeply isolate constructor inputs, cached values, codes and undo results',()=>{
+ const metadata={cellTypes:{A1:'formula' as const},formulaCaches:{A1:{type:'string' as const,value:'before'}},formatCodes:{A1:'@'}},h=new SheetHistory({A1:'="before"'},{},{},metadata);
+ metadata.formulaCaches.A1.value='external';metadata.formatCodes.A1='changed';assert.equal(h.metadata!.formulaCaches.A1.value,'before');assert.equal(h.metadata!.formatCodes!.A1,'@');assert.equal(Reflect.set(h.metadata!.cellTypes,'A1','string'),false);assert.equal(Reflect.set(h.metadata!.formulaCaches.A1,'value','bad'),false);assert.equal(Reflect.set(h.metadata!.formatCodes!,'A1','bad'),false);assert.equal(Object.isFrozen(h.metadata),true);
+ const original=h.metadata;h.editCell('A1','5');assert.equal(original!.cellTypes.A1,'formula');h.undo();assert.equal(h.metadata!.formulaCaches.A1.value,'before');assert.equal(h.canUndo,false);
+});
+test('metadata-only type changes are undoable and semantic metadata no-ops preserve redo',()=>{
+ const initial={cellTypes:{A1:'string' as const},formulaCaches:{}},h=new SheetHistory({A1:'123'},{},{},initial);const changed=h.replaceMetadata({cellTypes:{A1:'number'},formulaCaches:{}})!;assert.equal(changed.cell,'A1');assert.equal(changed.cells,h.cells);assert.equal(changed.metadata!.cellTypes.A1,'number');h.undo();assert.equal(h.metadata!.cellTypes.A1,'string');assert.equal(h.canRedo,true);const before=h.metadata;assert.equal(h.replaceMetadata({formulaCaches:{},cellTypes:{A1:'string'},formatCodes:{}}),undefined);assert.equal(h.metadata,before);assert.equal(h.canRedo,true);h.redo();assert.equal(h.metadata!.cellTypes.A1,'number');
+});
+test('explicit typed batch metadata is atomic with value/formats and deletion of typed cells',()=>{
+ const h=new SheetHistory({A1:'00123'},{},{},{cellTypes:{A1:'string'},formulaCaches:{}});const result=h.replaceState({B1:'TRUE',C1:'=1+1'},{B1:{bold:true}},{cellTypes:{B1:'boolean',C1:'formula'},formulaCaches:{C1:{type:'number',value:'2'}},formatCodes:{B1:'General'}})!;assert.equal(result.cells.A1,undefined);assert.equal(result.metadata!.cellTypes.B1,'boolean');h.commit();assert.equal(h.canUndo,true);h.undo();assert.equal(h.cells.A1,'00123');assert.equal(h.metadata!.cellTypes.A1,'string');assert.equal(h.formats.B1,undefined);h.redo();assert.equal(h.metadata!.formulaCaches.C1.value,'2');h.replaceCells({B1:'TRUE'});assert.equal(h.metadata!.cellTypes.C1,undefined);h.undo();assert.equal(h.metadata!.cellTypes.C1,'formula');assert.equal(h.metadata!.formulaCaches.C1.value,'2');
+});
+test('invalid/oversized typed metadata refuses without changing cells, metadata, redo or grouping',()=>{
+ const h=new SheetHistory({A1:'1',B1:'=1'},{units:500},{},{cellTypes:{A1:'number',B1:'formula'},formulaCaches:{}});h.beginCell('A1');h.editCell('A1','2');const cells=h.cells,meta=h.metadata;
+ assert.throws(()=>h.replaceMetadata({cellTypes:{A1:'boolean',B1:'formula'},formulaCaches:{}}),/mismatch/);assert.equal(h.cells,cells);assert.equal(h.metadata,meta);assert.throws(()=>h.replaceMetadata({cellTypes:{A1:'number',B1:'formula'},formulaCaches:{B1:{type:'string',value:'x'.repeat(1000)}}}),/payload limit/);assert.equal(h.metadata,meta);h.editCell('A1','3');h.undo();assert.equal(h.cells.A1,'1');assert.equal(h.canUndo,false);assert.equal(h.canRedo,true);
+ let invoked=false;const hostile=Object.defineProperty({},'cellTypes',{enumerable:true,get(){invoked=true;return {A1:'number'}}});assert.throws(()=>h.replaceMetadata(hostile as never),/data properties/);assert.equal(invoked,false);assert.equal(h.canRedo,true);h.redo();assert.equal(h.cells.A1,'3');
+});
+test('typed metadata payload participates in cumulative pruning independently of cell changes',()=>{
+ const h=new SheetHistory({A1:'123'},{units:180},{},{cellTypes:{A1:'string'},formulaCaches:{}});h.replaceMetadata({cellTypes:{A1:'number'},formulaCaches:{}});h.replaceMetadata({cellTypes:{A1:'string'},formulaCaches:{}});h.undo();assert.equal(h.metadata!.cellTypes.A1,'number');assert.equal(h.canUndo,false);assert.equal(h.cells.A1,'123');assert.equal(h.canRedo,true);
+});
+test('grouped typing returning to identical raw text retains an actual imported-string type change',()=>{
+ const h=new SheetHistory({A1:'123'},{},{},{cellTypes:{A1:'string'},formulaCaches:{}});h.beginCell('A1');h.editCell('A1','4');h.editCell('A1','123');assert.equal(h.cells.A1,'123');assert.equal(h.metadata!.cellTypes.A1,'number');assert.equal(h.canUndo,true);const undone=h.undo()!;assert.equal(undone.cell,'A1');assert.equal(h.cells.A1,'123');assert.equal(h.metadata!.cellTypes.A1,'string');assert.equal(h.canUndo,false);h.redo();assert.equal(h.metadata!.cellTypes.A1,'number');
+});

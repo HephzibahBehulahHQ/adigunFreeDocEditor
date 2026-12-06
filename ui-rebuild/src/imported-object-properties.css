@@ -1,0 +1,12 @@
+.imported-object-properties{flex:none;width:280px;max-width:100%;padding:14px;background:#fff;border-left:1px solid #d6dae2;overflow:auto;color:#252830;font:13px Arial,sans-serif;box-sizing:border-box}
+.imported-object-properties header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.imported-object-properties h2{font-size:16px;margin:0;font-weight:600}
+.imported-object-properties header button{font-size:24px;width:28px;height:28px;border:0;background:transparent}
+.imported-object-properties fieldset{margin:0 0 16px;padding:12px 0 0;border:0;border-top:1px solid #e1e4ea;min-width:0}
+.imported-object-properties legend{padding:0 6px 0 0;font-weight:600}
+.imported-object-properties-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.imported-object-properties label{display:grid;gap:5px;min-width:0;font-size:12px}
+.imported-object-properties input{width:100%;min-width:0;box-sizing:border-box;border:1px solid #c9cfd9;border-radius:3px;height:30px;padding:4px 6px;background:#fff;font:13px Arial,sans-serif}
+.imported-object-properties input[type=color]{padding:3px;max-width:64px}
+.imported-object-delete{padding:8px 12px;border:1px solid #d3a6a6;border-radius:4px;color:#a21c25;background:#fff}
+.imported-object-properties [role=alert]{color:#a21c25;font-size:12px;line-height:1.5}

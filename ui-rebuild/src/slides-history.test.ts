@@ -14,3 +14,12 @@ test('history payload refusal is atomic and entry trimming stays bounded',()=>{
 });
 
 test('typing that returns to the group start leaves no empty undo step or cross-boundary merge',()=>{const source=makeDoc('slides',undefined,true).slides,h=new SlideHistory(source);const value=(title:string)=>[{...source[0],title}];h.replace(value('A'),0,'0:title');h.replace(value(''),0,'0:title');assert.equal(h.canUndo,false);h.replace(value('A'),0,'0:title');h.commit();h.replace(value('AB'),0,'0:title');h.replace(value('A'),0,'0:title');h.replace(value('ABC'),0,'0:title');assert.equal(h.undo()!.slides[0].title,'A');assert.equal(h.undo()!.slides[0].title,'')});
+
+test('unchanged imported image payload is shared across bounded text history while edits undo exactly',()=>{
+ const source={title:'one',subtitle:'',notes:'',theme:'Corporate Blue',pptxScene:{version:1 as const,width:10,height:7.5,background:'#FFFFFF',objects:[{id:'image',kind:'image' as const,x:0,y:0,width:1,height:1,src:'data:image/png;base64,'+'A'.repeat(3*1024*1024)}]}};
+ const history=new SlideHistory([source]);const original=history.slides[0].pptxScene;const after=history.replace([{...history.slides[0],title:'two'}],0,'0:title');assert.ok(after);assert.equal(after.slides[0].pptxScene,original);assert.equal(history.undo()!.slides[0].title,'one');assert.equal(history.redo()!.slides[0].title,'two');assert.equal(source.title,'one');
+});
+
+test('externally frozen containers do not smuggle mutable child data into history',()=>{
+ const source=makeDoc('slides',undefined,true).slides;const child={...source[0],title:'before'};const frozen=Object.freeze([child]);const history=new SlideHistory(frozen);child.title='outside mutation';assert.equal(history.slides[0].title,'before');
+});

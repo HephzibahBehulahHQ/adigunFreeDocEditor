@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "width": 10,
+  "height": 7.5,
+  "background": "#DDEEFF",
+  "objects": [
+    {
+      "id": "back",
+      "kind": "shape",
+      "shape": "rectangle",
+      "x": 0.05,
+      "y": 0.05,
+      "width": 0.9,
+      "height": 0.85,
+      "fill": "#FFFFFF",
+      "stroke": "#000000",
+      "lineWidth": 1
+    },
+    {
+      "id": "title",
+      "kind": "text",
+      "x": 0.1,
+      "y": 0.1,
+      "width": 0.7,
+      "height": 0.15,
+      "text": "Independent title",
+      "fontSize": 24,
+      "fontFamily": "Arial",
+      "color": "#112233"
+    },
+    {
+      "id": "image",
+      "kind": "image",
+      "x": 0.55,
+      "y": 0.4,
+      "width": 0.3,
+      "height": 0.25,
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAIAAAB/FOjAAAAAGklEQVR4nGP8z4AdMDJgl2HCoR4nGNVADAAAAHACD7N656kAAAAASUVORK5CYII=",
+      "alt": "Two color embedded image",
+      "flipH": true,
+      "crop": {
+        "left": 0.5,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      }
+    },
+    {
+      "id": "body",
+      "kind": "text",
+      "x": 0.1,
+      "y": 0.4,
+      "width": 0.4,
+      "height": 0.25,
+      "rotation": -8,
+      "text": "Editable body",
+      "fontSize": 18,
+      "color": "#800000",
+      "rich": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Editable body",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "front",
+      "kind": "shape",
+      "shape": "ellipse",
+      "x": 0.75,
+      "y": 0.7,
+      "width": 0.1,
+      "height": 0.1,
+      "fill": "#00FF00",
+      "stroke": "#000000",
+      "lineWidth": 2
+    }
+  ]
+}

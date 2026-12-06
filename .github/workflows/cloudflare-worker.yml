@@ -71,6 +71,8 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-arrange.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-clipboard.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx-open.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx-scene-visual.py
       - name: Install locked dependencies
         run: npm ci
       - name: Assemble PDF.js runtime assets
