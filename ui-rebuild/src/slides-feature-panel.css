@@ -1,0 +1,2 @@
+.slides-feature-options label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}.slides-feature-options input,.slides-feature-options select{width:125px;padding:5px;border:1px solid #bbb;border-radius:3px}.slides-feature-options button:disabled{padding:8px;color:#666}
+.slides-table-size{display:grid;grid-template-columns:repeat(10,20px);gap:3px}.slides-table-size button{width:20px;height:20px;border:1px solid #aaa;background:#fff;padding:0}.slides-table-size button[aria-pressed=true]{background:#ffdfcd;border-color:#d24726}
