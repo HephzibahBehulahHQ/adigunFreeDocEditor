@@ -307,10 +307,133 @@
             "sheets.paste-values",
             "sheets.insert.sheet-rows"
           ],
-          "profile": "Captured calculated strings or literal external TSV paste without destination-format changes; bounded A1\u2013Z100 row insertion shifts cells/direct formats and supported canonical references atomically, with overflow/unsupported/filter refusal.",
+          "profile": "Captured calculated strings or literal external TSV paste without destination-format changes; bounded A1–Z100 row insertion shifts cells/direct formats and supported canonical references atomically, with overflow/unsupported/filter refusal.",
           "remaining": "Unavailable/error calculated caches, external formula evaluation, advanced syntax, deletion/columns, inherited template-style relocation and full XLSX interoperability."
         }
       ]
+    },
+    {
+      "sourceCommit": "db728122ba8ffc4f85ebad2e7d1c098082c3db54",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Core editor ribbon layout, shared File focus/dismissal and centralized PDF zoom bounds. No complete menu or engine parity claim.",
+      "includedPullRequests": [
+        468
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47654923670",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47654923705",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47654923769"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 5
+      },
+      "buildAssets": [
+        {
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "bytes": 33,
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "path": "assets/index-HYcZbx7p.js",
+          "bytes": 2086232,
+          "sha256": "fbc5501121dbaa6a8aaeadc725c1830b4cd060b7a88157ca56ea2f4237a4e034"
+        },
+        {
+          "path": "assets/index-T4ZRRgS5.css",
+          "bytes": 142621,
+          "sha256": "5ab4a3ca14697df9cbd2b127eff084718b49a72e973539644556c0c1e226826f"
+        },
+        {
+          "path": "assets/pdf-AVAxhmeW.js",
+          "bytes": 501336,
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "path": "assets/slides-pptx-B7WHMMZP.js",
+          "bytes": 377439,
+          "sha256": "a416d5fc9fd49d99981a5beb6f1432fb5da7233a7a2ff1d2313d57b3842e6d9e"
+        }
+      ],
+      "verificationEnvironment": "Local compiled browser tests and independent strict HTTPS release/runtime/asset-byte verification before the workspace went offline.",
+      "interfaceVerification": {
+        "tabViewportCases": 120,
+        "products": [
+          "Docs",
+          "Sheets",
+          "Slides",
+          "PDF"
+        ],
+        "remaining": "Known menu hierarchy and feature-settings gaps remain."
+      },
+      "commandProfiles": []
+    },
+    {
+      "sourceCommit": "21170342a688add17ec8c1d6bad14421aa9006fb",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Docs dropdown options and dialog launchers; shared File New module submenu; clean public feature panels/tooltips and Sheets fallback; HTML parsing hardening and exact asset-byte deployment gate.",
+      "includedPullRequests": [
+        470
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47664995854",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47664995764",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47664995799"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 5
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 145382,
+          "path": "assets/index-48pnKGMD.css",
+          "sha256": "db776e95388a2c36c86c584878db86946b331c0aca282d2dc86da17275dba95a"
+        },
+        {
+          "bytes": 2089242,
+          "path": "assets/index-B6j5O8VA.js",
+          "sha256": "52ba7de897ebb66fd7564dc68cf0f0563d12f0bfb03948bbb1cf136bed413f6d"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 377439,
+          "path": "assets/slides-pptx-DfBhFP-O.js",
+          "sha256": "89d04d8a0085e69ef31d2ac3e347131495454de5560462aaf3259ec6f0f1a91c"
+        }
+      ],
+      "verificationEnvironment": "GitHub Actions production runner: full browser suite and independent file readers before publication; strict HTTPS release identity, routes, PDF runtime assets and exact tested-build asset bytes afterward.",
+      "interfaceVerification": {
+        "products": [
+          "Docs",
+          "Sheets",
+          "Slides",
+          "PDF"
+        ],
+        "localPublicChromeTabs": 40,
+        "docsVisibilityTabViewportCases": 27,
+        "sharedFileModuleSubmenu": true,
+        "verifierFixtureTests": 7,
+        "remaining": "Unconnected processing remains disabled. Source-unknown options, later module-specific hierarchy/settings batches and full WPS functionality remain incomplete."
+      },
+      "commandProfiles": []
     }
   ]
 }
