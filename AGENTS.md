@@ -100,3 +100,7 @@ The owner explicitly requires free GitHub usage only. Do not make GitHub payment
 ## Latest owner priority — pause all AI work
 
 The owner explicitly instructs: leave everything related to AI for now. Pause AI features, assistants, generation, AI integrations and service configuration. Focus on the non-AI Docs, Sheets, PDF and Slides interfaces, menus, conventional editing, formatting, calculations, file workflows, undo/redo and compatibility. Preserve existing behavior; do not remove previously specified interface tabs or restart the rebuild. AI remains deferred until the owner resumes it. The interface-first and GitHub Free/no-spending constraints still apply. An external publishing restriction does not prevent independent non-AI development and local verification.
+
+## Verified release status — 2026-12-06
+
+PRs #451–#455 passed CI, merged, and were published as `cfe1f5e268f19b4b43816c67b1a4f41c9e0af7c9`. Both `/` and `/rebuild/`, the preserved classic entry, eight PDF runtime assets and all five build assets were independently verified over strict HTTPS. The former GitHub account startup restriction is cleared; do not keep reporting it as a current blocker without new evidence. No paid usage or billing changes were enabled. Keep the GitHub Free and AI-pause rules. The next local Docs picture increment has its own acceptance and publishing gates in `docs/rebuild/DOCS_PICTURES.md`; the verified subset release does not complete the broader project.
