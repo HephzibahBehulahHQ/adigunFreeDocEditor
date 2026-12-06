@@ -53,7 +53,7 @@ export function RibbonIcon({name,size=21}:{name?:string;size?:number}){
  return <Icon size={size} strokeWidth={1.6} aria-hidden="true"/>;
 }
 /** Developer implementation notes stay in repository metadata, never public tooltips. */
-function publicRibbonTitle(item:OfficeRibbonItem){const reason=item.disabledReason;return reason&& !/not implemented|not connected|engine|not configured|configured real|simulat|supplemental shared|interface preview/i.test(reason)?reason:item.label;}
+function publicRibbonTitle(item:OfficeRibbonItem){const reason=item.disabledReason;return reason&& !/not implemented|not connected|not available in this editor yet|engine|not configured|configured real|simulat|supplemental shared|interface preview/i.test(reason)?reason:item.label;}
 type OpenMenu={items:readonly OfficeRibbonItem[];anchor:HTMLElement;ownerId:string;anchorLeft:number;anchorTop:number};
 export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document ribbon',inspectUnavailable=false,renderPlaceholder}:OfficeRibbonProps){
  const [pending,setPending]=useState<OfficeRibbonItem|null>(null);const pendingTrigger=useRef<HTMLElement|null>(null),pendingPanel=useRef<HTMLDivElement>(null);
