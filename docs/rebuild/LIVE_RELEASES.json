@@ -434,6 +434,62 @@
         "remaining": "Unconnected processing remains disabled. Source-unknown options, later module-specific hierarchy/settings batches and full WPS functionality remain incomplete."
       },
       "commandProfiles": []
+    },
+    {
+      "sourceCommit": "5d1adaa65c62031ecd2fad461429fd06b13c0bcd",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Photographed Sheets Clipboard hierarchy: nine Paste choices, two Copy choices and clean Paste Special settings; existing native clipboard and Paste Values behavior preserved.",
+      "includedPullRequests": [
+        471
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47666295179",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47666295072",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47666294973"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 5
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 147722,
+          "path": "assets/index-BbxRffeN.css",
+          "sha256": "0ede002c5fd19ff5a344c2d7780a5d75e91f899cb60c7ecd728262f3dd0f9b56"
+        },
+        {
+          "bytes": 2092007,
+          "path": "assets/index-Dc9PC8lg.js",
+          "sha256": "5629dd7fccd4f01e0ecaf76906e5527db468d52fd68e907f2530257f769696ce"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 377439,
+          "path": "assets/slides-pptx-CNLcgKw5.js",
+          "sha256": "bccc5491d811fab8ef288d4b124ad9a10ed646bdebf1128ccb6b0ec4b2671583"
+        }
+      ],
+      "verificationEnvironment": "Full required CI and production browser/reader tests; strict HTTPS release identity and exact tested-build asset bytes checked by the production runner.",
+      "interfaceVerification": {
+        "tabViewportCases": 30,
+        "knownNestedMenuPlacementsAcrossWidths": 495,
+        "nativeSelectWidgets": 9,
+        "remaining": "Unconnected clipboard variants retain disabled processing. Other source-confirmed Sheet menus/settings and full WPS functionality remain incomplete."
+      },
+      "commandProfiles": []
     }
   ]
 }
