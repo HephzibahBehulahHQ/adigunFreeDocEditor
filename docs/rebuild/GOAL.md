@@ -1,4 +1,8 @@
-# Active pursuit goal — AdigunFreeDocEditor
+# Owner-requested publication and stop
+
+The latest owner instruction supersedes the earlier continuous pursuit: publish existing prepared local releases, verify production, and stop. Full WPS-reference parity remains unfinished and paused. Retain the historical scope below as a future acceptance reference, not an instruction to resume automatically. AI and further standalone Tools remain paused; GitHub Free only.
+
+# Historical product acceptance scope — AdigunFreeDocEditor
 
 ## Latest owner instruction — visibility first (2026-12-06)
 

@@ -1,6 +1,6 @@
 # Core editor continuation — 2026-12-06
 
-The integrated WPS-reference goal remains active. AI processing and further standalone Tools remain paused. Root alone publishes through normal checks and serial production verification. GitHub Free only; no paid services, visibility/budget changes or check bypasses. `gh pr merge --auto` can merge immediately in this repository: inspect every current-head check before an explicit merge.
+The broader WPS-reference goal is paused under the latest owner publication-and-stop instruction. AI processing and further standalone Tools remain paused. Root alone publishes through normal checks and serial production verification. GitHub Free only; no paid services, visibility/budget changes or check bypasses. `gh pr merge --auto` can merge immediately in this repository: inspect every current-head check before an explicit merge.
 
 ## Verified runtime increments
 
