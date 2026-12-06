@@ -17,6 +17,7 @@ export class SheetHistory{
  commit(){this.activeCell=null}
  editCell(key:string,value:string){const next=Object.assign(Object.create(null),this.current);Object.defineProperty(next,key,{value,writable:true,enumerable:true,configurable:true});return this.apply(next,this.currentFormats,this.activeCell===key?this.group:null)?.cells}
  replaceCells(cells:SheetCells){const result=this.apply(cells,this.currentFormats,null);this.commit();return result?.cells}
+ replaceState(cells:SheetCells,formats:SheetFormats){const result=this.apply(cells,formatSnapshot(formats),null);if(result)this.commit();return result}
  replaceFormats(formats:SheetFormats){const result=this.apply(this.current,formatSnapshot(formats),null);if(result)this.commit();return result}
  private apply(cells:SheetCells,formats:SheetFormats,group:number|null){
   const changes:Change[]=[];for(const key of new Set([...Object.keys(this.current),...Object.keys(cells)])){const before=Object.hasOwn(this.current,key)?this.current[key]:undefined,after=Object.hasOwn(cells,key)?cells[key]:undefined;if(after!==undefined&&typeof after!=='string')throw Error('Sheet cell contents must be text.');if(before!==after)changes.push({key,before,after})}
