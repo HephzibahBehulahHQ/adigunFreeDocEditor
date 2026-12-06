@@ -33,12 +33,13 @@ try{
       if(r.left<button.left-1||r.right>button.right+1||r.top<button.top-1||r.bottom>button.bottom+1)issues.push({kind:'label-outside-control',id:label.closest('button').dataset.ribbonCommand,label:label.textContent,rect:rect(label),button:rect(label.closest('button'))});
      }
     }
-    return {contentWidth:region.scrollWidth,clientWidth:region.clientWidth,region:rect(region),groups,issues,nav:rect(document.querySelector('.ribbon-menu nav')),navFont:getComputedStyle(document.querySelector('.ribbon-menu nav button')).fontSize,header:rect(document.querySelector('.ribbon-menu')),titlebar:rect(document.querySelector('.window-bar'))};
+    return {app:rect(document.querySelector('.app')),contentWidth:region.scrollWidth,clientWidth:region.clientWidth,region:rect(region),groups,issues,nav:rect(document.querySelector('.ribbon-menu nav')),navFont:getComputedStyle(document.querySelector('.ribbon-menu nav button')).fontSize,header:rect(document.querySelector('.ribbon-menu')),titlebar:rect(document.querySelector('.window-bar'))};
    });
    if(width===2027&&['Home','Insert'].includes(tab.id))assert.ok(geometry.contentWidth<=geometry.clientWidth+1,tab.id+' controls fit reference viewport');
    report.findings.push(...geometry.issues.map(issue=>({width,tab:tab.id,...issue})));
    if(width===2027&&tab.id==='Home'){
-    assert.equal(geometry.titlebar.height,40);assert.equal(geometry.header.height,46);assert.equal(geometry.region.y,86);assert.equal(geometry.region.height,98);assert.equal(geometry.navFont,'16px');
+    assert.equal(geometry.titlebar.height,40);assert.equal(geometry.header.height,46);assert.equal(geometry.region.y-geometry.app.y,86);assert.equal(geometry.region.height,98);assert.equal(geometry.navFont,'16px');
+    // Native ribbon coordinates exclude the separately authorised corporate shell.
     // Approximate external screenshot anchors; tolerance allows platform text metrics, not exact parity claims.
     for(const [id,x] of [['font',739],['paragraph',1147],['drawing',1525],['editing',1814]])assert.ok(Math.abs(geometry.groups.find(group=>group.id==='slides.home.group.'+id).x-x)<=20,id+' reference anchor');
     const family=await region.getByLabel('Font family',{exact:true}).boundingBox(),bold=await region.getByRole('button',{name:'Bold',exact:true}).boundingBox();assert.ok(bold.y>family.y+family.height-4,'Font styles belong below family/size');assert.ok(family.width>=170,'Long family names must fit');

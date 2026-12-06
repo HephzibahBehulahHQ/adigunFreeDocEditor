@@ -9,3 +9,5 @@ body:not(.hb-office-studio) #adigun-suite-root{max-width:100%;overflow:auto}body
 .hb-product-footer .hb-product-brands{flex:none;gap:12px}.hb-product-footer .hb-product-brands .hb-brand-label{display:none}.hb-product-footer .hb-product-brands a{font-size:14px}.hb-office-studio .suite-copilot{bottom:calc(var(--hb-footer-height,70px) + 35px)}@media(max-width:800px){.hb-office-studio .hb-product-footer>a{display:inline;font-size:9px}.hb-product-footer .hb-product-brands{margin-left:auto}.hb-product-footer nav[aria-label="Official company links"]{flex-basis:100%;justify-content:space-between;gap:6px}.hb-office-studio .hb-product-footer nav[aria-label="Official company links"] a{font-size:9px}}
 /* Native absolute menus must use the actual workspace origin below corporate chrome. */
 .hb-office-studio .app{position:relative}.hb-office-studio .file-menu{top:80px;max-height:calc(100% - 88px);overflow:auto}
+/* This drawer switch belongs to the narrow Home catalogue; editors retain their native View controls. */
+#hb-workspace-navigation{display:none}@media(max-width:800px){body:has(.home-layout) #hb-workspace-navigation{display:inline-flex}}
