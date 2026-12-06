@@ -1,11 +1,14 @@
 {
-  "scope": "PDF interface visibility increment with existing area annotation engine; no exact WPS parity or production-live claim.",
+  "scope": "Current-main sticky-note binary workflow; interface visibility is separate from functioning engines, no exact native parity claim.",
   "evidence": [
     "pdf-area-annotation.test.ts",
     "browser-pdf-annotations.mjs",
     "validate-pdf-annotations.py",
     "pdf-ribbon-catalog.test.ts",
-    "browser-pdf-hierarchy.mjs"
+    "browser-pdf-hierarchy.mjs",
+    "pdf-note-edit.test.ts",
+    "browser-pdf-notes.mjs",
+    "validate-pdf-notes.py"
   ],
   "placements": 113,
   "commands": [
@@ -204,8 +207,8 @@
       "id": "pdf-add-comment",
       "label": "Add Comment",
       "path": "Add Comment",
-      "status": "unavailable",
-      "detail": "Required processing or interaction engine not implemented; AI paused."
+      "status": "partial",
+      "detail": "Standard PDF Text sticky notes: placement, bounded Unicode comments, readback/edit/remove, binary undo/redo and native/PDF/laptop save; movement unavailable. Existing rich RC removed on plain edit; removal is not secure erasure."
     },
     {
       "tab": "Home",
@@ -330,8 +333,8 @@
       "id": "pdf-sticky-note",
       "label": "Sticky Note",
       "path": "Sticky Note",
-      "status": "unavailable",
-      "detail": "Required processing or interaction engine not implemented; AI paused."
+      "status": "partial",
+      "detail": "Standard PDF Text sticky notes: placement, bounded Unicode comments, readback/edit/remove, binary undo/redo and native/PDF/laptop save; movement unavailable. Existing rich RC removed on plain edit; removal is not secure erasure."
     },
     {
       "tab": "Comment",
