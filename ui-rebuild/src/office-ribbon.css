@@ -126,3 +126,25 @@
 .office-ribbon-group[data-ribbon-group="docs.home.paragraph"] [data-ribbon-control="docs.home.shading"],
 .office-ribbon-group[data-ribbon-group="docs.home.paragraph"] [data-ribbon-control="docs.home.borders"]{width:43px;max-width:43px}
 .office-ribbon-command[role=radio] .office-ribbon-check{border-radius:50%}
+.office-ribbon-group{position:relative}
+.office-ribbon-dialog-launcher{position:absolute;right:2px;bottom:1px;width:13px;height:13px;padding:0;border:0;background:transparent;color:#62646b;display:grid;place-items:center}
+.office-ribbon-dialog-launcher:focus-visible{outline:2px solid #2563eb}
+.office-ribbon-pending-label{margin-left:auto;font-size:10px;color:#777;white-space:nowrap}
+.office-ribbon-pending-backdrop{position:fixed;inset:0;z-index:25000;background:#0003;display:grid;place-items:center;padding:20px}
+.office-ribbon-pending-panel{background:white;border:1px solid #b8bbc4;border-radius:8px;box-shadow:0 12px 40px #0003;padding:18px;width:min(560px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto;color:#25262b;font:14px Arial,sans-serif}
+.office-ribbon-pending-panel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.office-ribbon-pending-panel h2{font-size:18px;margin:0}
+.office-ribbon-pending-panel button{border:1px solid #bfc2c9;background:#fff;border-radius:4px;padding:6px 12px;cursor:pointer}
+.office-ribbon-pending-panel strong{display:block;color:#805700}
+.office-ribbon-pending-note{color:#62646b;font-size:12px}
+/* Source-visible split arrows must fit the established compact Docs grids. */
+.office-ribbon-group[data-ribbon-group="docs.home.font"] .office-ribbon-split.small{width:26.5px;min-width:0}
+.office-ribbon-group[data-ribbon-group="docs.home.font"] .office-ribbon-split.small>.office-ribbon-command{min-width:17px;width:17px;padding:0;gap:0}
+.office-ribbon-group[data-ribbon-group="docs.home.font"] .office-ribbon-split.small>.office-ribbon-command>svg{width:17px;height:17px}
+.office-ribbon-group[data-ribbon-group="docs.home.font"] .office-ribbon-split.small>.office-ribbon-dropdown{width:9px;min-width:9px;padding:0}
+.office-ribbon-group[data-ribbon-group="docs.home.paragraph"] .office-ribbon-split.small{min-width:0;width:32px}
+.office-ribbon-group[data-ribbon-group="docs.home.paragraph"] .office-ribbon-split.small>.office-ribbon-command{min-width:20px;padding:0}
+.office-ribbon-group[data-ribbon-group="docs.home.paragraph"] .office-ribbon-split.small>.office-ribbon-dropdown{min-width:11px;width:11px;padding:0}
+.office-ribbon-menu>button[data-separator-before=true]{border-top:1px solid #d5d7dc;margin-top:3px;padding-top:7px}
+.office-ribbon-pending-panel footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.office-ribbon-pending-panel button:disabled{opacity:.45;cursor:default}

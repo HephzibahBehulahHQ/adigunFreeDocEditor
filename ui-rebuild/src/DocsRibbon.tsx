@@ -94,7 +94,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
   const label=item.label.replace(/ \(unverified tooltip\)/g,'');
   const styleChoice=item.id.startsWith('docs.home.styles-gallery.');
   const styleEnabled=!!editor&&canApplyDocsStyle(editor);
-  return {...item,size:docsStackedLabels.has(item.label)?'small':item.size,nativeMenu:['font-family','font-size','change-case','select','margins','orientation','paper-size'].includes(item.control??''),label,icon:docsCommandIcons[item.label.replace(/\s*\(unverified tooltip\)/g,'')]??item.icon,children,checked:styleChoice?(editor?selectedDocsStyle(editor)===item.label:false):checked,kind:styleChoice?'radio':item.control==='styles'?'button':view&&onViewCommand&&supportedViewIds.has(item.id)?(item.kind==='check'?'check':'button'):children?.length&&!direct?'button':item.kind,disabled:item.label==='Pictures'&&pictureBusy|| (styleChoice?!styleEnabled:!available),disabledReason:item.label==='Pictures'&&pictureBusy?'Opening the selected picture.':(styleChoice?styleEnabled:available)?undefined:!editor?'Open an editable document first.':'This command is not available in this editor yet.'};
+  return {...item,size:docsStackedLabels.has(item.label)?'small':item.size,nativeMenu:['font-family','font-size','change-case','select','margins','orientation','paper-size'].includes(item.control??''),label,icon:docsCommandIcons[item.label.replace(/\s*\(unverified tooltip\)/g,'')]??item.icon,children,checked:styleChoice?(editor?selectedDocsStyle(editor)===item.label:false):checked,kind:styleChoice?'radio':item.control==='styles'?'button':view&&onViewCommand&&supportedViewIds.has(item.id)?(item.kind??'button'):children?.length&&!direct?'button':item.kind,disabled:item.label==='Pictures'&&pictureBusy|| (styleChoice?!styleEnabled:!available),disabledReason:item.label==='Pictures'&&pictureBusy?'Opening the selected picture.':(styleChoice?styleEnabled:available)?undefined:!editor?'Open an editable document first.':'This command is not available in this editor yet.'};
  }
  function dispatch(id:string){
   const item=docsRibbonCommand(id);if(!item)return;
@@ -138,7 +138,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
    default:return undefined;
   }
  }
- return <div className="docs-font-controls docs-reference-ribbon" data-docs-ribbon="reference-catalog" data-font-controls="docs-native-formatting" data-docs-clipboard={activeTab==='Home'?'docs-clipboard':undefined}><OfficeRibbon groups={docsRibbonCatalog[activeTab].map(group=>({...group,items:group.items.map(adapt)}))} onCommand={dispatch} renderControl={control} ariaLabel={'Docs '+activeTab+' ribbon'}/></div>;
+ return <div className="docs-font-controls docs-reference-ribbon" data-docs-ribbon="reference-catalog" data-font-controls="docs-native-formatting" data-docs-clipboard={activeTab==='Home'?'docs-clipboard':undefined}><OfficeRibbon inspectUnavailable groups={docsRibbonCatalog[activeTab].map(group=>({...group,launcher:activeTab==='Home'&&['Clipboard','Font','Paragraph'].includes(group.label)?{id:group.id+'.dialog',label:group.label+' settings',disabled:true,disabledReason:'Not connected yet. The source interface exposes this settings dialog launcher.'}:undefined,items:group.items.map(adapt)}))} onCommand={dispatch} renderControl={control} ariaLabel={'Docs '+activeTab+' ribbon'}/></div>;
 }
 
 /** Per-slot native page controls retain the existing layout dialog keyboard contract. */
