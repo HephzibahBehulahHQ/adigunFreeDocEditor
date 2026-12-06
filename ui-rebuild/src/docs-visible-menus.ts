@@ -4,6 +4,10 @@ const leaf=(parent:string,id:string,label:string,icon='Settings'):OfficeRibbonIt
 const breaks=(parent:string)=>[['page-break','Page Break'],['column-break','Column Break'],['line-break','Line Break'],['next-page-section','Next Page Section Break'],['continuous-section','Continuous Section Break'],['even-page-section','Even Page Section Break'],['odd-page-section','Odd Page Section Break']].map(([id,label])=>leaf(parent,id,label,'Section'));
 /** Source-backed additions; ordering/version gaps and processing status are documented in the repo. */
 export const docsMenuAdditions:Record<string,readonly OfficeRibbonItem[]>={
+ 'docs.review.track-changes':[leaf('docs.review.track-changes','options','Track Changes Options','Settings'),leaf('docs.review.track-changes','collaborate','Collaborate on Revisions with Others','Globe')],
+ 'docs.review.final-showing-markup':[['final-markup','Show Markup Final State'],['original-markup','Show Markup Original State'],['final','Final State'],['original','Original State']].map(([id,label])=>leaf('docs.review.final-showing-markup',id,label,'FileText')),
+ 'docs.review.show-markup':[{...leaf('docs.review.show-markup','balloons','Use Balloons','MessageSquare'),children:[leaf('docs.review.show-markup.balloons','inline','Show All Revisions Inline','AlignLeft')]}],
+ 'docs.page-layout.columns':[leaf('docs.page-layout.columns','more-columns','More Columns','Columns')],
  'docs.home.underline':[leaf('docs.home.underline','more-underlines','More Underlines','Underline')],
  'docs.home.strikethrough':[leaf('docs.home.strikethrough','emphasis-mark','Emphasis Mark','Type')],
  'docs.home.bullets':[leaf('docs.home.bullets','custom-bullets','Custom Bullets','List')],
