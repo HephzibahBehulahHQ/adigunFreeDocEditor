@@ -307,7 +307,7 @@
             "sheets.paste-values",
             "sheets.insert.sheet-rows"
           ],
-          "profile": "Captured calculated strings or literal external TSV paste without destination-format changes; bounded A1–Z100 row insertion shifts cells/direct formats and supported canonical references atomically, with overflow/unsupported/filter refusal.",
+          "profile": "Captured calculated strings or literal external TSV paste without destination-format changes; bounded A1\u2013Z100 row insertion shifts cells/direct formats and supported canonical references atomically, with overflow/unsupported/filter refusal.",
           "remaining": "Unavailable/error calculated caches, external formula evaluation, advanced syntax, deletion/columns, inherited template-style relocation and full XLSX interoperability."
         }
       ]
@@ -546,6 +546,68 @@
           1024
         ],
         "remaining": "Link/shapes processing not already supported remains disabled. Stamp, contextual Form Editing and other settings batches remain queued; full native PDF parity is incomplete."
+      },
+      "commandProfiles": []
+    },
+    {
+      "sourceCommit": "740ef462e48b7f49980c72fe507b5559fa99d826",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Source-backed Slides hierarchy: three corner launchers, nested Arrange choices, spacing options, Table gallery and clean draft settings; existing supported editing/history/clipboard behavior preserved.",
+      "includedPullRequests": [
+        473
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47668750072",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47668750091",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47668750115"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 5
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2097304,
+          "path": "assets/index-CWs1ngZZ.js",
+          "sha256": "f0df4e0b1902b3089e1993f15eb2b736b1ca4da1eddffc366bb376ce3cedaec1"
+        },
+        {
+          "bytes": 149261,
+          "path": "assets/index-DFusOQ8J.css",
+          "sha256": "4da2931e75404e38ed163f6db045f3c1db6ca7ff661535fb308d8f0911ceb602"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 377439,
+          "path": "assets/slides-pptx-y9be1Lqp.js",
+          "sha256": "feab532ab61a2dc88084e0047467d17a4289c190980579ee3e2a54e5c754e627"
+        }
+      ],
+      "verificationEnvironment": "Successful production Worker log: complete browser suite and independent file readers before deployment; strict HTTPS source identity/routes/PDF runtime assets and all five tested-build SHA256 asset bytes afterward.",
+      "interfaceVerification": {
+        "tabViewportCases": 33,
+        "catalogPlacementsIncludingLaunchers": 299,
+        "focusedChecks": [
+          "Clipboard/Font/Paragraph corner settings and close focus",
+          "Arrange Align nested choices preserve existing engine IDs",
+          "Five source-confirmed spacing presets",
+          "10x10 Table gallery and draft dimensions with disabled processing",
+          "Saved document/history invariants and modal Undo isolation"
+        ],
+        "remaining": "Placement counts establish interface visibility only. Unconnected operations remain disabled; later contextual/settings and real-file-opening batches are outside this UI release. Full native WPS functionality/pixel parity is incomplete."
       },
       "commandProfiles": []
     }

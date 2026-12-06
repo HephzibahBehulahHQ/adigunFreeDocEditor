@@ -9,9 +9,12 @@ The primary agent publishes small increments through normal checks and the confi
 - PR470: Docs/shared menus and public-copy cleanup; verified live at 21170342a688add17ec8c1d6bad14421aa9006fb.
 - PR471: Sheets clipboard hierarchy; verified live at 5d1adaa65c62031ecd2fad461429fd06b13c0bcd.
 - PR472: PDF hierarchy; merged as cbf1528a7e2ebb96c3bafbc3a5a567b46ddbdb0b. Check its production workflow before promoting delivery status.
-- PR473: Slides hierarchy. Its selection-guidance tooltip assertion is corrected in 69d1e0b7b05f65d0b59b644b07caf79f3e356b55; required validation must pass before merge.
+- PR473: Slides hierarchy; verified live at 740ef462e48b7f49980c72fe507b5559fa99d826. Main validation 47668750072, Pages 47668750115 and production Worker 47668750091 succeeded. The Worker verified exact release/routes/classic compatibility/eight PDF runtime assets and all five build asset SHA256 values recorded in LIVE_RELEASES.json. This UI delivery does not establish full Slides processing or WPS parity.
 - PR474–476 synchronize the staged branches; they do not themselves deploy.
 - PR477 records verified delivery evidence. Consult live workflow/PR states for changes after this checkpoint.
+- File-opening PR478 merged as 9ac9068 but its Worker was pending at this checkpoint. It is intentionally not included as a verified release here; root must verify its own production evidence separately.
+
+Slides evidence note: the cached adigun-slides-live.json identifies older head 8f92e765 and was not used for 740ef462 identity. Worker 47668750091 contains the actual 740ef462 release proof; its asset JSON exactly matches adigun-slides-live-assets.json after removing the GitHub log prefix. All eight prior release records are preserved unchanged.
 
 ## Workspace recovery
 
