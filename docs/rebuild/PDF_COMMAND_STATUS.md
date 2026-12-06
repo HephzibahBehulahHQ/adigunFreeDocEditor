@@ -1,6 +1,6 @@
 # PDF command status
 
-Every catalog placement is listed separately; menu visibility is not full functionality. AI work is paused. Annotation highlighting is an area drag, not text selection. Existing annotation modification/deletion and full WPS visual parity remain open. No signed-form preservation guarantee.
+Every catalog placement is listed separately; menu visibility is not full functionality. AI work is paused. Annotation highlighting is an area drag, not text selection. Sticky-note placement/readback/text editing/removal are connected. Existing area annotation modification/deletion and full WPS visual parity remain open. No signed-form preservation guarantee.
 
 Evidence: unit tests, actual-browser annotation workflow, independent pypdf reader (see JSON). Production delivery is coordinated separately by root.
 
@@ -27,7 +27,7 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Home|Quick Annotate & Convert|Highlight → Blue|partial|Area drag Highlight annotation, not text selection.|
 |Home|Quick Annotate & Convert|Underline|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Quick Annotate & Convert|Add Text|unavailable|Required processing or interaction engine not implemented; AI paused.|
-|Home|Quick Annotate & Convert|Add Comment|unavailable|Required processing or interaction engine not implemented; AI paused.|
+|Home|Quick Annotate & Convert|Add Comment|partial|Place/read/edit/remove standard PDF Text notes with persistent history; movement unavailable; removal is not secure redaction.|
 |Home|Quick Annotate & Convert|PDF to Word|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Quick Annotate & Convert|PDF to Excel|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Quick Annotate & Convert|PDF to PPT|unavailable|Required processing or interaction engine not implemented; AI paused.|
@@ -41,7 +41,7 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Comment|Text Markup|Underline|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Text Markup|Strikethrough|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Text Markup|Squiggly|unavailable|Required processing or interaction engine not implemented; AI paused.|
-|Comment|Notes & Drawing|Sticky Note|unavailable|Required processing or interaction engine not implemented; AI paused.|
+|Comment|Notes & Drawing|Sticky Note|partial|Place/read/edit/remove standard PDF Text notes with persistent history; movement unavailable; removal is not secure redaction.|
 |Comment|Notes & Drawing|Freehand Draw (Ink)|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Notes & Drawing|Eraser|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Drawing & Stamps|Shapes|partial|Menu opens; child capabilities remain individually listed.|

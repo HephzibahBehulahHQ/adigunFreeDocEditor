@@ -14,3 +14,8 @@ test('all offered highlight colors are encoded in standard annotation color arra
  const {pdfAnnotationColors}=await import('./pdf-area-annotation.ts'),initial=await samplePdf();
  for(const color of Object.keys(pdfAnnotationColors) as (keyof typeof pdfAnnotationColors)[]){const bytes=await addPdfAreaAnnotation(initial,{page:1,kind:'highlight',color,rect:[50,50,150,80]}),pdf=await readPdf(bytes),annotation=pdf.getPage(0).node.lookup(PDFName.of('Annots'),PDFArray).lookup(0,PDFDict);assert.deepEqual(annotation.lookup(PDFName.of('C'),PDFArray).asArray().map(value=>Number(value.toString())),[...pdfAnnotationColors[color]])}
 });
+test('sticky note text persists as Unicode standard PDF Text annotation with an appearance',async()=>{
+ const initial=await samplePdf(),contents='Check PE continuity — Prüfbericht ✓',bytes=await addPdfAreaAnnotation(initial,{page:1,kind:'note',color:'Yellow',rect:[50,50,70,70],contents}),pdf=await readPdf(bytes),annotation=pdf.getPage(0).node.lookup(PDFName.of('Annots'),PDFArray).lookup(0,PDFDict);
+ assert.equal(annotation.get(PDFName.of('Subtype'))?.toString(),'/Text');assert.equal(annotation.get(PDFName.of('Name'))?.toString(),'/Note');assert.equal((annotation.get(PDFName.of('Contents')) as import('pdf-lib').PDFHexString).decodeText(),contents);assert.ok(annotation.get(PDFName.of('AP')));
+ for(const invalid of ['', ' ', 'x'.repeat(2001)])await assert.rejects(addPdfAreaAnnotation(initial,{page:1,kind:'note',color:'Yellow',rect:[50,50,70,70],contents:invalid}),/1–2000/);
+});
