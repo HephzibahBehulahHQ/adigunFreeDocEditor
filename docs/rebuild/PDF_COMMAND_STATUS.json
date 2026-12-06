@@ -8,9 +8,12 @@
     "browser-pdf-hierarchy.mjs",
     "pdf-note-edit.test.ts",
     "browser-pdf-notes.mjs",
-    "validate-pdf-notes.py"
+    "validate-pdf-notes.py",
+    "pdf-form-context-catalog.test.ts",
+    "browser-pdf-form-editing.mjs",
+    "browser-pdf-form-context.mjs"
   ],
-  "placements": 113,
+  "placements": 114,
   "commands": [
     {
       "tab": "Home",
@@ -848,6 +851,15 @@
       "path": "Last Page",
       "status": "working",
       "detail": "Connected local workflow; bounded declared subset only."
+    },
+    {
+      "tab": "Fill & Sign",
+      "group": "",
+      "id": "pdf-edit-form",
+      "label": "Edit Form",
+      "path": "Edit Form",
+      "status": "partial",
+      "detail": "Source-backed contextual Form Editing activation and Exit; no persistent form insertion or property engine."
     },
     {
       "tab": "Fill & Sign",

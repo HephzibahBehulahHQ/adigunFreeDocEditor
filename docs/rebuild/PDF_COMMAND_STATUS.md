@@ -27,7 +27,7 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Home|Quick Annotate & Convert|Highlight → Blue|partial|Area drag Highlight annotation, not text selection.|
 |Home|Quick Annotate & Convert|Underline|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Quick Annotate & Convert|Add Text|unavailable|Required processing or interaction engine not implemented; AI paused.|
-|Home|Quick Annotate & Convert|Add Comment|partial|Place/read/edit/remove standard PDF Text notes with persistent history; movement unavailable; removal is not secure redaction.|
+|Home|Quick Annotate & Convert|Add Comment|partial|Standard PDF Text sticky notes: placement, bounded Unicode comments, readback/edit/remove, binary undo/redo and native/PDF/laptop save; movement unavailable. Existing rich RC removed on plain edit; removal is not secure erasure.|
 |Home|Quick Annotate & Convert|PDF to Word|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Quick Annotate & Convert|PDF to Excel|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Home|Quick Annotate & Convert|PDF to PPT|unavailable|Required processing or interaction engine not implemented; AI paused.|
@@ -41,7 +41,7 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Comment|Text Markup|Underline|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Text Markup|Strikethrough|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Text Markup|Squiggly|unavailable|Required processing or interaction engine not implemented; AI paused.|
-|Comment|Notes & Drawing|Sticky Note|partial|Place/read/edit/remove standard PDF Text notes with persistent history; movement unavailable; removal is not secure redaction.|
+|Comment|Notes & Drawing|Sticky Note|partial|Standard PDF Text sticky notes: placement, bounded Unicode comments, readback/edit/remove, binary undo/redo and native/PDF/laptop save; movement unavailable. Existing rich RC removed on plain edit; removal is not secure erasure.|
 |Comment|Notes & Drawing|Freehand Draw (Ink)|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Notes & Drawing|Eraser|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Comment|Drawing & Stamps|Shapes|partial|Menu opens; child capabilities remain individually listed.|
@@ -99,6 +99,7 @@ Evidence: unit tests, actual-browser annotation workflow, independent pypdf read
 |Tools|Navigation|Previous Page|working|Connected local workflow; bounded declared subset only.|
 |Tools|Navigation|Next Page|working|Connected local workflow; bounded declared subset only.|
 |Tools|Navigation|Last Page|working|Connected local workflow; bounded declared subset only.|
+|Fill & Sign||Edit Form|partial|Source-backed contextual Form Editing activation and Exit; no persistent form insertion or property engine.|
 |Fill & Sign|Fill|Add Text|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Fill & Sign|Fill|Check Mark|unavailable|Required processing or interaction engine not implemented; AI paused.|
 |Fill & Sign|Fill|Cross Mark|unavailable|Required processing or interaction engine not implemented; AI paused.|

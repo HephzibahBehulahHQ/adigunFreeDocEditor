@@ -1,3 +1,4 @@
+import {PdfFormEditingEntry} from './PdfFormEditingRibbon';
 import {PdfLinkOptions} from './PdfLinkOptions';
 import {pdfViewZoom} from './pdf-view-profile';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
@@ -14,13 +15,14 @@ export type PdfRibbonProps={
  onPageTool:(id:'merge'|'split',mode?:'extract'|'split')=>void;
  onReplaceSource?:(source:PdfSource,page:number)=>void;
  onBusyChange?:(busy:boolean)=>void;
+ onFormEditing?:()=>void;
  areaTool?:PdfAreaTool|null;onAreaTool?:(tool:PdfAreaTool|null)=>void;blocked?:boolean;
 };
 type PdfEditOperation={released:boolean;notify?:PdfRibbonProps['onBusyChange']};
 function releasePdfEdit(operation:PdfEditOperation){if(operation.released)return;operation.released=true;operation.notify?.(false)}
 function pdfStage(){return document.querySelector<HTMLElement>('.pdf-source-stage')}
 function pageCanvas(){return pdfStage()?.querySelector<HTMLCanvasElement>('.pdf-source-paper canvas:not([hidden])')}
-export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,onReplaceSource,onBusyChange,areaTool,onAreaTool,blocked=false}:PdfRibbonProps){
+export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,onReplaceSource,onBusyChange,onFormEditing,areaTool,onAreaTool,blocked=false}:PdfRibbonProps){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[hand,setHand]=useState(false),alive=useRef(false),operation=useRef<PdfEditOperation|null>(null),sourceRef=useRef(source),replaceSourceRef=useRef(onReplaceSource);sourceRef.current=source;replaceSourceRef.current=onReplaceSource;
  // Invalidate queued completions before passive effects during tab changes/collapse.
  useLayoutEffect(()=>{alive.current=true;return()=>{alive.current=false;const pending=operation.current;operation.current=null;if(pending)releasePdfEdit(pending)}},[]);
@@ -118,5 +120,5 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
   return next;
  }
  const groups=(pdfRibbonTabs.find(value=>value.id===tab)??pdfRibbonTabs[0]).groups.map(group=>({...group,items:group.items.map(availability)}));
- return <div className="pdf-complete-ribbon" data-pdf-page-edit="pdf-page-edit" aria-busy={busy}><OfficeRibbon inspectUnavailable={!busy&&!blocked} renderPlaceholder={item=>item.id==='pdf-link-add-edit'?<PdfLinkOptions/>:undefined} ariaLabel={'PDF '+tab+' ribbon'} groups={groups} onCommand={command} renderControl={item=>item.control==='pdf-zoom'?<label className="pdf-ribbon-zoom">Zoom<select aria-label="PDF zoom percentage" disabled={!source||busy} value={view.zoom} onChange={event=>onView({zoom:Number(event.target.value)})}>{![50,75,100,125,150,200].includes(view.zoom)&&<option value={view.zoom}>{view.zoom}%</option>}{[50,75,100,125,150,200].map(zoom=><option key={zoom} value={zoom}>{zoom}%</option>)}</select></label>:undefined}/>{busy&&<div role="status" className="pdf-ribbon-feedback">Updating PDF bytes…</div>}{error&&<p role="alert" className="pdf-ribbon-feedback">{error}</p>}</div>;
+ return <div className="pdf-complete-ribbon" data-pdf-page-edit="pdf-page-edit" aria-busy={busy}><OfficeRibbon inspectUnavailable={!busy&&!blocked} renderPlaceholder={item=>item.id==='pdf-link-add-edit'?<PdfLinkOptions/>:undefined} ariaLabel={'PDF '+tab+' ribbon'} groups={groups} onCommand={command} renderControl={item=>item.control==='pdf-form-entry'?<PdfFormEditingEntry disabled={!source||busy||blocked||!onFormEditing} onActivate={()=>{if(source&&!busy&&!blocked)onFormEditing?.()}}/>:item.control==='pdf-zoom'?<label className="pdf-ribbon-zoom">Zoom<select aria-label="PDF zoom percentage" disabled={!source||busy} value={view.zoom} onChange={event=>onView({zoom:Number(event.target.value)})}>{![50,75,100,125,150,200].includes(view.zoom)&&<option value={view.zoom}>{view.zoom}%</option>}{[50,75,100,125,150,200].map(zoom=><option key={zoom} value={zoom}>{zoom}%</option>)}</select></label>:undefined}/>{busy&&<div role="status" className="pdf-ribbon-feedback">Updating PDF bytes…</div>}{error&&<p role="alert" className="pdf-ribbon-feedback">{error}</p>}</div>;
 }

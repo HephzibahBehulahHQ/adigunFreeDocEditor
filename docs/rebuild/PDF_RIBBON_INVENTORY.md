@@ -22,10 +22,10 @@ Source: `ui-rebuild/src/pdf-ribbon-catalog.ts`. The corresponding catalog test c
 | Protect | 1 | 3 | 5 |
 | Convert | 2 | 4 | 7 |
 | Tools | 3 | 10 | 10 |
-| Fill & Sign | 2 | 6 | 8 |
+| Fill & Sign | 3 | 7 | 9 |
 | Premium | 2 | 7 | 9 |
 | Adigun AI | 1 | 3 | 3 |
-| **Total** | **23** | **80** | **113** |
+| **Total** | **24** | **81** | **114** |
 
 Home retains the existing genuine Open PDF/Download Original PDF controls in an additional Source PDF group. Comment exposes Yellow/Green/Pink/Blue highlight choices, Line/Arrow/Rectangle/Oval/Polygon/Cloud/Customize Shape choices and Approved/Confidential/Draft stamps. Page exposes blank insertion and selected-page rotation submenus. Protect and Fill & Sign expose Draw/Type Signature choices. Convert exposes current-page PNG/JPG plus an explicitly unavailable all-pages conversion entry.
 
@@ -76,8 +76,12 @@ The owner now prioritizes inspectable menus/settings before connecting additiona
 
 ### Coverage still unresolved
 
-Current native screenshots differ from the original owner prompt in top-tab order and Tool/Tools naming; retain the owner order until reconciled. Native Comment text-box/replace-text/insert-text/attachment/measuring routes, contextual Drawing Tools palettes, Edit Stamp/custom-stamp galleries, Fill Form/Form Edit hierarchies, annotation context menus and status/header details require subsequent source-backed batches. Exact unknown palette values and native premium menus are not fabricated. Shared File → New and header routes are coordinated by the primary agent. The 113 placements measure the current catalog only and do not establish exhaustive native coverage.
+Current native screenshots differ from the original owner prompt in top-tab order and Tool/Tools naming; retain the owner order until reconciled. Native Comment text-box/replace-text/insert-text/attachment/measuring routes, contextual Drawing Tools palettes, Edit Stamp/custom-stamp galleries, Fill Form/Form Edit hierarchies, annotation context menus and status/header details require subsequent source-backed batches. Exact unknown palette values and native premium menus are not fabricated. Shared File → New and header routes are coordinated by the primary agent. The 114 placements measure the current catalog only and do not establish exhaustive native coverage.
 
 ### Verification
 
 `pdf-ribbon-catalog.test.ts` checks source-backed ordered shape/link choices and disabled unsupported leaves. `tests/browser-pdf-hierarchy.mjs` traverses both menus and actual appearance/action settings at 2027, 1440 and 1024 pixels, captures screenshots, checks disabled Apply and clean labels, and compares saved PDF bytes plus dirty/undo/redo state before/after inspection. See `ui-rebuild/work/browser/pdf-hierarchy/report.json` after execution.
+
+## Form Editing contextual integration
+
+The source-confirmed Edit Form entry is added to Fill & Sign with no invented public group caption. Permanent inventory is now 10 tabs / 24 internal groups / 81 root controls / 114 placements. Its separate contextual catalog has 11 roots and 31 known placements; unknown font/palette choices are not added. Native Form Editing appears before Adigun AI only for its activated document/source. Exit returns to Fill & Sign. Source replacement and close invalidate context; file data/history is unchanged by inspection. Full native field processing remains unavailable. See PDF_FORM_CONTEXT_COMPONENT.md and PDF_FORM_EDIT_DESIGN.md.
