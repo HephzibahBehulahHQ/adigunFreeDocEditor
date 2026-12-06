@@ -1,10 +1,14 @@
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync} from 'node:fs';
+import {spawn} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 const out=new URL('../work/browser/slides-visibility/',import.meta.url);mkdirSync(out,{recursive:true});
-const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+let browser,server;
 const errors=[],checks=[];
 try{
+ if(!process.env.SLIDES_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4183','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Slides visibility preview exited');try{if((await fetch('http://127.0.0.1:4183/')).ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Slides visibility preview startup timed out')}
+ browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:2027,height:1000}});page.on('pageerror',error=>errors.push(String(error)));await page.goto(process.env.SLIDES_URL||'http://127.0.0.1:4183/');await page.locator('.file-main').filter({hasText:'Adigun Slides Quick Start Guide.pptx'}).click();await page.locator('.quick-access [aria-label="Save"]').click();
  const stored=()=>page.evaluate(()=>localStorage.getItem('adigun-rebuild-files'));
  const before=await stored();assert.equal(await page.locator('.quick-access [aria-label="Undo"]').isDisabled(),true);
@@ -25,4 +29,4 @@ try{
  const title=page.getByRole('textbox',{name:'Slide title',exact:true});const original=await title.textContent();await title.fill('Visibility inspection history');await title.press('Tab');assert.equal(await page.locator('.quick-access [aria-label="Undo"]').isDisabled(),false);await page.locator('.ribbon-menu nav').getByRole('button',{name:'Home',exact:true}).click();await page.getByRole('button',{name:'Font settings',exact:true}).click();await page.keyboard.press('Control+z');assert.equal(await title.textContent(),'Visibility inspection history');await page.keyboard.press('Escape');await page.locator('.quick-access [aria-label="Undo"]').click();assert.equal(await title.textContent(),original);checks.push('Feature dialog isolates global Undo while preserving editor history after close');
 
  assert.deepEqual(errors,[]);writeFileSync(new URL('report.json',out),JSON.stringify({checks,errors,scope:'Visibility and non-mutating draft inspection only; no unsupported processing claimed.'},null,2));console.log(JSON.stringify({checks,errors}));
-}finally{await browser.close()}
+}finally{await browser?.close();if(server?.exitCode===null)await new Promise(resolve=>{const timeout=setTimeout(resolve,2000);server.once('exit',()=>{clearTimeout(timeout);resolve()});server.kill()})}
