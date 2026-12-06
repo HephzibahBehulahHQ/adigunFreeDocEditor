@@ -27,7 +27,7 @@ for(const key of ['window','document','navigator','HTMLElement','Element','Node'
 globalThis.requestAnimationFrame=dom.window.requestAnimationFrame.bind(dom.window);globalThis.cancelAnimationFrame=dom.window.cancelAnimationFrame.bind(dom.window);globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 dom.virtualConsole.on('jsdomError',error=>runtimeErrors.push(String(error)));
 const {createElement,act}=await import('react');const {createRoot}=await import('react-dom/client');
-const {OfficeRibbon}=await import('../src/OfficeRibbon.tsx');
+const {OfficeRibbon,RibbonIcon}=await import('../src/OfficeRibbon.tsx');
 after(()=>{hooks.deregister();dom.window.close();assert.deepEqual(runtimeErrors,[],'Modal keyboard handlers must not throw')});
 test('clean feature panels deliver child React keys and isolate window editor shortcuts',()=>{
  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host),childKeys=[],windowKeys=[],commands=[];
@@ -42,4 +42,27 @@ test('clean feature panels deliver child React keys and isolate window editor sh
   const last=dialog.querySelector('footer button:last-child');last.focus();act(()=>last.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true})));assert.equal(document.activeElement,dialog.querySelector('button'));
   act(()=>document.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})));assert.equal(document.querySelector('[role=dialog]'),null);assert.equal(document.activeElement,trigger);assert.deepEqual(windowKeys,[]);
  }finally{window.removeEventListener('keydown',underlying);act(()=>root.unmount());host.remove()}
+});
+test('visual galleries retain labelled command buttons, category headings and grid keyboard navigation',()=>{
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host),commands=[];
+ const items=[{id:'one',label:'First icon set',headingBefore:'Directional',disabled:true},{id:'two',label:'Second icon set',disabled:true},{id:'three',label:'Third icon set',headingBefore:'Shapes',disabled:true},{id:'four',label:'Fourth icon set',disabled:true}];
+ try{
+  act(()=>root.render(createElement(OfficeRibbon,{groups:[{id:'gallery',label:'Gallery',items:[{id:'sets',label:'Icon Sets',kind:'split',disabled:true,menuColumns:2,children:items}]}],inspectUnavailable:true,onCommand:id=>commands.push(id),renderMenuItem:item=>createElement('span',{'aria-hidden':true,'data-test-preview':item.id},'● ▲ ■')})));
+  act(()=>host.querySelector('[aria-label="Icon Sets options"]').click());const menu=document.querySelector('[role=menu]');assert.equal(menu.dataset.ribbonMenu,'sets');assert.equal(menu.style.gridTemplateColumns,'repeat(2,minmax(0,1fr))');assert.deepEqual([...menu.querySelectorAll('.office-ribbon-menu-heading')].map(el=>el.textContent),['Directional','Shapes']);assert.equal(menu.querySelectorAll(':scope>button').length,4);assert.equal(document.activeElement.getAttribute('aria-label'),'First icon set');
+  act(()=>document.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true})));assert.equal(document.activeElement.getAttribute('aria-label'),'Second icon set');
+  act(()=>document.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true})));assert.equal(document.activeElement.getAttribute('aria-label'),'Fourth icon set');
+  act(()=>document.activeElement.click());assert.equal(document.querySelector('[role=dialog]').getAttribute('aria-label'),'Fourth icon set');assert.deepEqual(commands,[]);assert.equal(document.querySelector('[role=dialog] footer button').disabled,true);
+ }finally{act(()=>root.unmount());host.remove()}
+});
+test('nested source-empty dropdown advertises and opens a dialog without invented choices',()=>{
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+ try{
+  act(()=>root.render(createElement(OfficeRibbon,{groups:[{id:'options',label:'Options',items:[{id:'parent',label:'Drawing',kind:'split',children:[{id:'more',label:'More Shapes',kind:'split',disabled:true}]}]}],inspectUnavailable:true,onCommand:()=>assert.fail('Unconnected commands must not dispatch')})));
+  act(()=>host.querySelector('[aria-label="Drawing options"]').click());const nested=document.querySelector('[role=menuitem]');assert.equal(nested.getAttribute('aria-haspopup'),'dialog');act(()=>nested.click());assert.equal(document.querySelector('[role=menu]'),null);assert.equal(document.querySelector('[role=dialog]').getAttribute('aria-label'),'More Shapes options');
+ }finally{act(()=>root.unmount());host.remove()}
+});
+
+test('native radio-button glyph uses Circle rather than generic fallback',()=>{
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+ try{act(()=>root.render(createElement(RibbonIcon,{name:'Circle'})));assert.ok(host.querySelector('svg.lucide-circle'));assert.equal(host.querySelector('svg.lucide-sliders-horizontal'),null)}finally{act(()=>root.unmount());host.remove()}
 });
