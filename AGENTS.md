@@ -1,5 +1,9 @@
 # MANDATORY OWNER GOAL — COMPLETE FRESH OFFICE-SUITE REBUILD
 
+## Owner correction — clean slide workspace (2026-12-06)
+
+Remove the large PowerPoint import-comment block from the slide page. Keep the editing canvas clear of persistent compatibility panels. Preserve original source files and truthful import details outside the canvas; the current implementation offers those details only on request through File. Do not reintroduce the old inline banner when merging older module branches.
+
 ## Immediate owner priority — real file open/save (2026-12-06)
 
 Fix actual laptop and cloud open/save workflows across Docs, Sheets, Slides and PDF before further menu scaffolding. Modern Office formats require real parsers/writers; adding extensions to a file picker is insufficient. Use one shared document-opening pipeline for local and connected-cloud files. Preserve editable supported content, original source bytes where conversion omits information, worksheet/slide structure and truthful compatibility notes. Never substitute native JSON or CSV for an Office file, claim original downloads include edits, fabricate cloud connectivity, or store provider secrets in frontend code. Test actual input fixtures, edit/save/reopen, rejected-file invariants and downloaded binary formats. Publish verified increments through the existing free deployment pipeline. AI remains paused.
