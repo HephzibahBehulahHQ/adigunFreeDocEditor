@@ -52,3 +52,15 @@
 [data-sheets-ribbon] [data-ribbon-group="sheets.editing"] .office-ribbon-split.small>.office-ribbon-command{min-width:0;width:auto;gap:5px;justify-content:flex-start;}
 [data-sheets-ribbon] [data-ribbon-group="sheets.editing"] .office-ribbon-split.small>.office-ribbon-command .office-ribbon-label{position:static;clip:auto;width:auto;height:auto;margin:0;padding:0;overflow:visible;white-space:nowrap;}
 [data-sheets-ribbon] [data-ribbon-group="sheets.editing"] .office-ribbon-split.small>.office-ribbon-command>svg{width:16px;height:16px;flex:none;}
+/* Native font fields occupy the first grid row, not the shared full-height custom slot. */
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"]>.office-ribbon-items>.office-ribbon-custom[data-ribbon-command="sheets.font-family"],
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"]>.office-ribbon-items>.office-ribbon-custom[data-ribbon-command="sheets.font-size"]{grid-row:1;height:22px;min-height:0;align-self:start;padding:0;box-sizing:border-box;}
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"]>.office-ribbon-items>.office-ribbon-custom[data-ribbon-command="sheets.font-family"]>.sheets-font-field,
+[data-sheets-ribbon] [data-ribbon-group="sheets.font"]>.office-ribbon-items>.office-ribbon-custom[data-ribbon-command="sheets.font-size"]>.sheets-font-field{height:20px;}
+/* One visible arrow per native field: keep the catalog companion visible, hide the OS duplicate. */
+[data-sheets-ribbon] [data-ribbon-group] .office-ribbon-custom[data-ribbon-command="sheets.font-family"]>.sheets-font-field select,
+[data-sheets-ribbon] [data-ribbon-group] .office-ribbon-custom[data-ribbon-command="sheets.font-size"]>.sheets-font-field select,
+[data-sheets-ribbon] [data-ribbon-group] .office-ribbon-custom[data-ribbon-command="sheets.number"]>.sheets-font-field select{appearance:none;width:100%;max-width:100%;}
+[data-sheets-ribbon] [data-ribbon-group] .office-ribbon-custom[data-ribbon-command="sheets.font-family"]>button.office-ribbon-dropdown>svg,
+[data-sheets-ribbon] [data-ribbon-group] .office-ribbon-custom[data-ribbon-command="sheets.font-size"]>button.office-ribbon-dropdown>svg,
+[data-sheets-ribbon] [data-ribbon-group] .office-ribbon-custom[data-ribbon-command="sheets.number"]>button.office-ribbon-dropdown>svg{display:block;width:8px;height:8px;}
