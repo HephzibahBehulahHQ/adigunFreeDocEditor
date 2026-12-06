@@ -19,6 +19,7 @@ export type SheetsRibbonCallbacks={
  zoom:()=>unknown;
  /** Must capture the current document/range and use the existing history transaction. */
  clearContents:()=>unknown;
+ pasteValues?:()=>unknown;
  clearFormats?:()=>unknown;
  clearAll?:()=>unknown;
  /** Real calculation is reactive; this command must commit/focus the formula/grid input. */
@@ -35,6 +36,7 @@ export function runSheetsRibbonCommand(id:string,callbacks:SheetsRibbonCallbacks
  if(command==='fill'){callbacks.fill('down');return true;}
  if(command==='sort-filter'){callbacks.sort('asc');return true;}
  if(command==='find-select'){callbacks.find('find');return true;}
+ if(command==='paste-values'&&callbacks.pasteValues){callbacks.pasteValues();return true;}
  if(command==='paste-menu'){callbacks.clipboard('paste');return true;}
  if(command==='clipboard.copy'||command==='clipboard.cut'||command==='clipboard.paste'){callbacks.clipboard(command.split('.')[1] as 'copy'|'cut'|'paste');return true;}
  if(command.startsWith('sum.')||command.startsWith('function-insert.')){callbacks.aggregate(command.split('.')[1] as SheetAggregateFunction);return true;}
