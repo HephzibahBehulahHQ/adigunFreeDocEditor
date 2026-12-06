@@ -1,3 +1,4 @@
+import {validDocsBookmarkName} from './docs-bookmarks.ts';
 import {inspectPng} from './tool-metadata.ts';
 import {readDocsPageLayout} from './docs-page-history.ts';
 import {pageSectionXml,pageDimensions,defaultDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
@@ -8,7 +9,7 @@ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const esc=(value:unknown)=>{const text=String(value??'');if(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/.test(text)||Array.from(text).some(char=>{const code=char.codePointAt(0)!;return code>=0xD800&&code<=0xDFFF}))throw Error('DOCX export found text that XML cannot represent. Use a native copy.');return text.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]!));};
 const xml=(body:string)=>'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+body;
-const supported=new Set(['doc','paragraph','heading','text','hardBreak','pageBreak','bulletList','orderedList','listItem','table','tableRow','tableCell','tableHeader','image']);
+const supported=new Set(['doc','paragraph','heading','text','hardBreak','pageBreak','bulletList','orderedList','listItem','table','tableRow','tableCell','tableHeader','image','docsBookmark']);
 const colourCache=new Map<string,string>();
 function colour(value:string):string{
  if(colourCache.has(value))return colourCache.get(value)!;
@@ -45,10 +46,13 @@ const themeStyles=`<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibr
  * download is created; native project saves remain the full-fidelity path. */
 export function exportDocsDocx(editor:Editor,layout?:DocsPageLayout):Uint8Array{
  const doc=editor.getJSON();validate(doc);
+ const bookmarks=new Map<string,number>(),bookmarkCases=new Set<string>();
+ const scan=(node:JSONContent)=>{if(node.type==='docsBookmark'){const name=node.attrs?.name;if(!validDocsBookmarkName(name)||bookmarkCases.has(name.toLowerCase())||bookmarks.size>=1000)throw Error('DOCX export requires unique valid bookmark names (maximum 1,000).');bookmarkCases.add(name.toLowerCase());bookmarks.set(name,bookmarks.size)}for(const child of node.content??[])scan(child)};scan(doc);
  const relationships:string[]=[],numbers:string[]=[],abstractNumbers:string[]=[],media:Record<string,Uint8Array>=Object.create(null);let nextNumber=1,imageCount=0,imageBytes=0;
  const resolvedLayout=layout??(editor.state?readDocsPageLayout(editor):undefined)??defaultDocsPageLayout;pageSectionXml(resolvedLayout);const dimensions=pageDimensions(resolvedLayout);
  function image(node:JSONContent){const source=String(node.attrs?.src??''),match=/^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/.exec(source);if(!match||match[1].length>Math.ceil(8*1024*1024/3)*4)throw Error('DOCX image export supports embedded PNG images up to 8 MiB. Use a native copy for other image types.');let bytes:Uint8Array;try{bytes=Uint8Array.from(atob(match[1]),char=>char.charCodeAt(0));inspectPng(bytes)}catch{throw Error('DOCX image contains invalid or unsupported PNG data.');}if(++imageCount>32||(imageBytes+=bytes.length)>16*1024*1024)throw Error('DOCX PNG media exceeds 32 images or 16 MiB.');const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),width=view.getUint32(16),height=view.getUint32(20),scale=Math.min(1,(dimensions.width-resolvedLayout.margins.left-resolvedLayout.margins.right)/25.4*96/width,(dimensions.height-resolvedLayout.margins.top-resolvedLayout.margins.bottom)/25.4*96/height),cx=Math.max(1,Math.round(width*scale*9525)),cy=Math.max(1,Math.round(height*scale*9525)),id='rId'+(relationships.length+3),part='image'+imageCount+'.png';media['word/media/'+part]=bytes;relationships.push('<Relationship Id="'+id+'" Type="'+R+'/image" Target="media/'+part+'"/>');return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+imageCount+'" name="Image '+imageCount+'" descr="'+esc(node.attrs?.alt??'')+'"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+imageCount+'" name="'+part+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+id+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';}
  function run(node:JSONContent,header=false):string{
+  if(node.type==='docsBookmark'){const name=String(node.attrs?.name),id=bookmarks.get(name)!;return `<w:bookmarkStart w:id="${id}" w:name="${esc(name)}"/><w:bookmarkEnd w:id="${id}"/>`;}
   if(node.type==='hardBreak')return '<w:r><w:br/></w:r>';
   if(node.type!=='text')throw Error('Unsupported inline DOCX content.');
   const properties:Record<string,string>={};if(header)properties.b='<w:b/>';const property=(xml:string)=>{properties[/^<w:([^\s/>]+)/.exec(xml)![1]]=xml};let href:string|undefined,background:string|undefined,highlight:string|undefined;
@@ -56,7 +60,7 @@ export function exportDocsDocx(editor:Editor,layout?:DocsPageLayout):Uint8Array{
    if(mark.type==='bold')property('<w:b/>');if(mark.type==='italic')property('<w:i/>');if(mark.type==='underline')property('<w:u w:val="single"/>');if(mark.type==='strike')property('<w:strike/>');
    if(mark.type==='subscript'||mark.type==='superscript')property(`<w:vertAlign w:val="${mark.type}"/>`);
    if(mark.type==='code')property('<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>');
-   if(mark.type==='link'){href=String(attrs.href??'');if(!/^(https?:\/\/|mailto:|tel:)/i.test(href))throw Error('DOCX export does not support this link target.');}
+   if(mark.type==='link'){href=String(attrs.href??'');if(!/^(https?:\/\/|mailto:|tel:)/i.test(href)&&!(href.startsWith('#')&&bookmarks.has(href.slice(1))))throw Error('DOCX export does not support this link target.');}
    if(mark.type==='textStyle'){
     if(attrs.fontFamily){const match=/^\s*(?:"([^"]*)"|'([^']*)'|([^,]*))/.exec(String(attrs.fontFamily)),font=(match?.[1]??match?.[2]??match?.[3]??'').trim();if(!font||font.includes('\\'))throw Error('DOCX export cannot preserve this font-family syntax. Use a native copy.');property(`<w:rFonts w:ascii="${esc(font)}" w:hAnsi="${esc(font)}"/>`);}
     if(attrs.fontSize){const size=Math.round(points(attrs.fontSize,'font size')*2);if(size<1)throw Error('DOCX font size must be at least half a point.');property(`<w:sz w:val="${size}"/>`);}
@@ -76,6 +80,7 @@ export function exportDocsDocx(editor:Editor,layout?:DocsPageLayout):Uint8Array{
   const text=String(node.text??'').replace(/\r\n?/g,'\n').split(/([\n\t])/).map(part=>part==='\n'?'<w:br/>':part==='\t'?'<w:tab/>':`<w:t xml:space="preserve">${esc(part)}</w:t>`).join('');
   const content=`<w:r><w:rPr>${['rFonts','b','i','strike','color','sz','highlight','u','shd','vertAlign'].map(key=>properties[key]??'').join('')}</w:rPr>${text}</w:r>`;
   if(!href)return content;
+  if(href.startsWith('#'))return `<w:hyperlink w:anchor="${esc(href.slice(1))}" w:history="1">${content}</w:hyperlink>`;
   const id='rId'+(relationships.length+3);relationships.push(`<Relationship Id="${id}" Type="${R}/hyperlink" Target="${esc(href)}" TargetMode="External"/>`);return `<w:hyperlink r:id="${id}">${content}</w:hyperlink>`;
  }
  function paragraph(node:JSONContent,num?:{id:number;level:number},header=false,inheritedAlign?:string){
