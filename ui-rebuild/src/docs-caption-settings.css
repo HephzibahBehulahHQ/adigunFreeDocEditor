@@ -1,0 +1,13 @@
+.docs-caption-settings{font:13px Arial,sans-serif;color:#25262b}
+.docs-caption-fields{display:grid;grid-template-columns:145px minmax(0,1fr);align-items:center;gap:12px 10px;margin-bottom:12px}
+.docs-caption-settings input:not([type=checkbox]),.docs-caption-settings select{box-sizing:border-box;width:100%;min-width:0;height:28px;border:1px solid #c5c7ce;border-radius:4px;padding:3px 7px;background:white;color:#25262b;font:13px Arial,sans-serif}
+.docs-caption-settings input:disabled{background:#f1f1f3;color:#9698a0}
+.docs-caption-check{display:flex;align-items:flex-start;gap:6px;margin:12px 0;font-size:12px;line-height:1.4}
+.docs-caption-check input{flex:none;margin:1px 0 0}
+.docs-caption-tools{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.docs-caption-settings fieldset{margin-top:16px;border:1px solid #d5d7df;border-radius:5px;padding:12px;min-width:0;background:#fafafa}
+.docs-caption-settings legend{padding:0 6px;font-weight:600}
+.docs-caption-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.docs-caption-settings [role=alert]{color:#a62323;font-size:12px}
+@media(max-width:500px){.docs-caption-fields{grid-template-columns:115px minmax(0,1fr);gap:10px 6px}.docs-caption-settings fieldset{padding:8px}}
+.docs-caption-settings fieldset.docs-caption-main{margin:0;padding:0;border:0;background:transparent}

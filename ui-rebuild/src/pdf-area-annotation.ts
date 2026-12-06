@@ -3,8 +3,8 @@ import {readPdf} from './pdf-engine.ts';
 import {assertPdfBytes} from './pdf-source.ts';
 export const pdfAnnotationColors={Yellow:[1,.85,0],Green:[.15,.8,.25],Pink:[1,.35,.65],Blue:[.2,.55,1]} as const;
 export type PdfAnnotationColor=keyof typeof pdfAnnotationColors;
-export type PdfAreaTool={kind:'highlight'|'rectangle'|'note';color:PdfAnnotationColor};
-export type PdfAreaAnnotation=PdfAreaTool&{page:number;rect:readonly[number,number,number,number];contents?:string};
+export type PdfAreaTool={kind:'highlight'|'rectangle'|'note'|'select';color:PdfAnnotationColor};
+export type PdfAreaAnnotation=Omit<PdfAreaTool,'kind'>&{kind:'highlight'|'rectangle'|'note';page:number;rect:readonly[number,number,number,number];contents?:string};
 /** Standard editable vector annotations with explicit appearance streams, never flattened page pixels. */
 export async function addPdfAreaAnnotation(bytes:Uint8Array,input:PdfAreaAnnotation){
  if(!Number.isInteger(input.page)||!Object.hasOwn(pdfAnnotationColors,input.color)||!['highlight','rectangle','note'].includes(input.kind)||input.rect.length!==4||!input.rect.every(Number.isFinite))throw Error('Invalid PDF annotation settings.');

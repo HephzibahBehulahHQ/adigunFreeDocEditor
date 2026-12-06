@@ -29,3 +29,14 @@ test('current official PDF shape and hyperlink choices remain ordered and inspec
  assert.deepEqual(link.children!.map(item=>item.label),['Add/Edit Link','Remove All Links']);
  for(const leaf of [...shapes.children!,...link.children!])assert.equal(leaf.disabled,true);
 });
+test('current native Edit Stamp route retains owner Comment stamps and documented custom entry',()=>{
+ const controls=(tab:string)=>pdfRibbonTabs.find(value=>value.id===tab)!.groups.flatMap(group=>flattenPdfRibbonItems(group.items));
+ assert.ok(controls('Comment').find(item=>item.id==='pdf-stamp'));
+ const stamp=controls('Edit').find(item=>item.id==='pdf-edit-stamp')!;
+ assert.deepEqual(stamp.children!.map(item=>item.label),['Add Custom Stamp','Witness','Sign Here','Initial Here','Check Mark','Cross Mark','Approved','Not Approved','Void']);
+ assert.ok(stamp.children!.every(item=>item.disabled));
+});
+
+test('combined PDF permanent inventory retains 124 placements separately from context',()=>{
+ const inventory=pdfRibbonInventory();assert.equal(inventory.length,10);assert.equal(inventory.reduce((sum,tab)=>sum+tab.groups,0),24);assert.equal(inventory.reduce((sum,tab)=>sum+tab.controls,0),82);assert.equal(inventory.reduce((sum,tab)=>sum+tab.includingSubmenus,0),124);
+});

@@ -5,7 +5,7 @@ import {runSheetsRibbonCommand,planSheetsRibbonClear,type SheetsRibbonCallbacks}
 test('Sheets preserves source tabs and aggregate/border/chart dropdown choices',()=>{
  assert.deepEqual(sheetsRibbonTabs,['Home','Insert','Page Layout','Formulas','Data','Review','View','Tools','Premium','Adigun AI']);
  const leaves=(tab:typeof sheetsRibbonTabs[number])=>sheetsRibbonCatalog[tab].flatMap(group=>sheetsRibbonLeaves(group.items));
- for(const name of ['Sum','Average','Count Numbers','Max','Min','All Borders','Outer Box','Bottom Double','None'])assert.ok(leaves('Home').some(item=>item.label===name),name);
+ for(const name of ['Sum','Average','Count Numbers','Max','Min','All Borders','Outside Borders','Bottom Double','No Border'])assert.ok(leaves('Home').some(item=>item.label===name),name);
  for(const name of ['Column','Line','Pie','Bar'])assert.ok(leaves('Insert').some(item=>item.label===name),name);
  for(const tab of sheetsRibbonTabs)assert.ok(sheetsRibbonCatalog[tab].length,tab+' needs reference commands');
 });
@@ -21,7 +21,7 @@ test('routing distinguishes genuine edits from missing engine explanations',()=>
  assert.equal(runSheetsRibbonCommand('sheets.unknown',cb),false);
 });
 test('all numbered command placements are unique within each tab and have labels',()=>{
- for(const tab of sheetsRibbonTabs){const seen=new Set<string>();const visit=(items:typeof sheetsRibbonCatalog.Home[number]['items'])=>{for(const entry of items){assert.ok(entry.id.startsWith('sheets.'));assert.ok(entry.label.trim());assert.ok(!seen.has(entry.id),tab+'/'+entry.id);seen.add(entry.id);if(entry.children)visit(entry.children);}};for(const group of sheetsRibbonCatalog[tab])visit(group.items);}
+ for(const tab of sheetsRibbonTabs){const seen=new Set<string>();const visit=(items:typeof sheetsRibbonCatalog.Home[number]['items'])=>{for(const entry of items){assert.ok(entry.id.startsWith('sheets.'));assert.ok(entry.label.trim());assert.ok(!seen.has(entry.id),tab+'/'+entry.id);seen.add(entry.id);if(entry.children)visit(entry.children);}};for(const group of sheetsRibbonCatalog[tab])visit([...group.items,...(group.launcher?[group.launcher]:[])]);}
 });
 
 test('Paste main split action dispatches the genuine asynchronous clipboard handler',()=>{
@@ -55,3 +55,19 @@ test('real format dispatch preserves explicit false/defaults and bounds decimal 
 test('photographed desktop clipboard order and nested choice routes remain inspectable',()=>{
  const group=sheetsRibbonCatalog.Home.find(group=>group.id==='sheets.clipboard')!;assert.deepEqual(group.items.map(i=>i.label),['Format Painter','Paste','Cut','Copy']);const paste=group.items.find(i=>i.id==='sheets.paste-menu')!;assert.deepEqual(paste.children?.map(i=>i.label),['Paste','Keep Source Formatting','Values','Formulas','No Border','Transpose','Paste as Picture','Keep Text Only','Paste Special…']);const copy=group.items.find(i=>i.id==='sheets.clipboard.copy')!;assert.equal(copy.kind,'split');assert.deepEqual(copy.children?.map(i=>i.label),['Copy','Copy as Picture…']);const events:string[]=[];const cb={clipboard:(v:string)=>events.push(v),pasteValues:()=>events.push('values')} as unknown as SheetsRibbonCallbacks;runSheetsRibbonCommand('sheets.clipboard.copy-action',cb);assert.deepEqual(events,['copy']);assert.equal(paste.children?.find(item=>item.id==='sheets.paste.special')?.children,undefined);
 });
+
+test('source-backed Icon Sets and Data Bars expose grouped preset galleries without enabling conditional processing',()=>{
+ const conditional=sheetsRibbonCatalog.Home.flatMap(group=>group.items).find(item=>item.id==='sheets.conditional')!;
+ const icons=conditional.children!.find(item=>item.id==='sheets.icon-sets')!,bars=conditional.children!.find(item=>item.id==='sheets.data-bars')!;
+ assert.equal(icons.menuColumns,2);assert.equal(icons.children!.length,21);assert.deepEqual(icons.children!.filter(item=>item.headingBefore).map(item=>item.headingBefore),['Directional','Shapes','Indicators','Ratings']);
+ assert.equal(bars.menuColumns,3);assert.equal(bars.children!.length,13);assert.deepEqual(bars.children!.filter(item=>item.headingBefore).map(item=>item.headingBefore),['Gradient Fill','Solid Fill']);
+ for(const id of ['blue','green','red','orange','purple'])assert.ok(bars.children!.some(item=>item.id==='sheets.bars.'+id));
+ const events:string[]=[];const cb={unavailable:(label:string)=>events.push(label)} as unknown as SheetsRibbonCallbacks;
+ for(const entry of [...icons.children!,...bars.children!]){assert.equal(!!entry.implemented,false);assert.equal(runSheetsRibbonCommand(entry.id,cb),false)}assert.equal(events.length,34);
+});
+
+test('official conditional formatting, splitting and freeze paths are fully inspectable within declared source profile',()=>{
+ const home=sheetsRibbonCatalog.Home.flatMap(g=>g.items),conditional=home.find(i=>i.id==='sheets.conditional')!;assert.deepEqual(conditional.children?.map(i=>i.label),['Highlight Cells Rules','Top/Bottom Rules','Data Bars','Color Scales','Icon Sets','New Rule…','Clear Rules','Manage Rules…']);assert.deepEqual(conditional.children?.find(i=>i.id==='sheets.top-bottom')?.children?.map(i=>i.label),['Top 10 Items…','Top 10%…','Bottom 10 Items…','Bottom 10%…','Above Average…','Below Average…','More Rules…']);assert.equal(conditional.children?.find(i=>i.id==='sheets.color-scales')?.children?.length,13);assert.equal(home.find(i=>i.id==='sheets.sort-filter')?.children?.some(i=>i.label==='Custom Sort…'),true);const split=sheetsRibbonCatalog.Data.flatMap(g=>g.items).find(i=>i.id==='sheets.text-columns');assert.deepEqual(split?.children?.map(i=>i.label),['Smart Split Columns','Delimiter','Text Type','By keyword','Fixed Width']);const views:unknown[]=[];const cb={changeView:(v:unknown)=>views.push(v),clearFormats:()=>views.push('formats')} as unknown as SheetsRibbonCallbacks;runSheetsRibbonCommand('sheets.view.freeze-top-command',cb);runSheetsRibbonCommand('sheets.view.unfreeze',cb);runSheetsRibbonCommand('sheets.font.clear-formats',cb);assert.deepEqual(views,[{freezeTopRow:true},{freezeTopRow:false},'formats']);
+});
+
+test('held Format Cells source routes preserve known border/number choices and alignment launcher',()=>{const home=sheetsRibbonCatalog.Home.flatMap(group=>group.items),borders=home.find(item=>item.id==='sheets.borders')!,number=home.find(item=>item.id==='sheets.number')!;assert.equal(borders.children!.length,17);assert.deepEqual(number.children!.map(item=>item.label),['General','Number','Currency','Accounting','Short Date','Long Date','Time','Percentage','Fraction','Scientific','Text','More Number Formats…']);assert.equal(sheetsRibbonCatalog.Home.find(group=>group.id==='sheets.alignment')!.launcher!.id,'sheets.format-cells.alignment');});

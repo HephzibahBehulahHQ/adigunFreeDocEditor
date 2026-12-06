@@ -148,3 +148,6 @@
 .office-ribbon-menu>button[data-separator-before=true]{border-top:1px solid #d5d7dc;margin-top:3px;padding-top:7px}
 .office-ribbon-pending-panel footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .office-ribbon-pending-panel button:disabled{opacity:.45;cursor:default}
+.office-ribbon-menu.office-ribbon-gallery-menu{display:grid;gap:3px;align-content:start}
+.office-ribbon-gallery-menu>.office-ribbon-menu-heading{grid-column:1/-1;font-size:12px;font-weight:600;color:#62646b;padding:7px 8px 3px}
+.office-ribbon-gallery-menu>button{min-width:0;justify-content:center}
