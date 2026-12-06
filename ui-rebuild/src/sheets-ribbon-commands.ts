@@ -1,3 +1,4 @@
+import {sheetsContextCommand} from './sheets-context-catalog.ts';
 import type {SheetCellFormat,SheetFormatPatch} from './sheets-format';
 import {clearedSheetRange} from './sheets-clipboard.ts';
 import type {SheetRange} from './sheets-selection';
@@ -29,7 +30,7 @@ export type SheetsRibbonCallbacks={
 };
 /** Unconnected choices request a truthful feature panel; never simulate processing success. */
 export function runSheetsRibbonCommand(id:string,callbacks:SheetsRibbonCallbacks,cellFormat:SheetCellFormat={}):boolean{
- const entry=sheetsRibbonCommand(id);if(!entry)return false;
+ const entry=sheetsRibbonCommand(id)??sheetsContextCommand(id);if(!entry)return false;
  const command=id.replace(/^sheets\./,'');
  const patch=sheetRibbonFormatPatch(command,cellFormat);
  if(patch&&callbacks.format){callbacks.format(patch);return true;}
@@ -48,10 +49,12 @@ export function runSheetsRibbonCommand(id:string,callbacks:SheetsRibbonCallbacks
  if(command==='filter'){callbacks.filter();return true;}
  if(command==='duplicates'){callbacks.duplicates();return true;}
  if(command.startsWith('find.')){callbacks.find(command.slice(5) as 'find'|'replace'|'goto'|'all');return true;}
- if(command==='clear.formats'&&callbacks.clearFormats){callbacks.clearFormats();return true;}
+ if((command==='clear.formats'||command==='font.clear-formats')&&callbacks.clearFormats){callbacks.clearFormats();return true;}
  if(command==='clear.all'&&callbacks.clearAll){callbacks.clearAll();return true;}
- if(command==='clear.contents'){callbacks.clearContents();return true;}
+ if(command==='context.clear'||command==='clear.contents'){callbacks.clearContents();return true;}
  if(command==='calculate'){callbacks.calculate();return true;}
+ if(command==='view.unfreeze'){callbacks.changeView({freezeTopRow:false});return true;}
+ if(command==='view.freeze-top-command'){callbacks.changeView({freezeTopRow:true});return true;}
  if(command==='view.zoom'){callbacks.zoom();return true;}
  if(command==='view.100'){callbacks.changeView({zoom:100});return true;}
  if(command==='view.normal'){callbacks.changeView({});return true;}
