@@ -7,7 +7,7 @@ for(const tab of slidesRibbonTabs)for(const group of tab.groups)collect(group.it
 test('Slides inventory preserves the owner’s ordered tabs and uniquely addressable nested commands',()=>{
  assert.deepEqual(slidesRibbonTabs.map(tab=>tab.id),['Home','Insert','Design','Transitions','Animations','Slide Show','Review','View','Tools','Premium','Adigun AI']);
  assert.equal(new Set(entries.map(item=>item.id)).size,entries.length);
- assert.equal(entries.length,291);
+ assert.equal(entries.length,296);
  assert.equal(slidesRibbonInventory().reduce((n,tab)=>n+tab.groups,0),39);
  assert.ok(!entries.some(item=>/WPS/.test(item.label)));
 });
@@ -18,4 +18,13 @@ test('Home and Insert retain every mandatory screenshot control and source-defin
  assert.deepEqual(items.find(item=>item.label==='Shapes')!.children!.map(item=>item.label),['Rectangle','Oval','Line','Arrow','Rounded Rectangle']);
  assert.deepEqual(items.find(item=>item.label==='New Slide')!.children!.map(item=>item.label),['Title Slide','Title and Content','Section Header','Two Content','Comparison','Blank']);
  }
+});
+test('source-backed hierarchy retains working Arrange IDs and exposes launchers and complete spacing presets',()=>{
+ const home=slidesRibbonTabs[0].groups;
+ assert.deepEqual(home.filter(group=>group.launcher).map(group=>group.launcher!.id),['slides.home.clipboard.dialog','slides.home.font.dialog','slides.home.paragraph.dialog']);
+ const arrange=home.flatMap(group=>group.items).find(item=>item.label==='Arrange')!;
+ assert.equal(arrange.children!.find(item=>item.label==='Align')!.children!.find(item=>item.label==='Align Left')!.id,'slides.home.arrange.align-left');
+ assert.ok(arrange.children!.find(item=>item.label==='Rotate')!.children!.some(item=>item.label==='Flip Horizontal'));
+ assert.ok(arrange.children!.some(item=>item.label==='Select All'));
+ assert.deepEqual(home.flatMap(group=>group.items).find(item=>item.label==='Line Spacing')!.children!.map(item=>item.label),['1.0','1.5','2.0','2.5','3.0','Line Spacing Options']);
 });
