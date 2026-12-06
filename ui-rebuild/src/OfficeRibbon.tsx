@@ -12,13 +12,15 @@ import './office-ribbon.css';
 export interface OfficeRibbonItem {
  id:string; label:string; icon?:string; children?:readonly OfficeRibbonItem[];
  kind?:'button'|'split'|'check'|'radio'; size?:'large'|'small'; disabled?:boolean;
- disabledReason?:string; primaryDisabled?:boolean; checked?:boolean; control?:string; nativeMenu?:boolean;
+ disabledReason?:string; primaryDisabled?:boolean; checked?:boolean; control?:string; nativeMenu?:boolean; separatorBefore?:boolean;
 }
-export interface OfficeRibbonGroup {id:string;label:string;items:readonly OfficeRibbonItem[]}
+export interface OfficeRibbonGroup {id:string;label:string;items:readonly OfficeRibbonItem[];launcher?:OfficeRibbonItem}
 export interface OfficeRibbonTab {id:string;label:string;groups:readonly OfficeRibbonGroup[]}
 export interface OfficeRibbonProps {
  groups:readonly OfficeRibbonGroup[];onCommand:(id:string)=>void;
  renderControl?:(item:OfficeRibbonItem)=>ReactNode|undefined;ariaLabel?:string;
+ /** Expose unavailable commands for interface review; never dispatch their processing. */
+ inspectUnavailable?:boolean;renderPlaceholder?:(item:OfficeRibbonItem)=>ReactNode;
 }
 
 /** Count every placed command, including nested menu entries, without claiming engine support. */
@@ -50,15 +52,32 @@ export function RibbonIcon({name,size=21}:{name?:string;size?:number}){
  const Icon=icons[raw]??icons[normalized]??icons[aliases[raw]??aliases[normalized]]??SlidersHorizontal;
  return <Icon size={size} strokeWidth={1.6} aria-hidden="true"/>;
 }
+/** Developer implementation notes stay in repository metadata, never public tooltips. */
+function publicRibbonTitle(item:OfficeRibbonItem){const reason=item.disabledReason;return reason&& !/not implemented|not connected|not available in this editor yet|engine|not configured|configured real|simulat|supplemental shared|interface preview/i.test(reason)?reason:item.label;}
 type OpenMenu={items:readonly OfficeRibbonItem[];anchor:HTMLElement;ownerId:string;anchorLeft:number;anchorTop:number};
-export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document ribbon'}:OfficeRibbonProps){
+export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document ribbon',inspectUnavailable=false,renderPlaceholder}:OfficeRibbonProps){
+ const [pending,setPending]=useState<OfficeRibbonItem|null>(null);const pendingTrigger=useRef<HTMLElement|null>(null),pendingPanel=useRef<HTMLDivElement>(null);
  const [menus,setMenus]=useState<OpenMenu[]>([]);const rootTrigger=useRef<HTMLElement|null>(null);
  const menuRefs=useRef<(HTMLDivElement|null)[]>([]);const ribbonRef=useRef<HTMLDivElement>(null);
  const focusRequest=useRef<'first'|'last'|null>(null);
  function close(restore=false){setMenus([]);if(restore)rootTrigger.current?.focus({preventScroll:true});}
- function dispatch(item:OfficeRibbonItem){if(item.disabled)return;close();onCommand(item.id);}
+ function showPending(item:OfficeRibbonItem,anchor?:HTMLElement){pendingTrigger.current=anchor??rootTrigger.current??(document.activeElement instanceof HTMLElement?document.activeElement:null);close();setPending(item)}
+ function closePending(){setPending(null);pendingTrigger.current?.focus({preventScroll:true})}
+ function dispatch(item:OfficeRibbonItem,anchor?:HTMLElement){if(item.disabled||item.primaryDisabled){if(inspectUnavailable)showPending(item,anchor);return;}close();onCommand(item.id);}
+ const hasMenu=(item:OfficeRibbonItem)=>!!item.children?.length||(inspectUnavailable&&item.kind==='split');
+ const blocked=(item:OfficeRibbonItem)=>!!item.disabled&&!inspectUnavailable;
+ useEffect(()=>{
+  if(!pending)return;pendingPanel.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
+  const key=(event:globalThis.KeyboardEvent)=>{event.stopPropagation();if(event.key==='F5'||(event.ctrlKey||event.metaKey)&&['s','p'].includes(event.key.toLowerCase()))event.preventDefault();if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closePending()}else if(event.key==='Tab'){const fields=[...pendingPanel.current!.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]')];const first=fields[0],last=fields.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}};
+  const trap=(event:globalThis.KeyboardEvent)=>{if(event.key==='Escape'||event.key==='Tab')key(event)};
+  // Child React controls handle arrows/typing before the document bubble guard;
+  // window-level editor shortcuts must still never see modal keystrokes.
+  const isolate=(event:globalThis.KeyboardEvent)=>{event.stopPropagation();if(event.key==='F5'||(event.ctrlKey||event.metaKey)&&['s','p'].includes(event.key.toLowerCase()))event.preventDefault()};
+  document.addEventListener('keydown',trap,true);document.addEventListener('keydown',isolate);return()=>{document.removeEventListener('keydown',trap,true);document.removeEventListener('keydown',isolate)};
+ },[pending]);
  function open(item:OfficeRibbonItem,anchor:HTMLElement,level=-1,last=false){
-  if(item.disabled||!item.children?.length)return;
+  if(blocked(item)||!hasMenu(item))return;
+  if(!item.children?.length){showPending({...item,label:item.label+' options',disabled:true},anchor);return;}
   if(level<0)rootTrigger.current=anchor;
   focusRequest.current=last?'last':'first';
   const rect=anchor.getBoundingClientRect();
@@ -89,7 +108,7 @@ export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document
   return()=>{document.removeEventListener('pointerdown',outside,true);window.removeEventListener('resize',dismiss);window.removeEventListener('blur',dismiss);document.removeEventListener('scroll',scroll,true);};
  },[menus]);
  const groupStructureKey=groups.map(group=>group.id).join('\u001f');
- useEffect(()=>{setMenus([]);},[groupStructureKey]);
+ useEffect(()=>{setMenus([]);setPending(null);},[groupStructureKey]);
  function menuKey(event:KeyboardEvent<HTMLDivElement>,level:number){
   const panel=menuRefs.current[level];if(!panel)return;
   const buttons=Array.from(panel.querySelectorAll<HTMLButtonElement>(':scope > button:not(:disabled)'));
@@ -100,31 +119,32 @@ export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document
   }else if(event.key==='ArrowLeft'&&level>0){event.preventDefault();menus[level].anchor.focus({preventScroll:true});setMenus(old=>old.slice(0,level));
   }else if(event.key==='ArrowRight'){
    const button=document.activeElement as HTMLButtonElement;const item=menus[level].items.find(candidate=>candidate.id===button.dataset.commandId);
-   if(item?.children?.length){event.preventDefault();open(item,button,level);}
+   if(item&&hasMenu(item)){event.preventDefault();open(item,button,level);}
   }else if(event.key==='Tab'){close();}
  }
  function control(item:OfficeRibbonItem){
-  const custom=renderControl?.(item);if(custom!==undefined&&custom!==null)return <div key={item.id} className="office-ribbon-custom" data-ribbon-control={item.id} data-ribbon-command={item.id}>{custom}{!!item.children?.length&&!item.nativeMenu&&<button type="button" className="office-ribbon-dropdown" disabled={item.disabled} title={item.disabledReason??`${item.label} options`} data-ribbon-command={item.id} data-command-id={item.id} aria-label={`${item.label} options`} aria-haspopup="menu" aria-expanded={menus[0]?.ownerId===item.id} onMouseDown={event=>event.preventDefault()} onClick={event=>menus[0]?.ownerId===item.id?close():open(item,event.currentTarget)} onKeyDown={event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();open(item,event.currentTarget,-1,event.key==='ArrowUp');}}}><ChevronDown size={12}/></button>}</div>;
-  const dropdown=!!item.children?.length;const expanded=menus[0]?.ownerId===item.id;
-  const trigger=(event:React.MouseEvent<HTMLButtonElement>)=>dropdown?expanded?close():open(item,event.currentTarget):dispatch(item);
+  const custom=renderControl?.(item);if(custom!==undefined&&custom!==null)return <div key={item.id} className="office-ribbon-custom" data-ribbon-control={item.id} data-ribbon-command={item.id}>{custom}{!!item.children?.length&&!item.nativeMenu&&<button type="button" className="office-ribbon-dropdown" disabled={blocked(item)} title={publicRibbonTitle(item)} data-ribbon-command={item.id} data-command-id={item.id} aria-label={`${item.label} options`} aria-haspopup="menu" aria-expanded={menus[0]?.ownerId===item.id} onMouseDown={event=>event.preventDefault()} onClick={event=>menus[0]?.ownerId===item.id?close():open(item,event.currentTarget)} onKeyDown={event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();open(item,event.currentTarget,-1,event.key==='ArrowUp');}}}><ChevronDown size={12}/></button>}</div>;
+  const dropdown=hasMenu(item);const expanded=menus[0]?.ownerId===item.id||pending?.id===item.id;
+  const trigger=(event:React.MouseEvent<HTMLButtonElement>)=>dropdown?expanded?close():open(item,event.currentTarget):dispatch(item,event.currentTarget);
   const key=(event:KeyboardEvent<HTMLButtonElement>)=>{if(dropdown&&(event.key==='ArrowDown'||event.key==='ArrowUp')){event.preventDefault();open(item,event.currentTarget,-1,event.key==='ArrowUp');}};
   const label=<><RibbonIcon name={item.icon}/><span className="office-ribbon-label">{item.label}</span>{(item.kind==='check'||item.kind==='radio')&&<span className="office-ribbon-check" aria-hidden="true">{item.checked?<Check size={12}/>:null}</span>}</>;
-  const shared={disabled:item.disabled,title:item.disabledReason??item.label,'data-command-id':item.id,'data-ribbon-command':item.id,type:'button' as const,'aria-label':item.label,onKeyDown:key,onMouseDown:(event:React.MouseEvent)=>event.preventDefault()};
+  const shared={disabled:blocked(item),title:publicRibbonTitle(item),'data-command-id':item.id,'data-ribbon-command':item.id,type:'button' as const,'aria-label':item.label,onKeyDown:key,onMouseDown:(event:React.MouseEvent)=>event.preventDefault()};
   if(item.kind==='split'&&dropdown)return <div className={`office-ribbon-split ${item.size??'large'}`} key={item.id}>
-   <button {...shared} disabled={item.disabled||item.primaryDisabled} className={`office-ribbon-command ${item.checked?'is-checked':''}`} aria-pressed={item.checked} onClick={()=>{if(!item.primaryDisabled)dispatch(item)}}>{label}</button>
-   <button {...shared} className="office-ribbon-dropdown" aria-label={`${item.label} options`} aria-haspopup="menu" aria-expanded={expanded} onClick={trigger}><ChevronDown size={12}/></button>
+   <button {...shared} disabled={blocked(item)||!!item.primaryDisabled&&!inspectUnavailable} className={`office-ribbon-command ${item.checked?'is-checked':''}`} aria-pressed={item.checked} onClick={event=>dispatch(item,event.currentTarget)}>{label}</button>
+   <button {...shared} className="office-ribbon-dropdown" aria-label={`${item.label} options`} aria-haspopup={item.children?.length?'menu':'dialog'} aria-expanded={expanded} onClick={trigger}><ChevronDown size={12}/></button>
   </div>;
   return <button {...shared} key={item.id} className={`office-ribbon-command ${item.size??'large'} ${item.checked?'is-checked':''}`} role={item.kind==='check'?'checkbox':item.kind==='radio'?'radio':undefined} aria-checked={item.kind==='check'||item.kind==='radio'?!!item.checked:undefined} aria-pressed={item.kind==='check'||item.kind==='radio'?undefined:item.checked} aria-haspopup={dropdown?'menu':undefined} aria-expanded={dropdown?expanded:undefined} onClick={trigger}>{label}{dropdown&&<ChevronDown className="office-ribbon-chevron" size={12}/>}</button>;
  }
  return <>
   <div ref={ribbonRef} className="office-ribbon ribbon-body" data-office-ribbon="office-ribbon-catalogs" role="region" aria-label={ariaLabel}>
    {groups.map(group=><section className={`office-ribbon-group${group.id==='docs.home.font'?' docs-font-controls':''}`} key={group.id} aria-label={group.label} data-ribbon-group={group.id}>
-    <div className="office-ribbon-items">{group.items.map(item=>control((group.id==='slides.home.group.drawing'&&item.id!=='slides.home.shape-effects'||group.id==='slides.home.group.editing'&&item.id!=='slides.home.find'||group.id==='docs.home.ai-formatting'&&item.id!=='docs.home.ai-formatting'||group.id==='docs.home.editing'||group.id==='docs.home.styles'&&!item.control||group.id==='docs.home.clipboard'&&['Cut','Copy'].includes(item.label)||group.id==='slides.home.group.clipboard'&&['Cut','Copy'].includes(item.label))?{...item,size:'small'}:item))}</div><span className="office-ribbon-group-label">{group.label}</span>
+    <div className="office-ribbon-items">{group.items.map(item=>control((group.id==='slides.home.group.drawing'&&item.id!=='slides.home.shape-effects'||group.id==='slides.home.group.editing'&&item.id!=='slides.home.find'||group.id==='docs.home.ai-formatting'&&item.id!=='docs.home.ai-formatting'||group.id==='docs.home.editing'||group.id==='docs.home.styles'&&!item.control||group.id==='docs.home.clipboard'&&['Cut','Copy'].includes(item.label)||group.id==='slides.home.group.clipboard'&&['Cut','Copy'].includes(item.label))?{...item,size:'small'}:item))}</div><span className="office-ribbon-group-label">{group.label}</span>{group.launcher&&<button type="button" className="office-ribbon-dialog-launcher" aria-label={group.launcher.label} title={publicRibbonTitle(group.launcher)} disabled={blocked(group.launcher)} data-ribbon-command={group.launcher.id} onMouseDown={event=>event.preventDefault()} onClick={event=>dispatch(group.launcher!,event.currentTarget)}><ArrowDownToLine size={10}/></button>}
    </section>)}
   </div>
+  {pending&&createPortal(<div className="office-ribbon-pending-backdrop" onPointerDown={event=>{if(event.target===event.currentTarget)closePending()}}><div ref={pendingPanel} className="office-ribbon-pending-panel" role="dialog" aria-modal="true" aria-label={pending.label}><header><h2>{pending.label}</h2><button type="button" aria-label="Close feature panel" onClick={closePending}><X size={18}/></button></header>{renderPlaceholder?.(pending)}<footer><button type="button" disabled>Apply</button><button type="button" onClick={closePending}>Close</button></footer></div></div>,document.body)}
   {menus.length>0&&createPortal(<>{menus.map((menu,level)=><div key={`${level}-${menu.ownerId}`} ref={node=>{menuRefs.current[level]=node;}} className="office-ribbon-menu" role="menu" tabIndex={-1} aria-label={(menu.anchor.getAttribute('aria-label')??menu.anchor.textContent??'Ribbon').trim().replace(/(?: options)?$/,' options')} onKeyDown={event=>menuKey(event,level)}>
-   {menu.items.map(item=><button key={item.id} type="button" role={item.kind==='check'?'menuitemcheckbox':item.kind==='radio'?'menuitemradio':'menuitem'} aria-checked={item.kind==='check'||item.kind==='radio'?!!item.checked:undefined} tabIndex={-1} data-command-id={item.id} data-ribbon-command={item.id} disabled={item.disabled} title={item.disabledReason??item.label} aria-haspopup={item.children?.length?'menu':undefined} aria-expanded={item.children?.length?menus[level+1]?.ownerId===item.id:undefined} onClick={event=>item.children?.length?open(item,event.currentTarget,level):dispatch(item)}>
-    <RibbonIcon name={item.icon} size={17}/><span>{item.label}</span>{(item.kind==='check'||item.kind==='radio')&&item.checked&&<Check size={14}/>} {!!item.children?.length&&<ChevronRight size={14}/>}
+   {menu.items.map(item=><button key={item.id} type="button" role={item.kind==='check'?'menuitemcheckbox':item.kind==='radio'?'menuitemradio':'menuitem'} aria-label={item.label} aria-checked={item.kind==='check'||item.kind==='radio'?!!item.checked:undefined} tabIndex={-1} data-command-id={item.id} data-ribbon-command={item.id} data-separator-before={item.separatorBefore||undefined} disabled={blocked(item)} title={publicRibbonTitle(item)} aria-haspopup={hasMenu(item)?item.children?.length?'menu':'dialog':undefined} aria-expanded={hasMenu(item)?menus[level+1]?.ownerId===item.id:undefined} onClick={event=>hasMenu(item)?open(item,event.currentTarget,level):dispatch(item,rootTrigger.current??event.currentTarget)}>
+    <RibbonIcon name={item.icon} size={17}/><span>{item.label}</span>{(item.kind==='check'||item.kind==='radio')&&item.checked&&<Check size={14}/>} {hasMenu(item)&&<ChevronRight size={14}/>}
    </button>)}
   </div>)}</>,document.body)}
  </>;
