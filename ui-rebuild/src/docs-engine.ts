@@ -1,3 +1,4 @@
+import {insertDocsHyperlink} from './docs-links.ts';
 import {DocsBookmarks,listDocsBookmarks} from './docs-bookmarks.ts';
 import {documentStatistics} from './docs-statistics.ts';
 import {DocsPageHistory,readDocsPageLayout} from './docs-page-history.ts';
@@ -119,12 +120,7 @@ export function insertDocsTable(editor:Editor,rows:number,cols:number){
  if(!Number.isInteger(rows)||!Number.isInteger(cols)||rows<1||rows>8||cols<1||cols>10)return false;
  return editor.chain().insertTable({rows,cols,withHeaderRow:true}).run();
 }
-export function insertDocsLink(editor:Editor,href:string,label?:string){
- const clean=href.trim();
- if(!/^(https?:\/\/|mailto:|tel:)/i.test(clean))return false;
- if(label||editor.state.selection.empty)return editor.chain().insertContent({type:'text',text:label||clean,marks:[{type:'link',attrs:{href:clean,target:'_blank',rel:'noopener noreferrer nofollow'}}]}).run();
- return editor.chain().setLink({href:clean}).run();
-}
+export function insertDocsLink(editor:Editor,href:string,label?:string){return insertDocsHyperlink(editor,href,label)}
 export function docsOutline(editor:Editor){
  const result:{title:string;level:number;position:number}[]=[];
  editor.state.doc.descendants((node,position)=>{const level=docsHeadingLevel(node);if(level)result.push({title:node.textContent,level,position})});
