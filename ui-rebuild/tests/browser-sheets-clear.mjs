@@ -2,10 +2,16 @@ import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-const out=fileURLToPath(new URL('../work/sheets-clear/',import.meta.url));mkdirSync(out,{recursive:true});
-const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});const errors=[],checks=[];
+import {spawn} from 'node:child_process';
+const out=fileURLToPath(new URL('../work/browser/sheets-clear/',import.meta.url));mkdirSync(out,{recursive:true});
+const address=process.env.SHEETS_URL||'http://127.0.0.1:4173/';
+const executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync);
+if(!executablePath)throw Error('Chromium is required.');
+let server,browser;const errors=[],checks=[],storageKey='adigun-rebuild-files';
 try{
- const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});page.on('pageerror',e=>errors.push(String(e)));await page.goto(process.env.SHEETS_URL||'http://127.0.0.1:4175/',{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun Sheets Quick Start Guide.xlsx'}).click();await page.getByLabel('Formula bar',{exact:true}).waitFor();
+ if(!process.env.SHEETS_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4173','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let ready=false,logs='';server.stdout.on('data',data=>logs+=data);server.stderr.on('data',data=>logs+=data);for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Preview exited: '+logs);try{if((await fetch(address)).ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Preview startup timed out: '+logs)}
+ browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
+ const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});page.on('pageerror',e=>errors.push(String(e)));await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun Sheets Quick Start Guide.xlsx'}).click();await page.getByLabel('Formula bar',{exact:true}).waitFor();
  const cell=k=>page.getByLabel('Cell '+k,{exact:true}),button=id=>page.locator(`button[data-command-id="${id}"]`).first(),undo=()=>page.locator('.quick-access [aria-label="Undo"]'),redo=()=>page.locator('.quick-access [aria-label="Redo"]');
  async function select(range){await page.getByLabel('Name box',{exact:true}).fill(range);await page.getByLabel('Name box',{exact:true}).press('Enter')}
  async function put(k,v){await select(k);await page.getByLabel('Formula bar',{exact:true}).fill(v);await page.getByLabel('Formula bar',{exact:true}).press('Tab')}
@@ -22,4 +28,4 @@ try{
  await page.getByLabel('Open document file',{exact:true}).setInputFiles(out+'restored.adigun.json');await expect('W91','4');assert.equal((await style('W90')).bold,'700');assert.equal(await undo().isDisabled(),true);checks.push('native-roundtrip-and-raw-formula-csv');
  await select('A1:B3');await page.locator('.ribbon-menu nav').getByRole('button',{name:'Data',exact:true}).click();await button('sheets.filter').click();await page.getByRole('dialog').getByRole('button',{name:'Enable Filter',exact:true}).click();await page.getByLabel('Filter column A',{exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Select None',exact:true}).click();await page.getByLabel('Filter value 1',{exact:true}).check();await page.getByRole('dialog').getByRole('button',{name:'Apply Filter',exact:true}).click();await page.locator('.ribbon-menu nav').getByRole('button',{name:'Home',exact:true}).click();await select('A2:A3');await clear('all');await page.waitForFunction(()=>document.querySelector('.toast')?.textContent?.match(/hidden/i));assert.equal(await undo().isDisabled(),true);assert.equal(await cell('A2').inputValue(),'Training');assert.equal(await cell('A3').inputValue(),'Licenses');checks.push('hidden-range-clear-refused-without-history');
  await page.screenshot({path:out+'clear-actions.png',fullPage:true});assert.deepEqual(errors,[]);const report={checks,errors,scope:'Direct formatting/content only; inherited styles remain; CSV contents only. Full WPS/XLSX parity remains open.'};writeFileSync(out+'report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
-}finally{await browser.close()}
+}finally{await browser?.close();server?.kill()}
