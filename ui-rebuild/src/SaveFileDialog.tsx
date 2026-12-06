@@ -1,0 +1,9 @@
+import {useEffect,useRef} from 'react';
+import type {Kind} from './model';
+import './save-file-dialog.css';
+export function SaveFileDialog({name,kind,onClose,onChoose}:{name:string;kind:Kind;onClose:()=>void;onChoose:(action:string)=>void}){
+ const root=useRef<HTMLDivElement>(null);
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;root.current?.querySelector<HTMLButtonElement>('button')?.focus();return()=>{if(previous?.isConnected)previous.focus()}},[]);
+ const office=kind==='docs'?['Export DOCX','Word document (.docx)']:kind==='slides'?['Export PPTX','PowerPoint presentation (.pptx)']:kind==='sheets'?['Export CSV','CSV table (.csv)']:kind==='pdf'?['Export to PDF','PDF document (.pdf)']:undefined;
+ return <div className="modal-backdrop"><div ref={root} className="save-file-dialog" role="dialog" aria-modal="true" aria-labelledby="save-file-title" onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();onClose()}if(event.key==='Tab'){const buttons=[...root.current!.querySelectorAll<HTMLButtonElement>('button')],first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}}}><h2 id="save-file-title">Save to your laptop</h2><p>{name}</p><p>Choose a format. Your browser will download the file or ask where to save it, according to its download settings.</p>{office&&<button className="primary" onClick={()=>onChoose(office[0])}>{office[1]}</button>}<button onClick={()=>onChoose('Download native project')}>Adigun editable project (.adigun.json)</button>{kind==='sheets'&&<small>CSV contains the current worksheet’s cell contents. Use the Adigun project to keep formatting.</small>}<button onClick={onClose}>Cancel</button></div></div>;
+}

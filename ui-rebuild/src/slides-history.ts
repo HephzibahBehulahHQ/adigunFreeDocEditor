@@ -1,8 +1,11 @@
 import type {Slide} from './model.ts';
 type State={slides:Slide[];index:number};
 type Entry={before:State;after:State;key:string|null;units:number};
-function freeze<T>(value:T):T{if(value&&typeof value==='object'){for(const nested of Object.values(value))freeze(nested);Object.freeze(value)}return value}
-const copy=(slides:readonly Slide[])=>freeze(structuredClone(slides)) as Slide[];
+const knownImmutable=new WeakSet<object>();
+function freeze<T>(value:T):T{if(value&&typeof value==='object'){for(const nested of Object.values(value))freeze(nested);Object.freeze(value);knownImmutable.add(value)}return value}
+function immutableCopy<T>(value:T):T{if(!value||typeof value!=='object')return value;if(knownImmutable.has(value))return value;if(Array.isArray(value))return freeze(value.map(immutableCopy)) as T;return freeze(Object.fromEntries(Object.entries(value).map(([key,item])=>[key,immutableCopy(item)]))) as T}
+const copy=(slides:readonly Slide[])=>immutableCopy(slides) as Slide[];
+function changedUnits(before:unknown,after:unknown):number{if(before===after)return 0;if(before&&after&&typeof before==='object'&&typeof after==='object'&&Array.isArray(before)===Array.isArray(after)){const left=before as Record<string,unknown>,right=after as Record<string,unknown>;let units=0;for(const key of new Set([...Object.keys(left),...Object.keys(right)]))units+=changedUnits(left[key],right[key]);return units}return (JSON.stringify(before)?.length??0)+(JSON.stringify(after)?.length??0)}
 const state=(slides:readonly Slide[],index:number):State=>{if(!slides.length||!Number.isInteger(index))throw Error('Slide history requires an existing slide.');return {slides:copy(slides),index:Math.max(0,Math.min(slides.length-1,index))}};
 export class SlideHistory{
  private current:State;private entries:Entry[]=[];private cursor=0;private activeKey:string|null=null;private readonly limits:{entries:number;units:number};
@@ -13,7 +16,7 @@ export class SlideHistory{
  replace(slides:readonly Slide[],index=this.current.index,key?:string){
   const after=state(slides,index);if(JSON.stringify(after.slides)===JSON.stringify(this.current.slides))return undefined;
   const kept=this.entries.slice(0,this.cursor),last=kept.at(-1),merge=key!==undefined&&key===this.activeKey&&last?.key===key,before=merge?last.before:this.current;
-  const units=JSON.stringify(before.slides).length+JSON.stringify(after.slides).length;
+  const units=changedUnits(before.slides,after.slides);
   if(units>this.limits.units)throw Error('Slide edit exceeds the undo payload limit. Keep a native copy and reduce the document size.');
   if(merge)kept.pop();const changed=JSON.stringify(before.slides)!==JSON.stringify(after.slides);if(changed)kept.push({before,after,key:key??null,units});while(kept.length>this.limits.entries||kept.reduce((n,e)=>n+e.units,0)>this.limits.units)kept.shift();
   this.entries=kept;this.cursor=kept.length;this.current=after;this.activeKey=changed?(key??null):null;return after;

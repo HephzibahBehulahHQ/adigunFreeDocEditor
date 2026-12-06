@@ -9,3 +9,5 @@
 .pptx-scene-image-clip img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none!important;object-fit:fill;user-select:none;pointer-events:none}
 .pptx-scene-shape{position:absolute;left:0;top:0;width:100%;height:100%;min-width:1px;min-height:1px;overflow:visible;pointer-events:none}
 .pptx-scene-editor{white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:normal}
+
+.slide-canvas.imported-scene-canvas{padding:0;aspect-ratio:auto;background:transparent;height:auto;min-height:0}.slide-thumb .imported-slide-scene{width:100%;height:auto}.slide-thumb .imported-slide-scene .pptx-scene-object{pointer-events:none}
