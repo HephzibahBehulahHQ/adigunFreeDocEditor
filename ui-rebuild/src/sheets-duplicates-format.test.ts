@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {planFormattedSheetDuplicates} from './sheets-duplicates-format.ts';import {SheetHistory} from './sheets-history.ts';
+const options={columns:['A'],header:true,matchCase:false};
+test('duplicate compaction keeps original retained record styles, protects header/outside and clears trailing metadata',()=>{
+ const cells={A1:'Name',B1:'Count',A2:'pear',B2:'2',A3:'PEAR',B3:'3',A4:'apple',B4:'4',C3:'outside'},formats={A1:{bold:true},A2:{fill:'#ABCDEF'},B3:{italic:true},A4:{bold:true},C3:{underline:true}},before=JSON.stringify(formats),plan=planFormattedSheetDuplicates(cells,formats,{anchor:'A1',focus:'B4'},options);
+ assert.equal(plan.removed,1);assert.equal(plan.cells.A3,'apple');assert.equal(plan.formats.A3.bold,true);assert.equal(plan.formats.B3,undefined);assert.equal(plan.formats.A4,undefined);assert.equal(plan.formats.A1.bold,true);assert.equal(plan.formats.C3.underline,true);assert.equal(JSON.stringify(formats),before);
+ const h=new SheetHistory(cells,{},formats);h.replaceState(plan.cells,plan.formats);h.undo();assert.deepEqual({...h.cells},cells);assert.deepEqual(JSON.parse(JSON.stringify(h.formats)),formats);assert.equal(h.canUndo,false);h.redo();assert.equal(h.formats.A3.bold,true);
+});
+test('blank retained rows keep direct styles; no-op preserves redo and formula refusal is atomic',()=>{
+ const h=new SheetHistory({A1:'Name',A2:'x',A3:'x'},{},{A2:{bold:true},A4:{italic:true}});const plan=planFormattedSheetDuplicates(h.cells,h.formats,{anchor:'A1',focus:'A4'},options);assert.equal(plan.formats.A3.italic,true);assert.equal(plan.formats.A4,undefined);h.replaceState(plan.cells,plan.formats);h.undo();const no=planFormattedSheetDuplicates(h.cells,h.formats,{anchor:'A1',focus:'A2'},options);assert.equal(h.replaceState(no.cells,no.formats),undefined);assert.equal(h.canRedo,true);const before=h.formats;assert.throws(()=>planFormattedSheetDuplicates({A1:'=SUM(A2:A2)'},h.formats,{anchor:'A1',focus:'A2'},options),/formulas/);assert.equal(h.formats,before);
+});
