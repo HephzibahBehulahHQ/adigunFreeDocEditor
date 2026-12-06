@@ -73,11 +73,11 @@ test('parent history rejection surfaces an error and releases busy without an un
 
 const {PdfAreaOverlay}=await import('../src/PdfAreaOverlay.tsx');
 function overlayHarness(){
- const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host),rectangles=[],captured=new Set(),captures=[];let disabled=false;
- const render=()=>act(()=>root.render(createElement(PdfAreaOverlay,{tool:{kind:'highlight',color:'Yellow'},disabled,onRect:rect=>rectangles.push([...rect])})));render();
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host),rectangles=[],captured=new Set(),captures=[];let disabled=false,tool={kind:'highlight',color:'Yellow'};
+ const render=()=>act(()=>root.render(createElement(PdfAreaOverlay,{tool,disabled,onRect:rect=>rectangles.push([...rect])})));render();
  const overlay=host.querySelector('.pdf-area-overlay');overlay.getBoundingClientRect=()=>({left:10,top:20,right:210,bottom:120,x:10,y:20,width:200,height:100,toJSON(){return{}}});overlay.setPointerCapture=id=>{captured.add(id);captures.push(id)};overlay.hasPointerCapture=id=>captured.has(id);overlay.releasePointerCapture=id=>captured.delete(id);
  const event=(type,id,x=30,y=40)=>act(()=>{const event=new dom.window.MouseEvent(type,{bubbles:true,clientX:x,clientY:y,button:0});Object.defineProperty(event,'pointerId',{value:id});overlay.dispatchEvent(event)});
- return{host,rectangles,captures,captured,event,disable(){disabled=true;render()},close(){act(()=>root.unmount());host.remove()}};
+ return{host,rectangles,captures,captured,event,changeTool(next){tool=next;render()},disable(){disabled=true;render()},close(){act(()=>root.unmount());host.remove()}};
 }
 test('area drag accepts only its owning pointer, including competing down/up/cancel/lost-capture events',()=>{
  const h=overlayHarness();try{
@@ -91,4 +91,8 @@ test('owner cancellation and becoming disabled during a drag cannot create an an
   for(const type of ['pointercancel','lostpointercapture']){h.event('pointerdown',1);h.event('pointermove',1,90,80);h.event(type,1);h.event('pointerup',1,90,80);assert.deepEqual(h.rectangles,[]);assert.equal(h.host.querySelector('.pdf-area-preview'),null)}
   h.event('pointerdown',1);h.event('pointermove',1,90,80);h.disable();h.event('pointerup',1,90,80);assert.deepEqual(h.rectangles,[]);assert.equal(h.captured.size,0);
  }finally{h.close()}
+});
+
+test('changing drawing mode cancels an active gesture; a note click still requires the owning pointer',()=>{
+ const h=overlayHarness();try{h.event('pointerdown',1);h.event('pointermove',1,90,80);h.changeTool({kind:'note',color:'Yellow'});h.event('pointerup',1,90,80);assert.deepEqual(h.rectangles,[]);assert.equal(h.captured.size,0);assert.equal(h.host.querySelector('.pdf-area-preview'),null);h.event('pointerdown',3);h.event('pointermove',3,90,80);assert.equal(h.host.querySelector('.pdf-area-preview'),null);h.event('pointerup',4,90,80);assert.deepEqual(h.rectangles,[]);h.event('pointerup',3,90,80);assert.deepEqual(h.rectangles,[[80,60,80,60]])}finally{h.close()}
 });

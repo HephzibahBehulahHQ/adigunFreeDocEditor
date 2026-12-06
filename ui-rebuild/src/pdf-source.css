@@ -3,3 +3,7 @@
 .pdf-view-status{display:flex;flex-direction:column;justify-content:center;gap:6px;max-width:320px;padding:12px 20px;font-size:12px;line-height:1.5;color:#64748b}.pdf-view-status strong{color:#334155;font-weight:600}.pdf-view-status span{font-size:11px}
 
 .pdf-annotatable-page{position:relative;width:max-content;max-width:none}.pdf-area-overlay{position:absolute;inset:0;cursor:crosshair;touch-action:none}.pdf-area-overlay[aria-disabled=true]{pointer-events:none}.pdf-area-preview{position:absolute;border:2px solid;opacity:.35;pointer-events:none}.pdf-area-hint{font-size:12px;padding:8px;background:#fff9dd;color:#4b442a}
+
+.pdf-note-editor,.pdf-page-notes{max-width:600px;padding:12px;background:#fff9dd;border:1px solid #e8cf74;border-radius:4px;margin:12px 0;font-size:13px}.pdf-note-editor label{display:flex;flex-direction:column;gap:6px}.pdf-note-editor textarea{min-height:80px;background:white;border:1px solid #bcae84;padding:6px;color:#262830}.pdf-note-editor button{padding:5px 12px;border:1px solid #bcae84;margin:8px 8px 0 0;background:white;border-radius:3px}.pdf-page-notes p{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #e8cf74;padding-top:8px;margin-top:8px}
+
+.pdf-page-notes button{background:white;border:1px solid #bcae84;border-radius:3px;padding:4px 8px;margin:6px 6px 0 0}.pdf-note-editor strong{display:block;margin-bottom:8px}

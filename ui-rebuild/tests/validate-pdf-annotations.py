@@ -26,5 +26,5 @@ for pdf in [highlight,rectangle,reopened,redo]:
    assert b' re f' in commands
   else:assert b' re S' in commands
 assert rectangle.pages[0].rotation==90
-report={'reader':'pypdf','standardAnnotations':['Highlight','Square'],'appearance':'independent vector Form streams','unchangedPageContent':True,'annotationsPersistNativeReopen':True,'undoRedo':True,'scope':'Area highlights, not text-selection highlighting; no existing-annotation editor or signature-preservation claim.'}
+report={'reader':'pypdf','standardAnnotations':['Highlight','Square'],'appearance':'independent vector Form streams','unchangedPageContent':True,'annotationsPersistNativeReopen':True,'undoRedo':True,'scope':'Area highlights, not text-selection highlighting; no existing-area-annotation editor or signature-preservation claim.'}
 (root/'pdf-annotations-reader-report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
