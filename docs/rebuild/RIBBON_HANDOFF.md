@@ -12,9 +12,15 @@ The primary agent publishes small increments through normal checks and the confi
 - PR473: Slides hierarchy; verified live at 740ef462e48b7f49980c72fe507b5559fa99d826. Main validation 47668750072, Pages 47668750115 and production Worker 47668750091 succeeded. The Worker verified exact release/routes/classic compatibility/eight PDF runtime assets and all five build asset SHA256 values recorded in LIVE_RELEASES.json. This UI delivery does not establish full Slides processing or WPS parity.
 - PR474–476 synchronize the staged branches; they do not themselves deploy.
 - PR477 records verified delivery evidence. Consult live workflow/PR states for changes after this checkpoint.
-- File-opening PR478 merged as 9ac9068 but its Worker was pending at this checkpoint. It is intentionally not included as a verified release here; root must verify its own production evidence separately.
+- The earlier pending-file checkpoint is superseded: PPTX PR478 at 9ac90682827e2c36c28971e5afc6cba1ac2a0c2b (Worker 47673485463), Word PR479 at 9f4c265718724643fd12daaab42a918e81435e8c (Worker 47673851818), and Excel PR481 at 74456d886c1c190b0a9633a80bad39b9b6f3673d (Worker 47676389892) are verified releases recorded in LIVE_RELEASES.json. These bounded file profiles do not complete the office suite.
 
 Slides evidence note: the cached adigun-slides-live.json identifies older head 8f92e765 and was not used for 740ef462 identity. Worker 47668750091 contains the actual 740ef462 release proof; its asset JSON exactly matches adigun-slides-live-assets.json after removing the GitHub log prefix. All eight prior release records are preserved unchanged.
+
+## Current file-workflow precision
+
+The active goal remains real local and cloud opening/editing/saving across the products, with the supplied WPS interface target. Verified native downloads, original-source retention and supported editable exports are distinct from complete format or cloud-provider compatibility. See FILE_WORKFLOW_STATUS.md.
+
+PR482 OS file/synced-folder work is implemented but pending publication at this checkpoint. Its latest root fix ba6ce0f addresses native Ctrl+Z while a modal is open; the targeted regression passed and CI is pending. No PR482/OS/synced-folder release is recorded as live here. Direct online provider accounts are not connected, and a Google online App ID/configuration requirement is separate from selecting a local synced folder.
 
 ## Workspace recovery
 
@@ -74,6 +80,6 @@ Preserve inspectionBlocked={busy} and committed-DOM clipboard focus. Do not rest
 
 ## Processing still held
 
-Do not resume these ahead of the visibility-first phase: Docs Insert Document WIP, Sheets XLSX WIP, PDF Notes/selection/markup, Slides background/style/layout engines, AI and extra standalone Tools. Frozen candidates include PDF Notes e17c58ddd62d413a2f926cfee9c8dfb8cd4a4708 and Slides background 954d7da9e0d1cdccd934ba45c5cc03b2cedf1ff5. Recheck integration and evidence before publication.
+The earlier hold on XLSX/PPTX/DOCX file workflows was superseded by the owner's explicit real-file authorization; their verified bounded profiles are now recorded above. Docs Insert Document WIP, PDF Notes/selection/markup, Slides background/style/layout engines, AI and extra standalone Tools remain outside these file releases and require their own authorized integration/evidence. Frozen candidates include PDF Notes e17c58ddd62d413a2f926cfee9c8dfb8cd4a4708 and Slides background 954d7da9e0d1cdccd934ba45c5cc03b2cedf1ff5. Recheck integration and evidence before publication.
 
 Source-version gaps remain real. Counts describe the named catalog snapshot and never prove full native WPS coverage or functional completeness.
