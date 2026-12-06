@@ -3,9 +3,9 @@
   "baseline": "4e1b926e60d8788bcc6f4ceac8cbd94c2cd99fdf",
   "count": 276,
   "counts": {
-    "working": 99,
+    "working": 101,
     "partial": 12,
-    "unavailable": 165
+    "unavailable": 163
   },
   "commands": [
     {
@@ -1053,7 +1053,7 @@
       "tab": "Insert",
       "group": "Tables",
       "parent": "docs.insert.table",
-      "label": "Table grid (1–10 columns × 1–8 rows)",
+      "label": "Table grid (1\u201310 columns \u00d7 1\u20138 rows)",
       "status": "partial",
       "evidence": "Opens real bounded table picker rather than directly selecting a grid cell.",
       "reference": "Owner screenshot/catalog requirement."
@@ -1235,7 +1235,7 @@
       "parent": null,
       "label": "Link",
       "status": "working",
-      "evidence": "Existing genuine engine and regression coverage: Docs formatting/clipboard/style/find/layout/view test suites. See supported subset limits.",
+      "evidence": "docs-links.test.ts + browser-docs-links.mjs: syntax-validated external addresses or existing internal bookmarks; preserves selected formatting, isolated undo, native/DOCX persistence. Remote destination reachability is not tested.",
       "reference": "Owner screenshot/catalog requirement."
     },
     {
@@ -1534,8 +1534,8 @@
       "group": "Page background",
       "parent": null,
       "label": "Page Color",
-      "status": "unavailable",
-      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "status": "working",
+      "evidence": "docs-page-color.test.ts + browser-docs-page-color.mjs: validated solid RGB persisted in document layout/history, native and real DOCX background metadata, actual editor and background-enabled print styling; exact reference palette unverified.",
       "reference": "Dropdown seen in screenshot; internal choices not supplied."
     },
     {
@@ -2054,8 +2054,8 @@
       "group": "Document views",
       "parent": null,
       "label": "Full Screen Mode",
-      "status": "unavailable",
-      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "status": "working",
+      "evidence": "docs-fullscreen.test.ts and browser-docs-fullscreen.mjs: native browser full-screen entry/exit, Escape, editing/undo and denial; available only with browser Fullscreen API support.",
       "reference": "Owner screenshot/catalog requirement."
     },
     {

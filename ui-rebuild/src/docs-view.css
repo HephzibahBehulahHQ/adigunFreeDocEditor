@@ -3,3 +3,8 @@
 .docs-zoom-dialog{width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;background:white;border-radius:10px;padding:24px;box-shadow:0 12px 40px #0003;text-align:left}
 .docs-zoom-dialog h2{margin:0 0 16px}.docs-zoom-dialog label{display:flex;align-items:center;gap:12px}.docs-zoom-dialog input{width:100px;border:1px solid #cbd5e1;border-radius:4px;padding:7px}.docs-zoom-dialog p{font-size:12px;color:#516073;line-height:1.5}.docs-zoom-presets{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.docs-zoom-presets button{border:1px solid #d6deea;padding:5px 8px;border-radius:4px}.docs-zoom-dialog footer{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.docs-zoom-dialog footer button{padding:7px 12px;border-radius:4px}.docs-zoom-dialog button:disabled{opacity:.45}
 @media print{.docs-stage.docs-view-grid .docs-layout-paper{background-image:none}.docs-stage.docs-view-eye .docs-layout-paper{background-color:white}}
+
+#adigun-suite-root:fullscreen{width:100vw;height:100vh;background:#f3f4f6;overflow:hidden}
+
+.docs-stage .docs-layout-paper{background-color:var(--docs-page-color,#fff);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{.docs-stage.docs-view-eye .docs-layout-paper{background-color:var(--docs-page-color,#fff)}}
