@@ -1005,13 +1005,13 @@
       },
       "commandProfiles": [
         {
-          "commands": [
-            "Sheets Clear Formats",
-            "Sheets Clear All"
+          "product": "Sheets",
+          "commandIds": [
+            "sheets.clear.formats",
+            "sheets.clear.all"
           ],
           "profile": "Supported typed-workbook A1\u2013Z100 range clearing. Individual cell types, direct styles and original number-format codes share one history entry; formula caches invalidate on genuine changes. Other typed bulk operations remain blocked.",
-          "tested": true,
-          "liveVerified": true
+          "remaining": "Other typed bulk actions and full Excel/WPS compatibility remain outside this bounded clear profile."
         }
       ],
       "fileWorkflowProfile": {
