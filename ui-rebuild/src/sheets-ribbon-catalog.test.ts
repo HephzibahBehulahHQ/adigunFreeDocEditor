@@ -55,3 +55,13 @@ test('real format dispatch preserves explicit false/defaults and bounds decimal 
 test('photographed desktop clipboard order and nested choice routes remain inspectable',()=>{
  const group=sheetsRibbonCatalog.Home.find(group=>group.id==='sheets.clipboard')!;assert.deepEqual(group.items.map(i=>i.label),['Format Painter','Paste','Cut','Copy']);const paste=group.items.find(i=>i.id==='sheets.paste-menu')!;assert.deepEqual(paste.children?.map(i=>i.label),['Paste','Keep Source Formatting','Values','Formulas','No Border','Transpose','Paste as Picture','Keep Text Only','Paste Special…']);const copy=group.items.find(i=>i.id==='sheets.clipboard.copy')!;assert.equal(copy.kind,'split');assert.deepEqual(copy.children?.map(i=>i.label),['Copy','Copy as Picture…']);const events:string[]=[];const cb={clipboard:(v:string)=>events.push(v),pasteValues:()=>events.push('values')} as unknown as SheetsRibbonCallbacks;runSheetsRibbonCommand('sheets.clipboard.copy-action',cb);assert.deepEqual(events,['copy']);assert.equal(paste.children?.find(item=>item.id==='sheets.paste.special')?.children,undefined);
 });
+
+test('source-backed Icon Sets and Data Bars expose grouped preset galleries without enabling conditional processing',()=>{
+ const conditional=sheetsRibbonCatalog.Home.flatMap(group=>group.items).find(item=>item.id==='sheets.conditional')!;
+ const icons=conditional.children!.find(item=>item.id==='sheets.icon-sets')!,bars=conditional.children!.find(item=>item.id==='sheets.data-bars')!;
+ assert.equal(icons.menuColumns,2);assert.equal(icons.children!.length,21);assert.deepEqual(icons.children!.filter(item=>item.headingBefore).map(item=>item.headingBefore),['Directional','Shapes','Indicators','Ratings']);
+ assert.equal(bars.menuColumns,3);assert.equal(bars.children!.length,13);assert.deepEqual(bars.children!.filter(item=>item.headingBefore).map(item=>item.headingBefore),['Gradient Fill','Solid Fill']);
+ for(const id of ['blue','green','red','orange','purple'])assert.ok(bars.children!.some(item=>item.id==='sheets.bars.'+id));
+ const events:string[]=[];const cb={unavailable:(label:string)=>events.push(label)} as unknown as SheetsRibbonCallbacks;
+ for(const entry of [...icons.children!,...bars.children!]){assert.equal(!!entry.implemented,false);assert.equal(runSheetsRibbonCommand(entry.id,cb),false)}assert.equal(events.length,34);
+});
