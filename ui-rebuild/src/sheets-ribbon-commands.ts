@@ -27,7 +27,7 @@ export type SheetsRibbonCallbacks={
  calculate:()=>unknown;
  unavailable:(label:string,reason:string)=>unknown;
 };
-/** Never dispatch unsupported commands to generic panels or success messages. */
+/** Unconnected choices request a truthful feature panel; never simulate processing success. */
 export function runSheetsRibbonCommand(id:string,callbacks:SheetsRibbonCallbacks,cellFormat:SheetCellFormat={}):boolean{
  const entry=sheetsRibbonCommand(id);if(!entry)return false;
  const command=id.replace(/^sheets\./,'');
@@ -40,6 +40,7 @@ export function runSheetsRibbonCommand(id:string,callbacks:SheetsRibbonCallbacks
  if(command==='insert.sheet-rows'&&callbacks.insertRows){callbacks.insertRows();return true;}
  if(command==='paste-values'&&callbacks.pasteValues){callbacks.pasteValues();return true;}
  if(command==='paste-menu'){callbacks.clipboard('paste');return true;}
+ if(command==='clipboard.copy-action'){callbacks.clipboard('copy');return true;}
  if(command==='clipboard.copy'||command==='clipboard.cut'||command==='clipboard.paste'){callbacks.clipboard(command.split('.')[1] as 'copy'|'cut'|'paste');return true;}
  if(command.startsWith('sum.')||command.startsWith('function-insert.')){callbacks.aggregate(command.split('.')[1] as SheetAggregateFunction);return true;}
  if(command.startsWith('fill.')){callbacks.fill(command.slice(5) as SheetFillDirection);return true;}

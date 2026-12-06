@@ -8,7 +8,7 @@ export function SheetsRibbon({tab,onCommand,view,filterActive=false,blocked=fals
  function decorate(entry:OfficeRibbonItem,groupId?:string):OfficeRibbonItem{
   const key=entry.id.replace('sheets.view.','') as keyof SheetViewState;
   const check=entry.id.startsWith('sheets.view.')&&['gridlines','formulaBar','headings','freezeTopRow'].includes(key);
-  const compact=!!groupId&&['sheets.font','sheets.alignment','sheets.number','sheets.cells','sheets.editing'].includes(groupId)||['sheets.clipboard.cut','sheets.clipboard.copy','sheets.format-painter'].includes(entry.id);
+  const compact=!!groupId&&['sheets.font','sheets.alignment','sheets.number','sheets.cells','sheets.editing'].includes(groupId)||['sheets.clipboard.cut','sheets.clipboard.copy'].includes(entry.id);
   const alignmentIcons:Record<string,string>={'sheets.align.left-align':'AlignLeft','sheets.align.center-align':'AlignCenter','sheets.align.right-align':'AlignRight','sheets.vertical.top-align':'AlignVerticalJustifyStart','sheets.vertical.middle-align':'AlignVerticalJustifyCenter','sheets.vertical.bottom-align':'AlignVerticalJustifyEnd'};
   return {...entry,icon:alignmentIcons[entry.id]??entry.icon,size:compact?'small':entry.size,kind:check?'check':entry.kind,checked:check?Boolean(view[key]):entry.id==='sheets.filter'?filterActive:isChecked?.(entry.id),disabled:blocked,disabledReason:blocked?'Finish the current operation before using worksheet commands.':undefined,children:entry.children?.map(child=>decorate(child))};
  }
