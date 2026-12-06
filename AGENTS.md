@@ -1,5 +1,9 @@
 # MANDATORY OWNER GOAL — COMPLETE FRESH OFFICE-SUITE REBUILD
 
+## Owner correction — clean slide workspace (2026-12-06)
+
+Remove the large PowerPoint import-comment block from the slide page. Keep the editing canvas clear of persistent compatibility panels. Preserve original source files and truthful import details outside the canvas; the current implementation offers those details only on request through File. Do not reintroduce the old inline banner when merging older module branches.
+
 ## Immediate owner priority — real file open/save (2026-12-06)
 
 Fix actual laptop and cloud open/save workflows across Docs, Sheets, Slides and PDF before further menu scaffolding. Modern Office formats require real parsers/writers; adding extensions to a file picker is insufficient. Use one shared document-opening pipeline for local and connected-cloud files. Preserve editable supported content, original source bytes where conversion omits information, worksheet/slide structure and truthful compatibility notes. Never substitute native JSON or CSV for an Office file, claim original downloads include edits, fabricate cloud connectivity, or store provider secrets in frontend code. Test actual input fixtures, edit/save/reopen, rejected-file invariants and downloaded binary formats. Publish verified increments through the existing free deployment pipeline. AI remains paused.
@@ -136,3 +140,8 @@ The repository is private; do not change its visibility, make payments, increase
 The later attempts of main CI47596117201, Worker47596117140 and Pages47596117231 completed successfully for `7319aacb930cabc75a34fdda18b738a7004341e0`. Independent strict HTTPS and byte comparison verified both entry points, classic entry, eight PDF runtime assets and all five tested build assets. The release registry now records the bounded Docs fullscreen/link/page-color and Sheets Paste Values/row-insertion profiles. Do not treat the earlier rejected attempts as a current account blocker without fresh failure evidence.
 
 A subsequent read-only repository inspection reported public visibility, differing from its earlier private state. This agent made no visibility or billing change. Preserve the owner's no-spending/no-paid-runners rules and make no visibility changes; do not infer who changed settings or the exact cause of the earlier restriction. Continue normal checks, incremental publication and exact release verification.
+
+
+## Latest owner instruction: publish existing work, then stop
+
+The owner explicitly requests: “deploy and merge and make live all you have in your local ..then stop.” Complete publication and verification of existing prepared releases, preserve and account for unfinished experiments, then stop development and all module agents. This instruction overrides earlier automatic pursuit of complete WPS parity. The broader product remains incomplete; no automatic continuation, new AI work, paid services or check bypasses is authorized by this publishing task.

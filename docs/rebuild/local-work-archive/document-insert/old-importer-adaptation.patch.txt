@@ -1,0 +1,29 @@
+diff --git a/ui-rebuild/src/docs-docx-import.ts b/ui-rebuild/src/docs-docx-import.ts
+index b119bfa..1c40a55 100644
+--- a/ui-rebuild/src/docs-docx-import.ts
++++ b/ui-rebuild/src/docs-docx-import.ts
+@@ -1,3 +1,4 @@
++import {inspectPng} from './tool-metadata.ts';
+ import {validDocsBookmarkName} from './docs-bookmarks.ts';
+ import {paperSizes,defaultDocsPageLayout,isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
+ import {OfficeZipPackage,officeZipLimits} from './office-package.ts';
+@@ -16,7 +17,7 @@ const property=(layers:Element[],name:string,attribute='val')=>{let result:strin
+ const toggle=(layers:Element[],name:string)=>{let result:boolean|undefined;for(const layer of layers){const node=child(layer,name);if(node){const on=!['0','false','off'].includes(value(node)??'true');if(layer.parentElement?.namespaceURI===W&&layer.parentElement.localName==='style'){if(on)result=!(result??false)}else result=on}}return result};
+ /** Converts a documented editable subset. Compatibility notes must remain visible
+  * and be persisted by the caller; this is not a full Word rendering engine. */
+-export function importDocsDocx(bytes:Uint8Array):DocxImportResult{
++export function importDocsDocx(bytes:Uint8Array,options:{embeddedPng?:boolean}={}):DocxImportResult{
+  const pkg=new OfficeZipPackage(bytes),warnings=new Set<string>(),documents=new Map<string,XMLDocument>();
+  const warn=(message:string)=>{if(warnings.size<64)warnings.add(message)};
+  function xml(path:string){
+@@ -125,7 +126,9 @@ export function importDocsDocx(bytes:Uint8Array):DocxImportResult{
+     else if(node.localName==='bookmarkStart'){const name=bookmarkNames.get(value(node,'id')??'');if(name){const anchor=document.createElement('span');anchor.setAttribute('data-doc-bookmark',name);anchor.id=name;host.appendChild(anchor)}}
+     else if(['bookmarkEnd','proofErr','lastRenderedPageBreak'].includes(node.localName)){}
+     else if(node.localName==='instrText'||node.localName==='fldChar')warn('Fields and generated references were opened as cached text.');
+-    else if(node.localName==='drawing'||node.localName==='pict'||node.localName==='object')warn('Images, shapes and embedded objects are not imported in this profile.');
++    else if(node.localName==='drawing'&&options.embeddedPng){
++     const blips=[...node.getElementsByTagNameNS(A,'blip')];if(blips.length!==1)throw Error('Only one embedded PNG per drawing is supported for insertion.');const relation=relations.get(blips[0].getAttributeNS(R,'embed')??'');if(!relation||relation.external||relation.type!==R+'/image')throw Error('Only internal embedded PNG drawings are supported for insertion.');const path=partTarget(mainPath,relation.target);if(!/\.png$/i.test(path))throw Error('Document insertion supports embedded PNG drawings only.');const bytes=pkg.read(path);if(bytes.length>8*1024*1024)throw Error('Embedded PNG exceeds 8 MiB.');inspectPng(bytes);let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));const image=document.createElement('img');image.src='data:image/png;base64,'+btoa(binary);const description=node.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing','docPr')[0];image.alt=description?.getAttribute('descr')??'';host.appendChild(image);
++    }else if(node.localName==='drawing'||node.localName==='pict'||node.localName==='object'){if(options.embeddedPng)throw Error('Legacy drawings and embedded objects cannot be inserted safely.');warn('Images, shapes and embedded objects are not imported in this profile.');}
+     else if(['footnoteReference','endnoteReference','commentReference','commentRangeStart','commentRangeEnd'].includes(node.localName))warn('Footnotes, endnotes and comments are not retained.');
+     else{warn('Some unsupported inline content was omitted.');if(node.getElementsByTagNameNS(W,'t').length)inline(node,host,depth+1)}
+    }

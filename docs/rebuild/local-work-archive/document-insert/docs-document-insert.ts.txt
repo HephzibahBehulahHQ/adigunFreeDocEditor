@@ -1,0 +1,42 @@
+import type {Editor} from '@tiptap/core';
+import {Slice,type Node as PMNode} from '@tiptap/pm/model';
+import {TextSelection,AllSelection,type Selection} from '@tiptap/pm/state';
+import {createDocsEditor} from './docs-engine.ts';
+import {dispatchDocsAction} from './docs-history.ts';
+import {inspectPng} from './tool-metadata.ts';
+import {validDocsBookmarkName} from './docs-bookmarks.ts';
+export const docsDocumentLimits={fileBytes:20*1024*1024,textBytes:2*1024*1024,sourceNodes:20000,resultNodes:50000,depth:64,textCharacters:4000000,imageCount:32,imageBytes:16*1024*1024,historyBytes:24*1024*1024,historyActions:20} as const;
+export type DocsDocumentSnapshot=Readonly<{editor:Editor;doc:PMNode;selection:Selection}>;
+const histories=new WeakMap<Editor,{bytes:number;actions:number}>();
+export function captureDocsDocument(editor:Editor):DocsDocumentSnapshot{
+ if(editor.isDestroyed||!editor.isEditable)throw Error('Open an editable document before inserting a document.');
+ return Object.freeze({editor,doc:editor.state.doc,selection:editor.state.selection});
+}
+function current(snapshot:DocsDocumentSnapshot){const {editor}=snapshot;if(editor.isDestroyed||!editor.isEditable)throw Error('The document destination was closed or is no longer editable.');if(editor.state.doc!==snapshot.doc||!editor.state.selection.eq(snapshot.selection))throw Error('The destination document or selection changed. Choose the source document again.');}
+function validate(doc:PMNode,maxNodes:number){
+ let nodes=0,text=0,images=0,imageBytes=0;const names=new Set<string>(),references:string[]=[];
+ const stack=[{node:doc,depth:0}];while(stack.length){const {node,depth}=stack.pop()!;if(++nodes>maxNodes||depth>docsDocumentLimits.depth)throw Error('Document structure exceeds insertion limits.');text+=node.text?.length??0;if(text>docsDocumentLimits.textCharacters)throw Error('Document text exceeds insertion limits.');
+  if(node.type.name==='docsBookmark'){const name=node.attrs.name;if(!validDocsBookmarkName(name)||names.has(name.toLowerCase())||names.size>=1000)throw Error('Document contains invalid or duplicate bookmarks.');names.add(name.toLowerCase());}
+  for(const mark of node.marks)if(mark.type.name==='link'&&String(mark.attrs.href).startsWith('#'))references.push(String(mark.attrs.href).slice(1).toLowerCase());
+  if(node.type.name==='image'){const match=/^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(node.attrs.src));if(!match||match[1].length>Math.ceil(8*1024*1024/3)*4)throw Error('Inserted images must be embedded PNG files up to 8 MiB.');const raw=atob(match[1]);if(btoa(raw)!==match[1])throw Error('Invalid PNG encoding.');inspectPng(Uint8Array.from(raw,c=>c.charCodeAt(0)));imageBytes+=raw.length;if(++images>docsDocumentLimits.imageCount||imageBytes>docsDocumentLimits.imageBytes)throw Error('Document images exceed insertion limits.');}
+  for(let i=node.childCount-1;i>=0;i--)stack.push({node:node.child(i),depth:depth+1});
+ }
+ if(references.some(name=>!names.has(name)))throw Error('Insertion would leave an unresolved internal bookmark reference.');return names;
+}
+/** Parse bounded source HTML with the genuine editor schema before mutating a destination. */
+export function prepareDocsDocument(html:string):string{
+ if(typeof html!=='string'||html.length>32*1024*1024)throw Error('Decoded document exceeds insertion limits.');
+ const dom=new DOMParser().parseFromString(html,'text/html'),stack=[{node:dom.body as Node,depth:0}];let count=0;
+ while(stack.length){const {node,depth}=stack.pop()!;if(++count>docsDocumentLimits.sourceNodes||depth>docsDocumentLimits.depth)throw Error('Decoded document structure exceeds insertion limits.');for(const child of node.childNodes)stack.push({node:child,depth:depth+1});}
+ const source=createDocsEditor(html);try{validate(source.state.doc,docsDocumentLimits.sourceNodes);return source.getHTML()}finally{source.destroy()}
+}
+export function insertDocsDocument(snapshot:DocsDocumentSnapshot,html:string):boolean{
+ current(snapshot);const {editor}=snapshot;if(!(snapshot.selection instanceof TextSelection||snapshot.selection instanceof AllSelection)||snapshot.selection.$from.parent.type.name==='codeBlock')throw Error('Select text or a paragraph position before inserting a document.');
+ const safe=prepareDocsDocument(html),source=createDocsEditor(safe);try{
+  const incoming=validate(source.state.doc,docsDocumentLimits.sourceNodes),existing=validate(editor.state.doc,docsDocumentLimits.resultNodes);
+  if([...incoming].some(name=>existing.has(name)))throw Error('Source and destination bookmark names conflict. Rename the source bookmarks before inserting.');
+  const cost=safe.length*2,used=histories.get(editor)??{bytes:0,actions:0};if(used.bytes+cost>docsDocumentLimits.historyBytes||used.actions>=docsDocumentLimits.historyActions)throw Error('Document insertion history budget reached. Save, close and reopen this document before inserting more files.');
+  const tr=editor.state.tr.replaceSelection(new Slice(source.state.doc.content,0,0));validate(tr.doc,docsDocumentLimits.resultNodes);if(!tr.docChanged||tr.doc.eq(editor.state.doc))throw Error('The source has no insertable content at this selection.');
+  current(snapshot);dispatchDocsAction(editor,tr);histories.set(editor,{bytes:used.bytes+cost,actions:used.actions+1});return true;
+ }finally{source.destroy()}
+}
