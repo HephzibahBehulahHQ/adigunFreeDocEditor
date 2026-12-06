@@ -1,3 +1,4 @@
+import {pdfViewZoom} from './pdf-view-profile';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {OfficeRibbon,type OfficeRibbonItem} from './OfficeRibbon';
 import {pdfRibbonTabs} from './pdf-ribbon-catalog';
@@ -41,7 +42,7 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
   const width=Number.parseFloat(canvas.style.width),height=Number.parseFloat(canvas.style.height);
   if(!width||!height){setError('PDF page dimensions are not yet available.');return}
   const scale=mode==='width'?availableWidth/width:Math.min(availableWidth/width,availableHeight/height);
-  onView({zoom:Math.min(200,Math.max(25,Math.round(view.zoom*scale)))});
+  onView({zoom:Math.min(pdfViewZoom.max,Math.max(pdfViewZoom.min,Math.round(view.zoom*scale)))});
  }
  async function screenshot(format:'png'|'jpeg'){
   const canvas=pageCanvas(),snapshot=source;if(!canvas||!snapshot){setError('Wait until the current PDF page finishes rendering.');return}
@@ -73,8 +74,8 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
   setError('');switch(id){
    case 'pdf-open':onOpen();break;case 'pdf-download':onDownload();break;
    case 'pdf-hand':onAreaTool?.(null);setHand(previous=>!previous);break;
-   case 'pdf-zoom-out':onView({zoom:Math.max(25,view.zoom-10)});break;
-   case 'pdf-zoom-in':onView({zoom:Math.min(200,view.zoom+10)});break;
+   case 'pdf-zoom-out':onView({zoom:Math.max(pdfViewZoom.min,view.zoom-pdfViewZoom.step)});break;
+   case 'pdf-zoom-in':onView({zoom:Math.min(pdfViewZoom.max,view.zoom+pdfViewZoom.step)});break;
    case 'pdf-actual-size':onView({zoom:100});break;
    case 'pdf-fit-width':fit('width');break;case 'pdf-fit-page':fit('page');break;
    case 'pdf-rotate-left':onView({rotation:(view.rotation+270)%360});break;
