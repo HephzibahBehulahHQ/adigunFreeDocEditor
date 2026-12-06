@@ -1,3 +1,4 @@
+import {hasValidDocsBookmarkHtml} from './docs-bookmark-html.ts';
 import {isSheetFormats,type SheetFormats} from './sheets-format.ts';
 import {isSlideShapes,type SlideShape} from './slides-shapes.ts';
 import {isSlideRich,slideRichText,type SlideRich} from './slides-rich.ts';
@@ -31,6 +32,7 @@ export function isFileDoc(value:unknown):value is FileDoc{
  const v=value as Record<string,unknown>;
  const stringFields=['id','name','location','modified','size','html'];
  if(!stringFields.every(k=>typeof v[k]==='string')||typeof v.starred!=='boolean'||typeof v.kind!=='string'||!Object.hasOwn(meta,v.kind))return false;
+ if(v.kind==='docs'&&!hasValidDocsBookmarkHtml(v.html as string))return false;
  if(v.pdfSource!==undefined&&(v.kind!=='pdf'||!isPdfSource(v.pdfSource)))return false;
  if(v.cellFormats!==undefined&&(v.kind!=='sheets'||!isSheetFormats(v.cellFormats)))return false;
  if(v.pageLayout!==undefined&&(v.kind!=='docs'||!isDocsPageLayout(v.pageLayout)))return false;
