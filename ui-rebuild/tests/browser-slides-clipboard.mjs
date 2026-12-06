@@ -58,5 +58,14 @@ try{
  checks.push('Actual PPTX download contains two separately editable named vector objects with preserved EMU geometry, RGB fill/outline and line width');
  await page.getByLabel('Open document file',{exact:true}).setInputFiles(out+'slides-clipboard-final.adigun.json');await count(2);assert.equal(await undo().isDisabled(),true);const reopened=await native('slides-clipboard-reopened');assert.deepEqual(reopened.document.slides[0].shapes,pair);assert.deepEqual(reopened.document.slides[1].shapes,[canvasPasted]);
  checks.push('Native reopen preserves both objects and starts a fresh edit history');
+ // Explicit scheduling mock: an older Undo frame must not steal a newer user selection.
+ await select(pastedId);await selected().press('ArrowRight');
+ await page.evaluate(()=>{window.__shapeFocusRaf=window.requestAnimationFrame.bind(window);window.__shapeFocusFrames=[];window.requestAnimationFrame=callback=>{window.__shapeFocusFrames.push(callback);return window.__shapeFocusFrames.length}});
+ await undo().click();await select(original.id);
+ const heldFrames=await page.evaluate(()=>window.__shapeFocusFrames.length);assert.equal(heldFrames,0,'Undo focus must follow the committed DOM without queuing a future frame');
+ await selected().press('Control+x');await count(1);assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Slide canvas','Cut must focus the committed canvas even while every future frame is held');await page.keyboard.press('Control+v');await count(2);await undo().click();await count(1);await undo().click();await count(2);await select(original.id);
+ await page.evaluate(()=>{const callbacks=window.__shapeFocusFrames;window.requestAnimationFrame=window.__shapeFocusRaf;for(const callback of callbacks)callback(performance.now());delete window.__shapeFocusFrames;delete window.__shapeFocusRaf});
+ assert.equal(await page.evaluate(()=>document.activeElement?.dataset.slideShape),original.id,'A stale Undo frame must not steal a newer selected object');assert.equal(await selected().getAttribute('data-slide-shape'),original.id);
+ checks.push('Mock frame scheduling: Undo has no stale future focus frame; Cut/Paste focus works after DOM commit even when all animation frames are held');
  await page.screenshot({path:out+'slides-clipboard-browser.png',fullPage:true});assert.deepEqual(errors,[]);const report={checks,errors,transportEvidence,objects:pair,scope:'Single selected supported vector clipboard operations, native/PPTX export and guarded async transactions; not multi-selection or full desktop clipboard-format parity.'};writeFileSync(out+'slides-clipboard-browser-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await browser?.close();server?.kill()}
