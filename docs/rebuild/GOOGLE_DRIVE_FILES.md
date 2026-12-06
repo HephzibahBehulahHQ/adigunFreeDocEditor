@@ -1,0 +1,33 @@
+# Website Google Drive files
+
+This is the website's own integration, independent of ChatGPT connectors and the existing Adigun account backend. Existing passwords and account sessions are unchanged. No account token is reused for Google Drive.
+
+The repository previously had no Google OAuth or Drive backend/configuration. A read-only check of the public `/api/cloud-config` endpoint returned HTTP 404 before this increment. New code cannot authorize a user's Google account until the website operator configures a real Google Cloud project.
+
+## Required operator configuration
+
+The Worker `/api/cloud-config` route exposes only these browser-public bindings:
+
+- `GOOGLE_DRIVE_CLIENT_ID`: OAuth web-client ID. Add each actual website origin to its authorized JavaScript origins and configure the Google consent screen/test users or verification as Google requires.
+- `GOOGLE_DRIVE_API_KEY`: browser-public Google Picker API key, restricted to the website's allowed HTTP referrers and the required Google APIs.
+- `GOOGLE_DRIVE_APP_ID`: the Google Cloud project number used by Google Picker.
+
+Enable the Drive API and Picker API for that existing Google project. No client secret belongs in the browser or this public configuration route. This increment does not create a paid service, change billing, bypass consent, or claim that production credentials already exist. Missing configuration produces an explicit unavailable state; missing picker fields leave the app-authorized list usable but disable the full chooser.
+
+## Real permission and data paths
+
+Google Identity Services requests only `https://www.googleapis.com/auth/drive.file`. The access token stays in module memory, is not persisted to browser storage, and is sent only to Google API requests. A separate Google consent window is required. Disconnect forgets the memory token and asks Google to revoke it.
+
+The file list contains the latest 100 files created by or previously selected/shared with this app. Google Picker lets the user explicitly select another file and grant this app access. This is not a claim that `drive.file` lists the user's entire Drive. The chooser leaves native fullscreen so Google's external picker can remain visible.
+
+Open retrieves authenticated metadata and real binary bytes; native Google Docs/Sheets/Slides are exported to DOCX/XLSX/PPTX. The returned browser `File` goes through the same root `openDocumentFile(File)` validators and editors as a laptop file. Binary downloads are streamed with a 32 MiB client bound; provider export limits and root format/subset limits still apply. Unsupported Google app types are refused.
+
+Save accepts `{name,mimeType,bytes:Uint8Array}` and sends those actual bytes through the Drive multipart-upload API. It creates a new file in My Drive; no existing file is silently overwritten. Only an explicit Save button starts the upload. A completed Google API response with a valid file ID is required before showing confirmation. Native project payloads preserve the root's declared model; Office/PDF exports retain their existing supported subsets.
+
+## Root component contract
+
+`DriveFilesDialog` takes `mode: 'open' | 'save'`, optional `payload`, `onOpen(File)`, `onClose()`, and optional `onSaved(DriveFile)`. Root owns File-menu entry placement, current snapshot generation and editor handoff. Dialog cancellation aborts pending requests. Opening Google authorization and interacting with Picker require a real user gesture and Google's configured origin policy.
+
+## Verification boundaries
+
+`tests/cloud-config-worker.test.mjs` checks whitelist routing, no secret exposure, absent config, HEAD/method semantics and both Worker-first asset routes. `ui-rebuild/src/google-drive.test.ts` uses explicitly mocked HTTP responses to verify Drive API query/metadata/bounds/export/upload contracts; it does not prove a live Google OAuth consent or cloud upload. Real authenticated end-to-end testing remains blocked until operator configuration and a user Google consent are available. No fake login, cloud save or downloaded Office file is substituted.
