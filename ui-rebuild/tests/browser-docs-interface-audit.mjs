@@ -11,7 +11,7 @@ let baselinePlacements=0,expandedPlacements=0;
 function countItems(items){return items.reduce((sum,item)=>sum+1+countItems(item.children??[]),0)}
 function preserveBaseline(original,expanded){const ids=new Set(original.map(item=>item.id));assert.deepEqual(expanded.filter(item=>ids.has(item.id)).map(item=>item.id),original.map(item=>item.id));for(const item of original){const actual=expanded.find(candidate=>candidate.id===item.id);assert.equal(actual.label,item.label);preserveBaseline(item.children??[],actual.children??[])}}
 for(const tab of docsRibbonTabs){assert.deepEqual(docsRibbonCatalog[tab].map(group=>group.id),originalDocsRibbonCatalog[tab].map(group=>group.id));for(const [index,group]of originalDocsRibbonCatalog[tab].entries()){preserveBaseline(group.items,docsRibbonCatalog[tab][index].items);baselinePlacements+=countItems(group.items);expandedPlacements+=countItems(docsRibbonCatalog[tab][index].items)}}
-assert.equal(baselinePlacements,276);assert.equal(expandedPlacements,307);
+assert.equal(baselinePlacements,276);assert.equal(expandedPlacements,316);
 const out=fileURLToPath(new URL('../work/browser/docs-interface-audit/',import.meta.url));mkdirSync(out,{recursive:true});
 const executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync);if(!executablePath)throw Error('Chromium required');
 let browser,server;const errors=[],tabs=[],menus=[],findings=[];const address=process.env.DOCS_URL||'http://127.0.0.1:4174/';

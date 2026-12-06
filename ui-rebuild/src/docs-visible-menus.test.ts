@@ -9,7 +9,7 @@ test('expanded Docs menus retain every original command and expose unique source
  const visit=(items:readonly OfficeRibbonItem[],ids:string[])=>{for(const item of items){ids.push(item.id);visit(item.children??[],ids)}};
  for(const groups of Object.values(docsRibbonCatalog))for(const group of groups)visit(group.items,originalIds);
  for(const groups of Object.values(docsVisibleRibbonCatalog))for(const group of groups)visit(group.items,expandedIds);
- assert.equal(originalIds.length,276);assert.equal(docsNewMenuIds.size,31);assert.equal(expandedIds.length,307);
+ assert.equal(originalIds.length,276);assert.equal(docsNewMenuIds.size,40);assert.equal(expandedIds.length,316);
  assert.equal(new Set(expandedIds).size,expandedIds.length);
  for(const id of originalIds)assert.ok(expandedIds.includes(id),id);
  for(const id of expandedIds)assert.equal(docsVisibleRibbonCommand(id)?.id,id);
