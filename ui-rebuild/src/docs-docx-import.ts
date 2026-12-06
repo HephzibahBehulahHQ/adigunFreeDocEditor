@@ -1,5 +1,5 @@
 import {validDocsBookmarkName} from './docs-bookmarks.ts';
-import {paperSizes,isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
+import {paperSizes,defaultDocsPageLayout,isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
 import {OfficeZipPackage,officeZipLimits} from './office-package.ts';
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/relationships',C='http://schemas.openxmlformats.org/package/2006/content-types',A='http://schemas.openxmlformats.org/drawingml/2006/main';
 export type DocxImportResult={html:string;warnings:string[];pageLayout?:DocsPageLayout};
@@ -42,7 +42,7 @@ export function importDocsDocx(bytes:Uint8Array):DocxImportResult{
  const slash=mainPath.lastIndexOf('/'),relsPath=mainPath.slice(0,slash+1)+'_rels/'+mainPath.slice(slash+1)+'.rels',relations=relationships(relsPath);
  function related(suffix:string){const relation=[...relations.values()].find(rel=>rel.type===R+'/'+suffix);if(!relation)return undefined;if(relation.external)throw Error('External DOCX style/numbering resources are unsupported.');return xml(partTarget(mainPath,relation.target)).documentElement}
  const settings=related('settings'),protection=child(settings,'documentProtection');if(protection&&!['0','false','off'].includes(value(protection,'enforcement')??'false'))throw Error('Protected DOCX editing is unsupported. Open an authorised unprotected copy.');if(pkg.partNames.some(name=>name.startsWith('_xmlsignatures/')))warn('Digital signatures are not retained or validated; keep the original signed file.');
- const stylesRoot=related('styles'),numberingRoot=related('numbering'),themeRoot=related('theme');if(stylesRoot)warn('Word style definitions were flattened to supported editable formatting.');if(child(root,'background'))warn('Page backgrounds are not retained.');
+ const stylesRoot=related('styles'),numberingRoot=related('numbering'),themeRoot=related('theme');if(stylesRoot)warn('Word style definitions were flattened to supported editable formatting.');const background=child(root,'background'),backgroundColor=value(background,'color'),pageColor=backgroundColor&&/^[0-9a-f]{6}$/i.test(backgroundColor)?'#'+backgroundColor.toUpperCase():undefined;if(background&&!pageColor)warn('Unsupported page background uses the default page color.');if(background&&(background.children.length||value(background,'themeColor')))warn('Only explicit solid RGB page backgrounds are retained; background themes and drawings are omitted.');
  for(const [part,name,namespace]of [[stylesRoot,'styles',W],[numberingRoot,'numbering',W],[themeRoot,'theme',A]] as const)if(part&&(part.namespaceURI!==namespace||part.localName!==name))throw Error('Unsupported DOCX '+name+' part.');
  const defaults=child(stylesRoot,'docDefaults'),defaultP=child(child(defaults,'pPrDefault'),'pPr'),defaultR=child(child(defaults,'rPrDefault'),'rPr');
  const styles=new Map<string,Element>();for(const style of children(stylesRoot,'style')){const id=value(style,'styleId');if(id){if(styles.has(id))throw Error('Duplicate DOCX style identifier.');styles.set(id,style)}}
@@ -182,6 +182,7 @@ export function importDocsDocx(bytes:Uint8Array):DocxImportResult{
   if(match&&['top','right','bottom','left'].every(side=>/^\d+$/.test(value(margins,side)??''))){const candidate={size:match[0],orientation:orient,margins:Object.fromEntries(['top','right','bottom','left'].map(side=>[side,Number(value(margins,side))/1440*25.4]))};if(isDocsPageLayout(candidate))pageLayout=candidate}
   if(!pageLayout)warn('Unsupported or incomplete page size/margins use the existing editor defaults.');if(value(margins,'gutter')&&value(margins,'gutter')!=='0')warn('Page gutters and mirrored margins are not retained.');
  }else if(sections.length)warn('Multiple or nested sections use the existing editor page defaults.');
+ if(pageColor){const base=pageLayout??defaultDocsPageLayout;pageLayout={...base,margins:{...base.margins},pageColor};}
  const output=document.createElement('div');container(body,output);if(!output.textContent?.trim()&&!output.querySelector('table,[data-page-break]')&&['drawing','pict','object','footnoteReference','endnoteReference'].some(name=>mainXml.getElementsByTagNameNS(W,name).length))throw Error('This DOCX has no supported editable body content; its objects or notes are unsupported.');return {html:output.innerHTML||'<p></p>',warnings:[...warnings],...(pageLayout?{pageLayout}:{})};
 }
 

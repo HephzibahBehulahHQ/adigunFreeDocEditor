@@ -1,7 +1,7 @@
 import {Extension,type Editor} from '@tiptap/core';
 import {dispatchDocsAction} from './docs-history.ts';
 import {defaultDocsPageLayout,isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
-const copy=(layout:DocsPageLayout):DocsPageLayout=>({size:layout.size,orientation:layout.orientation,margins:{...layout.margins}});
+const copy=(layout:DocsPageLayout):DocsPageLayout=>({size:layout.size,orientation:layout.orientation,margins:{...layout.margins},...(layout.pageColor?{pageColor:layout.pageColor.toUpperCase()}:{})});
 export const DocsPageHistory=Extension.create({
  name:'docsPageHistory',
  addGlobalAttributes(){return [{types:['doc'],attributes:{pageLayout:{default:null,rendered:false}}}]},
@@ -12,6 +12,6 @@ export function readDocsPageLayout(editor:Editor):DocsPageLayout|undefined{const
 export function applyDocsPageLayout(editor:Editor,layout:DocsPageLayout):boolean{
  if(editor.isDestroyed||!editor.isEditable||!isDocsPageLayout(layout))return false;
  const current=readDocsPageLayout(editor)??defaultDocsPageLayout;
- if(current.size===layout.size&&current.orientation===layout.orientation&&(['top','right','bottom','left'] as const).every(side=>current.margins[side]===layout.margins[side]))return false;
+ if(current.pageColor===layout.pageColor?.toUpperCase()&&current.size===layout.size&&current.orientation===layout.orientation&&(['top','right','bottom','left'] as const).every(side=>current.margins[side]===layout.margins[side]))return false;
  dispatchDocsAction(editor,editor.state.tr.setDocAttribute('pageLayout',copy(layout)));return true;
 }

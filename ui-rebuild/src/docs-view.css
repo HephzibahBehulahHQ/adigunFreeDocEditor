@@ -5,3 +5,6 @@
 @media print{.docs-stage.docs-view-grid .docs-layout-paper{background-image:none}.docs-stage.docs-view-eye .docs-layout-paper{background-color:white}}
 
 #adigun-suite-root:fullscreen{width:100vw;height:100vh;background:#f3f4f6;overflow:hidden}
+
+.docs-stage .docs-layout-paper{background-color:var(--docs-page-color,#fff);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{.docs-stage.docs-view-eye .docs-layout-paper{background-color:var(--docs-page-color,#fff)}}

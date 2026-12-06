@@ -1,3 +1,4 @@
+import {DocsPageColorControl} from './DocsPageColorControl';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import type {Editor} from '@tiptap/core';
@@ -52,6 +53,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
  const activeTab=Object.hasOwn(docsRibbonCatalog,tab)?tab as DocsRibbonTab:'Home';
  const selection=editor?readDocsFormat(editor):{fontFamily:'Calibri',fontSizePt:11,color:'#000000',highlight:'#fff09b'};
  function canRun(item:OfficeRibbonItem){
+  if(item.id==='docs.page-layout.page-color')return !!editor?.isEditable&&!!layout&&!!onLayoutChange;
   if(item.id==='docs.view.full-screen-mode')return !!view&&!!onViewCommand&&fullscreenAvailable;
   if(view&&onViewCommand&&supportedViewIds.has(item.id))return true;
   return !!editor&&((!!layout&&!!onLayoutChange&&['margins','orientation','paper-size','margin-top','margin-bottom','margin-left','margin-right'].includes(item.control??''))||nestedAction(item)!==undefined||controls.has(item.control??'')||!!actions[item.label]||!!dialogs[item.label]||styleNames.has(item.label)||['Format Painter','Cut','Copy','Blank Page'].includes(item.label));
@@ -103,6 +105,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
   if(dialogs[item.label])onCommand(dialogs[item.label]);
  }
  function control(item:OfficeRibbonItem):ReactNode|undefined{
+  if(item.id==='docs.page-layout.page-color'&&layout&&onLayoutChange)return <DocsPageColorControl editor={editor} layout={layout} onChange={onLayoutChange}/>;
   if(item.id==='docs.home.normal'||item.id==='docs.home.heading-1'){const selected=editor?selectedDocsStyle(editor):null;return <div className="docs-reference-style-preview" data-style-gallery="docs-named-styles"><button className={selected===item.label?'selected':''} data-style-name={item.label} aria-label={'Apply style '+item.label} aria-pressed={selected===item.label} title={'Apply '+item.label} disabled={!editor||!canApplyDocsStyle(editor)} onMouseDown={event=>event.preventDefault()} onClick={()=>onAction('docStyle',item.label)}><strong className={item.label==='Heading 1'?'heading-sample':''}>{item.label}</strong></button></div>;}
   if(item.label==='Format Painter')return <DocsFormatPainter editor={editor} onMessage={onMessage}/>;
   if(layout&&onLayoutChange&&['margins','orientation','paper-size'].includes(item.control??''))return <DocsLayoutSlot label={item.label as 'Margins'|'Orientation'|'Size'} layout={layout} onChange={onLayoutChange}/>;

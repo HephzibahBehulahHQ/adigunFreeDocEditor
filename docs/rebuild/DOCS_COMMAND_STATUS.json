@@ -3,9 +3,9 @@
   "baseline": "4e1b926e60d8788bcc6f4ceac8cbd94c2cd99fdf",
   "count": 276,
   "counts": {
-    "working": 100,
+    "working": 101,
     "partial": 12,
-    "unavailable": 164
+    "unavailable": 163
   },
   "commands": [
     {
@@ -1534,8 +1534,8 @@
       "group": "Page background",
       "parent": null,
       "label": "Page Color",
-      "status": "unavailable",
-      "evidence": "No enabled engine adapter or missing source submenu details.",
+      "status": "working",
+      "evidence": "docs-page-color.test.ts + browser-docs-page-color.mjs: validated solid RGB persisted in document layout/history, native and real DOCX background metadata, actual editor and background-enabled print styling; exact reference palette unverified.",
       "reference": "Dropdown seen in screenshot; internal choices not supplied."
     },
     {
