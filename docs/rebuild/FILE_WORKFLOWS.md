@@ -18,7 +18,7 @@ Evidence: `tests/browser-pptx-open.mjs`, `tests/validate-pptx-open.py`, `tests/b
 - Docs: existing DOCX text/table/style open/export works; embedded PNG import and retained original source are being integrated separately.
 - Sheets: existing CSV and native project workflows work. Typed multi-worksheet contract and history are foundations only; actual XLSX parser/writer and grid integration are not yet published by this increment.
 - PDF: existing binary opening, modified-source download and native persistence remain working; the download chooser exposes the current PDF bytes.
-- Google Drive: separate real OAuth/Picker/download/upload implementation is being integrated. Adigun account authentication does not grant Google Drive access. Operator Google client configuration and real user consent are required; no cloud success is simulated.
+- Google Drive: a real OAuth/Picker/download/upload implementation and Home/File menus are integrated. Saving prepares an actual selected module binary or editable native JSON and requires a separate explicit new-file confirmation. Website configuration/refusal UI and mock HTTP contracts pass; authentic Google account consent/upload remain unverified. Adigun account authentication does not grant Google Drive access. Operator Google client configuration and real user consent are required; no cloud success is simulated.
 - Dropbox/OneDrive/Terabox and legacy binary DOC/XLS/PPT are not implemented by this increment.
 
 Keep the global goal active. Full Office fidelity, arbitrary feature preservation, all format support and cloud end-to-end operation are not established by this delivery.
