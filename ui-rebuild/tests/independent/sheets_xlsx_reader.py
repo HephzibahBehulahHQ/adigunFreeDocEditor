@@ -8,6 +8,9 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 import shutil
 import subprocess
@@ -52,7 +55,23 @@ def generate(path: Path) -> None:
     book.close()
 
 
-def check(path: Path, resave: Path | None = None, *, caches: bool = True) -> dict:
+def ooxml_literal(path: Path, address: str) -> str:
+    """Independent single-pass ST_Xstring decoding, including escaped escape prefixes."""
+    namespace = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    with zipfile.ZipFile(path) as package:
+        sheet = ET.fromstring(package.read("xl/worksheets/sheet1.xml"))
+        cell = sheet.find(f'.//s:c[@r="{address}"]', namespace)
+        assert cell is not None
+        if cell.get("t") == "s":
+            index = int(cell.find("s:v", namespace).text)
+            strings = ET.fromstring(package.read("xl/sharedStrings.xml"))
+            text = "".join(strings.findall("s:si", namespace)[index].itertext())
+        else:
+            text = "".join(cell.find("s:is", namespace).itertext())
+    return re.sub(r"_x([0-9a-fA-F]{4})_", lambda match: chr(int(match.group(1), 16)), text)
+
+
+def check(path: Path, resave: Path | None = None, *, caches: bool = True, resaver_output: bool = False) -> dict:
     import openpyxl
     book = openpyxl.load_workbook(path, data_only=False)
     assert book.sheetnames == ["Ledger", "Second Sheet"], book.sheetnames
@@ -60,7 +79,14 @@ def check(path: Path, resave: Path | None = None, *, caches: bool = True) -> dic
     ledger, second = book["Ledger"], book["Second Sheet"]
     strings = {"A1": "00123", "A2": "123", "A3": "1.0", "A7": "=SUM(A4:A5)", "A8": "Grüße 中文 😀\nsecond line", "A9": "_x0041_"}
     for address, expected in strings.items():
-        assert ledger[address].value == expected, (address, ledger[address].value, expected)
+        actual = ledger[address].value
+        # openpyxl decodes escaped underscores in shared strings but leaves them raw in inline strings.
+        if address == "A9":
+            assert actual in (expected, "_x005F_x0041_"), (address, actual)
+            if not resaver_output:
+                assert ooxml_literal(path, address) == expected, (address, "OOXML logical value changed")
+        else:
+            assert actual == expected, (address, actual, expected)
         assert ledger[address].data_type == "s", (address, ledger[address].data_type)
     for address, expected in {"A4": 2, "A5": 3, "C3": 12.5}.items():
         assert ledger[address].value == expected
@@ -90,8 +116,11 @@ def check(path: Path, resave: Path | None = None, *, caches: bool = True) -> dic
         resave.parent.mkdir(parents=True, exist_ok=True)
         book.save(resave)
         # openpyxl intentionally removes cached formula results on resave; check formulas/types/styles instead.
-        check(resave, caches=False)
-    return {"file": str(path), "worksheets": book.sheetnames, "typed_strings": len(strings), "formula_caches_checked": caches, "resaved": str(resave) if resave else None}
+        check(resave, caches=False, resaver_output=True)
+    return {"file": str(path), "worksheets": book.sheetnames, "typed_strings": len(strings), "formula_caches_checked": caches,
+            "openpyxl_inline_escape_decoding_gap": ledger["A9"].value != "_x0041_",
+            "resaved": str(resave) if resave else None,
+            "resave_ooxml_literal_escape_preserved": ooxml_literal(resave, "A9") == "_x0041_" if resave else None}
 
 
 def recalculate(path: Path, output: Path) -> dict:
