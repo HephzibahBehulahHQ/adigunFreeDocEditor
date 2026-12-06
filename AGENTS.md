@@ -1,5 +1,13 @@
 # MANDATORY OWNER GOAL — COMPLETE FRESH OFFICE-SUITE REBUILD
 
+## Latest owner instruction — visibility first (2026-12-06)
+
+First expose all source-specified top menus, submenus, toolbars, galleries, context menus and feature/settings panels in Docs, Sheets, Slides and PDF, following the supplied WPS references with AdigunFreeDocEditor / Adigun AI branding. The owner explicitly authorizes clearly labelled placeholders for this visibility phase. This supersedes earlier prohibitions on showing unconnected controls, but never permits calling them working features.
+
+Preserve existing working actions. Unconnected actions must open an accessible, truthful “Not connected yet” panel without document/history mutation or simulated success. Distinguish an unavailable engine from a working action that requires a selection. Retain source-backed menu hierarchy and native dropdown behavior; record missing reference evidence rather than inventing choices or claiming exact parity from catalog counts.
+
+Audit visible coverage separately from functional coverage. After the visible interface is in place, connect and verify features one by one. AI processing and further standalone Tools remain paused. All four module agents inherit this priority; the Docs agent coordinates shared ribbon rendering, and the primary agent serializes shared-header changes, normal checks, small merges, deployments and live verification. Use GitHub Free only; do not purchase capacity or bypass checks.
+
 This is the owner's active instruction for **AdigunFreeDocEditor**. Follow it throughout implementation and handoff. The owner explicitly approved the initial fresh UI mockup and then required full, end-to-end completion, not a mockup-only delivery.
 
 ## Required product identity
