@@ -490,6 +490,64 @@
         "remaining": "Unconnected clipboard variants retain disabled processing. Other source-confirmed Sheet menus/settings and full WPS functionality remain incomplete."
       },
       "commandProfiles": []
+    },
+    {
+      "sourceCommit": "cbf1528a7e2ebb96c3bafbc3a5a567b46ddbdb0b",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Source-backed PDF seven-choice Shapes menu and two-choice Link menu with clean appearance/action settings; existing PDF bytes, view, history and pending-operation guards preserved.",
+      "includedPullRequests": [
+        472
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47667397198",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47667397178",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47667397234"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 5
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 148698,
+          "path": "assets/index-CAiVJ6st.css",
+          "sha256": "24ecfacfa5b016e8bb8c0bd7cacd42d939c25accba5b3a4c101f3e9b21380b1b"
+        },
+        {
+          "bytes": 2093608,
+          "path": "assets/index-Ccii9rg4.js",
+          "sha256": "80657ad66cef32b5848f2a3dda268d864d300700cfcd789683c70dd597e07a8e"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 377439,
+          "path": "assets/slides-pptx-DNyJon9k.js",
+          "sha256": "85880d2bbb61193325c2ced9fff575008d92b3762db39dec9d5b7a2e5ea6e448"
+        }
+      ],
+      "verificationEnvironment": "Full required CI and production browser/reader tests; strict HTTPS release identity and exact tested-build asset bytes checked by the production runner.",
+      "interfaceVerification": {
+        "focusedViewportWidths": [
+          2027,
+          1440,
+          1024
+        ],
+        "remaining": "Link/shapes processing not already supported remains disabled. Stamp, contextual Form Editing and other settings batches remain queued; full native PDF parity is incomplete."
+      },
+      "commandProfiles": []
     }
   ]
 }
