@@ -1,3 +1,5 @@
+import {slideAppearance,slideGradientBackgroundXml,isSlideBackground} from './slides-design.ts';
+import {slideLayoutGeometry} from './slides-layout.ts';
 import {isPptxScenes,sceneObjectsInInches} from './pptx-scene.ts';
 import {isSlideShapes,type SlideShape} from './slides-shapes.ts';
 import {unzipSync,zipSync,strFromU8,strToU8} from 'fflate';
@@ -5,7 +7,7 @@ import {isSlideRich,slideRichText,type SlideRich} from './slides-rich.ts';
 import PptxGenJS from 'pptxgenjs';
 import type {FileDoc} from './model.ts';
 
-function richRuns(rich:SlideRich):PptxGenJS.TextProps[]{
+function richRuns(rich:SlideRich,fallback:'left'|'center'='left'):PptxGenJS.TextProps[]{
  const runs:PptxGenJS.TextProps[]=[];
  for(const [index,p] of rich.content.entries()){
   const paragraph:PptxGenJS.TextProps[]=[];
@@ -19,7 +21,7 @@ function richRuns(rich:SlideRich):PptxGenJS.TextProps[]{
   if(!paragraph.length)paragraph.push({text:'',options:{bold:false}});
   // One paragraph property record, then explicit paragraph boundaries. Passing
   // align on every run makes the writer introduce spurious paragraph breaks.
-  paragraph[0].options={...paragraph[0].options,align:p.attrs?.textAlign??'left'};
+  paragraph[0].options={...paragraph[0].options,align:p.attrs?.textAlign??fallback};
   if(index<rich.content.length-1)paragraph.at(-1)!.options={...paragraph.at(-1)!.options,breakLine:true};
   runs.push(...paragraph);
  }
@@ -49,14 +51,14 @@ export async function exportSlidesPptx(doc:FileDoc):Promise<Uint8Array>{
  const deck=new PptxGenJS();deck.layout='LAYOUT_WIDE';deck.author='AdigunFreeDocEditor';deck.company='Hephzibah Behulah';deck.title=doc.name;deck.subject='Editable presentation';deck.theme={headFontFace:'Calibri',bodyFontFace:'Calibri'};
  const firstScene=importedScenes[0];if(firstScene&&doc.slides.some(source=>!source.pptxScene))throw Error('This project mixes imported and template slide layouts. Keep an editable native copy; mixed-layout PowerPoint export is not supported.');if(firstScene){deck.defineLayout({name:'IMPORTED',width:firstScene.width,height:firstScene.height});deck.layout='IMPORTED';if(importedScenes.some(scene=>scene.width!==firstScene.width||scene.height!==firstScene.height))throw Error('A PowerPoint export requires one consistent slide size.');}
  for(const source of doc.slides){
+  if(source.pptxScene&&(source.background!==undefined||source.layout!==undefined))throw Error('Imported PowerPoint scenes cannot use template background/layout metadata.');
+  if(source.background!==undefined&&!isSlideBackground(source.background))throw Error('Use a supported solid or linear-gradient slide background.');
   if(source.pptxScene){const scene=source.pptxScene,slide=deck.addSlide();slide.background={color:scene.background.slice(1)};for(const [index,object]of sceneObjectsInInches(scene).entries()){const box={x:object.x,y:object.y,w:object.width,h:object.height,rotate:object.rotation??0};const transparency=(1-(object.opacity??1))*100;if(object.kind==='text'){slide.addText(object.rich?richRuns(object.rich):object.text,{...box,objectName:'Adigun imported text '+index,fontSize:object.fontSize??18,fontFace:object.fontFamily??'Arial',color:(object.color??'#000000').slice(1),align:object.align??'left',valign:object.verticalAlign==='middle'?'middle':object.verticalAlign==='bottom'?'bottom':'top',margin:object.margin??0,transparency,fill:object.fill?{color:object.fill.slice(1),transparency}:undefined});}else if(object.kind==='image'){slide.addImage({...box,objectName:'Adigun imported image '+index,data:object.src,altText:object.alt,flipH:object.flipH,flipV:object.flipV,transparency});}else{const shape=object.shape==='rectangle'?deck.ShapeType.rect:object.shape==='roundedRectangle'?deck.ShapeType.roundRect:object.shape==='ellipse'?deck.ShapeType.ellipse:object.shape==='triangle'?deck.ShapeType.triangle:deck.ShapeType.line;slide.addShape(shape,{...box,objectName:'Adigun imported shape '+index,fill:{color:object.fill?.slice(1)??'FFFFFF',transparency:object.fill?transparency:100},line:{color:object.stroke?.slice(1)??'000000',width:object.lineWidth??1,transparency:object.stroke&&(object.lineWidth??1)>0?transparency:100,endArrowType:object.shape==='arrow'?'triangle':undefined}});}}addSlideShapes(deck,slide,source.shapes??[],scene.width,scene.height);slide.addNotes(source.notes);continue}
-  const dark=source.theme==='Dark Tech',slide=deck.addSlide();slide.background={color:dark?'12243E':'FFFFFF'};
-  slide.addShape(deck.ShapeType.rect,{x:0,y:0,w:.34,h:7.5,line:{transparency:100},fill:{color:'193D68'}});
-  slide.addShape(deck.ShapeType.rect,{x:.34,y:0,w:.09,h:7.5,line:{transparency:100},fill:{color:'FF8A00'}});
-  addSlideShapes(deck,slide,(source.shapes??[]).filter(s=>s.layer==='back'));
-  slide.addText(source.titleRich?richRuns(source.titleRich):source.title,{objectName:'Adigun title',x:1.45,y:1.45,w:10.8,h:1.25,margin:0,fontFace:'Calibri',fontSize:32,bold:!source.titleRich,color:dark?'FFFFFF':'193658',breakLine:false,fit:'shrink',valign:'middle'});
-  slide.addText(source.subtitleRich?richRuns(source.subtitleRich):source.subtitle,{objectName:'Adigun content',x:1.45,y:2.9,w:10.8,h:3.75,margin:0,fontFace:'Calibri',fontSize:20,color:dark?'B4C6DE':'536F90',fit:'shrink',valign:'top'});
-  addSlideShapes(deck,slide,(source.shapes??[]).filter(s=>s.layer==='front'));
+  const geometry=slideLayoutGeometry(source.layout),appearance=slideAppearance(source),slide=deck.addSlide();slide.background={color:appearance.background.slice(1)};
+  if(source.layout!=='Blank'){slide.addShape(deck.ShapeType.rect,{x:0,y:0,w:.34,h:7.5,line:{transparency:100},fill:{color:appearance.accent.slice(1)}});slide.addShape(deck.ShapeType.rect,{x:.34,y:0,w:.09,h:7.5,line:{transparency:100},fill:{color:appearance.secondary.slice(1)}});}
+  addSlideShapes(deck,slide,(source.shapes??[]).filter(shape=>shape.layer==='back'));
+  if(source.layout!=='Blank'){slide.addText(source.titleRich?richRuns(source.titleRich,geometry.align):source.title,{objectName:'Adigun title',...geometry.title,align:source.titleRich?undefined:geometry.align,margin:0,fontFace:'Calibri',fontSize:32,bold:!source.titleRich,color:appearance.title.slice(1),breakLine:false,fit:'shrink',valign:'middle'});slide.addText(source.subtitleRich?richRuns(source.subtitleRich,geometry.align):source.subtitle,{objectName:'Adigun content',...geometry.body,align:source.subtitleRich?undefined:geometry.align,margin:0,fontFace:'Calibri',fontSize:20,color:appearance.body.slice(1),fit:'shrink',valign:'top'});}
+  addSlideShapes(deck,slide,(source.shapes??[]).filter(shape=>shape.layer==='front'));
   slide.addNotes(source.notes);
  }
  const output=await deck.write({outputType:'uint8array',compression:true});
@@ -65,5 +67,10 @@ export async function exportSlidesPptx(doc:FileDoc):Promise<Uint8Array>{
  // The writer repeats paragraph properties for each rich run. OOXML permits
  // one pPr at the paragraph start; keep its intended alignment and all runs.
  const files=unzipSync(bytes);for(const [slideIndex,source]of doc.slides.entries()){if(!source.pptxScene)continue;const path='ppt/slides/slide'+(slideIndex+1)+'.xml';let xml=strFromU8(files[path]);for(const [index,object]of source.pptxScene.objects.entries()){if(object.kind==='text'){xml=xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g,shape=>shape.includes('name=\"Adigun imported text '+index+'\"')?shape.replace(/(<p:txBody>[\s\S]*?<a:lstStyle\/>)[\s\S]*?<\/p:txBody>/,(_match,head:string)=>head+importedTextXml(object)+'</p:txBody>'):shape);continue}if(object.kind!=='image'||!object.crop)continue;xml=xml.replace(/<p:pic>[\s\S]*?<\/p:pic>/g,pic=>{if(!pic.includes('name=\"Adigun imported image '+index+'\"'))return pic;const crop=object.crop!,attrs=Object.entries(crop).map(([key,value])=>key[0]+'=\"'+Math.round(value*100000)+'\"').join(' ');return pic.replace(/<a:srcRect[^>]*\/>/g,'').replace(/(<a:blip[\s\S]*?<\/a:blip>|<a:blip[^>]*\/>)/,'$1<a:srcRect '+attrs+'/>')});}files[path]=strToU8(xml)}for(const path of Object.keys(files))if(/^ppt\/slides\/slide\d+\.xml$/.test(path))files[path]=strToU8(strFromU8(files[path]).replace(/<a:p>[\s\S]*?<\/a:p>/g,paragraph=>{let first=true;return paragraph.replace(/<a:pPr(?:\s[^>]*)?(?:\/>|>[\s\S]*?<\/a:pPr>)/g,properties=>{if(first){first=false;return properties}return ''})}));
+ for(const [index,source]of doc.slides.entries()){
+  const path='ppt/slides/slide'+(index+1)+'.xml';
+  if(!source.pptxScene&&source.background?.type==='linear-gradient'){const xml=strFromU8(files[path]);if(!/<p:bg>[\s\S]*?<\/p:bg>/.test(xml))throw Error('Unsupported background structure.');files[path]=strToU8(xml.replace(/<p:bg>[\s\S]*?<\/p:bg>/,slideGradientBackgroundXml(source.background)))}
+  const names=new Set((source.shapes??[]).filter(shape=>shape.lineWidth===0).map(shape=>'Adigun shape '+shape.id));if(!names.size)continue;let matched=0;files[path]=strToU8(strFromU8(files[path]).replace(/<p:sp>[\s\S]*?<\/p:sp>/g,object=>{const name=/<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(object)?.[1];if(!name||!names.has(name))return object;matched++;return object.replace(/<a:ln\b[^>]*>/,tag=>/\bw="\d+"/.test(tag)?tag.replace(/\bw="\d+"/,'w="0"'):tag.replace('>',' w="0">'))}));if(matched!==names.size)throw Error('Unsupported zero-outline shape mapping.');
+ }
  const normalized=zipSync(files,{level:6});if(normalized.length>16*1024*1024)throw Error('PPTX export exceeds the 16 MiB output limit.');return normalized;
 }

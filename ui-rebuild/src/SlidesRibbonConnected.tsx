@@ -1,3 +1,7 @@
+import {slideLayoutCommand,slideLayoutGeometry,type SlideLayout} from './slides-layout';
+import {slideThemeCommand,type SlideThemeName} from './slides-design';
+import type {SlideShapeStylePatch} from './slides-shape-style';
+import {PaintBucket,Pencil} from 'lucide-react';
 import {SlidesColorGlyph} from './SlidesColorGlyph';
 import {slideArrangeCommand,type SlideArrangeAction} from './slides-arrange';
 import type {Editor} from '@tiptap/core';
@@ -14,6 +18,7 @@ export interface SlidesRibbonConnectedProps {
  clipboard?:(action:'copy'|'cut'|'paste')=>void;
  shapeSelected?:boolean;
  busy?:boolean;
+ importedScene?:boolean;layout?:SlideLayout;onLayout?:(layout:SlideLayout,insert:boolean)=>void;selectedShape?:SlideShape;onShapeStyle?:(patch:SlideShapeStylePatch)=>void;onShapeWeight?:()=>void;theme?:string;onTheme?:(theme:SlideThemeName)=>void;onBackground?:(mode:'solid'|'gradient')=>void;
 }
 const direct:Record<string,string>={
  'slides.home.new-slide':'New Slide','slides.insert.new-slide':'New Slide',
@@ -27,17 +32,21 @@ const direct:Record<string,string>={
 const clipboardActions:Record<string,'copy'|'cut'|'paste'>={'slides.home.copy':'copy','slides.home.cut':'cut','slides.home.paste':'paste','slides.home.paste.paste':'paste'};
 const marks:Record<string,string>={'slides.home.bold':'bold','slides.home.italic':'italic','slides.home.underline':'underline','slides.home.strikethrough':'strike','slides.home.superscript':'superscript'};
 const align:Record<string,string>={'slides.home.align-left':'left','slides.home.align-center':'center','slides.home.align-right':'right','slides.home.justify':'justify'};
-export function SlidesRibbonConnected({tab,editor,onAction,onCommand,onShape,arrange,clipboard,shapeSelected=false,busy=false}:SlidesRibbonConnectedProps){
+export function SlidesRibbonConnected({tab,editor,onAction,onCommand,onShape,arrange,clipboard,shapeSelected=false,busy=false,importedScene=false,layout,onLayout,selectedShape,onShapeStyle,onShapeWeight,theme,onTheme,onBackground}:SlidesRibbonConnectedProps){
  const active=editor&&!editor.isDestroyed?editor:undefined;
  const selection=active?readDocsFormat(active):{fontFamily:'Calibri',fontSizePt:11,color:'#000000',highlight:'#fff09b'};
+ const linear=selectedShape&&['line','arrow'].includes(selectedShape.type);
+ const styleAvailable=(id:string)=>Boolean(selectedShape&&!busy&&onShapeStyle&&(id==='slides.home.shape-fill'&&!linear||id==='slides.home.shape-outline'||id==='slides.home.shape-outline.no-outline'&&!linear||id==='slides.home.shape-outline.weight'&&onShapeWeight));
+ const legacyAvailable=(id:string)=>!importedScene&&!busy&&Boolean(onLayout&&slideLayoutCommand(id)||onTheme&&slideThemeCommand(id)||onBackground&&['slides.design.format-background.solid-fill','slides.design.format-background.gradient-fill'].includes(id));
  const clipboardAvailable=(id:string)=>Boolean(clipboard&&!busy&&(clipboardActions[id]==='paste'||shapeSelected&&clipboardActions[id]));
  const family=active?selection.fontFamily??'':'',pointSize=!active||selection.fontSizePt===null?'':selection.fontSizePt+'pt';
  return <SlidesRibbon tab={tab} inspectionBlocked={busy}
-  unavailableReason={id=>slideArrangeCommand(id)?busy?'Finish the pending clipboard operation before arranging shapes.':'Select an editable shape to arrange it.':undefined}
-  isAvailable={id=>Boolean(arrange&&shapeSelected&&!busy&&slideArrangeCommand(id)||clipboardAvailable(id)||slideShapeCommandTypes[id]||direct[id]||(active&&slideTextCommandNames[id]))}
-  isChecked={id=>marks[id]?active?.isActive(marks[id])??false:align[id]?readSlideAlignment(active)===align[id]:undefined}
-  onCommand={(id)=>{const arrangement=slideArrangeCommand(id);if(arrangement){if(arrange&&shapeSelected&&!busy)arrange(arrangement);return}const operation=clipboardActions[id];if(operation){if(clipboardAvailable(id))clipboard?.(operation);return}const shape=slideShapeCommandTypes[id];if(shape){onShape(shape);return}const command=slideTextCommandNames[id];if(command&&active){onAction(command);return}if(direct[id])onCommand(direct[id])}}
+  unavailableReason={id=>importedScene&&(slideLayoutCommand(id)||slideThemeCommand(id)||id.startsWith('slides.design.format-background.'))?'Built-in design and layout settings apply to template slides. Imported PowerPoint objects are preserved.':slideArrangeCommand(id)?busy?'Finish the pending clipboard operation before arranging shapes.':'Select an editable shape to arrange it.':undefined}
+  isAvailable={id=>Boolean(legacyAvailable(id)||styleAvailable(id)||arrange&&shapeSelected&&!busy&&slideArrangeCommand(id)||clipboardAvailable(id)||slideShapeCommandTypes[id]||direct[id]||(active&&slideTextCommandNames[id]))}
+  isChecked={id=>!importedScene&&slideLayoutCommand(id)&&!slideLayoutCommand(id)!.insert?(layout??'Title and Content')===slideLayoutCommand(id)!.layout:!importedScene&&slideThemeCommand(id)?theme===slideThemeCommand(id):marks[id]?active?.isActive(marks[id])??false:align[id]?readSlideAlignment(active,slideLayoutGeometry(layout).align)===align[id]:undefined}
+  onCommand={(id)=>{const chosenLayout=slideLayoutCommand(id);if(chosenLayout){if(legacyAvailable(id))onLayout?.(chosenLayout.layout,chosenLayout.insert);return}const chosenTheme=slideThemeCommand(id);if(chosenTheme){if(legacyAvailable(id))onTheme?.(chosenTheme);return}if(id.startsWith('slides.design.format-background.')){if(legacyAvailable(id))onBackground?.(id.endsWith('gradient-fill')?'gradient':'solid');return}if(id==='slides.home.shape-outline.no-outline'){if(styleAvailable(id))onShapeStyle?.({lineWidth:0});return}if(id==='slides.home.shape-outline.weight'){if(styleAvailable(id))onShapeWeight?.();return}const arrangement=slideArrangeCommand(id);if(arrangement){if(arrange&&shapeSelected&&!busy)arrange(arrangement);return}const operation=clipboardActions[id];if(operation){if(clipboardAvailable(id))clipboard?.(operation);return}const shape=slideShapeCommandTypes[id];if(shape){onShape(shape);return}const command=slideTextCommandNames[id];if(command&&active){onAction(command);return}if(direct[id])onCommand(direct[id])}}
   renderControl={item=>{
+   if(item.id==='slides.home.shape-fill'||item.id==='slides.home.shape-outline'){const fill=item.id==='slides.home.shape-fill',disabled=!styleAvailable(item.id);return <label className="slides-shape-style-field" data-slide-shape-format="true" style={{borderBottomColor:(fill?selectedShape?.fill:selectedShape?.stroke)??'#000000'}}>{fill?<PaintBucket size={14}/>:<Pencil size={14}/>}<span>{fill?'Shape Fill':'Shape Outline'}</span><input aria-label={fill?'Ribbon shape fill':'Ribbon shape outline'} type="color" disabled={disabled} value={(fill?selectedShape?.fill:selectedShape?.stroke)??'#000000'} onChange={event=>{if(!disabled)onShapeStyle?.(fill?{fill:event.target.value}:{stroke:event.target.value,...(selectedShape?.lineWidth===0?{lineWidth:1}:{})})}}/></label>}
    if(item.id==='slides.home.font-family')return <label className="slides-font-field"><span>Font Family</span><select aria-label="Font family" disabled={!active} value={family} onChange={event=>onAction('fontName',event.target.value)}>{!family&&<option value="" aria-label={active?'Mixed font families':'No text selected'}/>}{family&&!docFontFamilies.includes(family)&&<option value={family}>{family}</option>}{docFontFamilies.map(font=><option key={font}>{font}</option>)}</select></label>;
    if(item.id==='slides.home.font-size')return <label className="slides-font-field"><span>Font Size</span><select aria-label="Font size" disabled={!active} value={pointSize} onChange={event=>onAction('fontSize',event.target.value)}>{!pointSize&&<option value="" aria-label={active?'Mixed font sizes':'No text selected'}/>}{selection.fontSizePt!==null&&!docPointSizes.includes(selection.fontSizePt)&&<option value={pointSize}>{selection.fontSizePt}</option>}{docPointSizes.map(size=><option key={size} value={size+'pt'}>{size}</option>)}</select></label>;
    // Native color inputs implement selection styling; the shared renderer preserves their companion menu inventory.

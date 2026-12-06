@@ -1,0 +1,7 @@
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] [data-ribbon-control="slides.home.shape-fill"]{grid-row:1;grid-column:3;height:28px;min-width:0;gap:0}
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] [data-ribbon-control="slides.home.shape-outline"]{grid-row:2;grid-column:3;height:28px;min-width:0;gap:0}
+.slides-shape-style-field{display:flex;align-items:center;gap:2px;min-width:0;white-space:nowrap;font-size:11px;height:28px}
+.slides-shape-style-field input[type=color]{height:20px;width:18px;min-width:18px;padding:0;border:0;background:transparent}
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"] .office-ribbon-custom>.office-ribbon-dropdown{width:14px;min-width:14px;height:26px;padding:0}
+
+.office-ribbon-group[data-ribbon-group="slides.home.group.drawing"]:has(.slides-shape-style-field)>.office-ribbon-items{grid-template-columns:91px 91px 116px 70px;width:377px}
