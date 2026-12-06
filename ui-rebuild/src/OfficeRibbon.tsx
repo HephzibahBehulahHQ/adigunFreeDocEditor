@@ -73,7 +73,7 @@ export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document
   const trap=(event:globalThis.KeyboardEvent)=>{if(event.key==='Escape'||event.key==='Tab')key(event)};
   // Child React controls handle arrows/typing before the document bubble guard;
   // window-level editor shortcuts must still never see modal keystrokes.
-  const isolate=(event:globalThis.KeyboardEvent)=>{event.stopPropagation();if(event.key==='F5'||(event.ctrlKey||event.metaKey)&&['s','p'].includes(event.key.toLowerCase()))event.preventDefault()};
+  const isolate=(event:globalThis.KeyboardEvent)=>{event.stopPropagation();const target=event.target;const textField=target instanceof HTMLElement&&(target.isContentEditable||target.tagName==='TEXTAREA'||target.tagName==='INPUT'&&!['button','submit','reset','checkbox','radio','file','color','range','hidden','image'].includes((target as HTMLInputElement).type));if(event.key==='F5'||(event.ctrlKey||event.metaKey)&&(['s','p'].includes(event.key.toLowerCase())||!textField&&['z','y','x','c','v'].includes(event.key.toLowerCase())))event.preventDefault()};
   document.addEventListener('keydown',trap,true);document.addEventListener('keydown',isolate);return()=>{document.removeEventListener('keydown',trap,true);document.removeEventListener('keydown',isolate)};
  },[pending]);
  function open(item:OfficeRibbonItem,anchor:HTMLElement,level=-1,last=false){
