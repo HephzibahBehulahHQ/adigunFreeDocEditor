@@ -935,6 +935,94 @@
         "authenticGoogleConsentVerified": false,
         "remaining": "Direct Google API access requires operator app configuration and real user consent; other direct cloud account integrations are not connected. Installed sync clients perform synchronization independently. Existing format and WPS parity limits remain active."
       }
+    },
+    {
+      "sourceCommit": "fc94d2bfc5ec2f9f2e3efd1152a0716f22be574b",
+      "verifiedOn": "2026-12-06",
+      "status": "published-and-delivery-verified",
+      "scope": "Typed imported XLSX Clear Formats and Clear All, including atomic values/types/styles/number-format history and final-format-code removal.",
+      "includedPullRequests": [
+        484
+      ],
+      "checks": {
+        "pullRequestValidation": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47683280632",
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47684352541",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47684352583",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47684352592",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/47684351713"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 7,
+        "exactBuildAssetCount": 6
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2203829,
+          "path": "assets/index-BniEbBWL.js",
+          "sha256": "014773ea22ef1139e780439a2e802ec13020e0bff3a0f0a852a9566a32aaf955"
+        },
+        {
+          "bytes": 155938,
+          "path": "assets/index-C_0zHUdu.css",
+          "sha256": "10977eeb2fac825cd3671863d815f2fa7d218a2c3fc716f8b3b866649e6250ca"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 381680,
+          "path": "assets/slides-pptx-DredT-bU.js",
+          "sha256": "464aad70fe6c7f28b5027b497667f10430b205c75b9e87dd56d946335b938f66"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-DKn0MPA-.js",
+          "sha256": "037340e3fb986939b89d3e8e71644e1d0b5979420328c684965104d907e2e20a"
+        }
+      ],
+      "verificationEnvironment": "Required normal checks and production Worker succeeded. Root separately compared all deployed JS/CSS bytes with its exact tested local source build using normal HTTPS certificate verification and verified exact live source identity. Worker also verified main/rebuild/classic entries and PDF runtime.",
+      "liveBrowserVerification": {
+        "origin": "https://adigunfreedoceditor.hephzibahbehulah.com/",
+        "runtimeVerified": true,
+        "transport": "Unchanged actual live-origin responses forwarded through curl with normal TLS verification because Cloud Chromium lacks the proxy CA. No insecure flag or substituted build assets.",
+        "normalChromiumCertificateTrustClaimed": false,
+        "checks": [
+          "Imported date Clear Formats retains numeric value/type and atomic undo restores retained date code",
+          "Clear All, typed/direct-format/code undo, no-op redo preservation and original source/other worksheet preservation",
+          "Actual native project save/reopen and independent openpyxl checks/resave of actual live-runtime XLSX downloads"
+        ],
+        "errors": []
+      },
+      "commandProfiles": [
+        {
+          "commands": [
+            "Sheets Clear Formats",
+            "Sheets Clear All"
+          ],
+          "profile": "Supported typed-workbook A1\u2013Z100 range clearing. Individual cell types, direct styles and original number-format codes share one history entry; formula caches invalidate on genuine changes. Other typed bulk operations remain blocked.",
+          "tested": true,
+          "liveVerified": true
+        }
+      ],
+      "fileWorkflowProfile": {
+        "product": "Sheets",
+        "format": "XLSX supported typed-clear subset",
+        "originalBytesRetainedSeparately": true,
+        "nativeSaveAndReopenVerified": true,
+        "editedFileDownloadVerified": true,
+        "editedFileIndependentReaderVerified": true,
+        "remaining": "Documented 16-worksheet/A1\u2013Z100 limits and unsupported structural/format features remain. This is not full Excel/WPS parity or direct cloud-provider authentication."
+      }
     }
   ]
 }
