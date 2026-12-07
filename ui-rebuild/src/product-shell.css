@@ -11,3 +11,6 @@ body:not(.hb-office-studio) #adigun-suite-root{max-width:100%;overflow:auto}body
 .hb-office-studio .app{position:relative}.hb-office-studio .file-menu{top:80px;max-height:calc(100% - 88px);overflow:auto}
 /* This drawer switch belongs to the narrow Home catalogue; editors retain their native View controls. */
 #hb-workspace-navigation{display:none}@media(max-width:800px){body:has(.home-layout) #hb-workspace-navigation{display:inline-flex}}
+
+/* Keep the intentional Home preview, but never leak a closed full editor onto the landing. */
+body:not(.hb-office-studio) .app:not(:has(.home-layout)){display:none}
