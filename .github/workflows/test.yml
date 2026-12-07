@@ -94,6 +94,7 @@ jobs:
           npm run build:ocr
           node scripts/stage-account-preview.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-lifecycle.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-races.mjs
       - name: Check responsive landing layout
         run: node tests/landing-layout.test.cjs
       - name: Check JavaScript syntax and document behavior

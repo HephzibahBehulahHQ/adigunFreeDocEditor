@@ -102,6 +102,7 @@ jobs:
         run: |
           node --test tests/product-entry.test.mjs tests/product-account-worker.test.mjs tests/product-bot.test.mjs tests/assistant-chat.test.mjs tests/product-staged-assets.test.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-lifecycle.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-races.mjs
       - name: Deploy production Worker
         uses: cloudflare/wrangler-action@v4
         with:

@@ -74,7 +74,7 @@ export function mountProductAccount() {
   const overviewLink = find("[data-overview]");
   const signout = find("[data-signout]");
   const restart = find("[data-restart]");
-  let timer,clockTimer,activeDeadline=0,accessGeneration=0,restoring=false,authBusy=false;
+  let timer,clockTimer,activeDeadline=0,accessGeneration=0,restoring=false,authBusy=false,refreshQueued=false;
   const originalInert=new Map();
   function gateWorkspace(locked){
     if(!document?.body)return;
@@ -137,19 +137,21 @@ export function mountProductAccount() {
   function showRequiredAccount() {
     if (!isPublicOverview()) showAccount();
   }
-  async function restoreAccess(){
-    if(restoring||authBusy)return;restoring=true;const token=++accessGeneration;
-    try{const result=await accountRequest({step:'guest',allowStart:!isPublicOverview()});if(token===accessGeneration)updateAccess(result,{keepDialogOpen:dialog.open});}
+  function flushRefresh(){if(!refreshQueued||restoring||authBusy)return;refreshQueued=false;queueMicrotask(()=>void restoreAccess());}
+  async function restoreAccess(invalidate=false){
+    if(invalidate)accessGeneration++;
+    if(restoring||authBusy){refreshQueued=true;return;}
+    restoring=true;const token=++accessGeneration,allowStart=!isPublicOverview();
+    try{const result=await accountRequest({step:'guest',allowStart});if(allowStart!==!isPublicOverview())refreshQueued=true;else if(token===accessGeneration)updateAccess(result,{keepDialogOpen:dialog.open});}
     catch{if(token===accessGeneration&&activeDeadline<=performance.now()){gateWorkspace(true);message.textContent='Reconnect to verify access. Your work is preserved.';showRequiredAccount();}}
-    finally{restoring=false;}
+    finally{restoring=false;flushRefresh();}
   }
-  window.addEventListener('hashchange',()=>{if(isPublicOverview()){if(dialog.open&&workspace.inert)dialog.close();}void restoreAccess();});
+  window.addEventListener('hashchange',()=>{if(isPublicOverview()){if(dialog.open&&workspace.inert)dialog.close();}void restoreAccess(true);});
   window.addEventListener('focus',()=>{if(!dialog.open)void restoreAccess()});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void restoreAccess()});
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('adigunfreedoceditor-account'):null;
-  channel?.addEventListener('message',()=>void restoreAccess());
-  function announce(){channel?.postMessage('changed');}
-
+  channel?.addEventListener('message',event=>{if(event.data==='signed-out')updateAccess({step:'signed-out',remainingMs:0,trialAvailable:false});void restoreAccess(true);});
+  function announce(change='changed'){channel?.postMessage(change);}
 
   function updateAccess(result,{keepDialogOpen=false}={}){
     clearTimeout(timer);clearInterval(clockTimer);
@@ -167,14 +169,14 @@ export function mountProductAccount() {
   }
 
   async function run(button, operation) {
-    button.disabled = true;authBusy=true;accessGeneration++;
+    button.disabled = true;authBusy=true;accessGeneration++;if(restoring)refreshQueued=true;
     try {
       await operation();
     } catch (error) {
       if(error.message==='expired-response'){updateAccess({step:'guest',remainingMs:0,trialAvailable:false});setVerification(false);}
       message.textContent = errors[error.message] || "Account service unavailable. Try again.";
     } finally {
-      button.disabled = false;authBusy=false;
+      button.disabled = false;authBusy=false;flushRefresh();
     }
   }
 
@@ -200,7 +202,9 @@ export function mountProductAccount() {
   }));
   signout.addEventListener("click", () => run(signout, async () => {
     await accountRequest({ step: "sign-out" });
-    updateAccess(await accountRequest({ step: "guest",allowStart:!isPublicOverview() }));announce();
+    // Acknowledged sign-out invalidates the old lease before any fallible status read.
+    updateAccess({step:'signed-out',remainingMs:0,trialAvailable:false});announce('signed-out');
+    updateAccess(await accountRequest({ step: "guest",allowStart:false }));
   }));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
