@@ -23,7 +23,7 @@ test("public Overview remains accessible and Studio opens the account gate", asy
     assert.equal(launcher.getAttribute("aria-label"), "Sign in");
     assert.equal(launcher.textContent, "Sign in");
     assert.ok(launcher.querySelector("svg"));
-    const styles = await readFile(new URL("../cloudflare/product-account-ui.css", import.meta.url), "utf8");
+    const styles = await readFile(new URL("../cloudflare/product-account-ui.css",import.meta.url), "utf8");
     assert.match(styles, /\.powerlab-account-launch\s*\{\s*position:\s*fixed/);
     const dialog = window.document.querySelector(".product-account");
     assert.equal(window.document.querySelector("main").inert, true);
@@ -36,6 +36,7 @@ test("public Overview remains accessible and Studio opens the account gate", asy
     assert.equal(dialog.open, false);
     window.document.querySelector("#product-overview").hidden = true;
     window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+    await new Promise(resolve=>setImmediate(resolve));
     assert.equal(dialog.open, true);
     assert.equal(close.hidden, true);
     const back = dialog.querySelector("[data-overview]");
@@ -43,6 +44,7 @@ test("public Overview remains accessible and Studio opens the account gate", asy
     assert.equal(back.getAttribute("href"), "#overview");
     window.document.querySelector("#product-overview").hidden = false;
     window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+    await new Promise(resolve=>setImmediate(resolve));
     assert.equal(dialog.open, false);
     assert.equal(window.document.querySelector("main").inert, true);
   } finally {
@@ -66,7 +68,7 @@ test("opening the account dialog before session restoration keeps it open", asyn
     const dialog = window.document.querySelector(".product-account");
     window.document.querySelector(".powerlab-account-launch").click();
     assert.equal(dialog.open, true);
-    restoreSession({ ok: true, json: async () => ({ step: "signed-in" }) });
+    restoreSession({ ok: true, json: async () => ({ step: "signed-in",remainingMs:30000,serverNow:1000,expiresAt:31000 }) });
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(dialog.open, true);
     assert.equal(dialog.querySelector("[data-signout]").hidden, false);
@@ -84,9 +86,10 @@ test("a delayed initial session response leaves an active guest trial unlocked",
     const { window } = dom;
     let restoreSession;
     const response = (remainingMs, trialAvailable) => ({
-      ok: true, json: async () => ({ step: "guest", remainingMs, trialAvailable }),
+      ok: true, json: async () => ({ step: "guest", remainingMs, trialAvailable,...(remainingMs>0?{serverNow:1000,expiresAt:1000+remainingMs}:{}) }),
     });
-    window.fetch = (_, request) => JSON.parse(request.body).allowStart
+    let calls=0;
+    window.fetch = (_, request) => calls++>0
       ? Promise.resolve(response(240000, false))
       : new Promise(resolve => { restoreSession = resolve; });
     window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -106,15 +109,15 @@ test("a delayed initial session response leaves an active guest trial unlocked",
 });
 
 test("Worker staging includes the shared footer loaded by every product page", async () => {
-  const staging = await readFile(new URL("../scripts/stage-account-preview.mjs", import.meta.url), "utf8");
+  const staging = await readFile(new URL("../scripts/stage-account-preview.mjs",import.meta.url), "utf8");
   assert.ok(staging.includes('"company-footer.js"'));
 
   for (const page of pages) {
-    const html = await readFile(new URL("../" + page, import.meta.url), "utf8");
+    const html = await readFile(new URL("../"+page,import.meta.url), "utf8");
     assert.ok(html.includes('src="./company-footer.js"'), `${page} loads the shared footer`);
   }
 
-  const footer = await readFile(new URL("../company-footer.js", import.meta.url), "utf8");
+  const footer = await readFile(new URL("../company-footer.js",import.meta.url), "utf8");
   assert.ok(footer.includes("./assets/hb-official.jpg"));
   assert.ok(footer.includes("mailto:isaacadigunoluwole@gmail.com"));
 });
@@ -122,16 +125,16 @@ test("Worker staging includes the shared footer loaded by every product page", a
 
 test("suite preferences sync the theme with the Docs workspace across pages", async () => {
   const { JSDOM } = await import("jsdom");
-  const staging = await readFile(new URL("../scripts/stage-account-preview.mjs", import.meta.url), "utf8");
+  const staging = await readFile(new URL("../scripts/stage-account-preview.mjs",import.meta.url), "utf8");
   assert.ok(staging.includes('"suite-preferences.js"'));
   for (const page of ["sheets.html", "slides.html", "pdf.html", "ai.html"]) {
-    const html = await readFile(new URL("../" + page, import.meta.url), "utf8");
+    const html = await readFile(new URL("../"+page,import.meta.url), "utf8");
     assert.match(html, /suite-preferences\.js/);
     assert.match(html, /suite-theme-toggle/);
     assert.match(html, /class="suite-page/);
   }
   const dom = new JSDOM('<meta name="theme-color" content="#0b1220"><button id="suite-theme-toggle"></button>', { url: "https://example.test/", runScripts: "outside-only" });
-  const source = await readFile(new URL("../suite-preferences.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../suite-preferences.js",import.meta.url), "utf8");
   dom.window.eval(source);
   const button = dom.window.document.querySelector("#suite-theme-toggle");
   button.click();
@@ -144,8 +147,8 @@ test("suite preferences sync the theme with the Docs workspace across pages", as
 
 test("suite ribbon arrows move focus without changing the open command group", async () => {
   const { JSDOM } = await import("jsdom");
-  const html = await readFile(new URL("../pdf.html", import.meta.url), "utf8");
-  const source = await readFile(new URL("../suite-preferences.js", import.meta.url), "utf8");
+  const html = await readFile(new URL("../pdf.html",import.meta.url), "utf8");
+  const source = await readFile(new URL("../suite-preferences.js",import.meta.url), "utf8");
   const dom = new JSDOM(html, { url: "https://example.test/pdf", runScripts: "outside-only" });
   try {
     const { window } = dom;
@@ -195,4 +198,12 @@ test("suite ribbon arrows move focus without changing the open command group", a
     assert.equal(menu.getAttribute("aria-expanded"), "false");
     assert.equal(window.document.activeElement, menu);
   } finally { dom.window.close(); }
+});
+
+test("missing, zero, nonfinite or expired signed-in lifetimes never unlock classic routes",async()=>{
+ const{JSDOM}=await import('jsdom');const source=await readFile(new URL('../cloudflare/product-account-ui.mjs',import.meta.url),'utf8');
+ for(const data of [{step:'signed-in'},{step:'signed-in',remainingMs:0},{step:'signed-in',remainingMs:30000},{step:'signed-in',remainingMs:Infinity,serverNow:1000,expiresAt:31000},{step:'signed-in',remainingMs:30000,serverNow:31000,expiresAt:1000}]){
+  const dom=new JSDOM('<header class="sheets-header"><input id="file-name"><button class="fd-bot-launcher">Help</button></header><main></main><dialog id="native-edit"></dialog><footer class="hb-company-footer"></footer>',{url:'https://example.test/sheets.html',runScripts:'outside-only'});
+  try{const w=dom.window;w.fetch=async()=>({ok:true,json:async()=>data});w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};w.eval(source.replace('export function','function'));await new Promise(r=>setImmediate(r));assert.equal(w.document.querySelector('main').inert,true);assert.equal(w.document.querySelector('#file-name').inert,true);assert.equal(w.document.querySelector('#native-edit').inert,true);assert.notEqual(w.document.querySelector('.fd-bot-launcher').inert,true);assert.notEqual(w.document.querySelector('footer').inert,true);assert.equal(w.document.querySelector('[data-signout]').hidden,true);assert.equal(w.document.querySelector('dialog.product-account').open,true);}finally{dom.window.close()}
+ }
 });
