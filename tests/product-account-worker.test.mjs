@@ -114,10 +114,11 @@ test("product registration and every sign-in require email OTP before releasing 
     const signedIn = await verify(cookieFrom(login));
     assert.equal(signedIn.headers.get("Cache-Control"), "no-store");
     assert.match(signedIn.headers.get("Set-Cookie"), /Max-Age=0/);
-    assert.deepEqual(await signedIn.json(), {
-      step: "signed-in",
-      remainingMs: 28_800_000,
-    });
+    const memberLease=await signedIn.json();
+    assert.equal(memberLease.step,"signed-in");
+    assert.equal(memberLease.remainingMs,28_800_000);
+    assert.equal(memberLease.expiresAt-memberLease.serverNow,28_800_000);
+    assert.ok(Number.isSafeInteger(memberLease.serverNow));
     const sessionCookie = signedIn.headers.getSetCookie()[1].split(";")[0];
     assert.match(sessionCookie, /^__Host-adigunfreedoceditor-session=/);
     assert.equal((await (await post({ step: "guest" }, sessionCookie)).json()).step, "signed-in");
@@ -150,16 +151,17 @@ test("guest cookies retain one immutable four-minute deadline without Supabase",
     assert.deepEqual(await opened.json(), {
       step: "guest",
       remainingMs: 240000,
+      expiresAt: now+240000, serverNow: now,
     });
     const saved = cookieFrom(opened);
     now += 239999;
     const resumed = await post({ step: "guest", allowStart: true }, saved);
-    assert.deepEqual(await resumed.json(), { step: "guest", remainingMs: 1, trialAvailable: false });
+    assert.deepEqual(await resumed.json(), { step: "guest", remainingMs: 1, expiresAt: now+1, serverNow: now, trialAvailable: false });
     assert.equal(resumed.headers.get("Set-Cookie"), null);
     now++;
     assert.deepEqual(
       await (await post({ step: "guest", allowStart: true }, saved)).json(),
-      { step: "guest", remainingMs: 0, trialAvailable: false },
+      { step: "guest", remainingMs: 0, expiresAt: now, serverNow: now, trialAvailable: false },
     );
     assert.deepEqual(
       await (await post({ step: "guest", allowStart: false })).json(),

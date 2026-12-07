@@ -77,7 +77,7 @@ import {CompareWorkspace} from './CompareWorkspace';
 import {ArchiveWorkspace} from './ArchiveWorkspace';
 import {ToolsRailButton,ToolsMenu,ToolsHub,ToolBadge,ToolCloseDialog} from './ToolsNavigation';
 import {toolCatalog,availableTool,type ToolId,type ToolTab,type WorkspaceTab} from './tools-catalog';
-import {useAccount,AccountButton,AccountDialog} from './AccountDialog';
+import {useAccount,AccountButton,AccountDialog,StudioAccountGate} from './AccountDialog';
 import {SheetFilterDialog,SheetFilterArrow} from './SheetFilterDialog';
 import {createSheetFilter,evaluateSheetFilter,withSheetFilterRule,assertSheetFilterRangeVisible,moveVisibleSheetRange,type SheetFilterState} from './sheets-filter';
 import {SheetSortDialog} from './SheetSortDialog';
@@ -496,6 +496,7 @@ function App(){
  {closingTool&&<ToolCloseDialog name={toolTabs.find(tab=>tab.id===closingTool)?.name??'Tool'} onCancel={()=>setClosingTool(null)} onClose={()=>finishCloseTool(closingTool)}/>}
  {saveFileOpen&&doc&&<SaveFileDialog destination={saveDestination} name={doc.name} kind={doc.kind} onClose={()=>setSaveFileOpen(false)} onChoose={action=>{setSaveFileOpen(false);if(saveDestination==='drive'||saveDestination==='folder'){void prepareDriveSave(action,saveDestination==='folder');return}if(action==='Download native project')save(true);else act(action)}}/>}
  {driveDialog&&<DriveFilesDialog localOnly={driveDialog.localOnly} mode={driveDialog.mode} payload={driveDialog.payload} onLocalOpen={async signal=>{const file=await openSyncedFolderFile();if(!file||signal?.aborted)return;if(await openDocumentFile(file,signal))setDriveDialog(null)}} onLocalSave={driveDialog.payload?async signal=>{if(signal?.aborted)return;const result=await saveSyncedFolderFile(driveDialog.payload!);if(signal?.aborted)return;setToast(result.status==='written'?'File saved on your computer. Your sync app manages cloud uploading.':result.status==='cancelled'?'File save cancelled.':'Download requested. Save or move the file into your synced folder.');if(result.status!=='cancelled')setDriveDialog(null)}:undefined} onOpen={openDocumentFile} onClose={()=>setDriveDialog(null)} onSaved={file=>{if(driveDialog.sourceDoc)setDriveReceipts(previous=>new Map(previous).set(driveDialog.sourceDoc!.id,driveDialog.sourceDoc!));setToast('Google Drive confirmed the new file: '+file.name)}}/>}
+ <StudioAccountGate account={account} onOpen={opener=>{accountOpener.current=opener;setAccountOpen(true)}}/>
  {accountOpen&&<AccountDialog account={account} opener={accountOpener.current} onClose={()=>setAccountOpen(false)}/>}
  {panel==='docs-zoom'&&doc?.kind==='docs'&&<DocsZoomDialog key={doc.id} zoom={docView.zoom} onClose={()=>setPanel(null)} onApply={value=>{changeDocsView({zoom:value,fitWidth:false});setPanel(null)}}/>}
  {panel==='PowerPoint import details...'&&doc?.kind==='slides'&&doc.officeImportInfo&&<OfficeImportNotice key={doc.id} info={doc.officeImportInfo} onOriginal={()=>act('Download original PowerPoint')} onClose={()=>setPanel(null)}/>}

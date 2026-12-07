@@ -64,7 +64,7 @@ function readCookie(request, name) {
 async function guestTrial(body, request, env) {
   const session = await open(env, readCookie(request, sessionCookieName));
   if (session?.kind === "session" && session.expiresAt > Date.now())
-    return reply(200, { step: "signed-in", remainingMs: session.expiresAt - Date.now() });
+    return reply(200, { step: "signed-in", remainingMs: session.expiresAt - Date.now(), expiresAt: session.expiresAt, serverNow: Date.now() });
   const saved = readCookie(request, guestCookieName);
   const trial = saved ? await open(env, saved) : null;
   const now = Date.now();
@@ -72,6 +72,7 @@ async function guestTrial(body, request, env) {
     return reply(200, {
       step: "guest",
       remainingMs: Math.max(0, trial.expiresAt - now),
+      expiresAt: trial.expiresAt, serverNow: now,
       trialAvailable: false,
     });
   }
@@ -83,7 +84,7 @@ async function guestTrial(body, request, env) {
   });
   return reply(
     200,
-    { step: "guest", remainingMs: guestDuration },
+    { step: "guest", remainingMs: guestDuration, expiresAt: now + guestDuration, serverNow: now },
     cookie(value, guestCookieAge, guestCookieName),
   );
 }
@@ -212,11 +213,12 @@ async function verify(body, request, env, origin) {
     );
   if (registration) return reply(200, { step: "registered" }, cleared);
   if (recovery) return reply(200, { step: "password-reset" }, cleared);
+  const serverNow = Date.now(), expiresAt = serverNow + sessionAge * 1000;
   const sessionValue = await seal(env, {
     kind: "session",
-    expiresAt: Date.now() + sessionAge * 1000,
+    expiresAt,
   });
-  return reply(200, { step: "signed-in", remainingMs: sessionAge * 1000 }, [
+  return reply(200, { step: "signed-in", remainingMs: sessionAge * 1000, expiresAt, serverNow }, [
     cleared,
     cookie(sessionValue, sessionAge, sessionCookieName),
   ]);

@@ -92,6 +92,10 @@ jobs:
           npm run build:editor
           npm run build:pdf
           npm run build:ocr
+      - name: Verify the production trial build against its native account Worker
+        run: |
+          VITE_PRODUCT_TRIALS=true npm run build --prefix ui-rebuild
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-native-account-lifecycle.mjs
       - name: Stage the product Worker assets
         run: node scripts/stage-account-preview.mjs
       - name: Validate account and BOT routes
