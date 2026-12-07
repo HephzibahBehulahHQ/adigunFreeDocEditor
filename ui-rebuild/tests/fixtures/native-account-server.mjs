@@ -2,7 +2,7 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
-import worker from '../../../cloudflare/account.mjs';
+import worker from '../../../cloudflare/index.mjs';
 import {fork} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 async function serve(buildDirectory){
@@ -33,8 +33,8 @@ async function serve(buildDirectory){
    const cookies=response.headers.getSetCookie();if(cookies.length)res.setHeader('set-cookie',cookies.map(c=>c.replaceAll('__Host-adigunfreedoceditor-','qa-adigunfreedoceditor-').replace(/; Secure/gi,'')));
    return res.end(Buffer.from(await response.arrayBuffer()));
   }
-  const file=resolve(root,'.'+decodeURIComponent(pathname==='/'||pathname==='/rebuild/'?'/index.html':pathname.replace(/^\/rebuild(?=\/)/,'')));if(!file.startsWith(root+'/')){res.writeHead(403);return res.end();}
-  const body=await readFile(file);res.setHeader('content-type',types[extname(file)]||'application/octet-stream');res.setHeader('cache-control','no-store');res.end(body);
+  const assets={fetch:async request=>{try{const path=new URL(request.url).pathname;const file=resolve(root,'.'+decodeURIComponent(path==='/'||path==='/rebuild/'?'/index.html':path.replace(/^\/rebuild(?=\/)/,'')));if(!file.startsWith(root+'/'))return new Response('Forbidden',{status:403});return new Response(await readFile(file),{headers:{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-store'}})}catch{return new Response('Not found',{status:404})}}};
+  const response=await worker.fetch(new Request('http://'+host+req.url),{...bindings,ASSETS:assets});res.statusCode=response.status;for(const[key,value]of response.headers)res.setHeader(key,value);res.end(Buffer.from(await response.arrayBuffer()));
  }catch{res.writeHead(404);res.end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  process.send?.({ready:true,url:'http://127.0.0.1:'+server.address().port});
