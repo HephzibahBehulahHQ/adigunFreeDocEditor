@@ -33,6 +33,10 @@ jobs:
           python3 ui-rebuild/tests/validate-archive.py
           python3 ui-rebuild/tests/validate-comparison.py
           node ui-rebuild/tests/validate-codes.mjs
+      - name: Verify the production trial build against its native account Worker
+        run: |
+          VITE_PRODUCT_TRIALS=true npm run build --prefix ui-rebuild
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-native-account-lifecycle.mjs
       - name: Retain browser screenshots and output evidence
         continue-on-error: true
         if: always()

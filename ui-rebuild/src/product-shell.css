@@ -14,3 +14,15 @@ body:not(.hb-office-studio) #adigun-suite-root{max-width:100%;overflow:auto}body
 
 /* Keep the intentional Home preview, but never leak a closed full editor onto the landing. */
 body:not(.hb-office-studio) .app:not(:has(.home-layout)){display:none}
+
+.studio-trial-status{position:static;background:#0d2435;color:#dceffc;border:1px solid #2b6978;border-radius:8px;padding:3px 8px;font-size:12px;display:flex;align-items:center;gap:8px;margin-left:auto;max-width:100%;flex-shrink:0}.hb-studio-command:has(.studio-trial-status)>span{display:none}
+@media(max-width:640px){.hb-studio-command:has(.studio-trial-status){flex-wrap:wrap;gap:6px 12px}.studio-trial-status{width:100%;justify-content:space-between}}
+.studio-trial-status button,.studio-trial-gate button{background:#087f99;color:white;border:1px solid #53d4e8;border-radius:6px;padding:7px 12px;cursor:pointer}
+.studio-trial-gate{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:150;width:min(460px,calc(100vw - 28px));max-height:70dvh;overflow:auto;box-sizing:border-box;padding:24px;background:#0b1c2b;color:#e5f4ff;border:1px solid #38c8e3;border-radius:14px;box-shadow:0 12px 60px #000b;font:15px/1.5 system-ui}
+.studio-trial-gate h2{font-size:22px;margin-top:0}.studio-trial-gate a{display:block;color:#78e6f4;margin-top:14px}body.hb-office-studio #adigun-suite-root[inert]{opacity:.35;pointer-events:none}
+
+.modal-backdrop:has([data-account-service]){z-index:2000}
+
+@media(max-width:800px){.hb-office-studio .file-workspace{padding-bottom:100px}}
+/* Keep actual document tabs reachable on narrow screens instead of shrinking the strip to zero. */
+@media(max-width:800px){.hb-office-studio .window-bar{display:grid;grid-template-columns:minmax(0,1fr) 100px;grid-template-rows:32px 32px;height:70px;min-height:70px;overflow:visible}.hb-office-studio .window-bar>.home-tab{grid-area:1/1;min-width:0;width:100%;max-width:100%;margin:0;overflow:hidden}.hb-office-studio .home-tab>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb-office-studio .window-bar>.window-controls{grid-area:1/2;width:100px;margin:0;overflow-x:auto;min-width:0}.hb-office-studio .window-bar>.document-tabs{grid-area:2/1;width:100%;min-width:0;height:34px;overflow-x:auto}.hb-office-studio .window-bar>.new-tab{grid-area:2/2;justify-self:start}}
