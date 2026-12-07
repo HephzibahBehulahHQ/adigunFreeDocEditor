@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { copyFile, cp, mkdir, readFile, writeFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
@@ -31,6 +32,9 @@ for (const [source, target] of [
   await copyFile(new URL(source, root), new URL("assets/vendor/" + target, output));
 }
 
+const accountScriptVersion=createHash('sha256').update(await readFile(new URL('cloudflare/product-account-ui.mjs',root))).digest('hex').slice(0,16);
+const accountStyleVersion=createHash('sha256').update(await readFile(new URL('cloudflare/product-account-ui.css',root))).digest('hex').slice(0,16);
+
 for (const page of pages) {
   const target = new URL(page, output);
   const html = await readFile(target, "utf8");
@@ -38,8 +42,8 @@ for (const page of pages) {
     throw new Error("Cannot attach account controls to " + page);
   }
   await writeFile(target, html
-    .replace("</head>", '<link rel="stylesheet" href="./product-account-ui.css">\n<link rel="stylesheet" href="./assistant-chat.css">\n</head>')
-    .replace("</body>", '<script type="module" src="./product-account-ui.mjs"></script>\n<script type="module" src="./assistant-chat.js"></script>\n</body>'));
+    .replace("</head>", `<link rel="stylesheet" href="./product-account-ui.css?v=${accountStyleVersion}">\n<link rel="stylesheet" href="./assistant-chat.css">\n</head>`)
+    .replace("</body>", `<script type="module" src="./product-account-ui.mjs?v=${accountScriptVersion}"></script>\n<script type="module" src="./assistant-chat.js"></script>\n</body>`));
 }
 for (const asset of ["product-account-ui.mjs", "product-account-ui.css"]) {
   await copyFile(new URL("cloudflare/" + asset, root), new URL(asset, output));
