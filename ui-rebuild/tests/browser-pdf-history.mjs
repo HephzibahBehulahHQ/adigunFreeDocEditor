@@ -7,7 +7,7 @@ import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 const out=fileURLToPath(new URL('../work/browser/',import.meta.url));mkdirSync(out,{recursive:true});
-const address=process.env.PDF_HISTORY_URL||'http://127.0.0.1:4173/';
+const address=process.env.PDF_HISTORY_URL||'http://127.0.0.1:4173/#studio';
 const executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync);
 if(!executablePath)throw Error('Chromium is required.');
 const storageKey='adigun-rebuild-files',firstName='Final Project Tracks.pdf',secondName='History isolation.pdf',errors=[],checks=[];

@@ -4,7 +4,7 @@ import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 const out=fileURLToPath(new URL('../work/browser/ribbon-layout/',import.meta.url));mkdirSync(out,{recursive:true});
-const address=process.env.RIBBON_URL||'http://127.0.0.1:4173/';
+const address=process.env.RIBBON_URL||'http://127.0.0.1:4173/#studio';
 const executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync);if(!executablePath)throw Error('Chromium is required.');
 let server,browser;const errors=[],geometry=[],checks=[];
 try{

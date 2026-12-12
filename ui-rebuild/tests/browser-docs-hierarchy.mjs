@@ -6,7 +6,7 @@ import {spawn} from 'node:child_process';
 import {docsRibbonCatalog} from '../src/docs-ribbon-catalog.ts';
 import {docsMenuAdditions} from '../src/docs-visible-menus.ts';
 const base=fileURLToPath(new URL('..',import.meta.url)),out=base+'/work/browser/';mkdirSync(out,{recursive:true});
-const address=process.env.DOCS_URL||'http://127.0.0.1:4185/';let browser,server;const errors=[],checks=[];
+const address=process.env.DOCS_URL||'http://127.0.0.1:4185/#studio';let browser,server;const errors=[],checks=[];
 try{
  if(!process.env.DOCS_URL){server=spawn(process.execPath,[base+'/node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4185','--strictPort'],{cwd:base,stdio:'pipe'});let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Visibility preview exited');try{if((await fetch(address)).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,100))}if(!ready)throw Error('Visibility preview failed');}
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});

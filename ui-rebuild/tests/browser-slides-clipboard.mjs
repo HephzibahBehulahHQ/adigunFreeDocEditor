@@ -7,7 +7,7 @@ import {spawn} from 'node:child_process';
 import {unzipSync,strFromU8} from 'fflate';
 import {JSDOM} from 'jsdom';
 const out=fileURLToPath(new URL('../work/browser/',import.meta.url));mkdirSync(out,{recursive:true});
-const address=process.env.SLIDES_CLIPBOARD_URL||'http://127.0.0.1:4173/',origin=new URL(address).origin;
+const address=process.env.SLIDES_CLIPBOARD_URL||'http://127.0.0.1:4173/#studio',origin=new URL(address).origin;
 const executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync);
 if(!executablePath)throw Error('Chromium is required.');
 let server,browser;const errors=[],checks=[],transportEvidence={success:'Real Chromium system clipboard read/write permissions',failureAndStale:'Explicitly injected write rejection and deferred read mocks; these are not real permission/race transport evidence'};

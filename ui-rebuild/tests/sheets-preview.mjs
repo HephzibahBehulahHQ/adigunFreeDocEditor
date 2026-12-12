@@ -3,7 +3,7 @@ import {stripVTControlCharacters} from 'node:util';
 import {fileURLToPath} from 'node:url';
 /** Each direct-run Sheets test owns port 4175 only; explicit SHEETS_URL reuses an external server. */
 export async function launchSheetsBrowser(chromium,options){
- const address=process.env.SHEETS_URL||'http://127.0.0.1:4175/';let server,logs='';
+ const address=process.env.SHEETS_URL||'http://127.0.0.1:4175/#studio';let server,logs='';
  const stop=()=>{server?.kill();};
  try{
   if(!process.env.SHEETS_URL){

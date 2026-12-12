@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync,existsSync} from 'node:fs';
-const url=process.env.PDF_URL||'http://127.0.0.1:4182/';
+const url=process.env.PDF_URL||'http://127.0.0.1:4182/#studio';
 const out=new URL('../work/browser/pdf-hierarchy/',import.meta.url);mkdirSync(out,{recursive:true});
 let server,browser;
 const reports=[];

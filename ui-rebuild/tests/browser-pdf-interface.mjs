@@ -1,6 +1,6 @@
 import {chromium} from 'playwright-core';import assert from 'node:assert/strict';import {mkdirSync,writeFileSync,existsSync} from 'node:fs';import {spawn} from 'node:child_process';import {fileURLToPath} from 'node:url';
 import {pdfRibbonTabs} from '../src/pdf-ribbon-catalog.ts';
-const out=fileURLToPath(new URL('../work/browser/pdf-interface/',import.meta.url));mkdirSync(out,{recursive:true});const url=process.env.PDF_URL||'http://127.0.0.1:4177/';let server,browser;const errors=[],geometry=[],failures=[],popups=[],zoomChecks=[];
+const out=fileURLToPath(new URL('../work/browser/pdf-interface/',import.meta.url));mkdirSync(out,{recursive:true});const url=process.env.PDF_URL||'http://127.0.0.1:4177/#studio';let server,browser;const errors=[],geometry=[],failures=[],popups=[],zoomChecks=[];
 try{
  if(!process.env.PDF_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4177','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Preview exited');try{if((await fetch(url)).ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Preview unavailable')}
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});
