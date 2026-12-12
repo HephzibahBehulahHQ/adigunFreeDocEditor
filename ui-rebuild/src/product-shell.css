@@ -48,3 +48,8 @@ body:has(.hb-contact-menu[open]):not(.hb-office-studio) .hb-intro,body:has(.hb-c
 
 #hb-show-native-capture{min-height:36px;padding:6px 12px;border:1px solid #478393;border-radius:6px;color:#d4e5ed;background:#0b1c28;font-size:12px}.hb-native-capture{width:min(1200px,96vw);max-height:92dvh;overflow:auto;padding:12px;border:1px solid #478393;border-radius:8px;color:#edf5f6;background:#071119}.hb-native-capture::backdrop{background:#000c}.hb-native-capture>button{display:block;margin-left:auto;min-height:36px;padding:6px 12px;border:1px solid #478393;border-radius:5px}.hb-native-capture img{display:block;width:100%;height:auto;margin-top:8px}.hb-native-capture p{font:13px/1.5 system-ui,sans-serif;margin:8px 0 0}@media(max-height:420px){#hb-show-native-capture{min-height:30px;padding:3px 8px}}
 @media(max-width:400px){.hb-launch-actions .hb-open-studio,#hb-show-native-capture{font-size:11px;padding-inline:8px}.hb-launch-actions{gap:7px}}
+
+/* Reserve a toolbar position for the existing assistant launcher; never cover document content. */
+#hb-assistant-dock{width:108px;min-width:108px;height:44px;flex-shrink:0}.hb-office-studio .suite-copilot{left:var(--hb-assistant-left,120px);top:var(--hb-assistant-top,80px);right:auto;bottom:auto}.hb-office-studio .suite-copilot section{left:0;right:auto;top:48px;bottom:auto;width:min(400px,calc(100vw - var(--hb-assistant-left,120px) - 14px));max-height:calc(100dvh - var(--hb-assistant-top,80px) - 60px)}
+@media(max-width:800px){.hb-studio-command>strong{display:none}}
+@media(max-height:420px){#hb-assistant-dock{height:28px}.hb-office-studio .suite-copilot>.suite-copilot-launch{min-height:28px;padding:3px 8px;font-size:11px}.hb-office-studio .suite-copilot section{top:32px}}
