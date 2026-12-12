@@ -4,7 +4,7 @@ import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const cwd=fileURLToPath(new URL('..',import.meta.url)),fixture=cwd+'/tests/fixtures/independent-import.pptx',out=cwd+'/work/browser/slides-clean-canvas';
-const url=process.env.SLIDES_CLEAN_URL||'http://127.0.0.1:4183/';mkdirSync(out,{recursive:true});let server,browser;const checks=[],errors=[];
+const url=process.env.SLIDES_CLEAN_URL||'http://127.0.0.1:4183/#studio';mkdirSync(out,{recursive:true});let server,browser;const checks=[],errors=[];
 try{
  if(!process.env.SLIDES_CLEAN_URL){server=spawn(process.execPath,[cwd+'/node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4183','--strictPort'],{cwd,stdio:'pipe'});let ready=false,logs='';server.stdout.on('data',data=>logs+=data);server.stderr.on('data',data=>logs+=data);for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Clean-slide preview exited: '+logs);try{if((await fetch(url)).ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Clean-slide preview unavailable: '+logs)}
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});

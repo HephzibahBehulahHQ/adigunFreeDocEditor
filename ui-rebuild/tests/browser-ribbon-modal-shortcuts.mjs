@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
-const cwd=fileURLToPath(new URL('..',import.meta.url)),url=process.env.RIBBON_MODAL_URL||'http://127.0.0.1:4197/',out=cwd+'/work/browser/ribbon-modal-shortcuts';mkdirSync(out,{recursive:true});let server,browser;const errors=[];
+const cwd=fileURLToPath(new URL('..',import.meta.url)),url=process.env.RIBBON_MODAL_URL||'http://127.0.0.1:4197/#studio',out=cwd+'/work/browser/ribbon-modal-shortcuts';mkdirSync(out,{recursive:true});let server,browser;const errors=[];
 try{
  if(!process.env.RIBBON_MODAL_URL){server=spawn(process.execPath,[cwd+'/node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4197','--strictPort'],{cwd,stdio:'pipe'});let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Preview exited');try{if((await fetch(url)).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,100))}assert.ok(ready)}
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});const page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',error=>errors.push(String(error)));await page.goto(url,{waitUntil:'networkidle'});await page.getByLabel('Open document file',{exact:true}).setInputFiles(cwd+'/tests/fixtures/independent-import.pptx');const text=page.locator('.slides-stage [data-pptx-imported-scene] [role=textbox]').first();await text.waitFor();await text.click();await page.keyboard.press('Control+End');await page.keyboard.type(' MODAL SAFE');const baseline=await text.innerText();

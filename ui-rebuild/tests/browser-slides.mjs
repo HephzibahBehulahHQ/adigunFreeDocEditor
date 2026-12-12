@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const out=fileURLToPath(new URL('../work/browser/',import.meta.url)),errors=[];mkdirSync(out,{recursive:true});
-const address=process.env.SLIDES_URL||'http://127.0.0.1:4173/',executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(path=>existsSync(path));
+const address=process.env.SLIDES_URL||'http://127.0.0.1:4173/#studio',executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(path=>existsSync(path));
 if(!executablePath)throw Error('Set BROWSER_EXECUTABLE_PATH to an installed Chromium/Chrome executable.');
 let server,browser;
 try{

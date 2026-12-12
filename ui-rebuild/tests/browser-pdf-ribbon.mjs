@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {pdfRibbonTabs,pdfRibbonInventory} from '../src/pdf-ribbon-catalog.ts';
 import {readPdf} from '../src/pdf-engine.ts';
 const out=fileURLToPath(new URL('../work/browser/',import.meta.url));mkdirSync(out,{recursive:true});
-const address=process.env.PDF_URL||'http://127.0.0.1:4173/',executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(path=>existsSync(path));
+const address=process.env.PDF_URL||'http://127.0.0.1:4173/#studio',executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(path=>existsSync(path));
 if(!executablePath)throw Error('A Chromium executable is required.');
 let server,browser;const errors=[];
 try{
