@@ -2,8 +2,8 @@
   "inventoryOnlyDoesNotEstablishExactReferenceParity": true,
   "commands": 301,
   "counts": {
-    "unavailable": 196,
-    "partial": 43,
+    "unavailable": 195,
+    "partial": 44,
     "working": 62
   },
   "entries": [
@@ -104,7 +104,7 @@
     {"id":"slides.home.align-text.middle","label":"Middle","tab":"Home","group":"Paragraph","parent":"slides.home.align-text","status":"unavailable","scope":"Command engine unavailable","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.align-text.bottom","label":"Bottom","tab":"Home","group":"Paragraph","parent":"slides.home.align-text","status":"unavailable","scope":"Command engine unavailable","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.convert-to-smart-graphics","label":"Convert to Smart Graphics","tab":"Home","group":"Paragraph","parent":null,"status":"unavailable","scope":"Command engine unavailable","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
-    {"id":"slides.home.paragraph.dialog","label":"Paragraph settings","tab":"Home","group":"Paragraph","parent":null,"status":"unavailable","scope":"Source-backed settings draft only; Apply disabled; no processing transaction","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
+    {"id":"slides.home.paragraph.dialog","label":"Paragraph settings","tab":"Home","group":"Paragraph","parent":null,"status":"partial","scope":"Guarded selected-text whole-paragraph alignment only: Left/Center/Right/Justified; direction, Distributed, indentation and spacing remain disabled","evidence":["tests/slides-paragraph-settings.test.mjs","tests/browser-slides-paragraph-apply.mjs","tests/validate-slides-paragraph-apply.py","tests/browser-slides-text-settings.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.shapes","label":"Shapes","tab":"Home","group":"Drawing","parent":null,"status":"partial","scope":"Menu inventory is inspectable; child engines are tracked individually","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.shapes.rectangle","label":"Rectangle","tab":"Home","group":"Drawing","parent":"slides.home.shapes","status":"working","scope":"Five supported editable vector presets","evidence":["tests/browser-slides.mjs","tests/browser-slides-clipboard.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.shapes.oval","label":"Oval","tab":"Home","group":"Drawing","parent":"slides.home.shapes","status":"working","scope":"Five supported editable vector presets","evidence":["tests/browser-slides.mjs","tests/browser-slides-clipboard.mjs"],"delivery":"pending root integration and verified release"},

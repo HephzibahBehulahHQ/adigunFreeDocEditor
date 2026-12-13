@@ -32,3 +32,7 @@ A separate pre-existing canvas-fit issue was reproduced at 1024×650: the import
 ## December 13 Font Apply increment
 
 The new [bounded Font Apply profile](SLIDES_FONT_APPLY.md) supersedes this historical draft-only description for Latin family, four styles, point size and RGB color in the Font launcher. Its remaining Font fields are disabled. Paragraph settings remain draft-only. The explicit current evidence and root-binding requirements are in that profile; the earlier visibility checks do not establish end-to-end formatting or complete parity.
+
+## December 13 Paragraph alignment increment
+
+[Paragraph Apply](SLIDES_PARAGRAPH_APPLY.md) now connects only Left/Center/Right/Justified for selected whole paragraphs through the existing guarded binding. Unsupported Paragraph settings remain disabled. This supersedes the historical draft-only description for alignment, with native/imported PPTX round-trip, history, preserved marks/source and account-expiry acceptance recorded in the bounded profile.
