@@ -3,7 +3,7 @@
   "product": "AdigunFreeDocEditor",
   "website": "https://adigunfreedoceditor.hephzibahbehulah.com/",
   "scope": "Delivery of tested bounded profiles. Matrix counts and published code do not establish full WPS compatibility. AI remains paused.",
-  "evidenceInterpretation": "Interaction checks ran against local compiled builds; strict HTTPS proved every published build asset byte-identical to those tested builds. Root/rebuild release identity, classic entry and eight PDF runtime assets were independently verified. This is not a claim that every control works or that every interaction was exercised against the production origin.",
+  "evidenceInterpretation": "Each release distinguishes local compiled-build interaction checks from actual-origin browser checks where explicitly recorded. Strict HTTPS verifies published source identity, entry routes, PDF runtime and byte-identical tested build assets. Neither publication nor a bounded actual-origin workflow proves every control works or full WPS compatibility.",
   "matrixRule": "Command matrices describe their source snapshot. This append-only release registry records verified publication for the exact command profiles below; do not promote partial functionality to complete merely because it was published.",
   "releases": [
     {
@@ -1438,6 +1438,414 @@
       "remaining": [
         "Conditional-format galleries and Format Cells processing are unavailable; settings drafts are not applied formatting. Full WPS parity remains unfinished and paused under owner instruction."
       ]
+    },
+    {
+      "sourceCommit": "452251a2d24f2d6777633257618fedede09e31d3",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Docs selected-text Font Apply and settings/account guards.",
+      "includedPullRequests": [
+        500
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49059342010",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49059341939",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49059341971"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2351014,
+          "path": "assets/index-BOn2_106.js",
+          "sha256": "d6872c5d6255d8ba2fe762e59be7b5b399df7de2fe619510528c7fac62be42ac"
+        },
+        {
+          "bytes": 209173,
+          "path": "assets/index-kKJTJiI9.css",
+          "sha256": "36329881f13ba43aec31d5e4a71164f0e00a19c403dfba8e3d8901034152002c"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-BwfDURqx.js",
+          "sha256": "e81d0ccbd572c25817f38536b24c0a8515607e8cb896600209bb3a5dc54cdb20"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-CQdx5II9.js",
+          "sha256": "ff1962c87df49a780cccc380c882ec803471cad5b03958975dc41cb8565ddff6"
+        }
+      ],
+      "interactionEvidence": "Actual-origin browser save/reopen and independent downloaded-file validation. Cloud Chromium lacks the environment proxy CA; unchanged live responses were forwarded through curl with normal TLS verification. Browser-native certificate trust is not claimed. Details in the permanent pull-request delivery record.",
+      "limitations": "Supported selected-text family, size and color changes only; unsupported settings stay disabled. Full WPS parity remains incomplete."
+    },
+    {
+      "sourceCommit": "0560a23d0ce7975e5b7b3277e79f24956cf4486e",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Sheets format-only edits and Undo retain current worksheet formula caches.",
+      "includedPullRequests": [
+        501
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060898506",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060898470",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060898434"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2351379,
+          "path": "assets/index-Dh1razcD.js",
+          "sha256": "5dfe1bac5fced45fd84ffcdf487dd553fbb7e06c2d0e550d58576cf3c41f4205"
+        },
+        {
+          "bytes": 209173,
+          "path": "assets/index-kKJTJiI9.css",
+          "sha256": "36329881f13ba43aec31d5e4a71164f0e00a19c403dfba8e3d8901034152002c"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-BbWBpde8.js",
+          "sha256": "7999adc0bd5a9b9bf358b164f59e16d6e346691210b3e8e5df3adb222374bef6"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-N4Zb7Luu.js",
+          "sha256": "60ea6a23ef82ee8df2d89e708c7666dc4fe4e0d2a687b935e25e1be466eeeaa2"
+        }
+      ],
+      "interactionEvidence": "Actual-origin browser save/reopen and independent downloaded-file validation. Cloud Chromium lacks the environment proxy CA; unchanged live responses were forwarded through curl with normal TLS verification. Browser-native certificate trust is not claimed. Details in the permanent pull-request delivery record.",
+      "limitations": "Value/type edits still invalidate formula caches; retained source caches do not imply support for unsupported formulas."
+    },
+    {
+      "sourceCommit": "c49dba263fda600902329a8c3516d80fd9187694",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Move an existing supported PDF sticky note on its current page using pointer or keyboard.",
+      "includedPullRequests": [
+        502
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49062296046",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49062296062",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49062296064"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2359816,
+          "path": "assets/index-DbuXZN2n.js",
+          "sha256": "aa059da3854ce5bdc160daf9f40ad1c20920b84e6c89fded1aec2b25c853ce3c"
+        },
+        {
+          "bytes": 210073,
+          "path": "assets/index-z1X7Ti-k.css",
+          "sha256": "f26a9c39383657d906ee8b634c0145ccb6f4d92fe0eaf01d6adc15cf08c2a1d8"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-BKidisT9.js",
+          "sha256": "2516d3b7ea8da52db8e9d4800766c29ad7540168727f6d7a4abad4e8461c5999"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-aZMcN_Yj.js",
+          "sha256": "1d7092908b066b01f901f4373f364a203f01c910b8ada9505e745c2c1ea04d67"
+        }
+      ],
+      "interactionEvidence": "Actual-origin browser: four rotations,125% zoom, bounds, cancellation, keyboard, exact undo/redo and native/PDF save/reopen. Independent pypdf inspected actual live downloads for Rect-only changes, preserved note references/attributes, page streams and exact reopened/history bytes. Account expiry tested only with local native Worker fixture. Live responses forwarded unchanged through curl normal TLS verification because Cloud Chromium lacked proxy CA; no browser-native trust claim. Permanent details in PR502.",
+      "limitations": "Only supported same-page indirect standard Text notes; no cross-page movement, resizing, signed-document preservation or full WPS/PDF parity claimed."
+    },
+    {
+      "sourceCommit": "bd7966228ae3f90437257618712c70f24733952d",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Slides selected-text Font Apply for native and imported text using existing family/style/size/RGB support.",
+      "includedPullRequests": [
+        503
+      ],
+      "checks": {
+        "currentHeadValidation": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49063073947",
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49064355419",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49064355360",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49064355373",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49064354559"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2367047,
+          "path": "assets/index-DOhmVFhC.js",
+          "sha256": "fb88aa7450a6935e62e3b4b795eb410279701a89ba177dcf6cb30d1455939d32"
+        },
+        {
+          "bytes": 210073,
+          "path": "assets/index-z1X7Ti-k.css",
+          "sha256": "f26a9c39383657d906ee8b634c0145ccb6f4d92fe0eaf01d6adc15cf08c2a1d8"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-CgXWP6g5.js",
+          "sha256": "300ebb3baccd2c6fc1c83e714d7d7dbc8b6bb657746e81c7173c9cf6c425144c"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-1UdKtHyO.js",
+          "sha256": "daf737fcba18a7a5cdcfeaa5ca4e6716af27ac59837019fc75937ebb7e8a4d9b"
+        }
+      ],
+      "interactionEvidence": "Actual-origin native/imported Font Apply, retained rich marks/source/geometry/notes, exact undo/redo, stale selection refusal and real native/PPTX save/reopen passed without browser errors. Independent python-pptx inspected actual live native/imported exports for Arial31.5/#123456 and Arial29/#654321 bold+italic. Local native Worker fixture separately verified expiry/OTP. Live responses forwarded unchanged through normal TLS-verified curl because Cloud Chromium lacked the proxy CA; no browser-native trust claim. See permanent PR503 delivery record.",
+      "limitations": "Selected text only; existing four font families/four styles,1\u2013400pt and six-digit RGB color. Other Font processing remains outside this profile; full WPS/PowerPoint compatibility is incomplete."
+    },
+    {
+      "sourceCommit": "0e51d7e4e0b20ce4f2320da6c5f0427324b6d7d1",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Docs Paragraph settings Apply for alignment and supported line-spacing multiples.",
+      "includedPullRequests": [
+        504
+      ],
+      "checks": {
+        "currentHeadValidation": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49065188756",
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49066696726",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49066696783",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49066696933",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49066696002"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2374324,
+          "path": "assets/index-CZHLO44l.js",
+          "sha256": "cfa72f539a0cf226b7daafbe5ebf6536d148b68a2d69bccab0ac91b50bbe9af7"
+        },
+        {
+          "bytes": 210073,
+          "path": "assets/index-z1X7Ti-k.css",
+          "sha256": "f26a9c39383657d906ee8b634c0145ccb6f4d92fe0eaf01d6adc15cf08c2a1d8"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-CfRX_x1k.js",
+          "sha256": "7f34aced9008978dcff031ba5d6966313388841a93f498056f3b9cd7bf60bcc5"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-w4QyT1ES.js",
+          "sha256": "6e4da2a7701baaf1a155f08503e067f8aeb0492dc2b6d92792b5792cf6bbdff3"
+        }
+      ],
+      "interactionEvidence": "Actual-origin mixed values, invalid/unsupported draft refusal, alignment/multiple-spacing Apply, isolated undo/redo, stale selection refusal and native/DOCX download/fresh-editor reopen passed without browser errors. Independent python-docx inspected actual live DOCX for justified text/heading,1.75 line spacing, retained6pt/8pt paragraph spacing, bold/italic/Arial and unchanged text. Local native Worker separately verified expiry/OTP and generic/connected settings overlays. Live responses forwarded unchanged through normal TLS-verified curl because Cloud Chromium lacked proxy CA; no browser-native trust claim. Permanent PR504 delivery record.",
+      "limitations": "Alignment and Single/1.5/Double/Multiple(0.5\u201310) only; Before/After line-unit fields, indentation, direction and pagination remain outside this dialog Apply. Full WPS/Word parity is incomplete."
+    },
+    {
+      "sourceCommit": "7381efa87708f02b4bd3e1b38a075f0c77729288",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Sheets Format Cells Font and solid Fill/No Fill Apply on a selected rectangle.",
+      "includedPullRequests": [
+        505
+      ],
+      "checks": {
+        "currentHeadValidation": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49065194592",
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49068483974",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49068483960",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49068484010",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49068483681"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true,
+        "actualScreenshotInspected": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2383079,
+          "path": "assets/index-BaGEUvZz.js",
+          "sha256": "75d15b9b7ed9c8cd38b7432a0141144895a727cce239197e995c6ffbdc70826e"
+        },
+        {
+          "bytes": 210333,
+          "path": "assets/index-ClVNWRqj.css",
+          "sha256": "6038f103d2dff12b6e0ca36bdab6c78c9c449129d4b8568a0b1500dba4da7c9f"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-DBPWJBPD.js",
+          "sha256": "d124f1bda4682b4f0f4009a0bbc1dbf260891fbebc09655bf9c42d56be145980"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-rcxrmNJZ.js",
+          "sha256": "f57d06c5064d6b24eca39f4f7ff6e4674170f364ce1b171e97612b012dc790b1"
+        }
+      ],
+      "interactionEvidence": "Actual-origin Font/Fill rectangle Apply, invalid-size refusal, isolated undo/redo, No Fill, Cancel, stale worksheet refusal and actual native/XLSX download/fresh reopen passed without browser errors. Independent openpyxl inspected actual live before/formatted exports for font/fill, values/types/codes, both formula caches and unrelated-cell fonts/fills. Native snapshots retained original source bytes and exact whole-workbook Undo. Reader narrowly decodes standard escaped-underscore inline string representation (openpyxl shared/inline behavior differs), never formula text. Local native Worker separately verified expiry/OTP and non-revival. Live responses forwarded unchanged through normal TLS-verified curl due Cloud Chromium proxy CA; no browser-native trust claim. Permanent PR505 delivery proof.",
+      "limitations": "Font and solid Fill/No Fill only within A1\u2013Z100; Number/Alignment/Border/Protection/pattern processing remain outside this dialog Apply. Native inherited styles are read-only seeds unless explicitly changed. Complete WPS/Excel fidelity remains open."
+    },
+    {
+      "sourceCommit": "c1aff051ed60be4b914ddd6bf3b8e076684acf88",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Slides Paragraph settings alignment on selected native and imported text.",
+      "includedPullRequests": [
+        506
+      ],
+      "checks": {
+        "currentHeadValidation": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49066871318",
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49070160632",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49070160639",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49070160643",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49070160112"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 210333,
+          "path": "assets/index-ClVNWRqj.css",
+          "sha256": "6038f103d2dff12b6e0ca36bdab6c78c9c449129d4b8568a0b1500dba4da7c9f"
+        },
+        {
+          "bytes": 2386460,
+          "path": "assets/index-DPzegmDd.js",
+          "sha256": "7e679630349b5eb15c9e78d04849be09b7fc025b4fef2af167349a9e24cb52a1"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-Dze9ErXw.js",
+          "sha256": "c18b2e85799d581386a1fbaa588c08c4c2b8098705e7ca19d77ff09fa10da9a3"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-DD29FHrH.js",
+          "sha256": "c29a8606d8ffb0b2970ef92c97bc148301041242874f86db45dbf157ec4960a4"
+        }
+      ],
+      "interactionEvidence": "Actual-origin mixed/partial selected-text alignment, whole intersected paragraphs, retained marks/unrelated objects/geometry/notes/source, isolated undo/redo, no-op history, stale selection refusal and real native/PPTX downloads/fresh reopen passed without browser errors. Independent python-pptx inspected actual live exports: native five-slide title RIGHT/RIGHT/JUSTIFY; imported two-slide text CENTER/CENTER. Local native Worker separately verified expiry/OTP/non-revival and Font regressions. Live responses forwarded unchanged through normal TLS-verified curl due Cloud Chromium proxy CA; no browser-native trust claim. Permanent PR506 delivery record.",
+      "limitations": "Genuine selected text required; alignment Left/Center/Right/Justified only. Distributed, paragraph spacing, indentation and direction remain disabled; complete WPS/PowerPoint compatibility remains open."
     }
   ]
 }

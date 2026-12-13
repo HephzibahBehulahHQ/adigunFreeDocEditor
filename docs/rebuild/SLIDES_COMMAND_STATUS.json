@@ -104,7 +104,7 @@
     {"id":"slides.home.align-text.middle","label":"Middle","tab":"Home","group":"Paragraph","parent":"slides.home.align-text","status":"unavailable","scope":"Command engine unavailable","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.align-text.bottom","label":"Bottom","tab":"Home","group":"Paragraph","parent":"slides.home.align-text","status":"unavailable","scope":"Command engine unavailable","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.convert-to-smart-graphics","label":"Convert to Smart Graphics","tab":"Home","group":"Paragraph","parent":null,"status":"unavailable","scope":"Command engine unavailable","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
-    {"id":"slides.home.paragraph.dialog","label":"Paragraph settings","tab":"Home","group":"Paragraph","parent":null,"status":"partial","scope":"Guarded selected-text whole-paragraph alignment only: Left/Center/Right/Justified; direction, Distributed, indentation and spacing remain disabled","evidence":["tests/slides-paragraph-settings.test.mjs","tests/browser-slides-paragraph-apply.mjs","tests/validate-slides-paragraph-apply.py","tests/browser-slides-text-settings.mjs"],"delivery":"pending root integration and verified release"},
+    {"id":"slides.home.paragraph.dialog","label":"Paragraph settings","tab":"Home","group":"Paragraph","parent":null,"status":"partial","scope":"Guarded selected-text whole-paragraph alignment only: Left/Center/Right/Justified; direction, Distributed, indentation and spacing remain disabled","evidence":["tests/slides-paragraph-settings.test.mjs","tests/browser-slides-paragraph-apply.mjs","tests/validate-slides-paragraph-apply.py","tests/browser-slides-text-settings.mjs"],"delivery":"published-and-actual-live-verified","releaseSourceCommit":"c1aff051ed60be4b914ddd6bf3b8e076684acf88","deliveryEvidence":"https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/506"},
     {"id":"slides.home.shapes","label":"Shapes","tab":"Home","group":"Drawing","parent":null,"status":"partial","scope":"Menu inventory is inspectable; child engines are tracked individually","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.shapes.rectangle","label":"Rectangle","tab":"Home","group":"Drawing","parent":"slides.home.shapes","status":"working","scope":"Five supported editable vector presets","evidence":["tests/browser-slides.mjs","tests/browser-slides-clipboard.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.shapes.oval","label":"Oval","tab":"Home","group":"Drawing","parent":"slides.home.shapes","status":"working","scope":"Five supported editable vector presets","evidence":["tests/browser-slides.mjs","tests/browser-slides-clipboard.mjs"],"delivery":"pending root integration and verified release"},
@@ -313,9 +313,20 @@
     {
       "id": "slides.home.font.dialog",
       "status": "partial",
-      "delivery": "integrated-and-locally-tested; production verification required",
-      "profile": "Selected native/imported text: existing four families, four styles,1\u2013400pt size and six-digit color; one guarded history edit. Other Font/Paragraph processing remains unavailable.",
-      "evidence": "SLIDES_FONT_APPLY.md"
+      "delivery": "published-and-actual-live-verified",
+      "profile": "Selected native/imported text: existing four families, four styles,1\u2013400pt size and six-digit color; one guarded history edit. Other Font processing remains outside this Apply profile; Paragraph is tracked separately.",
+      "evidence": "SLIDES_FONT_APPLY.md",
+      "releaseSourceCommit": "bd7966228ae3f90437257618712c70f24733952d",
+      "deliveryEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/503"
+    },
+    {
+      "id": "slides.home.paragraph.dialog",
+      "status": "partial",
+      "delivery": "published-and-actual-live-verified",
+      "releaseSourceCommit": "c1aff051ed60be4b914ddd6bf3b8e076684acf88",
+      "deliveryEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/506",
+      "profile": "Selected native/imported text; Left/Center/Right/Justified on whole intersected paragraphs, mixed values, isolated undo/no-op and latest selection/editor/source/account guards. Spacing, indentation, direction and Distributed remain outside this Apply.",
+      "evidence": "SLIDES_PARAGRAPH_APPLY.md; slides-paragraph-settings.test.mjs; browser-slides-paragraph-apply.mjs; validate-slides-paragraph-apply.py."
     }
   ]
 }
