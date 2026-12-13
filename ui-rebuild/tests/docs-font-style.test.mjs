@@ -54,3 +54,7 @@ test('all styles retain direct positive/negative attributes across native HTML a
 test('conflicting direct-negative and positive semantic marks are refused by DOCX writer',async()=>withEditor('<p>Text</p>',async e=>{
  e.commands.setTextSelection({from:1,to:5});e.view.dispatch(e.state.tr.addMark(1,5,e.schema.marks.italic.create()).addMark(1,5,e.schema.marks.textStyle.create({fontStyle:'normal'})));await assert.rejects(async()=>exportDocsDocx(e),/conflicting italic/);
 }));
+
+test('Regular inside a bold table header persists a negative Word bold override',async()=>withEditor('<table><tbody><tr><th><p><strong>Header</strong></p></th></tr></tbody></table><p>Tail</p>',async e=>{
+ let position;e.state.doc.descendants((node,offset)=>{if(node.isText&&node.text==='Header')position=offset});e.commands.setTextSelection({from:position,to:position+6});applyDocsFontSettings(captureDocsFontSettings(e),e,{fontStyle:'Regular'});const cell=e.getJSON().content[0].content[0].content[0];verifyRun(cell.content[0].content[0],cases[0]);const bytes=await exportDocsDocx(e),xml=strFromU8(unzipSync(bytes)['word/document.xml']);assert.match(xml,/<w:b w:val="0"\/>/);const reopened=createDocsEditor(importDocsDocx(bytes).html);try{verifyRun(reopened.getJSON().content[0].content[0].content[0].content[0].content[0],cases[0]);assert.equal(reopened.getJSON().content.at(-1).content[0].text,'Tail')}finally{reopened.destroy()}
+}));
