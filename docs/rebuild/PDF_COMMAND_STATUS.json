@@ -1141,9 +1141,11 @@
     {
       "id": "pdf.note.move",
       "status": "partial",
-      "delivery": "integrated-and-locally-tested; production verification required",
+      "delivery": "published-and-actual-live-verified",
       "profile": "Same-page indirect Text note movement with source/history/view/access guards; cross-page movement and resizing unsupported.",
-      "evidence": "PDF_NOTE_MOVEMENT.md"
+      "evidence": "PDF_NOTE_MOVEMENT.md",
+      "releaseSourceCommit": "c49dba263fda600902329a8c3516d80fd9187694",
+      "deliveryEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/502"
     }
   ]
 }

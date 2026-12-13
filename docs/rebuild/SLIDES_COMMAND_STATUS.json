@@ -313,9 +313,11 @@
     {
       "id": "slides.home.font.dialog",
       "status": "partial",
-      "delivery": "integrated-and-locally-tested; production verification required",
-      "profile": "Selected native/imported text: existing four families, four styles,1\u2013400pt size and six-digit color; one guarded history edit. Other Font/Paragraph processing remains unavailable.",
-      "evidence": "SLIDES_FONT_APPLY.md"
+      "delivery": "published-and-actual-live-verified",
+      "profile": "Selected native/imported text: existing four families, four styles,1\u2013400pt size and six-digit color; one guarded history edit. Other Font processing remains outside this Apply profile; Paragraph is tracked separately.",
+      "evidence": "SLIDES_FONT_APPLY.md",
+      "releaseSourceCommit": "bd7966228ae3f90437257618712c70f24733952d",
+      "deliveryEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/503"
     }
   ]
 }
