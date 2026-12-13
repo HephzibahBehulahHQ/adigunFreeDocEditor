@@ -1,3 +1,7 @@
+# Current status — core editor work resumed (2026-12-13)
+
+The owner explicitly resumed work after the completed publication-and-stop task. The older stop directions in the historical record below are superseded for newly authorized core editor development. Read [the current resumption plan](CORE_EDITOR_RESUMPTION.md) and [active goal](GOAL.md). Preserve all previous delivery evidence and unfinished-feature boundaries. AI and further standalone Tools remain paused; primary agent alone publishes verified increments.
+
 # Owner-requested publication and stop — 2026-12-06
 
 The owner requested: publish existing prepared local work, then STOP. All module agents are stopped. Do not automatically resume product development. Full WPS-reference parity remains unfinished; AI and further standalone Tools remain paused. GitHub Free only; no paid services, billing or visibility changes, or validation bypasses.

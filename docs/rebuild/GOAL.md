@@ -1,6 +1,14 @@
-# Owner-requested publication and stop
+# Active goal — resume conventional core editors (2026-12-13)
 
-The latest owner instruction supersedes the earlier continuous pursuit: publish existing prepared local releases, verify production, and stop. Full WPS-reference parity remains unfinished and paused. Retain the historical scope below as a future acceptance reference, not an instruction to resume automatically. AI and further standalone Tools remain paused; GitHub Free only.
+The owner explicitly authorized restarting work. Resume Docs, Sheets, Slides and PDF against the supplied WPS references using the existing fresh rebuild. Preserve current main's account leases, company shell, localization, preferences/search and file/history guards. AI and further standalone Tools remain paused. GitHub Free only.
+
+Start with a current-source and live-release audit, then connect bounded conventional editing/settings and file operations in small validated increments. Record specified, implemented, tested and live-verified states separately. Each runtime release requires normal current-head checks, serialized merge/deployment and actual production source/asset/behavior verification. Missing engine support must stay unavailable rather than simulate success.
+
+Completion requires requirement-level evidence that the specified core editor scope works and is live, with external prerequisites and compatibility limits explicitly accounted for. A menu count, settings draft, documentation-only change or one successful deployment does not finish this goal. [Current resumption plan](CORE_EDITOR_RESUMPTION.md).
+
+# Previous publication-and-stop task — completed
+
+The publication-and-stop task was completed. Its historical instruction is superseded by the explicit owner resumption on 2026-12-13. Retain its verified evidence and preservation boundaries.
 
 # Historical product acceptance scope — AdigunFreeDocEditor
 

@@ -1,3 +1,4 @@
+import {createDocsFontSettingsSession,DocsFontSettingsBody,DocsFontSettingsFooter} from './DocsFontSettingsApply';
 import './docs-interface.css';
 import {DocsPageColorControl} from './DocsPageColorControl';
 import {useEffect,useRef,useState} from 'react';
@@ -27,7 +28,7 @@ import {docsSelectionActions,selectDocsContent} from './docs-selection';
 import {setDocsSpacing,setDocsSpacingBatch} from './docs-spacing';
 
 export interface DocsRibbonProps {
- editor:Editor|undefined;tab:string;fullscreen?:boolean;fullscreenAvailable?:boolean;pictureBusy?:boolean;view?:DocsViewState;onViewCommand?:(id:string)=>void;layout?:DocsPageLayout;onLayoutChange?:(layout:DocsPageLayout)=>void;
+ editor:Editor|undefined;tab:string;fontSettingsAccessKey?:string;fontSettingsBlocked?:boolean;fontSettingsAllowed?:()=>boolean;fullscreen?:boolean;fullscreenAvailable?:boolean;pictureBusy?:boolean;view?:DocsViewState;onViewCommand?:(id:string)=>void;layout?:DocsPageLayout;onLayoutChange?:(layout:DocsPageLayout)=>void;
  onAction:(command:string,value?:string)=>void;
  onCommand:(label:string)=>void;
  onMessage:(message:string)=>void;
@@ -60,7 +61,8 @@ const docsStackedLabels=new Set(['Previous Footnote','Next Footnote','Previous E
 const supportedViewIds=new Set(['docs.view.full-screen-mode','docs.view.ruler','docs.view.navigation-pane','docs.view.gridlines','docs.view.eye-protection-mode','docs.view.zoom','docs.view.100','docs.view.page-width']);
 const styleNames=new Set(['Normal','No Spacing','Heading 1','Heading 2','Heading 3','Title','Subtitle']);
 /** Full reference catalog with genuine engines enabled; unsupported services remain explicitly unavailable. */
-export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLayoutChange,view,onViewCommand,pictureBusy=false,fullscreen=false,fullscreenAvailable=false}:DocsRibbonProps){
+export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLayoutChange,view,onViewCommand,pictureBusy=false,fullscreen=false,fullscreenAvailable=false,fontSettingsAccessKey,fontSettingsBlocked=false,fontSettingsAllowed}:DocsRibbonProps){
+ const [fontSettingsSession]=useState(createDocsFontSettingsSession);
  const activeTab=Object.hasOwn(docsRibbonCatalog,tab)?tab as DocsRibbonTab:'Home';
  const selection=editor?readDocsFormat(editor):{fontFamily:'Calibri',fontSizePt:11,color:'#000000',highlight:'#fff09b'};
  function canRun(item:OfficeRibbonItem){
@@ -143,7 +145,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
    default:return undefined;
   }
  }
- return <div className="docs-font-controls docs-reference-ribbon" data-docs-ribbon="reference-catalog" data-font-controls="docs-native-formatting" data-docs-clipboard={activeTab==='Home'?'docs-clipboard':undefined}><OfficeRibbon inspectUnavailable={!pictureBusy} renderPlaceholder={item=><DocsFeatureOptions key={item.id} item={item} format={selection}/>} renderMenuHeader={(id,close)=>id==='docs.insert.table'&&editor?.isEditable?<DocsTableGrid onChoose={(rows,columns)=>{if(editor?.isEditable){if(runDocsAction(editor,()=>insertDocsTable(editor,rows,columns))){close(false);editor.view.focus()}else{onMessage('A table cannot be inserted at the current selection.');close()}}}}/>:undefined} groups={docsRibbonCatalog[activeTab].map(group=>({...group,launcher:activeTab==='Home'&&['Clipboard','Font','Paragraph'].includes(group.label)?{id:group.id+'.dialog',label:group.label+' settings',disabled:true,disabledReason:'Not connected yet. The source interface exposes this settings dialog launcher.'}:activeTab==='References'&&group.id==='docs.references.footnotes'?{id:'docs.references.footnotes.dialog',label:'Footnote and Endnote',disabled:true}:undefined,items:group.items.map(adapt)}))} onCommand={dispatch} renderControl={control} ariaLabel={'Docs '+activeTab+' ribbon'}/></div>;
+ return <div className="docs-font-controls docs-reference-ribbon" data-docs-ribbon="reference-catalog" data-font-controls="docs-native-formatting" data-docs-clipboard={activeTab==='Home'?'docs-clipboard':undefined}><OfficeRibbon inspectUnavailable={!pictureBusy} renderPlaceholder={item=>item.id==='docs.home.font.dialog'?<DocsFontSettingsBody key={item.id} editor={editor} seed={selection} accessKey={fontSettingsAccessKey} session={fontSettingsSession}/>:<DocsFeatureOptions key={item.id} item={item} format={selection}/>} renderFeatureFooter={(item,close)=>item.id==='docs.home.font.dialog'?<DocsFontSettingsFooter editor={editor} session={fontSettingsSession} accessKey={fontSettingsAccessKey} blocked={pictureBusy||fontSettingsBlocked} allowed={fontSettingsAllowed} close={close}/>:undefined} renderMenuHeader={(id,close)=>id==='docs.insert.table'&&editor?.isEditable?<DocsTableGrid onChoose={(rows,columns)=>{if(editor?.isEditable){if(runDocsAction(editor,()=>insertDocsTable(editor,rows,columns))){close(false);editor.view.focus()}else{onMessage('A table cannot be inserted at the current selection.');close()}}}}/>:undefined} groups={docsRibbonCatalog[activeTab].map(group=>({...group,launcher:activeTab==='Home'&&['Clipboard','Font','Paragraph'].includes(group.label)?{id:group.id+'.dialog',label:group.label+' settings',disabled:true,disabledReason:'Not connected yet. The source interface exposes this settings dialog launcher.'}:activeTab==='References'&&group.id==='docs.references.footnotes'?{id:'docs.references.footnotes.dialog',label:'Footnote and Endnote',disabled:true}:undefined,items:group.items.map(adapt)}))} onCommand={dispatch} renderControl={control} ariaLabel={'Docs '+activeTab+' ribbon'}/></div>;
 }
 
 /** Per-slot native page controls retain the existing layout dialog keyboard contract. */

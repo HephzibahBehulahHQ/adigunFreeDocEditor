@@ -37,6 +37,8 @@ jobs:
         run: |
           VITE_PRODUCT_TRIALS=true npm run build --prefix ui-rebuild
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-native-account-lifecycle.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_FONT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-docs-font-settings.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-settings-account-access.mjs
       - name: Retain browser screenshots and output evidence
         continue-on-error: true
         if: always()
@@ -51,6 +53,7 @@ jobs:
           python3 -m venv /tmp/adigun-docx-validator
           /tmp/adigun-docx-validator/bin/python -m pip install --disable-pip-version-check -r ui-rebuild/tests/docx-validation-requirements.txt
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/docs-font-settings-independent.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-pictures.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx-laptop-roundtrip.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-metadata.py

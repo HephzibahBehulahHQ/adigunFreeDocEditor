@@ -1,3 +1,7 @@
+## Latest owner instruction — resume core editors (2026-12-13)
+
+The owner explicitly requests: “SET YOUR GOAL AND STRART NOW.” The previous publication-and-stop task was completed; this newly authorized work resumes the non-AI Docs, Sheets, Slides and PDF goal. This section supersedes the older stop instruction below for subsequent development. Preserve the published rebuild, native account leases, fixed company shell, interface preferences/search and four interface languages on current main. Audit before implementing small conventional editing/file-workflow increments. The primary agent is the sole publisher and shared-code integrator; module agents use isolated branches and do not deploy. AI and further standalone Tools remain paused. Normal checks, incremental merges/deployments and exact live verification remain mandatory; GitHub Free only, with no paid services or billing/visibility changes. Do not equate visible settings or disabled operations with working features or claim full WPS parity without acceptance evidence. See [resumption plan](docs/rebuild/CORE_EDITOR_RESUMPTION.md).
+
 # MANDATORY OWNER GOAL — COMPLETE FRESH OFFICE-SUITE REBUILD
 
 ## Owner correction — clean slide workspace (2026-12-06)
