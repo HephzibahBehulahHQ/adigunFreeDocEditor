@@ -1,7 +1,10 @@
 import {Extension} from '@tiptap/core';
-/** Retain a normal-weight override inside a styled heading. Positive bold remains
- * the semantic bold mark so the existing ribbon state and commands stay useful. */
+/** Direct positive/negative emphasis overrides survive styled headings and native
+ * saves. Positive semantic marks remain available to existing editor commands. */
 export const DocsRunWeight=Extension.create({
  name:'docsNormalRunWeight',
- addGlobalAttributes(){return [{types:['textStyle'],attributes:{fontWeight:{default:null,parseHTML:(element:HTMLElement)=>['normal','400'].includes(element.style.fontWeight)?'400':null,renderHTML:(attrs:Record<string,unknown>)=>attrs.fontWeight==='400'?{style:'font-weight: 400'}:{}}}}]},
+ addGlobalAttributes(){return [{types:['textStyle'],attributes:{
+  fontWeight:{default:null,parseHTML:(element:HTMLElement)=>['normal','400'].includes(element.style.fontWeight)?'400':['bold','700'].includes(element.style.fontWeight)?'700':null,renderHTML:(attrs:Record<string,unknown>)=>['400','700'].includes(String(attrs.fontWeight))?{style:'font-weight: '+attrs.fontWeight}:{}},
+  fontStyle:{default:null,parseHTML:(element:HTMLElement)=>['normal','italic'].includes(element.style.fontStyle)?element.style.fontStyle:null,renderHTML:(attrs:Record<string,unknown>)=>['normal','italic'].includes(String(attrs.fontStyle))?{style:'font-style: '+attrs.fontStyle}:{}},
+ }}]},
 });

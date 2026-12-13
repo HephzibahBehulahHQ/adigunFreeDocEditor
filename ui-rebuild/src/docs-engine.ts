@@ -1,3 +1,4 @@
+import {toggleDocsEmphasis} from './docs-font-style.ts';
 import {insertDocsHyperlink} from './docs-links.ts';
 import {DocsBookmarks,listDocsBookmarks} from './docs-bookmarks.ts';
 import {documentStatistics} from './docs-statistics.ts';
@@ -23,6 +24,7 @@ import {prepareDocsHtml,changeDocsFontSize} from './docs-format.ts';
 
 // A selectable caret after a newly edited block object is useful, but merely
 // selecting/searching a loaded document must never append saved content.
+const DocsEmphasisShortcuts=Extension.create({name:'docsEmphasisShortcuts',priority:1100,addKeyboardShortcuts(){return {'Mod-b':()=>toggleDocsEmphasis(this.editor,'bold'),'Mod-i':()=>toggleDocsEmphasis(this.editor,'italic')}}});
 const DocsTrailingParagraph=Extension.create({
  name:'docsTrailingParagraph',
  addProseMirrorPlugins(){return [new Plugin({appendTransaction:(transactions,_old,state)=>{
@@ -58,7 +60,7 @@ export function createDocsEditor(html:string,pageLayout?:DocsPageLayout):Editor{
  if(pageLayout!==undefined&&!isDocsPageLayout(pageLayout))throw Error('Invalid Docs page layout.');
  const editor=new Editor({
   element:document.createElement('div'),
-  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:false}),TextStyleKit.configure({backgroundColor:{types:['textStyle','paragraph','heading']},fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles,DocsParagraphSpacing,DocsSearch,DocsTrailingParagraph,DocsBorders,DocsRunWeight,DocsPageHistory,DocsBookmarks],
+  extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:false}),TextStyleKit.configure({backgroundColor:{types:['textStyle','paragraph','heading']},fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles,DocsParagraphSpacing,DocsSearch,DocsTrailingParagraph,DocsBorders,DocsRunWeight,DocsEmphasisShortcuts,DocsPageHistory,DocsBookmarks],
   content:prepareDocsHtml(html),
   editorProps:{transformPastedHTML:prepareDocsHtml,attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core','data-doc-history':'docs-history-boundaries','data-doc-page-history':'docs-page-layout-history',spellcheck:'true'}},
  });
@@ -85,8 +87,8 @@ export function destroyDocsSessions(){for(const editor of sessions.values())edit
 export function runDocsCommand(editor:Editor,command:string,value?:string):boolean{
  const chain=editor.chain();
  switch(command){
-  case 'bold':return editor.isActive('bold')?chain.unsetBold().setMark('textStyle',{fontWeight:'400'}).run():chain.setMark('textStyle',{fontWeight:null}).removeEmptyTextStyle().toggleBold().run();
-  case 'italic':return chain.toggleItalic().run();
+  case 'bold':return toggleDocsEmphasis(editor,'bold');
+  case 'italic':return toggleDocsEmphasis(editor,'italic');
   case 'underline':return chain.toggleUnderline().run();
   case 'strikeThrough':return chain.toggleStrike().run();
   case 'subscript':return chain.toggleSubscript().run();

@@ -39,8 +39,10 @@ jobs:
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-native-account-lifecycle.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_FONT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-docs-font-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_PARAGRAPH_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-paragraph-settings.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_STYLE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-font-style.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-settings-account-access.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome PDF_MOVE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-pdf-note-move.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome PDF_FIND_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-pdf-find.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SLIDES_FONT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-slides-font-apply.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SLIDES_PARAGRAPH_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-slides-paragraph-apply.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_SETTINGS_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-format-settings.mjs
@@ -61,6 +63,7 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/docs-font-settings-independent.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/docs-paragraph-settings-independent.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/docs-font-style-independent.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-pictures.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx-laptop-roundtrip.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-metadata.py
@@ -68,6 +71,7 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-annotations.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-notes.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-note-move.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-find.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-text-markup.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pdf-tools.py
