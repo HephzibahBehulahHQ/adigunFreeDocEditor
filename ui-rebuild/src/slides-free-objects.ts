@@ -12,7 +12,7 @@ export function isNativeSlidePictures(value:unknown):value is PptxSceneImage[]{r
 export function validNativeFreeObjectOrder(slide:Slide){
  if(slide.pptxScene)return slide.pictures===undefined&&slide.freeObjectOrder===undefined;
  if(slide.textBoxes!==undefined&&!Array.isArray(slide.textBoxes)||slide.pictures!==undefined&&!isNativeSlidePictures(slide.pictures))return false;
- const objects=[...(slide.textBoxes??[]),...(slide.pictures??[])],ids=new Set(objects.map(object=>object.id));if(ids.size!==objects.length||objects.length>200)return false;
+ const objects=[...(slide.textBoxes??[]),...(slide.pictures??[])],ids=new Set(objects.map(object=>object?.id));if(objects.some(object=>!object||typeof object.id!=='string')||ids.size!==objects.length||objects.length>200)return false;
  const order=slide.freeObjectOrder;return order===undefined||Array.isArray(order)&&order.length===ids.size&&new Set(order).size===order.length&&order.every(id=>typeof id==='string'&&ids.has(id));
 }
 export function appendNativeFreeObjectOrder(slide:Slide,id:string){return [...nativeSlideFreeObjects(slide).map(object=>object.id),id]}
