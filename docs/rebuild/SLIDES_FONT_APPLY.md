@@ -15,4 +15,11 @@ The dialog checks current binding through latest props and independently capture
 
 ## Checks
 
-`node --experimental-strip-types --test ui-rebuild/tests/slides-font-settings.test.mjs` verifies mixed values, mark preservation, single update transaction, bounded validation, stale identity/busy/selection/document guards. Actual browser save/reopen and independent PPTX-reader acceptance require the root-owned main binding; unit checks alone do not establish end-to-end delivery. No complete Font/Paragraph or WPS parity claim is made.
+Validated locally with the root-owned main/account-layer patches applied temporarily (excluded from module commits):
+
+- `node --experimental-strip-types --test ui-rebuild/tests/slides-font-settings.test.mjs ui-rebuild/src/slides-text-settings-catalog.test.ts`: 8 passing checks covering mixed values, all four styles, partial ranges, mark preservation, one transaction, bounds, stale identity/busy/selection/document guards, metadata-only focus, inherited computed typography and parent refusal.
+- `VITE_PRODUCT_TRIALS=true npm run build` from `ui-rebuild`: passed.
+- `SLIDES_FONT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-slides-font-apply.mjs`: passed against the compiled production build and existing native account Worker fixture. Genuine native/PPTX save and fresh-document reopening, mixed-color size-only patch, unchanged fields/notes/objects/slides/source, one undo/redo, original byte equality, stale selection, guest expiry and OTP reauthentication were exercised. Every reopen waits for a new document UUID to avoid reading the previous editor.
+- `python3 ui-rebuild/tests/validate-slides-font-apply.py`: independent python-pptx confirmed native export (5 slides, Arial 31.5pt, #123456, bold+italic) and imported export (2 slides, Arial 29pt, #654321, bold+italic).
+
+Artifacts and reports are under `ui-rebuild/work/browser/slides-font-apply/`. All new artifact/fixture paths resolve from `import.meta.url` or Python `__file__` and work from the repository root. The historical multi-width text-settings audit was updated for disabled unsupported Font fields, but its final rerun was interrupted for root's higher-priority browser slot and has no passing report yet. That audit remains a root integration check. No complete Font/Paragraph or WPS parity claim is made; publication remains root-owned.
