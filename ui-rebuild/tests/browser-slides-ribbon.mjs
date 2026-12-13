@@ -1,3 +1,4 @@
+import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 /** Run after root's coordinated build: node --experimental-strip-types tests/browser-slides-ribbon.mjs */
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -14,7 +15,7 @@ try{
  if(!process.env.SLIDES_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4173','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Preview exited');try{if((await fetch(address)).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,100))}if(!ready)throw Error('Preview startup timed out');}
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:2027,height:1000}});page.on('pageerror',error=>errors.push(String(error)));
- await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun Slides Quick Start Guide.pptx'}).click();
+ await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun Slides Quick Start Guide.pptx'}).click();
  const nav=page.locator('.ribbon-menu nav');
  assert.deepEqual(await nav.locator('button').allTextContents(),slidesRibbonTabs.map(tab=>tab.label));
  for(const tab of slidesRibbonTabs){

@@ -1,3 +1,4 @@
+import {seedWorkspaceWindow,readWorkspaceJson} from './fixtures/workspace-seed.mjs';
 import {builtEntryForDom} from './built-entry.mjs';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -6,7 +7,7 @@ const assets=new URL('../dist/assets/',import.meta.url),js=readdirSync(assets).f
 const errors=[],vc=new VirtualConsole();vc.on('jsdomError',error=>errors.push(String(error)));vc.on('error',error=>errors.push(String(error)));
 const dom=new JSDOM('<div id="adigun-suite-root"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost/',virtualConsole:vc});
 const w=dom.window,d=w.document;w.Range.prototype.getBoundingClientRect=()=>({top:0,bottom:0,left:0,right:0,width:0,height:0});w.Range.prototype.getClientRects=()=>[];
-w.eval(builtEntryForDom());const wait=()=>new Promise(resolve=>setTimeout(resolve,70));await wait();
+await seedWorkspaceWindow(w);w.eval(builtEntryForDom());const wait=()=>new Promise(resolve=>setTimeout(resolve,70));await wait();
 const click=async node=>{assert.ok(node);node.click();await wait()};const button=text=>[...d.querySelectorAll('button')].find(node=>node.textContent===text);
 const file=name=>[...d.querySelectorAll('.file-main')].find(node=>node.textContent.includes(name));const tab=name=>[...d.querySelectorAll('.window-tab')].find(node=>node.querySelector('.tab-title')?.textContent.includes(name));
 const unload=()=>{const event=new w.Event('beforeunload',{cancelable:true});w.dispatchEvent(event);return event.defaultPrevented};
@@ -21,7 +22,7 @@ const setItem=w.Storage.prototype.setItem;w.Storage.prototype.setItem=()=>{throw
 w.Storage.prototype.setItem=setItem;await click(button('Discard changes'));assert.equal(first.isDestroyed,true);assert.equal(tab('Docs Quick'),undefined);assert.ok(d.querySelector('.spreadsheet'));assert.equal(unload(),false);
 // Discard restores the saved version with a new session and no stale undo/handler resurrection.
 await click(d.querySelector('.home-tab'));await click(file('Docs Quick'));const restored=d.querySelector('.document-editor').editor;assert.notEqual(restored,first);assert.equal(restored.getHTML(),baseline);assert.equal(restored.can().undo(),false);
-restored.commands.insertContentAt(1,'Saved through close');await wait();await click(d.querySelector('.menu-button'));await click(button('Close Tab'));w.dispatchEvent(new w.KeyboardEvent('keydown',{key:'h',ctrlKey:true,bubbles:true}));await wait();assert.ok(d.querySelector('[role="dialog"]'));assert.equal(d.querySelector('[aria-label="Find text"]'),null);await click(button('Save and close'));assert.equal(d.querySelector('.document-editor'),null);assert.equal(restored.isDestroyed,true);assert.equal(unload(),false);assert.ok(w.localStorage.getItem('adigun-rebuild-files').includes('Saved through close'));
+restored.commands.insertContentAt(1,'Saved through close');await wait();await click(d.querySelector('.menu-button'));await click(button('Close Tab'));w.dispatchEvent(new w.KeyboardEvent('keydown',{key:'h',ctrlKey:true,bubbles:true}));await wait();assert.ok(d.querySelector('[role="dialog"]'));assert.equal(d.querySelector('[aria-label="Find text"]'),null);await click(button('Save and close'));assert.equal(d.querySelector('.document-editor'),null);assert.equal(restored.isDestroyed,true);assert.equal(unload(),false);assert.ok((await readWorkspaceJson(w)).includes('Saved through close'));
 await click(file('Docs Quick'));assert.ok(d.querySelector('.document-editor').editor.getText().includes('Saved through close'));
 // A new unsaved project is removed only after explicit discard; other files survive.
 await click(d.querySelector('[aria-label="New document"]'));await click([...d.querySelectorAll('.creation-cards>button')].find(node=>node.textContent.includes('Blank Docs')));const newTab=d.querySelector('.window-tab.selected'),newName=newTab.querySelector('.tab-title').textContent;assert.ok(newTab.querySelector('.tab-unsaved'));await click(newTab.querySelector('.tab-close'));assert.ok(d.querySelector('[role="dialog"]').textContent.includes('removes this unsaved project'));await click(button('Discard changes'));assert.equal(tab(newName),undefined);assert.ok(file('Docs Quick'));

@@ -1,3 +1,4 @@
+import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
@@ -11,7 +12,7 @@ try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});
   try{
    const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));await page.clock.install();
-   await page.goto(fixture.url+'/#studio',{waitUntil:'domcontentloaded'});
+   await seedWorkspacePage(page,fixture.url+'/#studio');await page.goto(fixture.url+'/#studio',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>document.querySelector('.studio-trial-status')?.textContent.includes('Guest')&&!document.querySelector('#adigun-suite-root')?.inert);
    await page.locator('.file-main').filter({hasText:'Adigun Docs Quick Start Guide.docx'}).click();
    const editor=page.locator('.document-editor');await editor.waitFor();

@@ -1,3 +1,4 @@
+import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
@@ -10,7 +11,7 @@ const address=process.env.DOCS_URL||'http://127.0.0.1:4185/#studio';let browser,
 try{
  if(!process.env.DOCS_URL){server=spawn(process.execPath,[base+'/node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4185','--strictPort'],{cwd:base,stdio:'pipe'});let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Visibility preview exited');try{if((await fetch(address)).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,100))}if(!ready)throw Error('Visibility preview failed');}
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});
- const page=await browser.newPage({viewport:{width:2027,height:1000}});page.on('pageerror',e=>errors.push(String(e)));await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Docs Quick'}).first().click();const editor=page.locator('.document-editor');await editor.waitFor();
+ const page=await browser.newPage({viewport:{width:2027,height:1000}});page.on('pageerror',e=>errors.push(String(e)));await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Docs Quick'}).first().click();const editor=page.locator('.document-editor');await editor.waitFor();
  const snapshot=()=>editor.evaluate(el=>({json:el.editor.getJSON(),html:el.editor.getHTML(),undo:el.editor.can().undo(),redo:el.editor.can().redo()}));const initial=await snapshot();let unchangedHierarchy=initial;
  const connectedBreaks=new Map([['docs.insert.breaks.page-break','pageBreak'],['docs.insert.breaks.line-break','hardBreak'],['docs.page-layout.breaks.page-break','pageBreak'],['docs.page-layout.breaks.line-break','hardBreak']]);
  const countNode=(json,type)=>{let count=0;const visit=node=>{if(node.type===type)count++;for(const child of node.content??[])visit(child)};visit(json);return count};

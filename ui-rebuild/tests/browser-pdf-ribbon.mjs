@@ -1,3 +1,4 @@
+import {evaluateWorkspaceFiles,seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -12,8 +13,8 @@ let server,browser;const errors=[];
 try{
  if(!process.env.PDF_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4173','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let logs='';server.stderr.on('data',data=>logs+=data);server.stdout.on('data',data=>logs+=data);let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error(logs);try{if((await fetch(address)).ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Preview did not start: '+logs)}
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
- const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));await page.goto(address,{waitUntil:'networkidle'});
- await page.locator('.file-main').filter({hasText:'Final Project Tracks.pdf'}).click();await page.waitForFunction(()=>document.querySelector('.pdf-extracted-text')?.textContent.includes('Project overview'));
+ const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});
+ await page.locator('.file-main').filter({hasText:'Adigun PDF Quick Start Guide.pdf'}).click();await page.waitForFunction(()=>document.querySelector('.pdf-extracted-text')?.textContent.includes('Project overview'));
  assert.deepEqual(await page.locator('.ribbon-menu nav button').allTextContents(),pdfRibbonTabs.map(tab=>tab.label));
  let measured=0;
  for(const tab of pdfRibbonTabs){
@@ -34,7 +35,7 @@ try{
  await page.locator('[data-ribbon-command="pdf-rotate-pages"]').click();await page.locator('[data-ribbon-command="pdf-rotate-page-right"]').click();await page.waitForFunction(()=>{const canvas=document.querySelector('[aria-label="Rendered PDF page 2"]');return canvas&&!canvas.hidden&&canvas.width>canvas.height});
  await page.locator('.ribbon-menu nav button').filter({hasText:/^Home$/}).click();pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF',exact:true}).click();download=await pending;await download.saveAs(out+'pdf-ribbon-edited.pdf');let parsed=await readPdf(new Uint8Array(readFileSync(out+'pdf-ribbon-edited.pdf')));assert.equal(parsed.getPageCount(),4);assert.equal(parsed.getPage(1).getRotation().angle,90);
  await page.locator('.ribbon-menu nav button').filter({hasText:/^Page$/}).click();page.once('dialog',dialog=>dialog.accept());await page.locator('[data-ribbon-command="pdf-delete-page"]').click();await page.waitForFunction(()=>document.querySelector('.pdf-source-stage [role="status"]')?.textContent==='Page 2 of 3');
- await page.locator('.quick-access [aria-label="Save"]').click();const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('adigun-rebuild-files')).find(file=>file.name==='Final Project Tracks.pdf'));assert.equal(saved.pdfSource.pageCount,3);assert.equal(saved.page,2);
+ await page.locator('.quick-access [aria-label="Save"]').click();const saved=await evaluateWorkspaceFiles(page,(files)=>files.find(file=>file.name==='Adigun PDF Quick Start Guide.pdf'));assert.equal(saved.pdfSource.pageCount,3);assert.equal(saved.page,2);
  await page.screenshot({path:out+'pdf-ribbon-desktop.png',fullPage:true});assert.deepEqual(errors,[]);
  const report={inventory:pdfRibbonInventory(),measuredPlacements:measured,realBinaryInsertRotateDelete:true,actualPngDownload:true,fitWidth:true,handMode:true,saveModifiedSource:true,errors,remaining:'Area annotations have separate tests. Existing area annotation editing, content editing, secure protection, Office conversion and AI engines remain unavailable.'};writeFileSync(out+'pdf-ribbon-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await browser?.close();server?.kill()}

@@ -1,3 +1,5 @@
+import {evaluateWorkspaceFiles,waitForWorkspaceFiles} from './fixtures/workspace-seed.mjs';
+import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 /** Run against root's coordinated build; PDF_HISTORY_URL reuses an existing preview. */
 import {chromium} from 'playwright-core';
 import {PDFDocument} from 'pdf-lib';
@@ -10,7 +12,7 @@ const out=fileURLToPath(new URL('../work/browser/',import.meta.url));mkdirSync(o
 const address=process.env.PDF_HISTORY_URL||'http://127.0.0.1:4173/#studio';
 const executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync);
 if(!executablePath)throw Error('Chromium is required.');
-const storageKey='adigun-rebuild-files',firstName='Final Project Tracks.pdf',secondName='History isolation.pdf',errors=[],checks=[];
+const storageKey='private-workspace-test-read',firstName='Adigun PDF Quick Start Guide.pdf',secondName='History isolation.pdf',errors=[],checks=[];
 let browser,server;
 try{
  if(!process.env.PDF_HISTORY_URL){
@@ -21,13 +23,13 @@ try{
  }
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));
- await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:firstName}).click();
+ await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:firstName}).click();
  await page.waitForFunction(()=>document.querySelector('.pdf-extracted-text')?.textContent.includes('Project overview'));
  const undo=page.locator('.quick-access [aria-label="Undo"]'),redo=page.locator('.quick-access [aria-label="Redo"]');
  const tab=label=>page.locator('.ribbon-menu nav').getByRole('button',{name:label,exact:true});
  async function position(selected,total){await page.waitForFunction(({selected,total})=>document.querySelector('.pdf-source-stage [role="status"]')?.textContent===`Page ${selected} of ${total}`,{selected,total});await page.waitForFunction(selected=>{const canvas=document.querySelector(`[aria-label="Rendered PDF page ${selected}"]`);return canvas&&!canvas.hidden},selected)}
  async function dirty(wanted){await page.waitForFunction(value=>Boolean(document.querySelector('.window-tab.selected .tab-unsaved'))===value,wanted)}
- async function saved(name=firstName){return page.evaluate(({storageKey,name})=>JSON.parse(localStorage.getItem(storageKey)||'[]').find(file=>file.name===name),{storageKey,name})}
+ async function saved(name=firstName){return evaluateWorkspaceFiles(page,(files,{storageKey,name})=>files.find(file=>file.name===name),{storageKey,name})}
  async function downloadPdf(stem){await tab('Home').click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF',exact:true}).click();const download=await pending,path=out+stem+'.pdf';await download.saveAs(path);return readFileSync(path)}
  async function pageCommand(parent,child){await tab('Page').click();if(parent)await page.locator(`[data-ribbon-command="${parent}"]`).click();await page.locator(`[data-ribbon-command="${child}"]`).click()}
  await position(1,3);await page.locator('.quick-access [aria-label="Save"]').click();await dirty(false);
@@ -47,8 +49,8 @@ try{
  await undo.click();await position(2,4);await dirty(true);await redo.click();await position(4,4);await dirty(false);
  checks.push('Manual Save preserves undo history; returning to the saved binary/page snapshot clears dirty state');
  const autoSave=page.getByRole('switch',{name:'AutoSave',exact:true});await autoSave.click();assert.equal(await autoSave.getAttribute('aria-checked'),'true');
- await undo.click();await position(2,4);await page.waitForFunction(({storageKey,data})=>JSON.parse(localStorage.getItem(storageKey)||'[]').some(file=>file.name==='Final Project Tracks.pdf'&&file.pdfSource?.data===data),{storageKey,data:inserted.toString('base64')});await dirty(false);assert.equal(await redo.isEnabled(),true);
- await page.keyboard.press('Control+y');await position(4,4);await page.waitForFunction(({storageKey,data})=>JSON.parse(localStorage.getItem(storageKey)||'[]').some(file=>file.name==='Final Project Tracks.pdf'&&file.pdfSource?.data===data&&file.page===4),{storageKey,data:rotated.toString('base64')});await dirty(false);assert.equal(await undo.isEnabled(),true);await autoSave.click();
+ await undo.click();await position(2,4);await waitForWorkspaceFiles(page,(files,{storageKey,data})=>files.some(file=>file.name==='Adigun PDF Quick Start Guide.pdf'&&file.pdfSource?.data===data),{storageKey,data:inserted.toString('base64')});await dirty(false);assert.equal(await redo.isEnabled(),true);
+ await page.keyboard.press('Control+y');await position(4,4);await waitForWorkspaceFiles(page,(files,{storageKey,data})=>files.some(file=>file.name==='Adigun PDF Quick Start Guide.pdf'&&file.pdfSource?.data===data&&file.page===4),{storageKey,data:rotated.toString('base64')});await dirty(false);assert.equal(await undo.isEnabled(),true);await autoSave.click();
  checks.push('AutoSave persists undone/redone PDF bytes and new baselines while preserving usable history');
  await page.locator('.menu-button').click();const nativePending=page.waitForEvent('download');await page.getByRole('button',{name:'Save As...',exact:true}).click();const nativeDownload=await nativePending,nativePath=out+'pdf-history-edited.adigun.json';await nativeDownload.saveAs(nativePath);
  const native=JSON.parse(readFileSync(nativePath,'utf8'));assert.equal(native.document.pdfSource.data,rotated.toString('base64'));assert.equal(native.document.pdfSource.pageCount,4);assert.equal(native.document.page,4);assert.equal(Object.hasOwn(native.document,'pdfHistory'),false);

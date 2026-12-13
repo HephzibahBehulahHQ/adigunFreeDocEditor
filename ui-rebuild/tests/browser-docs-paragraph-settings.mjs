@@ -1,3 +1,4 @@
+import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
@@ -8,7 +9,7 @@ const fixture=process.env.DOCS_PARAGRAPH_URL?undefined:await nativeAccountServer
 if(accountRequired&&!fixture)throw Error('Account regression requires the local native Worker fixture.');
 const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});
 try{
- const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});if(accountRequired)await page.clock.install();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(process.env.DOCS_PARAGRAPH_URL||fixture.url+'/#studio');await page.waitForFunction(()=>!document.querySelector('#adigun-suite-root').inert);await page.locator('.file-main').filter({hasText:'Adigun Docs Quick Start Guide.docx'}).click();const editor=page.locator('.document-editor');await editor.waitFor();
+ const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});if(accountRequired)await page.clock.install();const errors=[];page.on('pageerror',e=>errors.push(e.message));await seedWorkspacePage(page,process.env.DOCS_PARAGRAPH_URL||fixture.url+'/#studio');await page.goto(process.env.DOCS_PARAGRAPH_URL||fixture.url+'/#studio');await page.waitForFunction(()=>!document.querySelector('#adigun-suite-root').inert);await page.locator('.file-main').filter({hasText:'Adigun Docs Quick Start Guide.docx'}).click();const editor=page.locator('.document-editor');await editor.waitFor();
  const json=()=>editor.evaluate(el=>el.editor.getJSON());
  await editor.evaluate(el=>{el.editor.commands.setContent('<p style="text-align:right;line-height:2;margin-top:6pt;margin-bottom:8pt"><strong><span style="font-family:Arial;color:#123456;line-height:24pt">Alpha</span></strong> <em>Beta</em></p><h2 style="text-align:left;line-height:1.5">Heading</h2><p>Unchanged</p>');el.editor.commands.setTextSelection({from:1,to:18})});
  const initial=await json(),open=async()=>{await page.getByRole('region',{name:'Docs Home ribbon'}).getByRole('button',{name:'Paragraph settings',exact:true}).click();return page.getByRole('dialog',{name:'Paragraph settings',exact:true})};

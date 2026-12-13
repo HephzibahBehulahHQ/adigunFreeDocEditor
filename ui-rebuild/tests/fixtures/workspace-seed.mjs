@@ -1,0 +1,127 @@
+// Explicit feature-test data only. Never imported by the application or shared launchers.
+import {makeDoc,isFileDoc} from '../../src/model.ts';
+
+export const workspaceFixtureNames=Object.freeze({
+ docs:'Adigun Docs Quick Start Guide.docx',
+ sheets:'Adigun Sheets Quick Start Guide.xlsx',
+ slides:'Adigun Slides Quick Start Guide.pptx',
+ pdf:'Adigun PDF Quick Start Guide.pdf',
+});
+
+/** Independent synthetic documents. This function never writes browser storage. */
+export function workspaceSeed({kinds=['docs','sheets','slides','pdf'],presentationCases=0,idPrefix='feature-fixture'}={}){
+ if(!Array.isArray(kinds)||new Set(kinds).size!==kinds.length||kinds.some(kind=>!Object.hasOwn(workspaceFixtureNames,kind)))throw Error('Fixture kinds must be distinct supported core modules.');
+ if(!Number.isSafeInteger(presentationCases)||presentationCases<0||presentationCases>4)throw Error('Fixture presentation count must be between zero and four.');
+ if(typeof idPrefix!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(idPrefix))throw Error('Use a synthetic fixture identity prefix.');
+ const create=(kind,name,id)=>({...makeDoc(kind,name),id:idPrefix+'-'+id,location:'Test fixtures',modified:'Just now'});
+ const documents=kinds.map(kind=>create(kind,workspaceFixtureNames[kind],kind));
+ for(let index=1;index<=presentationCases;index++)documents.push({...create('slides',`Fixture Presentation ${index}.pptx`,'presentation-'+index),modified:'Yesterday '+index+':00 PM'});
+ if(!documents.every(isFileDoc))throw Error('Fixture generation produced invalid native documents.');
+ return documents;
+}
+
+/** Existing native import format; suitable for an explicit file-picker feature setup. */
+export function workspaceSeedImports(options){
+ return workspaceSeed(options).map(document=>({name:document.name.replace(/\.[^.]+$/,'.adigun.json'),mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'adigun-native-preview',version:1,document}))}));
+}
+
+// The storage transport below is test-only; it uses the real production vault codec.
+// Identities are supplied explicitly and are never injected by a shared launcher.
+const guestIdentityKey='adigun-private-guest-identity-v1';
+const seededTargets=new WeakSet();
+const fixtureIdentities=new WeakMap();
+const {webcrypto,randomBytes}=await import('node:crypto');
+const {readPrivateWorkspace,writePrivateWorkspace,privateWorkspaceStorageKey}=await import('../../src/private-workspace-storage.ts');
+
+export function newGuestFixtureIdentity(){return {scope:randomBytes(32).toString('hex'),key:randomBytes(32).toString('hex')}}
+export function installWebCrypto(window){
+ Object.defineProperty(window,'crypto',{configurable:true,value:webcrypto});
+ if(!window.TextEncoder)window.TextEncoder=TextEncoder;
+ if(!window.TextDecoder)window.TextDecoder=TextDecoder;
+}
+function rememberIdentity(target,identity){
+ privateWorkspaceStorageKey(identity.scope);
+ if(!/^[0-9a-f]{64}$/.test(identity.key))throw Error('Invalid test fixture encryption key.');
+ fixtureIdentities.set(target,{scope:identity.scope,key:identity.key});
+}
+function windowIdentity(window){
+ const identity=fixtureIdentities.get(window)??JSON.parse(window.sessionStorage.getItem(guestIdentityKey)||'null');
+ if(!identity)throw Error('No explicit private workspace test identity.');
+ return identity;
+}
+export async function seedWorkspaceWindow(window,{files=workspaceSeed(),identity=newGuestFixtureIdentity(),payload}={}){
+ if(seededTargets.has(window))throw Error('A workspace fixture must be installed only once.');
+ if(window.sessionStorage.getItem(guestIdentityKey)!==null)throw Error('Refusing to replace an existing guest identity.');
+ installWebCrypto(window);rememberIdentity(window,identity);
+ window.sessionStorage.setItem(guestIdentityKey,JSON.stringify(identity));
+ await writePrivateWorkspace(identity,payload??{version:1,files},{storage:window.localStorage});
+ seededTargets.add(window);
+ return {...identity};
+}
+export function workspaceCiphertext(window){return window.localStorage.getItem(privateWorkspaceStorageKey(windowIdentity(window).scope))}
+export async function readWorkspaceFiles(window){
+ const payload=await readPrivateWorkspace(windowIdentity(window),window.localStorage);
+ return payload?.files??[];
+}
+export async function readWorkspaceJson(window){return JSON.stringify(await readWorkspaceFiles(window))}
+
+/** Install only on this feature-test page, once at the exact requested origin. */
+export async function seedWorkspacePage(page,address,{files=workspaceSeed(),identity=newGuestFixtureIdentity(),payload}={}){
+ if(seededTargets.has(page))throw Error('A workspace fixture must be installed only once.');
+ if(typeof page.on==='function')observeWorkspacePage(page);
+ const origin=new URL(address).origin;
+ const memory=new Map(),storage={getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,value)};
+ await writePrivateWorkspace(identity,payload??{version:1,files},{storage});
+ rememberIdentity(page,identity);
+ const key=privateWorkspaceStorageKey(identity.scope),ciphertext=memory.get(key);
+ await page.addInitScript(({origin,identity,key,ciphertext,guestIdentityKey})=>{
+  if(location.origin!==origin)return;
+  // Session identity survives same-tab reload; absence alone must not reset an old vault.
+  // The test-only one-shot marker survives explicit logout/identity rotation too.
+  const marker='adigun-test-fixture-installed:'+origin;
+  if(sessionStorage.getItem(marker)!==null)return;
+  sessionStorage.setItem(marker,'1');
+  if(sessionStorage.getItem(guestIdentityKey)!==null||localStorage.getItem(key)!==null)throw Error('Refusing to overwrite an existing workspace fixture.');
+  sessionStorage.setItem(guestIdentityKey,JSON.stringify(identity));
+  localStorage.setItem(key,ciphertext);
+ },{origin,identity,key,ciphertext,guestIdentityKey});
+ seededTargets.add(page);
+ return {...identity};
+}
+export async function readWorkspacePage(page){
+ await pendingResponses.get(page);
+ let identity=fixtureIdentities.get(page);
+ if(!identity&&typeof page.evaluate!=='function')throw Error('No explicit private workspace page identity.');
+ if(!identity){identity=await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)||'null'),guestIdentityKey);if(identity)rememberIdentity(page,identity)}
+ if(!identity)throw Error('No explicit private workspace page identity.');
+ const key=privateWorkspaceStorageKey(identity.scope),raw=await page.evaluate(key=>localStorage.getItem(key),key);
+ const payload=await readPrivateWorkspace(identity,{getItem:()=>raw});
+ return payload?.files??[];
+}
+export async function readWorkspacePageJson(page){return JSON.stringify(await readWorkspacePage(page))}
+
+const observedPages=new WeakSet(),pendingResponses=new WeakMap();
+/** Observe real account responses in the Node driver; signed keys never enter storage. */
+export function observeWorkspacePage(page){
+ if(observedPages.has(page))return;
+ observedPages.add(page);
+ page.on('response',response=>{
+  if(new URL(response.url()).pathname!=='/api/account'||!response.ok())return;
+  const pending=(async()=>{try{const payload=await response.json();
+   if(payload.step==='signed-in'&&/^[0-9a-f]{64}$/.test(payload.storageScope)&&/^[0-9a-f]{64}$/.test(payload.storageKey))rememberIdentity(page,{scope:payload.storageScope,key:payload.storageKey});
+  }catch{/* Non-JSON transport errors remain application failures, not fixture fallbacks. */}})();
+  pendingResponses.set(page,pending);
+ });
+}
+export async function evaluateWorkspaceFiles(page,selector,argument){return selector(await readWorkspacePage(page),argument)}
+export async function waitForWorkspaceFiles(page,predicate,argument,{timeout=30000}={}){
+ const deadline=Date.now()+timeout;
+ do{if(await predicate(await readWorkspacePage(page),argument))return;await page.waitForTimeout(50)}while(Date.now()<deadline);
+ throw Error('Timed out waiting for the actual decrypted workspace file assertion.');
+}
+export async function decryptWorkspacePageCiphertext(page,raw){
+ await pendingResponses.get(page);
+ const identity=fixtureIdentities.get(page);
+ if(!identity)throw Error('No observed private workspace identity.');
+ const payload=await readPrivateWorkspace(identity,{getItem:()=>raw});return payload?.files??[];
+}

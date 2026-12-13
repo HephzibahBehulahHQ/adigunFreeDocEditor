@@ -1,3 +1,4 @@
+import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs';
@@ -10,7 +11,7 @@ let server,browser;
 try{
  if(!process.env.SHEETS_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4173','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let logs='';server.stderr.on('data',data=>logs+=data);server.stdout.on('data',data=>logs+=data);let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Browser test server failed: '+logs);try{const response=await fetch(address);if(response.ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Browser test server did not become ready: '+logs);}
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
- const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));await page.goto(address,{waitUntil:'networkidle'});
+ const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});
  await page.locator('.file-main').filter({hasText:'Adigun Sheets Quick Start Guide.xlsx'}).click();await page.getByLabel('Formula bar',{exact:true}).waitFor();
  const cell=key=>page.getByLabel('Cell '+key,{exact:true}),put=async(key,value)=>{const box=page.getByLabel('Name box',{exact:true});await box.fill(key);await box.press('Enter');const formula=page.getByLabel('Formula bar',{exact:true});await formula.fill(value);await formula.press('Tab')},expect=async(key,value)=>{await page.waitForFunction(({key,value})=>document.querySelector('[aria-label="Cell '+key+'"]')?.value===value,{key,value})};
  await put('E2','=C2*D2');await expect('E2','2500');await put('C2','12');await expect('E2','3000');await expect('E8','12850');await page.locator('.quick-access [aria-label="Undo"]').click();await expect('E2','2500');await page.locator('.quick-access [aria-label="Redo"]').click();await expect('E2','3000');

@@ -1,3 +1,4 @@
+import {seedWorkspaceWindow,readWorkspaceJson} from './fixtures/workspace-seed.mjs';
 import {builtEntryForDom} from './built-entry.mjs';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -5,7 +6,7 @@ import assert from 'node:assert/strict';
 const assets=new URL('../dist/assets/',import.meta.url),errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(String(e)));vc.on('error',e=>errors.push(String(e)));
 const dom=new JSDOM('<div id="adigun-suite-root"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost/',virtualConsole:vc}),w=dom.window,d=w.document;
 const one={id:'clip-one',name:'Clipboard One.adigun.json',kind:'sheets',location:'Local',modified:'Just now',size:'1 KB',starred:false,html:'<p></p>',cells:{A1:'10',B1:'=SUM(A1:A1)',A2:'tab\tquote"',B2:'line\nnext'},slides:[{title:'',subtitle:'',notes:'',theme:'Corporate Blue'}],page:1},two={...one,id:'clip-two',name:'Clipboard Two.adigun.json'};
-w.localStorage.setItem('adigun-rebuild-files',JSON.stringify([one,two]));let written='',readText='';const clipboard={writeText:async text=>{written=text},readText:async()=>readText};Object.defineProperty(w.navigator,'clipboard',{value:clipboard,configurable:true});
+await seedWorkspaceWindow(w,{files:[one,two]});let written='',readText='';const clipboard={writeText:async text=>{written=text},readText:async()=>readText};Object.defineProperty(w.navigator,'clipboard',{value:clipboard,configurable:true});
 w.eval(builtEntryForDom());const wait=()=>new Promise(r=>setTimeout(r,90));await wait();const click=async n=>{assert.ok(n);n.click();await wait();await wait()},grid=()=>d.querySelector('[data-sheet-grid]'),box=()=>d.querySelector('[aria-label="Name box"]'),cell=k=>d.querySelector(`[aria-label="Cell ${k}"]`),button=label=>d.querySelector(`[data-ribbon-group="sheets.clipboard"] [aria-label="${label}"]`),undo=()=>d.querySelector('.quick-access [aria-label="Undo"]'),redo=()=>d.querySelector('.quick-access [aria-label="Redo"]');
 async function until(predicate){const deadline=Date.now()+3000;while(!predicate()&&Date.now()<deadline)await new Promise(r=>setTimeout(r,25));assert.ok(predicate(),d.querySelector('[role="status"]')?.textContent)}
 async function assertName(expected){const deadline=Date.now()+3000;while(box().value!==expected&&Date.now()<deadline)await new Promise(r=>setTimeout(r,25));assert.equal(box().value,expected,d.querySelector('[role="status"]')?.textContent)}

@@ -1,3 +1,4 @@
+import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import {nativeAccountServer} from './fixtures/native-account-server.mjs';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ const accountFixture=process.env.SLIDES_FONT_ACCOUNT_REQUIRED==='1'?await native
 const address=accountFixture?accountFixture.url+'#studio':process.env.SLIDES_FONT_URL||'http://127.0.0.1:4197/#studio';let server,browser;const errors=[],checks=[];
 try{
  if(!accountFixture&&!process.env.SLIDES_FONT_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'--host','127.0.0.1','--port','4197','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let ready=false;for(let i=0;i<200;i++){if(server.exitCode!==null)throw Error('Font server exited');try{if((await fetch(address)).ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Font server unavailable')}
- browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});const page=await browser.newPage({viewport:{width:1600,height:1100},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));if(accountFixture)await page.clock.install();await page.goto(address,{waitUntil:'networkidle'});
+ browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});const page=await browser.newPage({viewport:{width:1600,height:1100},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));if(accountFixture)await page.clock.install();await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});
  if(accountFixture)await page.waitForFunction(()=>document.querySelector('#adigun-suite-root')&&!document.querySelector('#adigun-suite-root').inert);
  await page.locator('.file-main').filter({hasText:'Adigun Slides Quick Start Guide.pptx'}).click();await page.locator('.quick-access [aria-label=Save]').click();
  const input=page.getByLabel('Open document file',{exact:true}),dialog=page.getByRole('dialog',{name:'Font settings',exact:true});

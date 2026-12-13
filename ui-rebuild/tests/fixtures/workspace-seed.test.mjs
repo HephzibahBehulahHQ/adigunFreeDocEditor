@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {workspaceSeed,workspaceSeedImports,workspaceFixtureNames} from './workspace-seed.mjs';
+import {isFileDoc} from '../../src/model.ts';
+
+test('explicit synthetic fixtures contain the four independently editable core modules',()=>{
+ const one=workspaceSeed(),two=workspaceSeed();
+ assert.deepEqual(one.map(document=>document.kind),['docs','sheets','slides','pdf']);
+ assert.ok(one.every(isFileDoc));assert.deepEqual(one.map(document=>document.name),Object.values(workspaceFixtureNames));
+ assert.equal(new Set(one.map(document=>document.id)).size,4);
+ one[0].html='Changed';one[1].cells.A1='Changed';one[2].slides[0].title='Changed';
+ assert.notEqual(two[0].html,'Changed');assert.notEqual(two[1].cells.A1,'Changed');assert.notEqual(two[2].slides[0].title,'Changed');
+ assert.ok(two[3].pdfSource.data.length>100);
+});
+
+test('optional grouping cases and owner identities are explicit and isolated',()=>{
+ const a=workspaceSeed({presentationCases:4,idPrefix:'account-a'}),b=workspaceSeed({idPrefix:'account-b'});
+ assert.equal(a.length,8);assert.equal(a.filter(document=>document.modified.startsWith('Yesterday')).length,4);
+ assert.ok(a.every(document=>!b.some(other=>other.id===document.id)));
+ assert.equal(workspaceSeed({kinds:['pdf']}).length,1);
+ for(const options of [{kinds:['docs','docs']},{kinds:['ai']},{presentationCases:5},{presentationCases:-1},{idPrefix:'../owner'}])assert.throws(()=>workspaceSeed(options));
+});
+
+test('native file imports preserve actual fixture content without storage or application hooks',()=>{
+ for(const file of workspaceSeedImports()){
+  assert.equal(file.mimeType,'application/json');assert.ok(file.name.endsWith('.adigun.json'));
+  const native=JSON.parse(file.buffer.toString());assert.equal(native.format,'adigun-native-preview');assert.equal(native.version,1);assert.ok(isFileDoc(native.document));
+ }
+});
+
+test('window fixture uses actual encrypted vault, leaves legacy key absent and refuses reseeding',async()=>{
+ const {seedWorkspaceWindow,readWorkspaceFiles,workspaceCiphertext}=await import('./workspace-seed.mjs');
+ const memory=()=>{const data=new Map();return {getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,String(value))}};
+ const window={localStorage:memory(),sessionStorage:memory()};
+ const identity=await seedWorkspaceWindow(window,{files:workspaceSeed({kinds:['docs']})});
+ assert.match(identity.scope,/^[a-f0-9]{64}$/);assert.match(identity.key,/^[a-f0-9]{64}$/);
+ assert.equal(window.localStorage.getItem('adigun-rebuild-files'),null);
+ assert.doesNotMatch(workspaceCiphertext(window),/Quick Start/);
+ assert.equal((await readWorkspaceFiles(window))[0].kind,'docs');
+ await assert.rejects(seedWorkspaceWindow(window),/only once/);
+});
+
+test('page initializer is exact-origin, one-shot, and does not attach to other privacy pages',async()=>{
+ const {seedWorkspacePage,readWorkspacePage}=await import('./workspace-seed.mjs');
+ let initializer,argument;const data=new Map();
+ const page={addInitScript:async(fn,arg)=>{initializer=fn;argument=arg},evaluate:async(fn,key)=>data.get(key)??null};
+ await seedWorkspacePage(page,'https://feature.test/rebuild/',{files:workspaceSeed({kinds:['sheets']})});
+ assert.equal(argument.origin,'https://feature.test');assert.equal(argument.guestIdentityKey,'adigun-private-guest-identity-v1');
+ data.set(argument.key,argument.ciphertext);
+ assert.equal((await readWorkspacePage(page))[0].kind,'sheets');
+ await assert.rejects(seedWorkspacePage(page,'https://feature.test'),/only once/);
+ await assert.rejects(readWorkspacePage({}),/No explicit/);
+ assert.ok(initializer.toString().includes('location.origin!==origin'));
+});
+
+test('actual initializer preserves reload writes and leaves other origins and contexts empty',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const {seedWorkspacePage}=await import('./workspace-seed.mjs');
+ let initializer,fixture;
+ const page={addInitScript:async(fn,arg)=>{initializer=fn;fixture=arg}};
+ await seedWorkspacePage(page,'https://fixture.test/rebuild/');
+ const memory=()=>{const values=new Map();return {getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value))}};
+ const localStorage=memory(),sessionStorage=memory();
+ const invoke=origin=>runInNewContext('('+initializer.toString()+')(fixture)',{location:{origin},localStorage,sessionStorage,fixture});
+ invoke('https://unrelated.test');assert.equal(localStorage.getItem(fixture.key),null);
+ invoke('https://fixture.test');assert.equal(localStorage.getItem(fixture.key),fixture.ciphertext);
+ localStorage.setItem(fixture.key,'changed by actual app');invoke('https://fixture.test');assert.equal(localStorage.getItem(fixture.key),'changed by actual app');
+ // New privacy pages receive no initializer at all; fresh storage stays untouched.
+ const fresh=memory();assert.equal(fresh.getItem(fixture.key),null);
+});
