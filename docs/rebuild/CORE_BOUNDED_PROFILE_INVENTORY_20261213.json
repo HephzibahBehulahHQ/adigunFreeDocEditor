@@ -2,8 +2,8 @@
   "schema": "bounded-core-profiles-v1",
   "auditDate": "2026-12-13",
   "sourceMain": "bf1a9260b9717c0abfe319660662bec93b26b78f",
-  "verifiedPublishedRuntime": "bf1a9260b9717c0abfe319660662bec93b26b78f",
-  "checkpointAuthority": "Root verified500\u2013513 live (507docs-only);514merged but production/livepending;515\u2013518unmerged. Source/path audit remains the declared source snapshot.",
+  "verifiedPublishedRuntime": "3b938a424f824ad084ed06d92ebbb6a34b21a17e",
+  "checkpointAuthority": "Root verified PR500\u2013517 live (507 docs-only);518 merged, production/live verification pending. Source/path audit remains the declared source snapshot.",
   "definitions": {
     "profile": "A precisely bounded operation, not a whole command/tab/product.",
     "commandIds": "Actual catalog IDs only; empty means a viewer/file/input workflow without stable ribbon ID. IDs indicate entrypoints, not complete command acceptance.",
@@ -736,7 +736,7 @@
       "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/514",
       "mergeCommit": "e2b1077ae851613dd7f8e9ed5681608ffe3b59af",
       "candidateHead": "19bad669a1db852a6802418717e6f0ba53211d32",
-      "delivery": "merged_not_live",
+      "delivery": "verified_live",
       "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
       "commandIds": [
         "pdf-squiggly"
@@ -770,17 +770,21 @@
       ],
       "sourceRefForPaths": "19bad669a1db852a6802418717e6f0ba53211d32",
       "unresolvedEvidencePaths": [],
-      "permanentProofLinks": [],
-      "publishedProofExcerpt": null
+      "permanentProofLinks": [
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49093587850",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49093587814",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49093587842"
+      ],
+      "publishedProofExcerpt": "The existing PDF Comment Squiggly command now writes standard /Squiggly annotations with QuadPoints and a bounded blue vector wave appearance from a real text selection. Existing page streams and supported annotations are retained; missing/stale selections refuse without mutation. Exact binary Undo/Redo and native/PDF save plus fresh reopen are supported. OCR, general content editing, raster fallback and general annotation editing are outside this bounded profile.\n\nDelivered source: `e2b1077ae851613dd7f8e9ed5681608ffe3b59af`.\n\nFocused units, genuine PDF engine fixture, independent pypdf inspection, TypeScript, production build and actual pointer/browser downloads passed. Existing source/page/zoom/rotation/mode/pending-task guards remain in place. Existing note-movement account regressions passed separately; they are not Squiggly-specific expiry evidence and no new dedicated account-enforcement claim is made.\n\nAll five current-head checks and exact tested merge-tree equality passed before merging. [Main validation](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49093587850), [production Worker](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49093587814), [Pages](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49093587842) and main security succeeded.\n\nActual-live verification: strict HTTPS confirmed exact source, root/rebuild/classic entries, eight PDF runtime assets and all six compiled build files by SHA-256. Real pointer selection, missing/stale refusal, exact Undo/Redo and native/laptop reopen passed at 25/125/200 percent and all four quarter rotations, with zero browser errors. Independent pypdf inspected all twelve actual matrix downloads, thirteen final annotations, standard QuadPoints/vector waves, retained original page streams and exact history/reopen bytes. Geometry was independently derived from observed native selection rectangles and canvas bounds, not app/PDF.js conversion helpers. Cloud Chromium received unchanged actual-origin responses through curl normal TLS verification because its proxy CA was unavailable; no insecure TLS flags or substituted local assets were used.\n\nComplete core-editor/PDF parity remains unfinished; goal active. See docs/rebuild/PDF_SQUIGGLY.md.\n"
     },
     {
       "profile": "Format Cells horizontal alignment",
       "module": "Sheets",
       "pr": 515,
       "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/515",
-      "mergeCommit": null,
+      "mergeCommit": "626c6c0f7a2553c69c9702051f43130d43c63fd3",
       "candidateHead": "a9f63b4c20e044655902324bb1c49aa459a8c1c2",
-      "delivery": "unmerged_pending",
+      "delivery": "verified_live",
       "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
       "commandIds": [
         "sheets.format-cells.alignment",
@@ -812,17 +816,21 @@
       ],
       "sourceRefForPaths": "a9f63b4c20e044655902324bb1c49aa459a8c1c2",
       "unresolvedEvidencePaths": [],
-      "permanentProofLinks": [],
-      "publishedProofExcerpt": null
+      "permanentProofLinks": [
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49095383517",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49095383509",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49095383545"
+      ],
+      "publishedProofExcerpt": "Format Cells now applies supported Left, Center and Right horizontal alignment atomically with existing Font/Fill settings. General/current and mixed states remain truthful; indentation is zero only. Unsupported vertical/wrap/shrink/merge/direction/rotation controls remain outside this bounded profile.\n\nDelivered source: `626c6c0f7a2553c69c9702051f43130d43c63fd3`.\n\nFocused units, TypeScript, production build, mandatory local native-account browser and independent real native/XLSX inspection passed. Invalid/programmatically unsupported values, stale/source/account/selection guards and no-op/history cases were covered. Native keyboard testing verifies real disabled-option behavior rather than Playwright label retargeting. Existing Font/Fill/cache regressions and six-tab geometry checks at three widths passed.\n\nAll five current-head checks and exact tested merge-tree equality passed before merging. [Main validation](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49095383517), [production Worker](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49095383509), [Pages](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49095383545) and main security succeeded.\n\nActual-live verification: strict HTTPS confirmed exact source, root/rebuild/classic entries, eight PDF runtime assets and all six compiled build files by SHA-256. Actual browser horizontal alignment, atomic Font/Fill, history, native/XLSX saves and fresh reopen passed. Independent openpyxl confirmed horizontal alignment, unchanged raw values/types/formulas/codes/caches/source, retained other cell styles and exact workbook Undo/Redo. Production account expiry/OTP was skipped; required account coverage uses the local native Worker fixture. Cloud Chromium received unchanged actual-origin responses through curl normal TLS verification because its proxy CA was unavailable; no insecure TLS flags or substituted local assets were used.\n\nComplete core-editor/Excel parity remains unfinished; goal active.\n"
     },
     {
       "profile": "strictly inert workbookProtection open compatibility",
       "module": "Sheets",
       "pr": 516,
       "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/516",
-      "mergeCommit": null,
+      "mergeCommit": "e112e2acf68e4490c48e29e159a6e7705514ec24",
       "candidateHead": "5df8f007e4825ddbf75cdc57479fedf8c226ecc3",
-      "delivery": "unmerged_pending",
+      "delivery": "verified_live",
       "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
       "commandIds": [],
       "settingsFields": [
@@ -851,17 +859,21 @@
       ],
       "sourceRefForPaths": "5df8f007e4825ddbf75cdc57479fedf8c226ecc3",
       "unresolvedEvidencePaths": [],
-      "permanentProofLinks": [],
-      "publishedProofExcerpt": null
+      "permanentProofLinks": [
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49098400121",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49098400140",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49098400084"
+      ],
+      "publishedProofExcerpt": "Ordinary XLSX files containing structurally inert workbook-protection metadata now open for editing. Empty markers and known false lock flags are accepted. Active locks, credentials/hashes, unknown security attributes, malformed flags and existing worksheet/file-sharing/encryption restrictions remain blocked. Original source bytes remain available; normalized exports may omit only the inert marker. This does not unlock protected workbooks.\n\nDelivered source: `e112e2acf68e4490c48e29e159a6e7705514ec24`.\n\nEight focused metadata/security/history groups, TypeScript, production build, real-file browser open/edit/Undo/native and XLSX save/reopen, independent openpyxl/native validation and existing open/save/cache/required-IF regressions passed. Ten actual negative uploads preserved unrelated unsaved work, tabs, storage and history. Required normal/production gates retained all existing checks.\n\nAll five current-head checks and exact tested merge-tree equality passed before merging. [Main validation](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49098400121), [production Worker](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49098400140), [Pages](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49098400084) and main security succeeded.\n\nActual-live verification: strict HTTPS confirmed exact source, root/rebuild/classic entries, eight PDF runtime assets and all six compiled build files by SHA-256. Real browser inert-marker and false-flag import/edit/Undo/native/XLSX save/fresh reopen and rejected-upload invariants passed. Independent openpyxl confirmed unchanged values/types/formulas, exact original sources, exact native history and no invented protection or caches. Cloud Chromium received unchanged actual-origin responses through curl normal TLS verification because its proxy CA was unavailable; no insecure TLS flags or substituted local assets were used. This browser used the live guest session; it did not alter the production clock or perform OTP/signup.\n\nComplete core-editor/Excel parity remains unfinished; goal active. See docs/rebuild/XLSX_INERT_PROTECTION.md.\n"
     },
     {
       "profile": "guarded oval annotation",
       "module": "PDF",
       "pr": 517,
       "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/517",
-      "mergeCommit": null,
+      "mergeCommit": "3b938a424f824ad084ed06d92ebbb6a34b21a17e",
       "candidateHead": "5ef65708c3f654691ad05c61773c3561961af3f4",
-      "delivery": "unmerged_pending",
+      "delivery": "verified_live",
       "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
       "commandIds": [
         "pdf-shape-oval"
@@ -901,16 +913,16 @@
       "sourceRefForPaths": "5ef65708c3f654691ad05c61773c3561961af3f4",
       "unresolvedEvidencePaths": [],
       "permanentProofLinks": [],
-      "publishedProofExcerpt": null
+      "publishedProofExcerpt": "The existing PDF Shapes \u2192 Oval command now draws a real standard Circle annotation with an unfilled vector ellipse appearance. Drawing preserves original page streams and existing annotations, supports exact binary Undo/Redo and actual PDF/native save and reopen. It does not implement arbitrary shape editing, resizing or flattening.\n\nCurrent account permission, source/document/view/access/task identity and exact owned pending work are checked before publication. Missing access bindings refuse Oval. Existing rectangle, note and highlight behavior remains intact.\n\nValidation: nine focused/existing units, TypeScript and production build passed. Twelve actual pointer cases at 25/125/200% and all quarter rotations, cancellation, native/laptop round trips and required local account expiry passed. Independent pypdf checked real downloaded Circle annotations, four bounded cubic segments, original streams/annotations, pointer geometry and exact history bytes. Isolated real-viewer async tests passed absent/current access, busy, pending source/view/key/tool/unmount refusal; that harness makes no account-authentication claim. Existing annotations/history, required Find/Move and Squiggly browsers and independent readers passed. Required normal and production gates are included.\n\nThis candidate follows the preceding checked editor queue. It awaits current-head checks, serial merge/publication and exact actual-live verification. No full WPS/PDF parity claim. See docs/rebuild/PDF_OVAL.md and PDF_OVAL_ACCEPTANCE.md.\n\n\nDelivered and actual-live verified source: `3b938a424f824ad084ed06d92ebbb6a34b21a17e`. Main validation 49100171322, Worker 49100171259, Pages 49100171342 and security 49100170373 succeeded. Strict HTTPS verified root/rebuild/classic entries, eight PDF runtime assets and all six compiled build assets. Actual-origin browser verified twelve Oval drags across three zoom levels and four rotations, history, native/laptop save and fresh reopen, retaining prior annotations. Independent pypdf validated standard Circle geometry/vector appearance, source streams and coordinate accuracy below 0.01 point. Live browser used the guest session without production OTP or clock manipulation; required account checks ran separately in the local native fixture. Complete suite parity remains unfinished.\n"
     },
     {
       "profile": "Font Strikethrough direct effect",
       "module": "Docs",
       "pr": 518,
       "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/518",
-      "mergeCommit": null,
+      "mergeCommit": "c909089355ae7e4f9b8306913bb06e94d4d62e43",
       "candidateHead": "ae544cfd2722fa310de5972bd6f8189243dfff88",
-      "delivery": "unmerged_pending",
+      "delivery": "merged_not_live",
       "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
       "commandIds": [
         "docs.home.font.dialog",
@@ -1040,5 +1052,5 @@
     "Raw permanent PR bodies/links retained in /tmp/core-profile-pr-evidence-20261213.json.",
     "Path-existence checks are not fresh test executions. Any unresolved evidence path is explicit."
   ],
-  "currentMainAtRecord": "e2b1077ae851613dd7f8e9ed5681608ffe3b59af"
+  "currentMainAtRecord": "c909089355ae7e4f9b8306913bb06e94d4d62e43"
 }
