@@ -1,0 +1,2 @@
+import {samplePdf} from '../../src/pdf-engine.ts';import {addPdfAreaAnnotation} from '../../src/pdf-area-annotation.ts';
+export async function ovalBrowserSource(){let bytes=await samplePdf();for(const kind of ['note','rectangle','highlight'])bytes=await addPdfAreaAnnotation(bytes,{page:1,kind,color:'Yellow',rect:[50,50,90,90],...(kind==='note'?{contents:'Preserve original oval test note'}:{})});return bytes}
