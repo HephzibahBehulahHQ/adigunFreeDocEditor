@@ -1,3 +1,5 @@
+import {SlidesFontSettingsBody} from './SlidesFontSettingsBody';
+import type {SlideFontSettingsBinding} from './slides-font-settings';
 import {slideLayoutCommand,slideLayoutGeometry,type SlideLayout} from './slides-layout';
 import {slideThemeCommand,type SlideThemeName} from './slides-design';
 import type {SlideShapeStylePatch} from './slides-shape-style';
@@ -11,6 +13,7 @@ import {readSlideAlignment} from './slides-text-engine';
 import type {SlideShape} from './slides-shapes';
 export interface SlidesRibbonConnectedProps {
  tab:string;editor:Editor|undefined;
+ fontSettings?:SlideFontSettingsBinding;
  onAction:(command:string,value?:string)=>void;
  onCommand:(label:string)=>void;
  onShape:(type:SlideShape['type'])=>void;
@@ -32,7 +35,7 @@ const direct:Record<string,string>={
 const clipboardActions:Record<string,'copy'|'cut'|'paste'>={'slides.home.copy':'copy','slides.home.cut':'cut','slides.home.paste':'paste','slides.home.paste.paste':'paste'};
 const marks:Record<string,string>={'slides.home.bold':'bold','slides.home.italic':'italic','slides.home.underline':'underline','slides.home.strikethrough':'strike','slides.home.superscript':'superscript'};
 const align:Record<string,string>={'slides.home.align-left':'left','slides.home.align-center':'center','slides.home.align-right':'right','slides.home.justify':'justify'};
-export function SlidesRibbonConnected({tab,editor,onAction,onCommand,onShape,arrange,clipboard,shapeSelected=false,busy=false,importedScene=false,layout,onLayout,selectedShape,onShapeStyle,onShapeWeight,theme,onTheme,onBackground}:SlidesRibbonConnectedProps){
+export function SlidesRibbonConnected({tab,editor,onAction,onCommand,onShape,arrange,clipboard,shapeSelected=false,busy=false,importedScene=false,layout,onLayout,selectedShape,onShapeStyle,onShapeWeight,theme,onTheme,onBackground,fontSettings}:SlidesRibbonConnectedProps){
  const active=editor&&!editor.isDestroyed?editor:undefined;
  const selection=active?readDocsFormat(active):{fontFamily:'Calibri',fontSizePt:11,color:'#000000',highlight:'#fff09b'};
  const linear=selectedShape&&['line','arrow'].includes(selectedShape.type);
@@ -41,6 +44,8 @@ export function SlidesRibbonConnected({tab,editor,onAction,onCommand,onShape,arr
  const clipboardAvailable=(id:string)=>Boolean(clipboard&&!busy&&(clipboardActions[id]==='paste'||shapeSelected&&clipboardActions[id]));
  const family=active?selection.fontFamily??'':'',pointSize=!active||selection.fontSizePt===null?'':selection.fontSizePt+'pt';
  return <SlidesRibbon tab={tab} inspectionBlocked={busy}
+  renderFeatureBody={item=>item.id==='slides.home.font.dialog'?<SlidesFontSettingsBody editor={active} binding={fontSettings} busy={busy}/>:undefined}
+  renderFeatureFooter={(item,close)=>item.id==='slides.home.font.dialog'?<button onClick={()=>close()}>Close</button>:undefined}
   unavailableReason={id=>importedScene&&(slideLayoutCommand(id)||slideThemeCommand(id)||id.startsWith('slides.design.format-background.'))?'Built-in design and layout settings apply to template slides. Imported PowerPoint objects are preserved.':slideArrangeCommand(id)?busy?'Finish the pending clipboard operation before arranging shapes.':'Select an editable shape to arrange it.':undefined}
   isAvailable={id=>Boolean(legacyAvailable(id)||styleAvailable(id)||arrange&&shapeSelected&&!busy&&slideArrangeCommand(id)||clipboardAvailable(id)||slideShapeCommandTypes[id]||direct[id]||(active&&slideTextCommandNames[id]))}
   isChecked={id=>!importedScene&&slideLayoutCommand(id)&&!slideLayoutCommand(id)!.insert?(layout??'Title and Content')===slideLayoutCommand(id)!.layout:!importedScene&&slideThemeCommand(id)?theme===slideThemeCommand(id):marks[id]?active?.isActive(marks[id])??false:align[id]?readSlideAlignment(active,slideLayoutGeometry(layout).align)===align[id]:undefined}
