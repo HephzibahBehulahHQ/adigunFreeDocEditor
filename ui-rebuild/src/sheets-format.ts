@@ -2,11 +2,11 @@
 export const sheetFontFamilies=['Aptos','Aptos Narrow','Calibri','Arial','Times New Roman','Cambria','Courier New','Verdana','Georgia','Tahoma','Trebuchet MS'] as const;
 export type SheetFontFamily=typeof sheetFontFamilies[number];
 export type SheetNumberFormat='General'|'Number'|'Currency'|'Percentage';
-export type SheetCellFormat={bold?:boolean;italic?:boolean;underline?:boolean;fontFamily?:SheetFontFamily;fontSize?:number;color?:string;fill?:string;align?:'left'|'center'|'right';numberFormat?:SheetNumberFormat;decimals?:number};
+export type SheetCellFormat={bold?:boolean;italic?:boolean;underline?:boolean;fontFamily?:SheetFontFamily;fontSize?:number;color?:string;fill?:string;align?:'left'|'center'|'right';numberFormat?:SheetNumberFormat;decimals?:number;borderSides?:number};
 export type SheetFormats=Record<string,SheetCellFormat>;
 export type SheetFormatPatch={[K in keyof SheetCellFormat]?:SheetCellFormat[K]|null};
-export const sheetFormatLimits={cells:2600,fontSizeMin:1,fontSizeMax:200,decimalsMax:10,properties:10} as const;
-const fields=['bold','italic','underline','fontFamily','fontSize','color','fill','align','numberFormat','decimals'] as const;
+export const sheetFormatLimits={cells:2600,fontSizeMin:1,fontSizeMax:200,decimalsMax:10,properties:11} as const;
+const fields=['bold','italic','underline','fontFamily','fontSize','color','fill','align','numberFormat','decimals','borderSides'] as const;
 const address=/^[A-Z](?:[1-9]\d?|100)$/;
 const rgb=/^#[0-9a-f]{6}$/i;
 const plainNumber=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
@@ -24,6 +24,7 @@ function validValue(key:string,value:unknown){
  if(key==='color'||key==='fill')return typeof value==='string'&&rgb.test(value);
  if(key==='align')return value==='left'||value==='center'||value==='right';
  if(key==='numberFormat')return typeof value==='string'&&['General','Number','Currency','Percentage'].includes(value);
+ if(key==='borderSides')return typeof value==='number'&&Number.isInteger(value)&&value>=1&&value<=15;
  if(key==='decimals')return typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=10;
  return false;
 }
@@ -64,4 +65,12 @@ export function formatSheetDisplay(calculatedValue:string,format:SheetCellFormat
  const number=Number(source);if(!Number.isFinite(number))return calculatedValue;
  const decimals=normalized.decimals??(mode==='Percentage'?0:2);
  return new Intl.NumberFormat('en-US',{style:mode==='Currency'?'currency':mode==='Percentage'?'percent':'decimal',...(mode==='Currency'?{currency:'USD',currencyDisplay:'symbol'}:{}),useGrouping:mode==='Currency',minimumFractionDigits:decimals,maximumFractionDigits:decimals,notation:'standard'}).format(Object.is(number,-0)?0:number);
+}
+
+/** Resolve shared requests once onto reserved grid edges; never change cell geometry. */
+export function sheetBorderPresentation(formats:SheetFormats,key:string,hiddenRows:ReadonlySet<number>=new Set<number>()):{borderRightColor?:string;borderBottomColor?:string;boxShadow?:string}{
+ if(!address.test(key))throw Error('Border address must remain within A1–Z100.');const row=Number(key.slice(1)),column=key.charCodeAt(0),own=formats[key]?.borderSides??0;if(hiddenRows.has(row))return {};
+ let previous=row-1,next=row+1;while(previous>=1&&hiddenRows.has(previous))previous--;while(next<=100&&hiddenRows.has(next))next++;
+ const right=!!(own&2)||(column<90&&!!((formats[String.fromCharCode(column+1)+row]?.borderSides??0)&8)),bottom=!!(own&4)||(next<=100&&!!((formats[String.fromCharCode(column)+next]?.borderSides??0)&1)),shadows=[previous<1&&own&1?'inset 0 1px #000000':'',column===65&&own&8?'inset 1px 0 #000000':''].filter(Boolean);
+ return {...(right?{borderRightColor:'#000000'}:{}),...(bottom?{borderBottomColor:'#000000'}:{}),...(shadows.length?{boxShadow:shadows.join(', ')}:{})};
 }
