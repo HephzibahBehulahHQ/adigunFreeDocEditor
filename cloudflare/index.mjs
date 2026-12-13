@@ -10,7 +10,9 @@ export default {
       return accountWorker.fetch(request, env);
     if (path === "/api/bot")
       return productBotWorker.fetch(request, env);
-    if ((path === "/" || path === "/index.html") && !new URL(request.url).searchParams.has("classic")) {
+    const retired = {"/docs.html":"docs","/sheets.html":"sheets","/slides.html":"slides","/pdf.html":"pdf","/ai.html":"slides","/tools.html":"tools"};
+    if (Object.hasOwn(retired,path)) return Response.redirect(new URL("/?module="+retired[path],request.url),302);
+    if (path === "/" || path === "/index.html") {
       const target = new URL("/rebuild/", request.url);
       const response = await env.ASSETS.fetch(new Request(target, request));
       if (!response.ok) return response;
