@@ -42,7 +42,16 @@ const PageBreak=Node.create({
 const ParagraphLayout=Extension.create({
  name:'paragraphLayout',
  addGlobalAttributes(){return [{types:['paragraph','heading'],attributes:{
-  indent:{default:0,parseHTML:element=>Math.max(0,Math.min(480,parseFloat(element.style.marginLeft)||0)),renderHTML:attrs=>attrs.indent?{style:`margin-left: ${attrs.indent}px`}:{}},
+  indent:{default:0,parseHTML:element=>{
+   const css=element.style.marginLeft,raw=element.getAttribute('data-docs-indent'),exact=raw!==null&&/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)?Number(raw):NaN;
+   if(Number.isFinite(exact)&&exact>=0&&exact<=480){
+    // Native CSS serialization rounds long fractional values in some browsers.
+    // Trust exact metadata only while it still describes that visible CSS value.
+    const probe=document.createElement('span');probe.style.marginLeft=exact+'px';
+    if(probe.style.marginLeft===css)return exact;
+   }
+   return Math.max(0,Math.min(480,parseFloat(css)||0));
+  },renderHTML:attrs=>attrs.indent?{style:`margin-left: ${attrs.indent}px`,'data-docs-indent':String(attrs.indent)}:{}},
   class:{default:null,parseHTML:element=>element.classList.contains('lead')?'lead':null,renderHTML:attrs=>attrs.class==='lead'?{class:'lead'}:{}},
  }}]},
 });
