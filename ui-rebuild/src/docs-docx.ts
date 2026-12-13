@@ -66,6 +66,9 @@ export function exportDocsDocx(editor:Editor,layout?:DocsPageLayout):Uint8Array{
     if(attrs.fontSize){const size=Math.round(points(attrs.fontSize,'font size')*2);if(size<1)throw Error('DOCX font size must be at least half a point.');property(`<w:sz w:val="${size}"/>`);}
     if(attrs.color)property(`<w:color w:val="${colour(attrs.color)}"/>`);
     if(attrs.backgroundColor){const fill=colour(attrs.backgroundColor);if(background&&background!==fill)throw Error('DOCX export cannot preserve overlapping run backgrounds.');background=fill;}
+    if(attrs.fontWeight==='700')property('<w:b/>');
+    if(attrs.fontStyle==='italic')property('<w:i/>');
+    if(attrs.fontStyle==='normal'){if(node.marks?.some(mark=>mark.type==='italic'))throw Error('DOCX export cannot resolve conflicting italic overrides.');property('<w:i w:val="0"/>');}
     if(attrs.fontWeight==='400'){if(node.marks?.some(mark=>mark.type==='bold'))throw Error('DOCX export cannot resolve conflicting bold overrides.');property('<w:b w:val="0"/>');}
     if(attrs.lineHeight)throw Error('DOCX export cannot preserve inline line heights. Set paragraph spacing or use a native copy.');
    }
