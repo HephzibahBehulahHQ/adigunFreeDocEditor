@@ -2,11 +2,11 @@
 export const sheetFontFamilies=['Aptos','Aptos Narrow','Calibri','Arial','Times New Roman','Cambria','Courier New','Verdana','Georgia','Tahoma','Trebuchet MS'] as const;
 export type SheetFontFamily=typeof sheetFontFamilies[number];
 export type SheetNumberFormat='General'|'Number'|'Currency'|'Percentage';
-export type SheetCellFormat={bold?:boolean;italic?:boolean;underline?:boolean;fontFamily?:SheetFontFamily;fontSize?:number;color?:string;fill?:string;align?:'left'|'center'|'right';numberFormat?:SheetNumberFormat;decimals?:number};
+export type SheetCellFormat={bold?:boolean;italic?:boolean;underline?:boolean;fontFamily?:SheetFontFamily;fontSize?:number;color?:string;fill?:string;align?:'left'|'center'|'right';numberFormat?:SheetNumberFormat;decimals?:number;borderSides?:number};
 export type SheetFormats=Record<string,SheetCellFormat>;
 export type SheetFormatPatch={[K in keyof SheetCellFormat]?:SheetCellFormat[K]|null};
-export const sheetFormatLimits={cells:2600,fontSizeMin:1,fontSizeMax:200,decimalsMax:10,properties:10} as const;
-const fields=['bold','italic','underline','fontFamily','fontSize','color','fill','align','numberFormat','decimals'] as const;
+export const sheetFormatLimits={cells:2600,fontSizeMin:1,fontSizeMax:200,decimalsMax:10,properties:11} as const;
+const fields=['bold','italic','underline','fontFamily','fontSize','color','fill','align','numberFormat','decimals','borderSides'] as const;
 const address=/^[A-Z](?:[1-9]\d?|100)$/;
 const rgb=/^#[0-9a-f]{6}$/i;
 const plainNumber=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
@@ -24,6 +24,7 @@ function validValue(key:string,value:unknown){
  if(key==='color'||key==='fill')return typeof value==='string'&&rgb.test(value);
  if(key==='align')return value==='left'||value==='center'||value==='right';
  if(key==='numberFormat')return typeof value==='string'&&['General','Number','Currency','Percentage'].includes(value);
+ if(key==='borderSides')return typeof value==='number'&&Number.isInteger(value)&&value>=1&&value<=15;
  if(key==='decimals')return typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=10;
  return false;
 }

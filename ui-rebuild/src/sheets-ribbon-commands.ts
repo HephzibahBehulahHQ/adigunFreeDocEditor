@@ -81,6 +81,8 @@ export function sheetRibbonFormatPatch(command:string,current:SheetCellFormat={}
  if(/^size\.(8|9|10|11|12|14|16|18|20|24|28|36|48|72)$/.test(command))return {fontSize:Number(command.slice(5))};
  const colors:Record<string,string>={automatic:'#000000',black:'#000000',white:'#ffffff',red:'#ff0000',yellow:'#ffff00',green:'#008000',blue:'#0000ff',purple:'#800080'};
  if(command.startsWith('font-color.')&&colors[command.slice(11)])return {color:colors[command.slice(11)]};
+ if(command==='border.all-borders')return {borderSides:15};
+ if(command==='border.none')return {borderSides:null};
  if(command==='fill-color.no-fill')return {fill:null};
  if(command.startsWith('fill-color.')&&colors[command.slice(11)])return {fill:colors[command.slice(11)]};
  const aligns:Record<string,'left'|'center'|'right'>={'align.left-align':'left','align.center-align':'center','align.right-align':'right'};

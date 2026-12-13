@@ -10,7 +10,7 @@ export type SheetNumberContext={worksheetId:string;cellTypes:Record<string,Sheet
 export type SheetNumberState={eligible:boolean;reason?:string;current:SheetNumberMode|'Currency'|'retained'|'mixed';decimals?:number|null;code?:string;preview:WorkbookCellDisplay};
 export type SheetFormatSettingsContext={identity:unknown;range:SheetRange;formats:SheetFormats;effectiveFormats?:SheetFormats;number?:SheetNumberContext};
 export type SheetFormatSettingsBinding={capture:()=>SheetFormatSettingsContext|undefined;apply:(identity:unknown,patch:SheetSettingsPatch)=>boolean};
-export type SheetSettingsValues={[K in SheetSettingsField]:SheetCellFormat[K]|null|undefined};
+export type SheetSettingsValues={[K in SheetSettingsField]:SheetCellFormat[K]|null|undefined}&{borderSides?:number|null};
 export type SheetFormatSettingsSnapshot={identity:unknown;range:SheetRange;formats:SheetFormats;signature:string;values:SheetSettingsValues;number?:SheetNumberContext;numberSignature:string;numberState?:SheetNumberState};
 function selected(range:SheetRange){const bounds=sheetBounds(range),keys:string[]=[];for(let row=bounds.top;row<=bounds.bottom;row++)for(let col=bounds.left;col<=bounds.right;col++)keys.push(String.fromCharCode(65+col)+row);return keys;}
 function dataRecord(value:unknown,label:string):Record<string,unknown>{
@@ -53,6 +53,7 @@ export function captureSheetFormatSettings(binding:SheetFormatSettingsBinding):S
  const context=binding.capture();if(!context||context.identity===undefined||context.identity===null)throw Error('Select editable worksheet cells first.');
  const formats=normalizeSheetFormats(context.formats),effective=context.effectiveFormats?normalizeSheetFormats(context.effectiveFormats):formats,range={...context.range},keys=selected(range),values={} as SheetSettingsValues;
  for(const field of sheetSettingsFields){const entries=keys.map(key=>(field==='align'?formats:effective)[key]?.[field]);(values as Record<string,unknown>)[field]=entries.every(value=>value===entries[0])?entries[0]:null;}
+ const borders=keys.map(key=>formats[key]?.borderSides);values.borderSides=borders.every(value=>value===borders[0])?borders[0]:null;
  const number=numberContext(context.number);return {identity:context.identity,range,formats,signature:JSON.stringify(formats),values,number,numberSignature:JSON.stringify(number)??'',numberState:numberState(number,formats,range)};
 }
 export function assertSheetFormatSettings(snapshot:SheetFormatSettingsSnapshot,binding:SheetFormatSettingsBinding){
