@@ -1,0 +1,97 @@
+{
+  "title": "Existing title",
+  "subtitle": "Existing body",
+  "notes": "Existing notes",
+  "theme": "Imported PowerPoint",
+  "pptxScene": {
+    "version": 1,
+    "width": 10,
+    "height": 7.5,
+    "background": "#FFFFFF",
+    "objects": [
+      {
+        "id": "locked_text",
+        "kind": "text",
+        "text": "Alpha\nBeta",
+        "rich": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "center"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Alpha",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    },
+                    {
+                      "type": "italic"
+                    },
+                    {
+                      "type": "textStyle",
+                      "attrs": {
+                        "fontFamily": "Arial",
+                        "fontSize": "18pt",
+                        "color": "#AA0011"
+                      }
+                    },
+                    {
+                      "type": "highlight",
+                      "attrs": {
+                        "color": "#FFFF00"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textAlign": "right"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Beta",
+                  "marks": [
+                    {
+                      "type": "underline"
+                    },
+                    {
+                      "type": "strike"
+                    },
+                    {
+                      "type": "textStyle",
+                      "attrs": {
+                        "fontFamily": "Calibri",
+                        "fontSize": "14pt",
+                        "color": "#123456"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "x": 0.1,
+        "y": 0.2,
+        "width": 0.5,
+        "height": 0.3,
+        "rotation": 15,
+        "opacity": 0.8,
+        "fontFamily": "Arial",
+        "fontSize": 18,
+        "color": "#112233",
+        "align": "center",
+        "margin": 7.2
+      }
+    ]
+  }
+}
