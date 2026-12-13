@@ -1,6 +1,6 @@
 import {sheetGridLimits} from './sheets-limits.ts';
 import {isNativeSlideTextBoxes,validateSlideTextBoxDeck} from './slides-text-boxes.ts';
-import type {PptxSceneText} from './pptx-scene.ts';
+import type {PptxSceneText,PptxSceneImage} from './pptx-scene.ts';
 import {isSlideBackground,type SlideBackground} from './slides-design.ts';
 import {isSlideLayout,type SlideLayout} from './slides-layout.ts';
 import {isXlsxSource,type XlsxSource} from './xlsx-source.ts';
@@ -17,7 +17,7 @@ import {samplePdfSource,blankPdfSource} from './pdf-samples.ts';
 import {isPdfSource,type PdfSource} from './pdf-source.ts';
 import {isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
 export type Kind='docs'|'sheets'|'slides'|'pdf'|'ai';
-export type Slide={textBoxes?:PptxSceneText[];pptxScene?:PptxSlideScene;background?:SlideBackground;layout?:SlideLayout;title:string;subtitle:string;notes:string;theme:string;titleRich?:SlideRich;subtitleRich?:SlideRich;shapes?:SlideShape[]};
+export type Slide={pictures?:PptxSceneImage[];freeObjectOrder?:string[];textBoxes?:PptxSceneText[];pptxScene?:PptxSlideScene;background?:SlideBackground;layout?:SlideLayout;title:string;subtitle:string;notes:string;theme:string;titleRich?:SlideRich;subtitleRich?:SlideRich;shapes?:SlideShape[]};
 export type DocxImportInfo={format:'docx';profile:'docx-subset-v1';sourceName:string;warnings:string[]};
 export type ToolImportInfo={tool:'markdown';format:'markdown'|'html';sourceName:string;warnings:string[]};
 export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;xlsxSource?:XlsxSource;workbook?:SheetWorkbook;cellFormats?:SheetFormats;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;officeImportInfo?:OfficeImportInfo;docxSource?:DocxSource;pptxSource?:PptxSource;pdfSource?:PdfSource};
