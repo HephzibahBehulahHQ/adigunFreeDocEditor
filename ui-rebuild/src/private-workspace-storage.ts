@@ -4,8 +4,9 @@ const prefix='adigun-private-workspace-v1:';
 const hex=/^[0-9a-f]{64}$/;
 type Envelope={version:1;scope:string;iv:string;ciphertext:string};
 function identitySnapshot(identity:PrivateWorkspaceIdentity):PrivateWorkspaceIdentity{
- if(!identity||typeof identity!=='object'||typeof identity.scope!=='string'||typeof identity.key!=='string'||!hex.test(identity.scope)||!hex.test(identity.key))throw Error('Invalid private workspace identity.');
- return {scope:identity.scope,key:identity.key};
+ if(!identity||typeof identity!=='object')throw Error('Invalid private workspace identity.');
+ const {scope,key}=identity;if(typeof scope!=='string'||typeof key!=='string'||!hex.test(scope)||!hex.test(key))throw Error('Invalid private workspace identity.');
+ return {scope,key};
 }
 export function privateWorkspaceStorageKey(scope:string):string{
  if(typeof scope!=='string'||!hex.test(scope))throw Error('Invalid private workspace scope.');
