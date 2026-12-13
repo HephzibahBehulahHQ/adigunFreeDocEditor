@@ -9,3 +9,7 @@ export const sheetAddressPattern=new RegExp('^'+sheetAddressSource+'$');
 export const sheetCellPattern=new RegExp('^('+sheetColumnAddressSource+')('+sheetRowAddressSource+')$');
 export const sheetBoundsLabel='A1–Z100';
 export const sheetLastAddress='Z100';
+export const sheetColumnPattern=new RegExp('^'+sheetColumnAddressSource+'$');
+export const sheetLastColumn='Z';
+/** CSV transport bytes remain distinct from raw workbook text accounting. */
+export const sheetCsvByteLimit=2*1024*1024;

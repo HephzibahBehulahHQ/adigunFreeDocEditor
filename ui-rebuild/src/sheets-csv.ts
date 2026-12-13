@@ -1,5 +1,6 @@
+import {sheetGridLimits,sheetCellPattern,sheetCsvByteLimit} from './sheets-limits.ts';
 import {strToU8} from 'fflate';
-export const csvLimits={bytes:2*1024*1024,rows:100,columns:26} as const;
+export const csvLimits={bytes:sheetCsvByteLimit,rows:sheetGridLimits.rows,columns:sheetGridLimits.columns} as const;
 function validateText(text:string){if(typeof text!=='string'||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(text)||Array.from(text).some(char=>{const code=char.codePointAt(0)!;return code>=0xd800&&code<=0xdfff}))throw Error('CSV contains unsupported control characters or invalid Unicode.');if(strToU8(text).length>csvLimits.bytes)throw Error('CSV exceeds the 2 MiB limit. Use a native copy to retain larger data.');}
 function parseDelimited(text:string,delimiter:','|'\t',stripBom:boolean):string[][]{
  validateText(text);if(stripBom&&text.startsWith('\ufeff'))text=text.slice(1);
@@ -29,7 +30,7 @@ export function serializeCsv(rows:string[][]){return serializeDelimited(rows,','
 export function serializeTsv(rows:string[][]){return serializeDelimited(rows,'\t')}
 export function cellsToCsv(cells:Record<string,string>){
  const widths=new Map<number,number>();let lastRow=1;
- for(const [key,value]of Object.entries(cells)){const match=/^([A-Z])([1-9]\d?|100)$/.exec(key);if(!match||typeof value!=='string')throw Error('CSV export supports cells A1–Z100 only. Use a native copy to retain other data.');const r=Number(match[2]),c=match[1].charCodeAt(0)-64;lastRow=Math.max(lastRow,r);widths.set(r,Math.max(widths.get(r)??1,c))}
+ for(const [key,value]of Object.entries(cells)){const match=sheetCellPattern.exec(key);if(!match||typeof value!=='string')throw Error('CSV export supports cells A1–Z100 only. Use a native copy to retain other data.');const r=Number(match[2]),c=match[1].charCodeAt(0)-64;lastRow=Math.max(lastRow,r);widths.set(r,Math.max(widths.get(r)??1,c))}
  return serializeCsv(Array.from({length:lastRow},(_,r)=>Array.from({length:widths.get(r+1)??1},(_,c)=>cells[String.fromCharCode(65+c)+(r+1)]??'')));
 }
 export function decodeCsv(bytes:Uint8Array){if(bytes.length>csvLimits.bytes)throw Error('Choose a UTF-8 CSV file up to 2 MiB.');try{return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes)}catch{throw Error('CSV must use valid UTF-8 text. Other encodings are unsupported.')}}
