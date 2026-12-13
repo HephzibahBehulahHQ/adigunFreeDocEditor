@@ -8,7 +8,7 @@ export function nativeSlideFreeObjects(slide:Slide):readonly NativeSlideFreeObje
  if(slide.freeObjectOrder===undefined)return objects;
  const byId=new Map(objects.map(object=>[object.id,object]));return slide.freeObjectOrder.map(id=>byId.get(id)!);
 }
-export function isNativeSlidePictures(value:unknown):value is PptxSceneImage[]{return Array.isArray(value)&&value.length<=100&&value.every(image=>image?.kind==='image'&&typeof image.src==='string'&&/^data:image\/(png|jpeg);base64,/.test(image.src)&&(image.rotation===undefined||image.rotation===0)&&image.x>=0&&image.y>=0&&image.width>0&&image.height>0&&image.x+image.width<=1.000001&&image.y+image.height<=1.000001)&&isPptxSlideScene({version:1,...nativeSlideSize,background:'#FFFFFF',objects:value})}
+export function isNativeSlidePictures(value:unknown):value is PptxSceneImage[]{return Array.isArray(value)&&value.length<=100&&value.every(image=>image?.kind==='image'&&image.crop===undefined&&typeof image.src==='string'&&/^data:image\/(png|jpeg);base64,/.test(image.src)&&(image.rotation===undefined||image.rotation===0)&&image.x>=0&&image.y>=0&&image.width>0&&image.height>0&&image.x+image.width<=1.000001&&image.y+image.height<=1.000001)&&isPptxSlideScene({version:1,...nativeSlideSize,background:'#FFFFFF',objects:value})}
 export function validNativeFreeObjectOrder(slide:Slide){
  if(slide.pptxScene)return slide.pictures===undefined&&slide.freeObjectOrder===undefined;
  if(slide.textBoxes!==undefined&&!Array.isArray(slide.textBoxes)||slide.pictures!==undefined&&!isNativeSlidePictures(slide.pictures))return false;
