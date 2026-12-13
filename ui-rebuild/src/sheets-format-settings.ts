@@ -1,6 +1,6 @@
 import {normalizeSheetFormats,patchSheetFormats,type SheetFormats,type SheetFormatPatch,type SheetCellFormat} from './sheets-format.ts';
 import {sheetBounds,type SheetRange} from './sheets-selection.ts';
-export const sheetSettingsFields=['fontFamily','fontSize','bold','italic','underline','color','fill'] as const;
+export const sheetSettingsFields=['fontFamily','fontSize','bold','italic','underline','color','fill','align'] as const;
 export type SheetSettingsField=typeof sheetSettingsFields[number];
 export type SheetSettingsPatch=Pick<SheetFormatPatch,SheetSettingsField>;
 export type SheetFormatSettingsContext={identity:unknown;range:SheetRange;formats:SheetFormats;effectiveFormats?:SheetFormats};
@@ -11,7 +11,7 @@ function selected(range:SheetRange){const bounds=sheetBounds(range),keys:string[
 export function captureSheetFormatSettings(binding:SheetFormatSettingsBinding):SheetFormatSettingsSnapshot{
  const context=binding.capture();if(!context||context.identity===undefined||context.identity===null)throw Error('Select editable worksheet cells first.');
  const formats=normalizeSheetFormats(context.formats),effective=context.effectiveFormats?normalizeSheetFormats(context.effectiveFormats):formats,range={...context.range},keys=selected(range),values={} as SheetSettingsValues;
- for(const field of sheetSettingsFields){const entries=keys.map(key=>effective[key]?.[field]);(values as Record<string,unknown>)[field]=entries.every(value=>value===entries[0])?entries[0]:null;}
+ for(const field of sheetSettingsFields){const entries=keys.map(key=>(field==='align'?formats:effective)[key]?.[field]);(values as Record<string,unknown>)[field]=entries.every(value=>value===entries[0])?entries[0]:null;}
  return {identity:context.identity,range,formats,signature:JSON.stringify(formats),values};
 }
 export function assertSheetFormatSettings(snapshot:SheetFormatSettingsSnapshot,binding:SheetFormatSettingsBinding){
@@ -21,7 +21,7 @@ export function assertSheetFormatSettings(snapshot:SheetFormatSettingsSnapshot,b
 export function effectiveSheetSettingsPatch(snapshot:SheetFormatSettingsSnapshot,patch:SheetSettingsPatch):SheetSettingsPatch{
  if(!patch||typeof patch!=='object'||Array.isArray(patch)||![Object.prototype,null].includes(Object.getPrototypeOf(patch)))throw Error('Invalid cell settings.');
  if(Object.getOwnPropertySymbols(patch).length)throw Error('Unsupported cell setting.');
- const descriptors=Object.getOwnPropertyDescriptors(patch);for(const [key,descriptor] of Object.entries(descriptors))if(!sheetSettingsFields.includes(key as SheetSettingsField)||!descriptor.enumerable||!Object.hasOwn(descriptor,'value'))throw Error('Unsupported cell setting.');
+ const descriptors=Object.getOwnPropertyDescriptors(patch);for(const [key,descriptor] of Object.entries(descriptors)){if(!sheetSettingsFields.includes(key as SheetSettingsField)||!descriptor.enumerable||!Object.hasOwn(descriptor,'value'))throw Error('Unsupported cell setting.');if(key==='align'&&!['left','center','right'].includes(descriptor.value))throw Error('Choose Left, Center or Right horizontal alignment.');}
  const next=patchSheetFormats(snapshot.formats,snapshot.range,patch),keys=selected(snapshot.range),effective:SheetSettingsPatch={};
  for(const field of Object.keys(patch) as SheetSettingsField[]){if(keys.some(key=>next[key]?.[field]!==snapshot.formats[key]?.[field]))(effective as Record<string,unknown>)[field]=patch[field];}
  return effective;
@@ -38,7 +38,10 @@ export function sheetSettingsPatchFromDraft(draft:SheetSettingsDraft):SheetSetti
  const patch:SheetSettingsPatch={};
  for(const [field,value] of Object.entries(draft)){
   if(!sheetSettingsFields.includes(field as SheetSettingsField))throw Error('Unsupported cell setting.');
-  if(field==='fontSize'){
+  if(field==='align'){
+   if(typeof value!=='string'||!['left','center','right'].includes(value))throw Error('Choose Left, Center or Right horizontal alignment.');
+   patch.align=value as 'left'|'center'|'right';
+  }else if(field==='fontSize'){
    if(value==='')patch.fontSize=null;
    else if(typeof value==='string'&&/^\d+(?:\.\d+)?$/.test(value))patch.fontSize=Number(value);
    else throw Error('Enter a font size from 1 to 200 in half-point steps.');
