@@ -1,4 +1,4 @@
-import {pdfOvalAppearance} from './pdf-oval';
+import {pdfOvalAppearance} from './pdf-oval.ts';
 import {PDFArray,PDFName,PDFString,PDFHexString} from 'pdf-lib';
 import {readPdf} from './pdf-engine.ts';
 import {assertPdfBytes} from './pdf-source.ts';
