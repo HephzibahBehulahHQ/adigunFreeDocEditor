@@ -42,7 +42,7 @@ const PageBreak=Node.create({
 const ParagraphLayout=Extension.create({
  name:'paragraphLayout',
  addGlobalAttributes(){return [{types:['paragraph','heading'],attributes:{
-  indent:{default:0,parseHTML:element=>Math.max(0,Math.min(480,parseInt(element.style.marginLeft)||0)),renderHTML:attrs=>attrs.indent?{style:`margin-left: ${attrs.indent}px`}:{}},
+  indent:{default:0,parseHTML:element=>Math.max(0,Math.min(480,parseFloat(element.style.marginLeft)||0)),renderHTML:attrs=>attrs.indent?{style:`margin-left: ${attrs.indent}px`}:{}},
   class:{default:null,parseHTML:element=>element.classList.contains('lead')?'lead':null,renderHTML:attrs=>attrs.class==='lead'?{class:'lead'}:{}},
  }}]},
 });
