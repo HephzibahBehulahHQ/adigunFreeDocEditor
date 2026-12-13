@@ -81,7 +81,7 @@ export function importDocsDocx(bytes:Uint8Array):DocxImportResult{
   if(font){element.style.fontFamily=font.includes(',')?JSON.stringify(font):font;if(!element.style.fontFamily)warn('Some font-family syntax was unsupported.')}
   const size=number(property(layers,'sz'),1,1200,'font-size');if(size!==undefined)element.style.fontSize=size/2+'pt';const fill=colour(layers,'color');if(fill)element.style.color=fill;
   const bold=toggle(layers,'b'),italic=toggle(layers,'i'),strike=toggle(layers,'strike');
-  if(bold!==true)element.style.fontWeight='400';if(italic===false){element.style.fontStyle='normal';warn('Some negative font-style overrides are not retained by the editor schema.')}
+  element.style.fontWeight=bold===true?'700':'400';if(italic!==undefined)element.style.fontStyle=italic?'italic':'normal';
   const highlight=property(layers,'highlight'),shading=property(layers,'shd','fill');let background:string|undefined;
   const highlights:Record<string,string>={yellow:'#ffff00',green:'#00ff00',cyan:'#00ffff',magenta:'#ff00ff',blue:'#0000ff',red:'#ff0000',darkBlue:'#000080',darkCyan:'#008080',darkGreen:'#008000',darkMagenta:'#800080',darkRed:'#800000',darkYellow:'#808000',darkGray:'#808080',lightGray:'#c0c0c0',black:'#000000',white:'#ffffff'};
   if(highlight&&highlight!=='none'){background=highlights[highlight];if(!background)warn('Some highlight colours were unsupported.')}
