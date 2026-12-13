@@ -32,3 +32,7 @@ PR #504, source `0e51d7e4e0b20ce4f2320da6c5f0427324b6d7d1`, passed current-head 
 PR #505, source `7381efa87708f02b4bd3e1b38a075f0c77729288`, passed current-head/merge-tree/main/Worker/Pages/CodeQL gates. Strict live routes/eight-runtime/six-build-file checks and actual Font/Fill/history/native/XLSX checks passed; independent openpyxl verified actual downloads. Only Font and solid Fill/No Fill are connected in the Format Cells dialog.
 
 PR #506, source `c1aff051ed60be4b914ddd6bf3b8e076684acf88`, passed current-head/merge-tree/main/Worker/Pages/CodeQL gates. Strict live routes/eight-runtime/six-build-file checks, actual alignment/history/native/PPTX checks and independent python-pptx passed. All seven bounded PR500–506 increments are delivered; the wider functional/interface acceptance goal remains active.
+
+## Current evidence snapshot
+
+See [13 December incremental delivery evidence](CORE_INCREMENTAL_DELIVERY_20261213.md) for the next delivered profiles, publication evidence boundaries and a separate source-placement inventory. The full goal remains active.

@@ -1,0 +1,55 @@
+{
+  "source": "cb3d986a79b58331463a27271d1c09f096ccb685",
+  "ribbons": [
+    {
+      "module": "Docs",
+      "tabs": 9,
+      "groups": 51,
+      "top": 209,
+      "nested": 107,
+      "launchers": 4,
+      "total": 320
+    },
+    {
+      "module": "Sheets",
+      "tabs": 10,
+      "groups": 29,
+      "top": 113,
+      "nested": 258,
+      "launchers": 1,
+      "total": 372
+    },
+    {
+      "module": "Slides",
+      "tabs": 11,
+      "groups": 39,
+      "top": 139,
+      "nested": 159,
+      "launchers": 3,
+      "total": 301
+    },
+    {
+      "module": "PDF",
+      "tabs": 10,
+      "groups": 24,
+      "top": 82,
+      "nested": 42,
+      "launchers": 0,
+      "total": 124
+    }
+  ],
+  "additionalContexts": {
+    "Sheets": 76,
+    "PDFFormEditing": {
+      "groups": 7,
+      "placements": 31
+    }
+  },
+  "definitions": {
+    "placement": "One catalog item per appearance, including recursive known children; same action in another tab counts again.",
+    "docsLaunchers": "Three Home launchers + Footnote/Endnote computed in DocsRibbon.tsx, outside catalog.",
+    "included": "Declared ribbon children include native dropdown choices and galleries; Sheets context and PDF Form Editing shown separately.",
+    "excluded": "Shared title/header/File/quickaccess/footer; settings-panel fields/buttons; dynamic ad-hoc native values; text/thumbnail/drawing context not listed above; import/property panels; runtime unknown-menu choices; noncommand gallery headings.",
+    "status": "Visibility only. Not a working-engine, exact-WPS-parity, browser-acceptance or live-deployment total."
+  }
+}
