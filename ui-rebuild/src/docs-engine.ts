@@ -1,3 +1,4 @@
+import {toggleDocsScript} from './docs-font-settings.ts';
 import {toggleDocsEmphasis} from './docs-font-style.ts';
 import {insertDocsHyperlink} from './docs-links.ts';
 import {DocsBookmarks,listDocsBookmarks} from './docs-bookmarks.ts';
@@ -24,7 +25,7 @@ import {prepareDocsHtml,changeDocsFontSize} from './docs-format.ts';
 
 // A selectable caret after a newly edited block object is useful, but merely
 // selecting/searching a loaded document must never append saved content.
-const DocsEmphasisShortcuts=Extension.create({name:'docsEmphasisShortcuts',priority:1100,addKeyboardShortcuts(){return {'Mod-b':()=>toggleDocsEmphasis(this.editor,'bold'),'Mod-i':()=>toggleDocsEmphasis(this.editor,'italic')}}});
+const DocsEmphasisShortcuts=Extension.create({name:'docsEmphasisShortcuts',priority:1100,addKeyboardShortcuts(){return {'Mod-b':()=>toggleDocsEmphasis(this.editor,'bold'),'Mod-i':()=>toggleDocsEmphasis(this.editor,'italic'),'Mod-,':()=>toggleDocsScript(this.editor,'subscript'),'Mod-.':()=>toggleDocsScript(this.editor,'superscript')}}});
 const DocsTrailingParagraph=Extension.create({
  name:'docsTrailingParagraph',
  addProseMirrorPlugins(){return [new Plugin({appendTransaction:(transactions,_old,state)=>{
@@ -103,8 +104,8 @@ export function runDocsCommand(editor:Editor,command:string,value?:string):boole
   case 'italic':return toggleDocsEmphasis(editor,'italic');
   case 'underline':return chain.toggleUnderline().run();
   case 'strikeThrough':return chain.toggleStrike().run();
-  case 'subscript':return chain.toggleSubscript().run();
-  case 'superscript':return chain.toggleSuperscript().run();
+  case 'subscript':return toggleDocsScript(editor,'subscript');
+  case 'superscript':return toggleDocsScript(editor,'superscript');
   case 'fontName':return chain.setFontFamily(value??'Calibri').run();
   case 'growFont':return changeDocsFontSize(editor,1);
   case 'shrinkFont':return changeDocsFontSize(editor,-1);
