@@ -176,7 +176,7 @@ function App(){
  const sheetFillDrag=useRef<{snapshot:ReturnType<typeof captureSheetClipboard>;target:string}|null>(null);const[sheetFillPreview,setSheetFillPreview]=useState<SheetRange|null>(null);
  const sheetClipboardEpoch=useRef(0),sheetClipboardPending=useRef(false);const[sheetClipboardBusy,setSheetClipboardBusy]=useState(false);const sheetClipboardView=useRef<{doc?:FileDoc;range:SheetRange;blocked:boolean;hiddenRows:ReadonlySet<number>}>({range:{anchor:'A1',focus:'A1'},blocked:false,hiddenRows:new Set()});
  const sheetSessions=useRef(new Map<string,SheetHistory>()),sheetArchivedSessions=useRef(new Map<string,SheetHistory>());
- const sheetSettingsSnapshot=useRef<{doc:FileDoc;cells:Record<string,string>;formats:SheetFormats;anchor:string;focus:string;accessEpoch:number;clipboardEpoch:number;identity:object}|null>(null);
+ const sheetSettingsSnapshot=useRef<{doc:FileDoc;cells:Record<string,string>;formats:SheetFormats;metadata:SheetHistory['metadata'];anchor:string;focus:string;accessEpoch:number;clipboardEpoch:number;identity:object}|null>(null);
  const sheetSettingsApply=useRef<(patch:SheetFormatPatch)=>boolean>(()=>false);
  const[autoSave,setAutoSave]=useState(false);
  const[dirtyIds,setDirtyIds]=useState<Set<string>>(()=>new Set()),[closing,setClosing]=useState<string|null>(null);const savedFiles=useRef(new Map(files.map(file=>[file.id,file])));const dirty=dirtyIds.size>0||toolDirtyIds.size>0;function markDirty(id:string){setDirtyIds(ids=>new Set(ids).add(id))}
@@ -288,11 +288,15 @@ function App(){
    const access=coreSettingsAccess.current,view=sheetClipboardView.current,current=view.doc;
    if(!current||current.kind!=='sheets'||access.doc!==current||!canUseCoreSettings(current.id,'sheets')||view.blocked||sheetClipboardPending.current||sheetFillDrag.current)return undefined;
    try{assertSheetFilterRangeVisible(view.range,view.hiddenRows)}catch{return undefined}
-   const session=sheetSession(current.id,current.cells),previous=sheetSettingsSnapshot.current;
-   if(!previous||previous.doc!==current||previous.cells!==session.cells||previous.formats!==session.formats||previous.anchor!==view.range.anchor||previous.focus!==view.range.focus||previous.accessEpoch!==access.epoch||previous.clipboardEpoch!==sheetClipboardEpoch.current){sheetSettingsSnapshot.current={doc:current,cells:session.cells,formats:session.formats,anchor:view.range.anchor,focus:view.range.focus,accessEpoch:access.epoch,clipboardEpoch:sheetClipboardEpoch.current,identity:{}}}
+   const session=sheetSession(current.id,current.cells),metadata=session.metadata,previous=sheetSettingsSnapshot.current;
+   if(current.workbook){
+    const worksheet=current.workbook.worksheets[current.workbook.activeSheet],sameData=(left:Record<string,string>,right:Record<string,string>)=>Object.keys(left).length===Object.keys(right).length&&Object.keys(left).every(key=>Object.hasOwn(right,key)&&left[key]===right[key]);
+    if(!metadata||!worksheet||!sameData(session.cells,worksheet.cells)||!sameData(metadata.cellTypes,worksheet.cellTypes)||!sameData(metadata.formatCodes??{},worksheet.formatCodes??{}))return undefined;
+   }
+   if(!previous||previous.doc!==current||previous.cells!==session.cells||previous.formats!==session.formats||previous.metadata!==metadata||previous.anchor!==view.range.anchor||previous.focus!==view.range.focus||previous.accessEpoch!==access.epoch||previous.clipboardEpoch!==sheetClipboardEpoch.current){sheetSettingsSnapshot.current={doc:current,cells:session.cells,formats:session.formats,metadata,anchor:view.range.anchor,focus:view.range.focus,accessEpoch:access.epoch,clipboardEpoch:sheetClipboardEpoch.current,identity:{}}}
    const effectiveFormats:SheetFormats={...session.formats};
    if(!current.workbook){for(const row of [1,8])for(let col=0;col<5;col++){const key=String.fromCharCode(65+col)+row;effectiveFormats[key]={bold:true,...session.formats[key]}}}
-   return {identity:sheetSettingsSnapshot.current!.identity,range:{...view.range},formats:session.formats,effectiveFormats};
+   return {identity:sheetSettingsSnapshot.current!.identity,range:{...view.range},formats:session.formats,effectiveFormats,...(current.workbook&&metadata?{number:{worksheetId:current.workbook.worksheets[current.workbook.activeSheet].id,cellTypes:metadata.cellTypes,formatCodes:metadata.formatCodes??{},preview:displayWorkbookCell(current.workbook,current.workbook.activeSheet,view.range.anchor)}}:{})};
   },
   apply:(identity,patch)=>{const current=sheetFormatSettingsBinding.capture();if(!current||current.identity!==identity)return false;return sheetSettingsApply.current(patch)}
  };

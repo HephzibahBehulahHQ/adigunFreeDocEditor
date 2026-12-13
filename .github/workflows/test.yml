@@ -54,6 +54,7 @@ jobs:
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_SETTINGS_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-format-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_ALIGNMENT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-alignment-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_INERT_PROTECTION_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-xlsx-inert-protection.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_NUMBER_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-number-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_TYPED_IF_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-typed-if.mjs
       - name: Retain browser screenshots and output evidence
         continue-on-error: true
@@ -107,6 +108,7 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-format-settings.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-alignment-settings.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-xlsx-inert-protection.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-number-settings.py --artifacts ui-rebuild/work/browser/sheets-number-settings
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-typed-if.py --artifacts ui-rebuild/work/browser/sheets-typed-if
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/independent/sheets_typed_clear_reader.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx-scene-visual.py
