@@ -12,8 +12,8 @@ for (const asset of ["product-account-ui.mjs", "product-account-ui.css"]) {
   await copyFile(new URL("cloudflare/" + asset, root), new URL(asset, output));
 }
 
-// Public identity assets contain no editor state or legacy editing runtime.
-for (const asset of ['.well-known/hb-product.json','assets/hb-official.jpg']) {
+// Shared public identity and theme assets contain no document state or editing runtime.
+for (const asset of ['.well-known/hb-product.json','assets/hb-official.jpg','company-footer.js','suite-preferences.js']) {
   const target=new URL(asset,output);await mkdir(new URL('.',target),{recursive:true});
   await copyFile(new URL(asset,root),target);
 }
