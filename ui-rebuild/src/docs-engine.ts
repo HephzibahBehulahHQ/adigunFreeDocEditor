@@ -62,6 +62,9 @@ export function createDocsEditor(html:string,pageLayout?:DocsPageLayout):Editor{
   element:document.createElement('div'),
   extensions:[StarterKit.configure({link:{openOnClick:false,autolink:false},trailingNode:false}),TextStyleKit.configure({backgroundColor:{types:['textStyle','paragraph','heading']},fontFamily:{types:['textStyle','paragraph','heading']},fontSize:{types:['textStyle','paragraph','heading']},color:{types:['textStyle','paragraph','heading']},lineHeight:{types:['textStyle','paragraph','heading']}}),Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:true}}),Image.configure({allowBase64:true}),Subscript,Superscript,PageBreak,ParagraphLayout,DocsStyles,DocsParagraphSpacing,DocsSearch,DocsTrailingParagraph,DocsBorders,DocsRunWeight,DocsEmphasisShortcuts,DocsPageHistory,DocsBookmarks],
   content:prepareDocsHtml(html),
+  // Native saves and Word imports carry significant edge/multiple spaces/tabs.
+  // Literal HTML newlines normalize to this schema's hardBreak nodes.
+  parseOptions:{preserveWhitespace:true},
   editorProps:{transformPastedHTML:prepareDocsHtml,attributes:{class:'document-editor',role:'textbox','aria-label':'Document text','aria-multiline':'true','data-editor-engine':'docs-structured-core','data-doc-history':'docs-history-boundaries','data-doc-page-history':'docs-page-layout-history',spellcheck:'true'}},
  });
  try{listDocsBookmarks(editor)}catch(error){editor.destroy();throw error;}
