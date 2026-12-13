@@ -308,5 +308,14 @@
     {"id":"slides.adigun-ai.add-visual-slide","label":"Add Visual Slide","tab":"Adigun AI","group":"Create","parent":null,"status":"unavailable","scope":"Deferred or unavailable; AI paused; no service or purchase simulated","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.adigun-ai.chat-history","label":"Chat History","tab":"Adigun AI","group":"Assistant","parent":null,"status":"unavailable","scope":"Deferred or unavailable; AI paused; no service or purchase simulated","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.adigun-ai.settings","label":"Settings","tab":"Adigun AI","group":"Assistant","parent":null,"status":"unavailable","scope":"Deferred or unavailable; AI paused; no service or purchase simulated","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"}
+  ],
+  "supplementalProfiles": [
+    {
+      "id": "slides.home.font.dialog",
+      "status": "partial",
+      "delivery": "integrated-and-locally-tested; production verification required",
+      "profile": "Selected native/imported text: existing four families, four styles,1\u2013400pt size and six-digit color; one guarded history edit. Other Font/Paragraph processing remains unavailable.",
+      "evidence": "SLIDES_FONT_APPLY.md"
+    }
   ]
 }
