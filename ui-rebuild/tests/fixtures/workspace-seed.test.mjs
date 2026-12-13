@@ -117,3 +117,18 @@ test('PDF context isolation requests a distinct second synthetic document withou
  assert.equal(pdfs[1].name,workspacePdfIsolationName);assert.equal(pdfs[1].pdfSource.sourceName,workspacePdfIsolationName);assert.equal(pdfs[0].pdfSource.data,pdfs[1].pdfSource.data);
  pdfs[0].page=2;assert.equal(pdfs[1].page,1);assert.equal(workspaceSeed({pdfIsolation:false}).length,4);assert.throws(()=>workspaceSeed({pdfIsolation:'yes'}));
 });
+
+test('native import equivalence accepts CSS color spelling only and rejects content or other attribute changes',async()=>{
+ const {JSDOM}=await import('jsdom');
+ const {assertDocsNativeImportEquivalent}=await import('./workspace-seed.mjs');
+ const dom=new JSDOM('<p></p>'),previous=Object.getOwnPropertyDescriptor(globalThis,'document');
+ Object.defineProperty(globalThis,'document',{configurable:true,value:dom.window.document});
+ try{
+  const page={evaluate:async(callback,value)=>callback(value)},expected={type:'doc',content:[{type:'paragraph',attrs:{indent:0},content:[{type:'text',text:'Alpha Beta',marks:[{type:'textStyle',attrs:{color:'#123456',fontSize:'18pt',fontFamily:'Arial'}}]}]}]},actual=structuredClone(expected);
+  actual.content[0].content[0].marks[0].attrs.color='rgb(18, 52, 86)';
+  const proof=await assertDocsNativeImportEquivalent(page,expected,actual);assert.equal(proof.actual.colors[0].canonical,'rgb(18, 52, 86)');
+  for(const alter of [value=>value.content[0].attrs.indent=5,value=>value.content[0].content[0].text='Changed',value=>value.content[0].content[0].marks[0].attrs.fontSize='19pt',value=>value.content[0].content[0].marks[0].attrs.color='#ffffff']){
+   const changed=structuredClone(actual);alter(changed);await assert.rejects(assertDocsNativeImportEquivalent(page,expected,changed));
+  }
+ }finally{if(previous)Object.defineProperty(globalThis,'document',previous);else Reflect.deleteProperty(globalThis,'document');dom.window.close()}
+});

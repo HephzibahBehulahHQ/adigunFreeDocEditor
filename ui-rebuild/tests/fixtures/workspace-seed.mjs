@@ -201,3 +201,27 @@ export async function installGuestStatusTransport(page,address){
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({step:'guest',remainingMs:0})});
  });
 }
+
+/** Native HTML reparsing may canonicalize CSS spelling, never document semantics. */
+export async function assertDocsNativeImportEquivalent(page,expected,actual){
+ const assert=(await import('node:assert/strict')).default;
+ const normalized=await page.evaluate(({expected,actual})=>{
+  const normalize=value=>{
+   const copy=structuredClone(value),colors=[];
+   const visit=node=>{
+    for(const mark of node.marks??[])if(mark.type==='textStyle'&&typeof mark.attrs?.color==='string'&&mark.attrs.color){
+     const probe=document.createElement('span');probe.style.color=mark.attrs.color;
+     if(!probe.style.color)throw Error('The native import contains an invalid explicit CSS color.');
+     colors.push({text:node.text,source:mark.attrs.color,canonical:probe.style.color});
+     mark.attrs.color=probe.style.color;
+    }
+    for(const child of node.content??[])visit(child);
+   };
+   visit(copy);return {json:copy,colors};
+  };
+  return {expected:normalize(expected),actual:normalize(actual)};
+ },{expected,actual});
+ assert.deepEqual(normalized.actual.json,normalized.expected.json,'Explicit native import must preserve all content and attributes; only equivalent CSS color spelling may differ.');
+ assert.deepEqual(normalized.actual.colors.map(({text,canonical})=>({text,canonical})),normalized.expected.colors.map(({text,canonical})=>({text,canonical})));
+ return normalized;
+}
