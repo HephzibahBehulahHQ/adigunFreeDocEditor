@@ -3,7 +3,7 @@
   "product": "AdigunFreeDocEditor",
   "website": "https://adigunfreedoceditor.hephzibahbehulah.com/",
   "scope": "Delivery of tested bounded profiles. Matrix counts and published code do not establish full WPS compatibility. AI remains paused.",
-  "evidenceInterpretation": "Interaction checks ran against local compiled builds; strict HTTPS proved every published build asset byte-identical to those tested builds. Root/rebuild release identity, classic entry and eight PDF runtime assets were independently verified. This is not a claim that every control works or that every interaction was exercised against the production origin.",
+  "evidenceInterpretation": "Each release distinguishes local compiled-build interaction checks from actual-origin browser checks where explicitly recorded. Strict HTTPS verifies published source identity, entry routes, PDF runtime and byte-identical tested build assets. Neither publication nor a bounded actual-origin workflow proves every control works or full WPS compatibility.",
   "matrixRule": "Command matrices describe their source snapshot. This append-only release registry records verified publication for the exact command profiles below; do not promote partial functionality to complete merely because it was published.",
   "releases": [
     {
@@ -1552,6 +1552,63 @@
       ],
       "interactionEvidence": "Actual-origin browser save/reopen and independent downloaded-file validation. Cloud Chromium lacks the environment proxy CA; unchanged live responses were forwarded through curl with normal TLS verification. Browser-native certificate trust is not claimed. Details in the permanent pull-request delivery record.",
       "limitations": "Value/type edits still invalidate formula caches; retained source caches do not imply support for unsupported formulas."
+    },
+    {
+      "sourceCommit": "c49dba263fda600902329a8c3516d80fd9187694",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Move an existing supported PDF sticky note on its current page using pointer or keyboard.",
+      "includedPullRequests": [
+        502
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49062296046",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49062296062",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49062296064"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2359816,
+          "path": "assets/index-DbuXZN2n.js",
+          "sha256": "aa059da3854ce5bdc160daf9f40ad1c20920b84e6c89fded1aec2b25c853ce3c"
+        },
+        {
+          "bytes": 210073,
+          "path": "assets/index-z1X7Ti-k.css",
+          "sha256": "f26a9c39383657d906ee8b634c0145ccb6f4d92fe0eaf01d6adc15cf08c2a1d8"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-BKidisT9.js",
+          "sha256": "2516d3b7ea8da52db8e9d4800766c29ad7540168727f6d7a4abad4e8461c5999"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-aZMcN_Yj.js",
+          "sha256": "1d7092908b066b01f901f4373f364a203f01c910b8ada9505e745c2c1ea04d67"
+        }
+      ],
+      "interactionEvidence": "Actual-origin browser: four rotations,125% zoom, bounds, cancellation, keyboard, exact undo/redo and native/PDF save/reopen. Independent pypdf inspected actual live downloads for Rect-only changes, preserved note references/attributes, page streams and exact reopened/history bytes. Account expiry tested only with local native Worker fixture. Live responses forwarded unchanged through curl normal TLS verification because Cloud Chromium lacked proxy CA; no browser-native trust claim. Permanent details in PR502.",
+      "limitations": "Only supported same-page indirect standard Text notes; no cross-page movement, resizing, signed-document preservation or full WPS/PDF parity claimed."
     }
   ]
 }
