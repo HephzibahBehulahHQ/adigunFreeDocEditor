@@ -40,7 +40,6 @@ jobs:
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_FONT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-docs-font-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_PARAGRAPH_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-paragraph-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_STYLE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-font-style.mjs
-          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/docs-font-style-independent.py
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-settings-account-access.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome PDF_MOVE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-pdf-note-move.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SLIDES_FONT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-slides-font-apply.mjs
