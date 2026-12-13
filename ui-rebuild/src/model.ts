@@ -1,5 +1,6 @@
+import {sheetGridLimits} from './sheets-limits.ts';
 import {isNativeSlideTextBoxes,validateSlideTextBoxDeck} from './slides-text-boxes.ts';
-import type {PptxSceneText} from './pptx-scene.ts';
+import type {PptxSceneText,PptxSceneImage} from './pptx-scene.ts';
 import {isSlideBackground,type SlideBackground} from './slides-design.ts';
 import {isSlideLayout,type SlideLayout} from './slides-layout.ts';
 import {isXlsxSource,type XlsxSource} from './xlsx-source.ts';
@@ -16,12 +17,12 @@ import {samplePdfSource,blankPdfSource} from './pdf-samples.ts';
 import {isPdfSource,type PdfSource} from './pdf-source.ts';
 import {isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
 export type Kind='docs'|'sheets'|'slides'|'pdf'|'ai';
-export type Slide={textBoxes?:PptxSceneText[];pptxScene?:PptxSlideScene;background?:SlideBackground;layout?:SlideLayout;title:string;subtitle:string;notes:string;theme:string;titleRich?:SlideRich;subtitleRich?:SlideRich;shapes?:SlideShape[]};
+export type Slide={pictures?:PptxSceneImage[];freeObjectOrder?:string[];textBoxes?:PptxSceneText[];pptxScene?:PptxSlideScene;background?:SlideBackground;layout?:SlideLayout;title:string;subtitle:string;notes:string;theme:string;titleRich?:SlideRich;subtitleRich?:SlideRich;shapes?:SlideShape[]};
 export type DocxImportInfo={format:'docx';profile:'docx-subset-v1';sourceName:string;warnings:string[]};
 export type ToolImportInfo={tool:'markdown';format:'markdown'|'html';sourceName:string;warnings:string[]};
 export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;xlsxSource?:XlsxSource;workbook?:SheetWorkbook;cellFormats?:SheetFormats;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;officeImportInfo?:OfficeImportInfo;docxSource?:DocxSource;pptxSource?:PptxSource;pdfSource?:PdfSource};
 export const meta:Record<Kind,{label:string;badge:string;color:string;ext:string}>={docs:{label:'Docs',badge:'W',color:'#2b579a',ext:'.docx'},sheets:{label:'Sheets',badge:'S',color:'#217346',ext:'.xlsx'},slides:{label:'Slides',badge:'P',color:'#d24726',ext:'.pptx'},pdf:{label:'PDF',badge:'PDF',color:'#dc2626',ext:'.pdf'},ai:{label:'AI Slides',badge:'S',color:'#7c3aed',ext:'.pptx'}};
-export const letters=Array.from({length:26},(_,i)=>String.fromCharCode(65+i));
+export const letters=Array.from({length:sheetGridLimits.columns},(_,i)=>String.fromCharCode(65+i));
 export {calculate} from './sheet-formulas.ts';
 
 const report='<h1>Project proposal</h1><p class="lead">Cybersecurity awareness programme</p><p>November 2026</p><h2>Overview</h2><p>This proposal sets out a cybersecurity awareness programme to help staff use our systems safely and respond effectively to security risks. It focuses on three key areas: secure access, phishing awareness and incident response.</p><h2>Objectives</h2><p>The programme will:</p><ul><li>Promote secure access to company systems through strong passwords, multi-factor authentication and appropriate access controls.</li><li>Build practical phishing awareness so staff can recognise, avoid and report suspicious messages.</li><li>Ensure a clear and consistent incident response, so security issues are reported quickly and handled within the correct procedures.</li></ul><h2>Deliverables</h2><p>The key deliverables and timetable are outlined below.</p><table><tbody><tr><th>Phase</th><th>Owner</th><th>Target</th></tr><tr><td>Programme design</td><td>HR / Security Team</td><td>15 Nov 2026</td></tr><tr><td>Training roll-out</td><td>Security Team</td><td>30 Nov 2026</td></tr><tr><td>Review & reporting</td><td>HR / Security Team</td><td>15 Dec 2026</td></tr></tbody></table>';

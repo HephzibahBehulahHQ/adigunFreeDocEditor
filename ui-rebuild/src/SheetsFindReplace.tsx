@@ -1,3 +1,4 @@
+import {sheetBoundsLabel} from './sheets-limits.ts';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Search,X,ChevronUp,ChevronDown} from 'lucide-react';
 import {findSheetMatches,nextSheetMatch,sheetSearchLimits,type SheetSearchOptions} from './sheets-search';
@@ -9,7 +10,7 @@ export function SheetsFindReplace({id,cells,current,initialFocus,onSelect,onRepl
  function navigate(direction:1|-1){const key=nextSheetMatch(matches,current,direction);if(key)onSelect(key)}
  function replaceCells(all:boolean){try{const target=all?undefined:(index>=0?current:nextSheetMatch(matches,current,1));if(!all&&!target)return;const count=onReplace(query,replacement,options,target);setMessage(`Replaced ${count} occurrence${count===1?'':'s'}.`)}catch(error){setMessage(error instanceof Error?error.message:'Replacement failed.')}}
  return <aside className="sheet-find-replace" aria-label="Sheet Find and Replace" data-sheet-search="sheets-find-replace" data-sheet-id={id} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();onClose()}}}>
- <header><strong>Find & Replace</strong><button aria-label="Close sheet search" onClick={onClose}><X size={15}/></button></header><p>Search raw cell contents and formulas (A1–Z100).</p>
+ <header><strong>Find & Replace</strong><button aria-label="Close sheet search" onClick={onClose}><X size={15}/></button></header><p>Search raw cell contents and formulas ({sheetBoundsLabel}).</p>
  <label>Find<input ref={find} aria-label="Find cell text" maxLength={sheetSearchLimits.query} value={query} onChange={event=>setQuery(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();navigate(event.shiftKey?-1:1)}}}/></label>
  <div className="sheet-find-options"><label><input type="checkbox" aria-label="Match case" checked={matchCase} onChange={event=>setMatchCase(event.target.checked)}/>Match case</label><label><input type="checkbox" aria-label="Whole cell" checked={wholeCell} onChange={event=>setWholeCell(event.target.checked)}/>Whole cell</label></div>
  <div className="sheet-find-navigation"><span role="status">{result.error||(!query?'Enter text to search':`${matches.length} matching cell${matches.length===1?'':'s'}${index>=0?' · '+(index+1)+' of '+matches.length:''}`)}</span><button aria-label="Previous matching cell" disabled={!matches.length} onClick={()=>navigate(-1)}><ChevronUp size={16}/></button><button aria-label="Next matching cell" disabled={!matches.length} onClick={()=>navigate(1)}><ChevronDown size={16}/></button></div>
