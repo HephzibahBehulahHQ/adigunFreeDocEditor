@@ -108,3 +108,12 @@ test('page Guest status fixture is explicit loopback-only and falls through all 
  for(const body of [{step:'guest',allowStart:true},{step:'verify',code:'123456'},{step:'sign-out'},{step:'guest',allowStart:false,storageScope:'forbidden'},null,'malformed']){const protected_=route(body);await handler(protected_);assert.equal(protected_.outcome.fallback,1);assert.equal(protected_.outcome.fulfilled,undefined)}
  const get=route({step:'guest',allowStart:false},'GET');await handler(get);assert.equal(get.outcome.fallback,1);
 });
+
+test('PDF context isolation requests a distinct second synthetic document without changing default recents',async()=>{
+ const {workspacePdfIsolationName}=await import('./workspace-seed.mjs');
+ assert.equal(workspaceSeed().filter(file=>file.kind==='pdf').length,1);
+ const files=workspaceSeed({pdfIsolation:true}),pdfs=files.filter(file=>file.kind==='pdf');
+ assert.equal(files.length,5);assert.equal(pdfs.length,2);assert.notEqual(pdfs[0].id,pdfs[1].id);assert.notEqual(pdfs[0].name,pdfs[1].name);assert.notStrictEqual(pdfs[0].pdfSource,pdfs[1].pdfSource);
+ assert.equal(pdfs[1].name,workspacePdfIsolationName);assert.equal(pdfs[1].pdfSource.sourceName,workspacePdfIsolationName);assert.equal(pdfs[0].pdfSource.data,pdfs[1].pdfSource.data);
+ pdfs[0].page=2;assert.equal(pdfs[1].page,1);assert.equal(workspaceSeed({pdfIsolation:false}).length,4);assert.throws(()=>workspaceSeed({pdfIsolation:'yes'}));
+});

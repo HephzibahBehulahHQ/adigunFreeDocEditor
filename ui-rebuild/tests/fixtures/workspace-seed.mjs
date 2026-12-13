@@ -1,6 +1,7 @@
 // Explicit feature-test data only. Never imported by the application or shared launchers.
 import {makeDoc,isFileDoc} from '../../src/model.ts';
 
+export const workspacePdfIsolationName='Fixture Reference.pdf';
 export const workspaceFixtureNames=Object.freeze({
  docs:'Adigun Docs Quick Start Guide.docx',
  sheets:'Adigun Sheets Quick Start Guide.xlsx',
@@ -9,12 +10,14 @@ export const workspaceFixtureNames=Object.freeze({
 });
 
 /** Independent synthetic documents. This function never writes browser storage. */
-export function workspaceSeed({kinds=['docs','sheets','slides','pdf'],presentationCases=0,idPrefix='feature-fixture'}={}){
+export function workspaceSeed({kinds=['docs','sheets','slides','pdf'],presentationCases=0,pdfIsolation=false,idPrefix='feature-fixture'}={}){
  if(!Array.isArray(kinds)||new Set(kinds).size!==kinds.length||kinds.some(kind=>!Object.hasOwn(workspaceFixtureNames,kind)))throw Error('Fixture kinds must be distinct supported core modules.');
  if(!Number.isSafeInteger(presentationCases)||presentationCases<0||presentationCases>4)throw Error('Fixture presentation count must be between zero and four.');
  if(typeof idPrefix!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(idPrefix))throw Error('Use a synthetic fixture identity prefix.');
+ if(typeof pdfIsolation!=='boolean')throw Error('PDF isolation fixture must be explicitly enabled or disabled.');
  const create=(kind,name,id)=>({...makeDoc(kind,name),id:idPrefix+'-'+id,location:'Test fixtures',modified:'Just now'});
  const documents=kinds.map(kind=>create(kind,workspaceFixtureNames[kind],kind));
+ if(pdfIsolation)documents.push(create('pdf',workspacePdfIsolationName,'pdf-isolation'));
  for(let index=1;index<=presentationCases;index++)documents.push({...create('slides',`Fixture Presentation ${index}.pptx`,'presentation-'+index),modified:'Yesterday '+index+':00 PM'});
  if(!documents.every(isFileDoc))throw Error('Fixture generation produced invalid native documents.');
  return documents;
