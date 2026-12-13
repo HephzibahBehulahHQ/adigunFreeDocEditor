@@ -1,3 +1,5 @@
+import {isNativeSlideTextBoxes,validateSlideTextBoxDeck} from './slides-text-boxes.ts';
+import type {PptxSceneText} from './pptx-scene.ts';
 import {isSlideBackground,type SlideBackground} from './slides-design.ts';
 import {isSlideLayout,type SlideLayout} from './slides-layout.ts';
 import {isXlsxSource,type XlsxSource} from './xlsx-source.ts';
@@ -14,7 +16,7 @@ import {samplePdfSource,blankPdfSource} from './pdf-samples.ts';
 import {isPdfSource,type PdfSource} from './pdf-source.ts';
 import {isDocsPageLayout,type DocsPageLayout} from './docs-page-layout.ts';
 export type Kind='docs'|'sheets'|'slides'|'pdf'|'ai';
-export type Slide={pptxScene?:PptxSlideScene;background?:SlideBackground;layout?:SlideLayout;title:string;subtitle:string;notes:string;theme:string;titleRich?:SlideRich;subtitleRich?:SlideRich;shapes?:SlideShape[]};
+export type Slide={textBoxes?:PptxSceneText[];pptxScene?:PptxSlideScene;background?:SlideBackground;layout?:SlideLayout;title:string;subtitle:string;notes:string;theme:string;titleRich?:SlideRich;subtitleRich?:SlideRich;shapes?:SlideShape[]};
 export type DocxImportInfo={format:'docx';profile:'docx-subset-v1';sourceName:string;warnings:string[]};
 export type ToolImportInfo={tool:'markdown';format:'markdown'|'html';sourceName:string;warnings:string[]};
 export type FileDoc={id:string;name:string;kind:Kind;location:string;modified:string;size:string;starred:boolean;html:string;cells:Record<string,string>;slides:Slide[];page:number;pageLayout?:DocsPageLayout;xlsxSource?:XlsxSource;workbook?:SheetWorkbook;cellFormats?:SheetFormats;importInfo?:DocxImportInfo;toolInfo?:ToolImportInfo;officeImportInfo?:OfficeImportInfo;docxSource?:DocxSource;pptxSource?:PptxSource;pdfSource?:PdfSource};
@@ -53,6 +55,6 @@ export function isFileDoc(value:unknown):value is FileDoc{
  if(v.toolInfo!==undefined){const info=v.toolInfo as Record<string,unknown>;if(v.kind!=='docs'||!info||typeof info!=='object'||Array.isArray(info)||info.tool!=='markdown'||!['markdown','html'].includes(String(info.format))||typeof info.sourceName!=='string'||info.sourceName.length>1024||!Array.isArray(info.warnings)||info.warnings.length>128||!info.warnings.every(warning=>typeof warning==='string'&&warning.length<=500))return false}
  if(!Number.isInteger(v.page)||Number(v.page)<1||(v.pdfSource!==undefined&&Number(v.page)>(v.pdfSource as PdfSource).pageCount))return false;
  if(!v.cells||typeof v.cells!=='object'||Array.isArray(v.cells)||!Object.values(v.cells).every(x=>typeof x==='string'))return false;
- if(Array.isArray(v.slides)){const scenes=v.slides.flatMap(s=>s?.pptxScene?[s.pptxScene]:[]);if(scenes.length&&!isPptxScenes(scenes))return false}
- return Array.isArray(v.slides)&&v.slides.length>0&&v.slides.every(s=>s&&typeof s==='object'&&['title','subtitle','notes','theme'].every(k=>typeof s[k]==='string')&&(s.pptxScene===undefined||isPptxSlideScene(s.pptxScene)&&s.background===undefined&&s.layout===undefined)&&(s.background===undefined||isSlideBackground(s.background))&&(s.layout===undefined||isSlideLayout(s.layout))&&(s.shapes===undefined||isSlideShapes(s.shapes))&&(['title','subtitle'] as const).every(k=>s[k+'Rich']===undefined||(isSlideRich(s[k+'Rich'])&&slideRichText(s[k+'Rich'])===s[k])));
+ if(Array.isArray(v.slides)){if(!validateSlideTextBoxDeck(v.slides))return false;const scenes=v.slides.flatMap(s=>s?.pptxScene?[s.pptxScene]:[]);if(scenes.length&&!isPptxScenes(scenes))return false}
+ return Array.isArray(v.slides)&&v.slides.length>0&&v.slides.every(s=>s&&typeof s==='object'&&['title','subtitle','notes','theme'].every(k=>typeof s[k]==='string')&&(s.pptxScene===undefined||isPptxSlideScene(s.pptxScene)&&s.background===undefined&&s.layout===undefined)&&(s.background===undefined||isSlideBackground(s.background))&&(s.layout===undefined||isSlideLayout(s.layout))&&(s.shapes===undefined||isSlideShapes(s.shapes))&&(s.textBoxes===undefined||!s.pptxScene&&isNativeSlideTextBoxes(s.textBoxes))&&(['title','subtitle'] as const).every(k=>s[k+'Rich']===undefined||(isSlideRich(s[k+'Rich'])&&slideRichText(s[k+'Rich'])===s[k])));
 }
