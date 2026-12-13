@@ -20,6 +20,8 @@ try{
  async function reopen(path){const previous=await page.locator('[data-sheet-grid]').getAttribute('data-sheet-id');await input.setInputFiles(path);await page.waitForFunction(previous=>{const grid=document.querySelector('[data-sheet-grid]');return !!grid&&grid.dataset.sheetId!==previous},previous);await page.getByLabel('Cell A1',{exact:true}).waitFor()}
  await reopen(out+'edited.adigun.json');await check(changed);await reopen(out+'edited.xlsx');await check(changed);await page.getByLabel('Name box',{exact:true}).fill('E7:E9');await page.getByLabel('Name box',{exact:true}).press('Enter');assert.match(await summary.innerText(),/Count: 2/);assert.match(await summary.innerText(),/Sum: 0/);
  if(accountRequired){
+  // Fresh imports are deliberately unsaved until the user chooses Save.
+  await page.locator('.quick-access [aria-label=Save]').click();
   const cell=page.getByLabel('Cell A4',{exact:true});await cell.click();await cell.press('End');
   await page.waitForFunction(()=>{const id=document.querySelector('[data-sheet-grid]')?.dataset.sheetId,files=JSON.parse(localStorage.getItem('adigun-rebuild-files')||'[]');return files.some(file=>file.id===id&&file.cells.A4==='0')});
   const filesBefore=await page.evaluate(()=>localStorage.getItem('adigun-rebuild-files')),activeId=await page.locator('[data-sheet-grid]').getAttribute('data-sheet-id'),beforeExpiry=JSON.parse(filesBefore).find(file=>file.id===activeId),box=await cell.boundingBox();
