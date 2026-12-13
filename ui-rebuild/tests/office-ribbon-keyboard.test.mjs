@@ -66,3 +66,15 @@ test('native radio-button glyph uses Circle rather than generic fallback',()=>{
  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
  try{act(()=>root.render(createElement(RibbonIcon,{name:'Circle'})));assert.ok(host.querySelector('svg.lucide-circle'));assert.equal(host.querySelector('svg.lucide-sliders-horizontal'),null)}finally{act(()=>root.unmount());host.remove()}
 });
+
+test('connected disabled actions opt out of inspection while default inert settings retain it',()=>{
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host),commands=[],model={text:'Original',edits:0};
+ const items=[{id:'default-setting',label:'Default setting',disabled:true},{id:'explicit-setting',label:'Explicit setting',disabled:true,inspectDisabled:true},{id:'blocked-action',label:'Blocked action',disabled:true,inspectDisabled:false},{id:'ready-action',label:'Ready action',inspectDisabled:false}];
+ try{
+  act(()=>root.render(createElement(OfficeRibbon,{groups:[{id:'actions',label:'Actions',items:[{id:'menu',label:'Actions',kind:'split',children:items}]}],inspectUnavailable:true,onCommand:id=>{commands.push(id);model.edits++}})));
+  const open=()=>act(()=>host.querySelector('[aria-label="Actions options"]').click());open();
+  const blocked=document.querySelector('[data-ribbon-command="blocked-action"]');assert.equal(blocked.disabled,true);assert.equal(blocked.getAttribute('aria-haspopup'),null);act(()=>blocked.click());assert.equal(document.querySelector('[role=dialog]'),null);assert.deepEqual(commands,[]);assert.deepEqual(model,{text:'Original',edits:0});
+  for(const id of ['default-setting','explicit-setting']){if(!document.querySelector('[role=menu]'))open();const setting=document.querySelector('[data-ribbon-command="'+id+'"]');assert.equal(setting.disabled,false);assert.equal(setting.getAttribute('aria-haspopup'),'dialog');act(()=>setting.click());const dialog=document.querySelector('[role=dialog]');assert.ok(dialog);assert.equal(dialog.querySelector('footer button').disabled,true);assert.deepEqual(commands,[]);assert.deepEqual(model,{text:'Original',edits:0});act(()=>dialog.querySelector('footer button:last-child').click())}
+  open();const ready=document.querySelector('[data-ribbon-command="ready-action"]');assert.equal(ready.disabled,false);assert.equal(ready.getAttribute('aria-haspopup'),null);act(()=>ready.click());assert.deepEqual(commands,['ready-action']);assert.deepEqual(model,{text:'Original',edits:1});assert.equal(document.querySelector('[role=dialog]'),null);
+ }finally{act(()=>root.unmount());host.remove()}
+});
