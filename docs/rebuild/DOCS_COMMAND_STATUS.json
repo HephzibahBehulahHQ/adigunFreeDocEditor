@@ -1,5 +1,5 @@
 {
-  "scope": "Complete 276-placement catalog audit. Status describes actual supported subset, not exact WPS parity or deployment. Root release verification remains separate.",
+  "scope": "Historical 276-placement catalog audit with later bounded supplemental profiles. Catalog counts do not establish full WPS parity or deployment; root release verification remains separate.",
   "baseline": "4e1b926e60d8788bcc6f4ceac8cbd94c2cd99fdf",
   "count": 276,
   "counts": {
@@ -2767,6 +2767,15 @@
       "status": "unavailable",
       "evidence": "No enabled engine adapter or missing source submenu details.",
       "reference": "Owner screenshot/catalog requirement."
+    }
+  ],
+  "supplementalProfiles": [
+    {
+      "id": "docs.home.font.dialog",
+      "status": "partial",
+      "delivery": "implemented-and-locally-tested; production verification required",
+      "profile": "Changed Latin font family, 1\u2013200pt half-step size and six-digit color on a nonempty selected-text range; one undo, source/history/access guards. Unsupported edited fields block Apply. Other Font/Paragraph processing remains unavailable.",
+      "evidence": "DOCS_FONT_SETTINGS_APPLY.md; docs-font-settings.test.mjs; browser-docs-font-settings.mjs; independent python-docx reader."
     }
   ]
 }

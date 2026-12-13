@@ -13,3 +13,9 @@ Required checks (run from ui-rebuild, dependency symlink retained):
 - Existing `node tests/browser-docs-text-settings.mjs` and Docs interface/layout/shortcut/fullscreen regression commands during integration.
 
 Add the new Node commands to the shared package scripts during root integration; feature branch does not modify shared scripts. The browser test uses the real native account Worker fixture and actual download/open flows. The optional required-account browser path expires the actual Worker lease, attempts Apply despite DOM inert, then registers and signs in through password plus OTP to prove an old draft cannot revive. This path requires root account binding. No publication is performed by this branch.
+
+Root integration adds a monotonic access key covering document/model identity, account status/deadline and global blocked transitions, including guest expiry where status and deadline remain unchanged. The immediate allowed getter checks the performance-clock deadline before a timer/render tick. It does not rely on DOM inert as the mutation guard.
+
+Root also repairs shared account access over pending panels: account/gate layers sit above feature overlays, pending body portals become inert while locked, and fullscreen exits on lock so the account prompt remains visible. `browser-settings-account-access.mjs` verifies real pointer/input access and unchanged editor content for an expired Paragraph panel both in and outside fullscreen. This does not change account credentials, the service protocol, trial duration or access policy.
+
+Local integrated production build, Font/native/DOCX/expiry→OTP browser tests, independent reader, existing text-settings inspection and shared native-key modal regression passed. Normal PR/current-head security checks, production publication and live source/asset/behavior verification are still release gates.
