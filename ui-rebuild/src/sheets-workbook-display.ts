@@ -1,3 +1,4 @@
+import {parseTypedSheetExpression,type TypedSheetExpression} from './typed-sheet-expression.ts';
 import {formatSheetDisplay} from './sheets-format.ts';
 import type {SheetWorkbook,SheetWorksheet,SheetFormulaCache} from './sheets-workbook.ts';
 type Scalar={value:number|string|boolean;kind:'number'|'string'|'boolean'|'blank';ref?:boolean};type Value=Scalar|Value[];
@@ -6,17 +7,80 @@ function unknown():never{throw new Unsupported('Formula preserved; recalculation
 const scalar=(value:number|string|boolean,kind:Scalar['kind']=typeof value as Scalar['kind']):Scalar=>({value,kind});
 function number(v:Value):number{if(Array.isArray(v))return fail('#VALUE!');if(v.kind==='blank')return 0;if(v.kind==='boolean')return v.value?1:0;const n=Number(v.value);return Number.isFinite(n)?n:fail('#VALUE!')}
 const finite=(n:number)=>Number.isFinite(n)?n:fail('#NUM!');
-function evaluator(w:SheetWorkbook){let work=0;const memo=new Map<string,Scalar>();
+function evaluator(w:SheetWorkbook){
+ let work=0,evaluationDepth=0;const memo=new Map<string,Scalar>();
+ const spend=()=>{if(++work>20000)unknown()};
  function cache(c:SheetFormulaCache){if(c.type==='error')return fail(c.value);return c.type==='boolean'?scalar(c.value==='TRUE'):c.type==='number'?scalar(Number(c.value)):scalar(c.value,'string')}
- function read(index:number,address:string,seen:Set<string>):Scalar{if(++work>20000||seen.size>128)unknown();address=address.replace(/\$/g,'').toUpperCase();const sheet=w.worksheets[index],id=index+':'+address;if(!sheet||!/^[A-Z](?:[1-9]\d?|100)$/.test(address))return fail('#REF!');if(seen.has(id))return fail('#CYCLE!');const ready=memo.get(id);if(ready)return {...ready,ref:true};const raw=sheet.cells[address],type=sheet.cellTypes[address];let v:Scalar;if(raw===undefined)v=scalar('','blank');else if(type==='formula'){const next=new Set(seen);next.add(id);v=sheet.formulaCaches[address]?cache(sheet.formulaCaches[address]):parse(raw,index,next)}else if(type==='number')v=scalar(Number(raw));else if(type==='boolean')v=scalar(raw==='TRUE');else if(type==='error')return fail(raw);else if(type==='date'){const time=Date.parse(raw.includes('T')&&!/(?:Z|[+-]\d\d:\d\d)$/i.test(raw)?raw+'Z':raw);let days=(time-(w.date1904?Date.UTC(1904,0,1):Date.UTC(1899,11,31)))/86400000;if(!w.date1904&&time>=Date.UTC(1900,2,1))days++;v=scalar(days)}else v=scalar(raw,'string');memo.set(id,v);return {...v,ref:true}}
- function parse(source:string,sheet:number,seen:Set<string>):Scalar{let p=1,depth=0;if(!source.startsWith('=')||source.length>8192)unknown();const space=()=>{while(p<source.length&&/\s/.test(source[p]))p++},take=(s:string)=>{space();if(source.slice(p,p+s.length)===s){p+=s.length;return true}return false};
- function reference(index:number):Value|undefined{space();const start=/^\$?([A-Z])\$?([1-9]\d?|100)(?![A-Za-z0-9_])/i.exec(source.slice(p));if(!start)return;p+=start[0].length;const key=start[1].toUpperCase()+start[2];if(!take(':'))return read(index,key,seen);space();const end=/^\$?([A-Z])\$?([1-9]\d?|100)(?![A-Za-z0-9_])/i.exec(source.slice(p));if(!end)unknown();p+=end[0].length;const values:Value[]=[];for(let row=Math.min(Number(start[2]),Number(end[2]));row<=Math.max(Number(start[2]),Number(end[2]));row++)for(let col=Math.min(start[1].toUpperCase().charCodeAt(0),end[1].toUpperCase().charCodeAt(0));col<=Math.max(start[1].toUpperCase().charCodeAt(0),end[1].toUpperCase().charCodeAt(0));col++)values.push(read(index,String.fromCharCode(col)+row,seen));return values}
- function primary():Value{if(++depth>64||++work>20000)unknown();try{space();if(take('(')){const value=expression();if(!take(')'))unknown();return value}if(source[p]==='"'){p++;let text='';while(p<source.length){const c=source[p++];if(c==='"'){if(source[p]==='"'){text+='"';p++;continue}return scalar(text,'string')}text+=c;}return unknown()}const numeric=/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(source.slice(p));if(numeric){p+=numeric[0].length;return scalar(finite(Number(numeric[0])))}const prefix=/^(?:'((?:[^']|'')+)'|([A-Za-z_][A-Za-z0-9_.]*))!/.exec(source.slice(p));if(prefix){p+=prefix[0].length;const title=(prefix[1]?.replace(/''/g,"'")??prefix[2]).toLocaleLowerCase('en-US'),index=w.worksheets.findIndex(s=>s.name.toLocaleLowerCase('en-US')===title);if(index<0)return fail('#REF!');return reference(index)??unknown()}const ref=reference(sheet);if(ref!==undefined)return ref;const name=/^[A-Za-z_][A-Za-z0-9_.]*/.exec(source.slice(p));if(!name)unknown();p+=name[0].length;const fn=name[0].toUpperCase();space();if(['TRUE','FALSE'].includes(fn)&&source[p]!=='(')return scalar(fn==='TRUE');if(!take('(')||!['SUM','AVERAGE','COUNT','MIN','MAX','ABS','ROUND','TRUE','FALSE'].includes(fn))unknown();const args:Value[]=[];if(!take(')')){do{args.push(expression())}while(take(','));if(!take(')'))unknown()}if(fn==='TRUE'||fn==='FALSE'){if(args.length)unknown();return scalar(fn==='TRUE')}if(!args.length)unknown();if(fn==='ABS'){if(args.length!==1)return fail('#VALUE!');return scalar(Math.abs(number(args[0])))}if(fn==='ROUND'){if(args.length!==2)return fail('#VALUE!');const n=number(args[0]),digits=number(args[1]);if(!Number.isInteger(digits)||Math.abs(digits)>15)return fail('#NUM!');const shift=(v:number,d:number)=>{const [m,e='0']=String(v).split('e');return Number(m+'e'+(Number(e)+d))},scaled=shift(Math.abs(n),digits);return scalar(finite(Number.isFinite(scaled)?Math.sign(n)*shift(Math.round(scaled),-digits):n))}const flat:Scalar[]=[];const flatten=(value:Value)=>Array.isArray(value)?value.forEach(flatten):flat.push(value);args.forEach(flatten);const numbers:number[]=[];for(const value of flat){if(value.kind==='number')numbers.push(Number(value.value));else if(!value.ref&&value.kind!=='blank'){if(value.kind==='boolean')numbers.push(value.value?1:0);else if(String(value.value).trim()!==''&&Number.isFinite(Number(value.value)))numbers.push(Number(value.value));else if(fn!=='COUNT')return fail('#VALUE!')}}if(fn==='COUNT')return scalar(numbers.length);if(fn==='AVERAGE'&&!numbers.length)return fail('#DIV/0!');const total=numbers.reduce((a,b)=>a+b,0);return scalar(finite(fn==='SUM'?total:fn==='AVERAGE'?total/numbers.length:fn==='MIN'?(numbers.length?Math.min(...numbers):0):(numbers.length?Math.max(...numbers):0)));}finally{depth--}}
- function unary():Value{if(take('+')||take('-')){const minus=source[p-1]==='-';if(++depth>64)unknown();try{return scalar((minus?-1:1)*number(unary()))}finally{depth--}}let value=primary();while(take('%'))value=scalar(number(value)/100);return value}
- function power():Value{let value=unary();while(take('^'))value=scalar(finite(number(value)**number(unary())));return value}
- function product():Value{let value=power();for(;;){if(take('*'))value=scalar(finite(number(value)*number(power())));else if(take('/')){const d=number(power());if(d===0)return fail('#DIV/0!');value=scalar(finite(number(value)/d))}else return value}}
- function expression():Value{let value=product();for(;;){if(take('+'))value=scalar(finite(number(value)+number(product())));else if(take('-'))value=scalar(finite(number(value)-number(product())));else return value}}
- const result=expression();space();if(p!==source.length||Array.isArray(result))unknown();return result.kind==='blank'?scalar(0):result;}
+ function read(index:number,address:string,seen:Set<string>):Scalar{
+  spend();if(seen.size>128)unknown();address=address.replace(/\$/g,'').toUpperCase();const sheet=w.worksheets[index],id=index+':'+address;
+  if(!sheet||!/^[A-Z](?:[1-9]\d?|100)$/.test(address))return fail('#REF!');if(seen.has(id))return fail('#CYCLE!');const ready=memo.get(id);if(ready)return {...ready,ref:true};
+  const raw=sheet.cells[address],type=sheet.cellTypes[address];let value:Scalar;
+  if(raw===undefined)value=scalar('','blank');
+  else if(type==='formula'){
+   const next=new Set(seen);next.add(id);
+   if(sheet.formulaCaches[address])value=cache(sheet.formulaCaches[address]);
+   else {const result=evaluate(parseTypedSheetExpression(raw,spend,unknown),index,next);if(Array.isArray(result))unknown();value=result.kind==='blank'?scalar(0):result;}
+  }else if(type==='number')value=scalar(Number(raw));
+  else if(type==='boolean')value=scalar(raw==='TRUE');
+  else if(type==='error')return fail(raw);
+  else if(type==='date'){
+   const time=Date.parse(raw.includes('T')&&!/(?:Z|[+-]\d\d:\d\d)$/i.test(raw)?raw+'Z':raw);let days=(time-(w.date1904?Date.UTC(1904,0,1):Date.UTC(1899,11,31)))/86400000;if(!w.date1904&&time>=Date.UTC(1900,2,1))days++;value=scalar(days);
+  }else value=scalar(raw,'string');
+  memo.set(id,value);return {...value,ref:true};
+ }
+ function logical(value:Value):boolean{
+  if(Array.isArray(value))unknown();if(value.kind==='blank')return false;if(value.kind==='boolean')return Boolean(value.value);if(value.kind==='number')return Number(value.value)!==0;return unknown();
+ }
+ function comparison(value:Value):number{
+  if(Array.isArray(value)||value.kind!=='number'&&value.kind!=='blank')unknown();return value.kind==='blank'?0:Number(value.value);
+ }
+ function evaluate(expression:TypedSheetExpression,sheet:number,seen:Set<string>):Value{
+  spend();if(++evaluationDepth>256)unknown();try{
+   if(expression.kind==='literal')return typeof expression.value==='number'?scalar(finite(expression.value)):scalar(expression.value);
+   if(expression.kind==='error')return fail(expression.code);
+   if(expression.kind==='name')return unknown();
+   if(expression.kind==='reference'){
+    const index=expression.sheet===undefined?sheet:w.worksheets.findIndex(value=>value.name.toLocaleLowerCase('en-US')===expression.sheet!.toLocaleLowerCase('en-US'));
+    if(index<0)return fail('#REF!');if(!expression.end)return read(index,expression.start,seen);
+    const start=expression.start,end=expression.end,values:Value[]=[];
+    for(let row=Math.min(Number(start.slice(1)),Number(end.slice(1)));row<=Math.max(Number(start.slice(1)),Number(end.slice(1)));row++)for(let col=Math.min(start.charCodeAt(0),end.charCodeAt(0));col<=Math.max(start.charCodeAt(0),end.charCodeAt(0));col++)values.push(read(index,String.fromCharCode(col)+row,seen));return values;
+   }
+   if(expression.kind==='unary'){
+    const value=number(evaluate(expression.value,sheet,seen));return scalar(expression.operator==='-'?-value:expression.operator==='%'?value/100:value);
+   }
+   if(expression.kind==='chain'){
+    let value=evaluate(expression.values[0],sheet,seen);for(let index=0;index<expression.operators.length;index++){
+     const operator=expression.operators[index];
+     if(operator==='/'){const right=number(evaluate(expression.values[index+1],sheet,seen));if(right===0)return fail('#DIV/0!');value=scalar(finite(number(value)/right))}
+     else {const left=number(value),right=number(evaluate(expression.values[index+1],sheet,seen));value=scalar(finite(operator==='+'?left+right:operator==='-'?left-right:operator==='*'?left*right:left**right))}
+    }return value;
+   }
+   if(expression.kind==='comparison'){
+    const left=comparison(evaluate(expression.left,sheet,seen)),right=comparison(evaluate(expression.right,sheet,seen)),operator=expression.operator;
+    return scalar(operator==='='?left===right:operator==='<>'?left!==right:operator==='<'?left<right:operator==='>'?left>right:operator==='<='?left<=right:left>=right);
+   }
+   const fn=expression.name;
+   if(fn==='IF'){
+    if(expression.args.length!==3)return unknown();const selected=logical(evaluate(expression.args[0],sheet,seen))?1:2;
+    // Other branches were parsed and budgeted, but may not read cells or raise evaluation errors.
+    return evaluate(expression.args[selected],sheet,seen);
+   }
+   if(!['SUM','AVERAGE','COUNT','MIN','MAX','ABS','ROUND','TRUE','FALSE'].includes(fn))return unknown();
+   const args=expression.args.map(value=>evaluate(value,sheet,seen));
+   if(fn==='TRUE'||fn==='FALSE'){if(args.length)unknown();return scalar(fn==='TRUE')}
+   if(!args.length)unknown();
+   if(fn==='ABS'){if(args.length!==1)return fail('#VALUE!');return scalar(Math.abs(number(args[0])))}
+   if(fn==='ROUND'){
+    if(args.length!==2)return fail('#VALUE!');const input=number(args[0]),digits=number(args[1]);if(!Number.isInteger(digits)||Math.abs(digits)>15)return fail('#NUM!');
+    const shift=(value:number,places:number)=>{const [mantissa,exponent='0']=String(value).split('e');return Number(mantissa+'e'+(Number(exponent)+places))},scaled=shift(Math.abs(input),digits);
+    return scalar(finite(Number.isFinite(scaled)?Math.sign(input)*shift(Math.round(scaled),-digits):input));
+   }
+   const flat:Scalar[]=[];const flatten=(value:Value)=>Array.isArray(value)?value.forEach(flatten):flat.push(value);args.forEach(flatten);const numbers:number[]=[];
+   for(const value of flat){if(value.kind==='number')numbers.push(Number(value.value));else if(!value.ref&&value.kind!=='blank'){if(value.kind==='boolean')numbers.push(value.value?1:0);else if(String(value.value).trim()!==''&&Number.isFinite(Number(value.value)))numbers.push(Number(value.value));else if(fn!=='COUNT')return fail('#VALUE!')}}
+   if(fn==='COUNT')return scalar(numbers.length);if(fn==='AVERAGE'&&!numbers.length)return fail('#DIV/0!');const total=numbers.reduce((a,b)=>a+b,0);
+   return scalar(finite(fn==='SUM'?total:fn==='AVERAGE'?total/numbers.length:fn==='MIN'?(numbers.length?Math.min(...numbers):0):(numbers.length?Math.max(...numbers):0)));
+  }finally{evaluationDepth--}
+ }
  return read;
 }
 function excelDate(serial:number,date1904:boolean,timeOnly=false){const day=Math.floor(serial),seconds=Math.round((serial-day)*86400),time=[Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');if(timeOnly)return time;if(!date1904&&day===60)return '1900-02-29'+(seconds?' '+time:'');const date=new Date((date1904?Date.UTC(1904,0,1):Date.UTC(1899,11,31))+(day-(!date1904&&day>=60?1:0))*86400000);return Number.isFinite(date.getTime())?date.toISOString().slice(0,10)+(seconds?' '+time:''):String(serial)}

@@ -19,7 +19,8 @@ test('toolbar formatting applies to the selected text and retains semantic marks
  editor.commands.setTextSelection({from:1,to:6});
  for(const c of ['bold','italic','underline','strikeThrough'])assert.equal(runDocsCommand(editor,c),true);
  assert.equal(editor.getJSON().content[0].content[0].text,'Hello');
- assert.deepEqual(editor.getJSON().content[0].content[0].marks.map(m=>m.type).sort(),['bold','italic','strike','underline']);
+ assert.deepEqual(editor.getJSON().content[0].content[0].marks.map(m=>m.type).sort(),['bold','italic','strike','textStyle','underline']);
+ assert.equal(editor.getAttributes('textStyle').fontWeight,'700');assert.equal(editor.getAttributes('textStyle').fontStyle,'italic');
  assert.equal(editor.getJSON().content[0].content[1].marks,undefined);
  runDocsCommand(editor,'fontName','Arial');runDocsCommand(editor,'fontSize','4');runDocsCommand(editor,'foreColor','#e11d48');runDocsCommand(editor,'hiliteColor','#fff09b');
  assert.equal(editor.getAttributes('textStyle').fontFamily,'Arial');assert.equal(editor.getAttributes('textStyle').fontSize,'14pt');assert.equal(editor.isActive('highlight'),true);
