@@ -1,3 +1,4 @@
+import {sheetGridLimits,sheetStorageLimits,sheetBoundsLabel} from './sheets-limits.ts';
 import {normalizeSheetFormats,patchSheetFormats,formatSheetDisplay,type SheetFormats,type SheetFormatPatch,type SheetCellFormat} from './sheets-format.ts';
 import {validSheetXmlText,type SheetCellType} from './sheets-workbook.ts';
 import type {WorkbookCellDisplay} from './sheets-workbook-display.ts';
@@ -10,7 +11,7 @@ export type SheetNumberContext={worksheetId:string;cellTypes:Record<string,Sheet
 export type SheetNumberState={eligible:boolean;reason?:string;current:SheetNumberMode|'Currency'|'retained'|'mixed';decimals?:number|null;code?:string;preview:WorkbookCellDisplay};
 export type SheetFormatSettingsContext={identity:unknown;range:SheetRange;formats:SheetFormats;effectiveFormats?:SheetFormats;number?:SheetNumberContext};
 export type SheetFormatSettingsBinding={capture:()=>SheetFormatSettingsContext|undefined;apply:(identity:unknown,patch:SheetSettingsPatch)=>boolean};
-export type SheetSettingsValues={[K in SheetSettingsField]:SheetCellFormat[K]|null|undefined};
+export type SheetSettingsValues={[K in SheetSettingsField]:SheetCellFormat[K]|null|undefined}&{borderSides?:number|null};
 export type SheetFormatSettingsSnapshot={identity:unknown;range:SheetRange;formats:SheetFormats;signature:string;values:SheetSettingsValues;number?:SheetNumberContext;numberSignature:string;numberState?:SheetNumberState};
 function selected(range:SheetRange){const bounds=sheetBounds(range),keys:string[]=[];for(let row=bounds.top;row<=bounds.bottom;row++)for(let col=bounds.left;col<=bounds.right;col++)keys.push(String.fromCharCode(65+col)+row);return keys;}
 function dataRecord(value:unknown,label:string):Record<string,unknown>{
@@ -21,10 +22,10 @@ function numberContext(value:unknown):SheetNumberContext|undefined{
  if(value===undefined)return;const raw=dataRecord(value,'number-format context');if(Object.keys(raw).some(key=>!['worksheetId','cellTypes','formatCodes','preview'].includes(key)))throw Error('Invalid number-format context.');
  if(typeof raw.worksheetId!=='string'||!raw.worksheetId.length||raw.worksheetId.length>64||!validSheetXmlText(raw.worksheetId))throw Error('Invalid worksheet identity.');
  const types=dataRecord(raw.cellTypes,'cell types'),codes=dataRecord(raw.formatCodes,'format codes'),cellTypes:Record<string,SheetCellType>=Object.create(null),formatCodes:Record<string,string>=Object.create(null);let bytes=0;
- if(Object.keys(types).length>2600||Object.keys(codes).length>2600)throw Error('Number-format metadata exceeds A1–Z100.');
+ if(Object.keys(types).length>sheetGridLimits.storedCells||Object.keys(codes).length>sheetGridLimits.storedCells)throw Error('Number-format metadata exceeds '+sheetBoundsLabel+'.');
  for(const key of Object.keys(types).sort()){if(!sheetCell(key)||typeof types[key]!=='string'||!['string','number','boolean','error','date','formula'].includes(types[key] as string))throw Error('Invalid cell type.');cellTypes[key]=types[key] as SheetCellType;}
- for(const key of Object.keys(codes).sort()){const code=codes[key];if(!sheetCell(key)||typeof code!=='string'||code.length>512||!validSheetXmlText(code))throw Error('Invalid retained format code.');bytes+=new TextEncoder().encode(code).length;if(bytes>1024*1024)throw Error('Retained format codes exceed the budget.');formatCodes[key]=code;}
- const preview=dataRecord(raw.preview,'number preview');if(Object.keys(preview).some(key=>!['value','source','reason','numericValue','resultType'].includes(key))||typeof preview.value!=='string'||preview.value.length>32767||!validSheetXmlText(preview.value)||typeof preview.source!=='string'||!['literal','cached','calculated','unavailable'].includes(preview.source)||preview.resultType!==undefined&&(typeof preview.resultType!=='string'||!['number','string','boolean','blank','error'].includes(preview.resultType))||preview.reason!==undefined&&(typeof preview.reason!=='string'||preview.reason.length>500||!validSheetXmlText(preview.reason)))throw Error('Invalid number preview.');
+ for(const key of Object.keys(codes).sort()){const code=codes[key];if(!sheetCell(key)||typeof code!=='string'||code.length>sheetStorageLimits.formatCodeUnits||!validSheetXmlText(code))throw Error('Invalid retained format code.');bytes+=new TextEncoder().encode(code).length;if(bytes>sheetStorageLimits.formatBytes)throw Error('Retained format codes exceed the budget.');formatCodes[key]=code;}
+ const preview=dataRecord(raw.preview,'number preview');if(Object.keys(preview).some(key=>!['value','source','reason','numericValue','resultType'].includes(key))||typeof preview.value!=='string'||preview.value.length>sheetStorageLimits.cellUnits||!validSheetXmlText(preview.value)||typeof preview.source!=='string'||!['literal','cached','calculated','unavailable'].includes(preview.source)||preview.resultType!==undefined&&(typeof preview.resultType!=='string'||!['number','string','boolean','blank','error'].includes(preview.resultType))||preview.reason!==undefined&&(typeof preview.reason!=='string'||preview.reason.length>500||!validSheetXmlText(preview.reason)))throw Error('Invalid number preview.');
  if(preview.resultType==='number'?(typeof preview.numericValue!=='number'||!Number.isFinite(preview.numericValue)):preview.numericValue!==undefined)throw Error('Invalid numeric preview.');
  return {worksheetId:raw.worksheetId,cellTypes,formatCodes,preview:{value:preview.value,source:preview.source as WorkbookCellDisplay['source'],...(preview.resultType!==undefined?{resultType:preview.resultType as WorkbookCellDisplay['resultType']}:{}),...(preview.numericValue!==undefined?{numericValue:preview.numericValue as number}:{}),...(preview.reason!==undefined?{reason:preview.reason as string}:{})}};
 }
@@ -53,6 +54,7 @@ export function captureSheetFormatSettings(binding:SheetFormatSettingsBinding):S
  const context=binding.capture();if(!context||context.identity===undefined||context.identity===null)throw Error('Select editable worksheet cells first.');
  const formats=normalizeSheetFormats(context.formats),effective=context.effectiveFormats?normalizeSheetFormats(context.effectiveFormats):formats,range={...context.range},keys=selected(range),values={} as SheetSettingsValues;
  for(const field of sheetSettingsFields){const entries=keys.map(key=>(field==='align'?formats:effective)[key]?.[field]);(values as Record<string,unknown>)[field]=entries.every(value=>value===entries[0])?entries[0]:null;}
+ const borders=keys.map(key=>formats[key]?.borderSides);values.borderSides=borders.every(value=>value===borders[0])?borders[0]:null;
  const number=numberContext(context.number);return {identity:context.identity,range,formats,signature:JSON.stringify(formats),values,number,numberSignature:JSON.stringify(number)??'',numberState:numberState(number,formats,range)};
 }
 export function assertSheetFormatSettings(snapshot:SheetFormatSettingsSnapshot,binding:SheetFormatSettingsBinding){

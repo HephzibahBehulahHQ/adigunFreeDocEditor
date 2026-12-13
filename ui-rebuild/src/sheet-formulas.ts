@@ -1,3 +1,4 @@
+import {sheetGridLimits} from './sheets-limits.ts';
 // Bounded spreadsheet expressions. No JavaScript evaluation or external references.
 type Value=number|string|Value[];
 class FormulaError extends Error{}
@@ -5,7 +6,7 @@ const fail=(code:string):never=>{throw new FormulaError(code)};
 export function calculate(raw:string,cells:Record<string,string>,seen=new Set<string>()):string{
  const memo=new Map<string,string>();let work=0;
  const spend=()=>{if(++work>10000)fail('#LIMIT!')};
- const address=(value:string)=>{const m=/^([A-Z]+)([0-9]+)$/i.exec(value);if(!m||m[1].length!==1||Number(m[2])<1||Number(m[2])>100)fail('#REF!');return m![1].toUpperCase()+Number(m![2])};
+ const address=(value:string)=>{const m=/^([A-Z]+)([0-9]+)$/i.exec(value);if(!m||m[1].length!==1||Number(m[2])<1||Number(m[2])>sheetGridLimits.rows)fail('#REF!');return m![1].toUpperCase()+Number(m![2])};
  const number=(v:Value):number=>{if(Array.isArray(v))return fail('#VALUE!');if(typeof v==='string'&&v.startsWith('#'))return fail(v);if(v==='')return 0;const n=Number(v);return Number.isFinite(n)?n:fail('#VALUE!')};
  const finite=(n:number)=>Number.isFinite(n)?n:fail('#NUM!');
  function evaluate(source:string,visiting:Set<string>,depth:number):string{

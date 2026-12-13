@@ -1,3 +1,4 @@
+import {toggleDocsScript} from './docs-font-settings.ts';
 import {toggleDocsEmphasis} from './docs-font-style.ts';
 import {insertDocsHyperlink} from './docs-links.ts';
 import {DocsBookmarks,listDocsBookmarks} from './docs-bookmarks.ts';
@@ -24,7 +25,7 @@ import {prepareDocsHtml,changeDocsFontSize} from './docs-format.ts';
 
 // A selectable caret after a newly edited block object is useful, but merely
 // selecting/searching a loaded document must never append saved content.
-const DocsEmphasisShortcuts=Extension.create({name:'docsEmphasisShortcuts',priority:1100,addKeyboardShortcuts(){return {'Mod-b':()=>toggleDocsEmphasis(this.editor,'bold'),'Mod-i':()=>toggleDocsEmphasis(this.editor,'italic')}}});
+const DocsEmphasisShortcuts=Extension.create({name:'docsEmphasisShortcuts',priority:1100,addKeyboardShortcuts(){return {'Mod-b':()=>toggleDocsEmphasis(this.editor,'bold'),'Mod-i':()=>toggleDocsEmphasis(this.editor,'italic'),'Mod-,':()=>toggleDocsScript(this.editor,'subscript'),'Mod-.':()=>toggleDocsScript(this.editor,'superscript')}}});
 const DocsTrailingParagraph=Extension.create({
  name:'docsTrailingParagraph',
  addProseMirrorPlugins(){return [new Plugin({appendTransaction:(transactions,_old,state)=>{
@@ -42,7 +43,16 @@ const PageBreak=Node.create({
 const ParagraphLayout=Extension.create({
  name:'paragraphLayout',
  addGlobalAttributes(){return [{types:['paragraph','heading'],attributes:{
-  indent:{default:0,parseHTML:element=>Math.max(0,Math.min(480,parseInt(element.style.marginLeft)||0)),renderHTML:attrs=>attrs.indent?{style:`margin-left: ${attrs.indent}px`}:{}},
+  indent:{default:0,parseHTML:element=>{
+   const css=element.style.marginLeft,raw=element.getAttribute('data-docs-indent'),exact=raw!==null&&/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)?Number(raw):NaN;
+   if(Number.isFinite(exact)&&exact>=0&&exact<=480){
+    // Native CSS serialization rounds long fractional values in some browsers.
+    // Trust exact metadata only while it still describes that visible CSS value.
+    const probe=document.createElement('span');probe.style.marginLeft=exact+'px';
+    if(probe.style.marginLeft===css)return exact;
+   }
+   return Math.max(0,Math.min(480,parseFloat(css)||0));
+  },renderHTML:attrs=>attrs.indent?{style:`margin-left: ${attrs.indent}px`,'data-docs-indent':String(attrs.indent)}:{}},
   class:{default:null,parseHTML:element=>element.classList.contains('lead')?'lead':null,renderHTML:attrs=>attrs.class==='lead'?{class:'lead'}:{}},
  }}]},
 });
@@ -94,8 +104,8 @@ export function runDocsCommand(editor:Editor,command:string,value?:string):boole
   case 'italic':return toggleDocsEmphasis(editor,'italic');
   case 'underline':return chain.toggleUnderline().run();
   case 'strikeThrough':return chain.toggleStrike().run();
-  case 'subscript':return chain.toggleSubscript().run();
-  case 'superscript':return chain.toggleSuperscript().run();
+  case 'subscript':return toggleDocsScript(editor,'subscript');
+  case 'superscript':return toggleDocsScript(editor,'superscript');
   case 'fontName':return chain.setFontFamily(value??'Calibri').run();
   case 'growFont':return changeDocsFontSize(editor,1);
   case 'shrinkFont':return changeDocsFontSize(editor,-1);

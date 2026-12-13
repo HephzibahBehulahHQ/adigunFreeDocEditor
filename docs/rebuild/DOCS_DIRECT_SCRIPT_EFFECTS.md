@@ -1,0 +1,22 @@
+# Docs Font: direct Superscript and Subscript
+
+Pending integration and runtime delivery. This profile connects the existing Superscript/Subscript Font checkboxes to semantic marks and aligns the visible toolbar and installed editor shortcuts (Mod-period and Mod-comma) with the same transition. Schema exclusions are deliberately unchanged so existing native content containing both marks is not silently rewritten when opened.
+
+Selection state is based on every selected text run's actual marks: true, false or mixed (native indeterminate plus aria-checked=mixed). A collapsed caret shows stored/current marks; Font Apply still requires selected editable text. Choosing true removes the opposite script mark. False removes only its own mark; false/false removes both; a raw both-true patch is rejected before mutation. Other marks/attributes and original Word source bytes are retained, and a combined Font patch uses one undo step. Unsupported changed fields, including Double strikethrough, remain blocked. Preview uses semantic sup/sub elements; contradictory legacy state previews nested elements and remains unchanged until the user acts explicitly.
+
+Toolbar and actual Mod-period/Mod-comma use the same direct-mark normalization for selected runs and caret stored marks. A native legacy both-mark run is preserved exactly. Since Word has one vertical-alignment run property, export now truthfully refuses such a conflict instead of silently choosing the last mark; an explicit user choice or clearing scripts resolves it. No persistent w:vertAlign baseline override or original inherited Word-style override preservation is claimed. OFF means direct-mark absence in the rebuilt supported document; original source bytes remain available separately.
+
+Runtime scope: docs-font-settings.ts, DocsFontSettingsApply.tsx, DocsTextSettings.tsx, docs-engine.ts and the Docs Word writer's contradictory-mark refusal. No shared schema, main, OfficeRibbon, package or workflow changes are included. The engine imports the model helper without an engine import cycle.
+
+Acceptance commands from ui-rebuild:
+
+- node --experimental-strip-types --test tests/docs-engine.test.mjs tests/docs-font-settings.test.mjs tests/docs-font-style.test.mjs tests/docs-paragraph-settings.test.mjs
+- VITE_PRODUCT_TRIALS=true npm run build
+- DOCS_SCRIPT_ACCOUNT_REQUIRED=1 node tests/browser-docs-script-settings.mjs
+- python tests/validate-docs-script-settings.py (python-docx)
+
+The independently authored Word fixture starts with superscript, subscript and plain runs. Required actual-file acceptance covers all selected runs, mixed/on/off/exclusive states, semantic preview, real toolbar/shortcuts/caret typing, combined undo/redo, no-op preserving Redo, original Word bytes, actual native/Word downloads and fresh editor reopens, retained legacy both-mark native file, refused ambiguous Word export and a genuine resolved Word download. Latest selection/read-only/account guards include held Apply before React dismissal and real post-expiry synthetic fixture authentication followed by a valid new Apply.
+
+Local model evidence at runtime c309328: 203 combined Docs Engine/Font/FontStyle/Paragraph tests passed, including direct false, legacy preservation/conflict refusal, toolbar and caret transitions, no synthesized textStyle, invalid/code selection refusal and plugin-refused selection/caret actions. TypeScript passed. Full browser and file-reader evidence is recorded after execution; required new browser/reader CI wiring and live verification belong to the serial integrator.
+
+Local production acceptance passed on the first browser run at runtime c309328: mandatory DOCS_SCRIPT_ACCOUNT_REQUIRED account browser and independent downloaded-file reader. Every script flag, semantic preview and actual caret typing passed; native/Word downloads reopened into fresh editor identities; ambiguous legacy native content remained exact, Word refusal created no download/model/history change, and explicit resolution produced a real independently readable Word file. Original bytes, no-op/Redo, stale/read-only immediate held Apply and guest expiry/immediate reauthentication followed by a valid new Apply all passed. Existing Font, Font Style and direct Strike account browsers and their independent readers also passed against the same production build. Test-only stable PPTX text-identity reader correction f3ec0a5 was carried separately as 7b45dec before final source freeze; it changes no runtime behavior. No module publishing occurred.

@@ -13,7 +13,11 @@ assert deck.slide_width==9144000 and deck.slide_height==6858000
 for slide,expected in zip(deck.slides,source['slides']):
     assert slide.notes_slide.notes_text_frame.text.strip()==expected['notes'].strip()
     for index,obj in enumerate(expected['pptxScene']['objects']):
-        kind=obj['kind']; shape=next(s for s in slide.shapes if s.name=='Adigun imported '+kind+' '+str(index))
+        kind=obj['kind']; identity=obj['id'] if kind=='text' else str(index)
+        expected_name='Adigun imported '+kind+' '+identity
+        matches=[shape for shape in slide.shapes if shape.name==expected_name]
+        assert len(matches)==1, (expected_name, [shape.name for shape in slide.shapes])
+        shape=matches[0]
         assert abs(shape.left-obj['x']*deck.slide_width)<=1
         assert abs(shape.top-obj['y']*deck.slide_height)<=1
         if kind=='text':

@@ -8,6 +8,8 @@ import Superscript from '@tiptap/extension-superscript';
 import {isSlideRich,plainSlideRich,type SlideRich} from './slides-rich.ts';
 import {changeDocsFontSize} from './docs-format.ts';
 
+export function defaultSlideTextRich(text:string,rich?:SlideRich,heading=false){if(rich)return rich;const content=plainSlideRich(text);if(heading)for(const paragraph of content.content)for(const node of paragraph.content??[])if(node.type==='text')node.marks=[{type:'bold'}];return content}
+
 export function createSlideTextEditor(text:string,rich?:SlideRich,label='Slide text',placeholder=''){
  if(rich&&!isSlideRich(rich))throw Error('Unsupported slide text.');
  return new Editor({element:document.createElement('div'),extensions:[StarterKit.configure({undoRedo:false,heading:false,blockquote:false,bulletList:false,orderedList:false,listItem:false,listKeymap:false,code:false,codeBlock:false,horizontalRule:false,link:false,trailingNode:false}),TextStyle,FontFamily,FontSize,Color,TextAlign.configure({types:['paragraph']}),Highlight.configure({multicolor:true}),Subscript,Superscript],content:rich??plainSlideRich(text),editorProps:{attributes:{role:'textbox','aria-multiline':'true','aria-label':label,'aria-placeholder':placeholder,'data-slide-input':'slides-live-input','data-placeholder':placeholder},handlePaste(view,event){const text=event.clipboardData?.getData('text/plain');if(text===undefined)return false;event.preventDefault();view.dispatch(view.state.tr.insertText(text));return true}}});

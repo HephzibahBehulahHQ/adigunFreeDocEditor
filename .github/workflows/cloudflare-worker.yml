@@ -66,6 +66,8 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/docs-font-style-independent.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/docs-breaks-independent.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-font-strike.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-script-settings.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-left-indent.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-pictures.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx-laptop-roundtrip.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-metadata.py
@@ -92,6 +94,8 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-font-apply.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-paragraph-apply.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-vertical-align.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-text-boxes.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-raster-security.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx-open.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/independent/sheets_xlsx_reader.py --check ui-rebuild/work/browser/xlsx-open/unchanged.xlsx
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-xlsx-open.py
@@ -100,6 +104,7 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-alignment-settings.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-xlsx-inert-protection.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-number-settings.py --artifacts ui-rebuild/work/browser/sheets-number-settings
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-borders.py --artifacts ui-rebuild/work/browser/sheets-borders
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-typed-if.py --artifacts ui-rebuild/work/browser/sheets-typed-if
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/independent/sheets_typed_clear_reader.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx-scene-visual.py
@@ -121,9 +126,13 @@ jobs:
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_STYLE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-font-style.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_BREAK_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-breaks.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_STRIKE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-font-strike.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_SCRIPT_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-script-settings.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_INDENT_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-left-indent.mjs
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/docs-font-style-independent.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/docs-breaks-independent.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-font-strike.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-script-settings.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-left-indent.py
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-settings-account-access.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome PDF_MOVE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-pdf-note-move.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome PDF_FIND_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-pdf-find.mjs
@@ -136,14 +145,18 @@ jobs:
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SLIDES_FONT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-slides-font-apply.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SLIDES_PARAGRAPH_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-slides-paragraph-apply.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SLIDES_VERTICAL_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-slides-vertical-align.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SLIDES_TEXT_BOX_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-slides-text-boxes.mjs
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-vertical-align.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-slides-text-boxes.py
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_SETTINGS_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-format-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_ALIGNMENT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-alignment-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_INERT_PROTECTION_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-xlsx-inert-protection.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_NUMBER_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-number-settings.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_BORDERS_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-borders.mjs
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-alignment-settings.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-xlsx-inert-protection.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-number-settings.py --artifacts ui-rebuild/work/browser/sheets-number-settings
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-borders.py --artifacts ui-rebuild/work/browser/sheets-borders
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_TYPED_IF_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-typed-if.mjs
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-typed-if.py --artifacts ui-rebuild/work/browser/sheets-typed-if
       - name: Stage the product Worker assets
