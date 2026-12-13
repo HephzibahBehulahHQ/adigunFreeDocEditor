@@ -35,7 +35,10 @@ jobs:
           node ui-rebuild/tests/validate-codes.mjs
       - name: Verify the production trial build against its native account Worker
         run: |
+          python3 -m venv /tmp/adigun-docx-validator
+          /tmp/adigun-docx-validator/bin/pip install cryptography==50.0.0
           VITE_PRODUCT_TRIALS=true npm run build --prefix ui-rebuild
+          PRIVATE_WORKSPACE_PYTHON=/tmp/adigun-docx-validator/bin/python BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node --experimental-strip-types ui-rebuild/tests/browser-private-workspaces.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-native-account-lifecycle.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_FONT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-docs-font-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_PARAGRAPH_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-paragraph-settings.mjs
@@ -133,7 +136,7 @@ jobs:
         run: npm run test:app-live-editor
       - name: Verify product account Worker and preview assets
         run: |
-          node --test tests/product-entry.test.mjs tests/product-account-worker.test.mjs tests/product-staged-assets.test.mjs
+          node --test tests/product-entry.test.mjs tests/product-account-worker.test.mjs tests/product-account-storage-identity.test.mjs tests/private-production-staging.test.mjs tests/product-staged-assets.test.mjs
           node --test tests/product-bot.test.mjs tests/assistant-chat.test.mjs
           node --check cloudflare/product-bot.mjs
           npm run build:pdf

@@ -2,10 +2,11 @@
 // Fresh contexts; real loopback Worker/OTP fixture only. Account keys remain in Node memory and reader stdin.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 import {nativeAccountServer} from './fixtures/native-account-server.mjs';
 import {makeDoc} from '../src/model.ts';
-const fixture=await nativeAccountServer(process.env.PRIVATE_WORKSPACE_DIST||'/tmp/adigun-private-workspaces-20261213/ui-rebuild/dist');
+const fixture=await nativeAccountServer(process.env.PRIVATE_WORKSPACE_DIST||fileURLToPath(new URL('../dist',import.meta.url)));
 const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
 const identities=new Map(),legacy=JSON.stringify([{id:'private-legacy',name:'LEGACY PRIVATE NEVER ASSIGN',kind:'docs',html:'<p>Legacy confidential</p>'}]);
 let step='start',activePage;
@@ -28,7 +29,7 @@ try{
  checkpoint('register and verify A');await auth('privacy-a@example.test',true);await empty();
  const names=['docs','sheets','slides','pdf'].map(kind=>'A-private-'+kind+'-acceptance');
  checkpoint('A imports four native blank files and saves');for(const [i,kind]of ['docs','sheets','slides','pdf'].entries()){const doc=makeDoc(kind,names[i],true);if(kind==='docs')doc.html='<p>A confidential unique content 8437</p>';await open(doc);await save();await home()}
- checkpoint('A encrypted disk only');let disk=await storage();assert.equal(disk.local['adigun-rebuild-files'],legacy);assert.equal(disk.legacyReads,0);for(const name of names)assert.ok(!JSON.stringify(disk.local).includes(name));assert.ok(!JSON.stringify(disk.local).includes('A confidential'));assert.ok(identities.size>=1);const [scope,key]=[...identities.entries()][0];const reader=spawnSync('python3',[new URL('./validate-private-workspaces.py',import.meta.url).pathname],{input:JSON.stringify({scope,key,envelope:disk.local['adigun-private-workspace-v1:'+scope],names}),encoding:'utf8'});assert.equal(reader.status,0,reader.stderr);console.log(reader.stdout.trim());for(const key of identities.values())assert.ok(!JSON.stringify(disk).includes(key),'signed key not on disk');
+ checkpoint('A encrypted disk only');let disk=await storage();assert.equal(disk.local['adigun-rebuild-files'],legacy);assert.equal(disk.legacyReads,0);for(const name of names)assert.ok(!JSON.stringify(disk.local).includes(name));assert.ok(!JSON.stringify(disk.local).includes('A confidential'));assert.ok(identities.size>=1);const [scope,key]=[...identities.entries()][0];const reader=spawnSync(process.env.PRIVATE_WORKSPACE_PYTHON||'python3',[new URL('./validate-private-workspaces.py',import.meta.url).pathname],{input:JSON.stringify({scope,key,envelope:disk.local['adigun-private-workspace-v1:'+scope],names}),encoding:'utf8'});assert.equal(reader.status,0,reader.stderr);console.log(reader.stdout.trim());for(const key of identities.values())assert.ok(!JSON.stringify(disk).includes(key),'signed key not on disk');
  checkpoint('A Markdown source is private');await home();await page.locator('.app-rail [aria-label="Tools"]').click();await page.locator('.tool-menu-item[title="Markdown & HTML Studio"]').click();await page.getByLabel('Studio source',{exact:true}).fill('A secret Markdown source 4382');
  checkpoint('A logout clears all hubs and editor');await logout();assert.equal(await page.locator('.file-row').count(),0);for(const name of [...names,'A secret Markdown source 4382'])assert.ok(!(await page.locator('body').innerText()).includes(name));assert.equal(await page.locator('.document-editor,.tool-workspace,.window-tab:not(.home-tab)').count(),0);
  checkpoint('B verified is empty');await auth('privacy-b@example.test',true);await empty();const b=makeDoc('docs','B-private-own-file',true);b.html='<p>B unique content 6294</p>';await open(b);await save();await home();assert.equal(await page.locator('.file-row').count(),1);await logout();

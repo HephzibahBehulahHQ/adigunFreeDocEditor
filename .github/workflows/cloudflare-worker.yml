@@ -119,6 +119,7 @@ jobs:
       - name: Verify the production trial build against its native account Worker
         run: |
           VITE_PRODUCT_TRIALS=true npm run build --prefix ui-rebuild
+          PRIVATE_WORKSPACE_PYTHON=/tmp/adigun-docx-validator/bin/python BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node --experimental-strip-types ui-rebuild/tests/browser-private-workspaces.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-native-account-lifecycle.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_FONT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-docs-font-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_PARAGRAPH_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-paragraph-settings.mjs
@@ -160,7 +161,7 @@ jobs:
         run: node scripts/stage-account-preview.mjs
       - name: Validate account and BOT routes
         run: |
-          node --test tests/product-entry.test.mjs tests/product-account-worker.test.mjs tests/product-bot.test.mjs tests/assistant-chat.test.mjs tests/product-staged-assets.test.mjs
+          node --test tests/product-entry.test.mjs tests/product-account-worker.test.mjs tests/product-account-storage-identity.test.mjs tests/private-production-staging.test.mjs tests/product-bot.test.mjs tests/assistant-chat.test.mjs tests/product-staged-assets.test.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-lifecycle.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-races.mjs
       - name: Deploy production Worker
