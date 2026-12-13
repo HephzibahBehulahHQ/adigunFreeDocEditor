@@ -61,15 +61,21 @@ function readCookie(request, name) {
     ?.slice(name.length + 1);
 }
 
+function validStorageIdentity(value) {
+  return value?.storageIdentityVersion === 1 && typeof value.storageScope === 'string' && typeof value.storageKey === 'string' && /^[a-f0-9]{64}$/.test(value.storageScope) && /^[a-f0-9]{64}$/.test(value.storageKey) && value.storageScope !== value.storageKey;
+}
+
 async function guestTrial(body, request, env) {
   const session = await open(env, readCookie(request, sessionCookieName));
-  if (session?.kind === "session" && session.expiresAt > Date.now())
-    return reply(200, { step: "signed-in", remainingMs: session.expiresAt - Date.now(), expiresAt: session.expiresAt, serverNow: Date.now() });
+  if (session?.kind === "session" && session.expiresAt > Date.now() && validStorageIdentity(session))
+    return reply(200, { step: "signed-in", remainingMs: session.expiresAt - Date.now(), expiresAt: session.expiresAt, serverNow: Date.now(), storageScope: session.storageScope, storageKey: session.storageKey });
+  // Older cookies contain no verified subject. They cannot own a file namespace.
+  const guestReply = (payload, setCookie) => reply(200, payload, [session?.kind === 'session' ? cookie('', 0, sessionCookieName) : null, setCookie].flat().filter(Boolean));
   const saved = readCookie(request, guestCookieName);
   const trial = saved ? await open(env, saved) : null;
   const now = Date.now();
   if (trial?.kind === "guest" && Number.isSafeInteger(trial.expiresAt)) {
-    return reply(200, {
+    return guestReply({
       step: "guest",
       remainingMs: Math.max(0, trial.expiresAt - now),
       expiresAt: trial.expiresAt, serverNow: now,
@@ -77,13 +83,12 @@ async function guestTrial(body, request, env) {
     });
   }
   if (saved || body.allowStart !== true)
-    return reply(200, { step: "guest", remainingMs: 0, trialAvailable: !saved });
+    return guestReply({ step: "guest", remainingMs: 0, trialAvailable: !saved });
   const value = await seal(env, {
     kind: "guest",
     expiresAt: now + guestDuration,
   });
-  return reply(
-    200,
+  return guestReply(
     { step: "guest", remainingMs: guestDuration, expiresAt: now + guestDuration, serverNow: now },
     cookie(value, guestCookieAge, guestCookieName),
   );
@@ -182,6 +187,8 @@ async function verify(body, request, env, origin) {
     !session?.access_token ||
     !session.refresh_token ||
     !session.user?.email_confirmed_at ||
+    typeof session.user.id !== "string" ||
+    !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(session.user.id) ||
     session.user.is_anonymous ||
     session.user.email?.toLowerCase() !== challenge.email
   ) {
@@ -213,12 +220,14 @@ async function verify(body, request, env, origin) {
     );
   if (registration) return reply(200, { step: "registered" }, cleared);
   if (recovery) return reply(200, { step: "password-reset" }, cleared);
+  const storageScope = await mac(env, 'storage-scope-v1', session.user.id.toLowerCase());
+  const storageKey = await mac(env, 'storage-key-v1', session.user.id.toLowerCase());
   const serverNow = Date.now(), expiresAt = serverNow + sessionAge * 1000;
   const sessionValue = await seal(env, {
     kind: "session",
-    expiresAt,
+    expiresAt, storageIdentityVersion: 1, storageScope, storageKey,
   });
-  return reply(200, { step: "signed-in", remainingMs: sessionAge * 1000, expiresAt, serverNow }, [
+  return reply(200, { step: "signed-in", remainingMs: sessionAge * 1000, expiresAt, serverNow, storageScope, storageKey }, [
     cleared,
     cookie(sessionValue, sessionAge, sessionCookieName),
   ]);

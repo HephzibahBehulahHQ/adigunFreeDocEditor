@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 // Test transport only: the production account Worker still issues and verifies every lease/session.
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -7,15 +8,17 @@ import {fork} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 async function serve(buildDirectory){
  const realNow=Date.now,realFetch=globalThis.fetch;let offset=0;const accounts=new Map(),events=[];let holdNextSession=false,releaseHeld=null;
+ const providerIdentity=email=>{const hash=createHash('sha256').update(String(email).toLowerCase()).digest('hex');return {id:hash.slice(0,8)+'-'+hash.slice(8,12)+'-4'+hash.slice(13,16)+'-a'+hash.slice(17,20)+'-'+hash.slice(20,32),token:'fixture-verified-'+hash}};
  const bindings={SUPABASE_URL:'https://account-fixture.invalid',SUPABASE_PUBLISHABLE_KEY:'fixture-only',ACCOUNT_SECRET:'loopback-fixture-not-valid-in-production',ACCOUNT_RPC_PROOF:'fixture-proof',ACCOUNT_LIMITER:{limit:async()=>({success:true})}};
  Date.now=()=>realNow()+offset;
  globalThis.fetch=async(url,init)=>{
   const u=new URL(url);if(u.origin!==bindings.SUPABASE_URL)return realFetch(url,init);
   const data=JSON.parse(init.body);events.push(u.pathname);
   if(u.pathname==='/auth/v1/otp')return Response.json({});
-  if(u.pathname==='/auth/v1/verify')return data.token==='123456'?Response.json({access_token:'fixture-verified-token',refresh_token:'fixture-refresh',user:{id:'fixture-user',email:data.email,email_confirmed_at:'2026-01-01'}}):Response.json({},{status:403});
+  if(u.pathname==='/auth/v1/verify')return data.token==='123456'?Response.json({access_token:providerIdentity(data.email).token,refresh_token:providerIdentity(data.email).token+'-refresh',user:{id:providerIdentity(data.email).id,email:data.email,email_confirmed_at:'2026-01-01'}}):Response.json({},{status:403});
   if(data.worker_proof!==bindings.ACCOUNT_RPC_PROOF)return Response.json(false,{status:403});
-  if(u.pathname.endsWith('_activate_product_account')){if(init.headers.Authorization!=='Bearer fixture-verified-token')return Response.json(false);accounts.set(data.email_address,data.password_proof);return Response.json(true);}
+  if(u.pathname.endsWith('_activate_product_account')){if(init.headers.Authorization!=='Bearer '+providerIdentity(data.email_address).token)return Response.json(false);accounts.set(data.email_address,data.password_proof);return Response.json(true);}
+  if(u.pathname.endsWith('_verify_product_session')&&init.headers.Authorization!=='Bearer '+providerIdentity(data.email_address).token)return Response.json(false);
   if(u.pathname.endsWith('_check_product_password')||u.pathname.endsWith('_verify_product_session'))return Response.json(accounts.get(data.email_address)===data.password_proof);
   return Response.json(false,{status:404});
  };
