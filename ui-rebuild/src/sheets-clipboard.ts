@@ -1,3 +1,4 @@
+import {sheetGridLimits,sheetBoundsLabel} from './sheets-limits.ts';
 import {parseTsv,serializeTsv} from './sheets-csv.ts';
 import {sheetBounds,type SheetRange} from './sheets-selection.ts';
 export type SheetClipboardSnapshot={cells:Record<string,string>;range:SheetRange};
@@ -7,7 +8,7 @@ export function clearedSheetRange(snapshot:SheetClipboardSnapshot){const cells:R
 export function planSheetPaste(snapshot:SheetClipboardSnapshot,text:string){
  if(text==='')throw Error('Clipboard has no text cell data.');const rows=parseTsv(text),height=rows.length,width=Math.max(...rows.map(row=>row.length)),b=sheetBounds(snapshot.range),single=b.left===b.right&&b.top===b.bottom;
  if(!single&&(b.right-b.left+1!==width||b.bottom-b.top+1!==height))throw Error('Select one destination cell or a range matching the clipboard dimensions.');
- if(b.left+width>26||b.top+height-1>100)throw Error('Paste would exceed the current A1–Z100 worksheet.');
+ if(b.left+width>sheetGridLimits.columns||b.top+height-1>sheetGridLimits.rows)throw Error('Paste would exceed the current '+sheetBoundsLabel+' worksheet.');
  const cells:Record<string,string>=Object.assign(Object.create(null),snapshot.cells);rows.forEach((row,r)=>{for(let c=0;c<width;c++)cells[key(b.left+c,b.top+r)]=row[c]??''});return {cells,range:{anchor:key(b.left,b.top),focus:key(b.left+width-1,b.top+height-1)}};
 }
 export async function writeSheetClipboard(snapshot:SheetClipboardSnapshot,write:(text:string)=>Promise<void>,current:()=>boolean,cut?:(cells:Record<string,string>)=>void){

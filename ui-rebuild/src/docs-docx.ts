@@ -55,6 +55,7 @@ export function exportDocsDocx(editor:Editor,layout?:DocsPageLayout):Uint8Array{
   if(node.type==='docsBookmark'){const name=String(node.attrs?.name),id=bookmarks.get(name)!;return `<w:bookmarkStart w:id="${id}" w:name="${esc(name)}"/><w:bookmarkEnd w:id="${id}"/>`;}
   if(node.type==='hardBreak')return '<w:r><w:br/></w:r>';
   if(node.type!=='text')throw Error('Unsupported inline DOCX content.');
+  if(node.marks?.some(mark=>mark.type==='superscript')&&node.marks.some(mark=>mark.type==='subscript'))throw Error('Choose either Superscript or Subscript for this text before exporting Word. A native copy retains both.');
   const properties:Record<string,string>={};if(header)properties.b='<w:b/>';const property=(xml:string)=>{properties[/^<w:([^\s/>]+)/.exec(xml)![1]]=xml};let href:string|undefined,background:string|undefined,highlight:string|undefined;
   for(const mark of node.marks??[]){const attrs=mark.attrs??{};
    if(mark.type==='bold')property('<w:b/>');if(mark.type==='italic')property('<w:i/>');if(mark.type==='underline')property('<w:u w:val="single"/>');if(mark.type==='strike')property('<w:strike/>');

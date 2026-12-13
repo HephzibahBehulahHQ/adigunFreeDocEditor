@@ -1,3 +1,4 @@
+import {sheetRowAddressSource,sheetStorageLimits} from './sheets-limits.ts';
 /** Syntax only: both IF branches must parse before any workbook value is read. */
 export type TypedSheetExpression=
  | {kind:'literal';value:number|string|boolean}
@@ -9,13 +10,13 @@ export type TypedSheetExpression=
  | {kind:'chain';values:TypedSheetExpression[];operators:string[]}
  | {kind:'comparison';left:TypedSheetExpression;operator:string;right:TypedSheetExpression};
 export function parseTypedSheetExpression(source:string,spend:()=>void,unsupported:()=>never):TypedSheetExpression{
- if(!source.startsWith('=')||source.length>8192)unsupported();let position=1,depth=0;
+ if(!source.startsWith('=')||source.length>sheetStorageLimits.formulaUnits)unsupported();let position=1,depth=0;
  const space=()=>{while(position<source.length&&/\s/.test(source[position]))position++};
  const take=(token:string)=>{space();if(source.slice(position,position+token.length)!==token)return false;position+=token.length;return true};
  function reference(sheet?:string):TypedSheetExpression|undefined{
-  space();const first=/^\$?([A-Z])\$?([1-9]\d?|100)(?![A-Za-z0-9_])/i.exec(source.slice(position));if(!first)return;position+=first[0].length;
+  space();const first=new RegExp('^\\$?([A-Z])\\$?('+sheetRowAddressSource+')(?![A-Za-z0-9_])','i').exec(source.slice(position));if(!first)return;position+=first[0].length;
   const start=first[1].toUpperCase()+first[2];if(!take(':'))return {kind:'reference',sheet,start};space();
-  const last=/^\$?([A-Z])\$?([1-9]\d?|100)(?![A-Za-z0-9_])/i.exec(source.slice(position));if(!last)return unsupported();position+=last[0].length;
+  const last=new RegExp('^\\$?([A-Z])\\$?('+sheetRowAddressSource+')(?![A-Za-z0-9_])','i').exec(source.slice(position));if(!last)return unsupported();position+=last[0].length;
   return {kind:'reference',sheet,start,end:last[1].toUpperCase()+last[2]};
  }
  function primary():TypedSheetExpression{

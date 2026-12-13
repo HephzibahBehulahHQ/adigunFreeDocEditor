@@ -1,3 +1,4 @@
+import {sheetGridLimits,sheetAddressPattern,sheetBoundsLabel} from './sheets-limits.ts';
 /** Bounded native cell presentation metadata. Does not change cell contents or calculation. */
 export const sheetFontFamilies=['Aptos','Aptos Narrow','Calibri','Arial','Times New Roman','Cambria','Courier New','Verdana','Georgia','Tahoma','Trebuchet MS'] as const;
 export type SheetFontFamily=typeof sheetFontFamilies[number];
@@ -5,9 +6,9 @@ export type SheetNumberFormat='General'|'Number'|'Currency'|'Percentage';
 export type SheetCellFormat={bold?:boolean;italic?:boolean;underline?:boolean;fontFamily?:SheetFontFamily;fontSize?:number;color?:string;fill?:string;align?:'left'|'center'|'right';numberFormat?:SheetNumberFormat;decimals?:number;borderSides?:number};
 export type SheetFormats=Record<string,SheetCellFormat>;
 export type SheetFormatPatch={[K in keyof SheetCellFormat]?:SheetCellFormat[K]|null};
-export const sheetFormatLimits={cells:2600,fontSizeMin:1,fontSizeMax:200,decimalsMax:10,properties:11} as const;
+export const sheetFormatLimits={cells:sheetGridLimits.storedCells,fontSizeMin:1,fontSizeMax:200,decimalsMax:10,properties:11} as const;
 const fields=['bold','italic','underline','fontFamily','fontSize','color','fill','align','numberFormat','decimals','borderSides'] as const;
-const address=/^[A-Z](?:[1-9]\d?|100)$/;
+const address=sheetAddressPattern;
 const rgb=/^#[0-9a-f]{6}$/i;
 const plainNumber=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 function ownData(value:unknown,label:string):Record<string,unknown>{
@@ -41,8 +42,8 @@ function normalizeCell(value:unknown):SheetCellFormat{
 function orderedKeys(value:Record<string,unknown>){return Object.keys(value).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1))||a.charCodeAt(0)-b.charCodeAt(0));}
 /** Throws on invalid metadata instead of silently importing a partially styled workbook. */
 export function normalizeSheetFormats(value:unknown):SheetFormats{
- const raw=ownData(value,'Worksheet formats');if(Object.keys(raw).length>2600)throw Error('Worksheet formats exceed A1–Z100.');
- for(const key of Object.keys(raw))if(!address.test(key))throw Error('Cell format address must remain within A1–Z100.');
+ const raw=ownData(value,'Worksheet formats');if(Object.keys(raw).length>sheetGridLimits.storedCells)throw Error('Worksheet formats exceed '+sheetBoundsLabel+'.');
+ for(const key of Object.keys(raw))if(!address.test(key))throw Error('Cell format address must remain within '+sheetBoundsLabel+'.');
  const result:SheetFormats=Object.create(null);for(const key of orderedKeys(raw)){const cell=normalizeCell(raw[key]);if(Object.keys(cell).length)result[key]=cell;}return result;
 }
 export function isSheetFormats(value:unknown):value is SheetFormats{try{normalizeSheetFormats(value);return true;}catch{return false;}}
@@ -50,7 +51,7 @@ export function isSheetFormats(value:unknown):value is SheetFormats{try{normaliz
 export function patchSheetFormats(formats:SheetFormats,range:{anchor:string;focus:string},patch:SheetFormatPatch):SheetFormats{
  const base=normalizeSheetFormats(formats),raw=ownData(patch,'Format patch');
  for(const key of Object.keys(raw))if(!(fields as readonly string[]).includes(key)||(raw[key]!==null&&!validValue(key,raw[key])))throw Error('Invalid format patch property: '+key+'.');
- const ends=[range?.anchor,range?.focus];if(!ends.every(key=>typeof key==='string'&&address.test(key)))throw Error('Format selection must remain within A1–Z100.');
+ const ends=[range?.anchor,range?.focus];if(!ends.every(key=>typeof key==='string'&&address.test(key)))throw Error('Format selection must remain within '+sheetBoundsLabel+'.');
  const left=Math.min(ends[0].charCodeAt(0),ends[1].charCodeAt(0)),right=Math.max(ends[0].charCodeAt(0),ends[1].charCodeAt(0)),top=Math.min(Number(ends[0].slice(1)),Number(ends[1].slice(1))),bottom=Math.max(Number(ends[0].slice(1)),Number(ends[1].slice(1)));
  for(let row=top;row<=bottom;row++)for(let column=left;column<=right;column++){
   const key=String.fromCharCode(column)+row,next:Record<string,unknown>={...base[key]};for(const property of Object.keys(raw)){if(raw[property]===null)delete next[property];else next[property]=raw[property];}
@@ -69,8 +70,8 @@ export function formatSheetDisplay(calculatedValue:string,format:SheetCellFormat
 
 /** Resolve shared requests once onto reserved grid edges; never change cell geometry. */
 export function sheetBorderPresentation(formats:SheetFormats,key:string,hiddenRows:ReadonlySet<number>=new Set<number>()):{borderRightColor?:string;borderBottomColor?:string;boxShadow?:string}{
- if(!address.test(key))throw Error('Border address must remain within A1–Z100.');const row=Number(key.slice(1)),column=key.charCodeAt(0),own=formats[key]?.borderSides??0;if(hiddenRows.has(row))return {};
- let previous=row-1,next=row+1;while(previous>=1&&hiddenRows.has(previous))previous--;while(next<=100&&hiddenRows.has(next))next++;
- const right=!!(own&2)||(column<90&&!!((formats[String.fromCharCode(column+1)+row]?.borderSides??0)&8)),bottom=!!(own&4)||(next<=100&&!!((formats[String.fromCharCode(column)+next]?.borderSides??0)&1)),shadows=[previous<1&&own&1?'inset 0 1px #000000':'',column===65&&own&8?'inset 1px 0 #000000':''].filter(Boolean);
+ if(!address.test(key))throw Error('Border address must remain within '+sheetBoundsLabel+'.');const row=Number(key.slice(1)),column=key.charCodeAt(0),own=formats[key]?.borderSides??0;if(hiddenRows.has(row))return {};
+ let previous=row-1,next=row+1;while(previous>=1&&hiddenRows.has(previous))previous--;while(next<=sheetGridLimits.rows&&hiddenRows.has(next))next++;
+ const right=!!(own&2)||(column<64+sheetGridLimits.columns&&!!((formats[String.fromCharCode(column+1)+row]?.borderSides??0)&8)),bottom=!!(own&4)||(next<=sheetGridLimits.rows&&!!((formats[String.fromCharCode(column)+next]?.borderSides??0)&1)),shadows=[previous<1&&own&1?'inset 0 1px #000000':'',column===65&&own&8?'inset 1px 0 #000000':''].filter(Boolean);
  return {...(right?{borderRightColor:'#000000'}:{}),...(bottom?{borderBottomColor:'#000000'}:{}),...(shadows.length?{boxShadow:shadows.join(', ')}:{})};
 }

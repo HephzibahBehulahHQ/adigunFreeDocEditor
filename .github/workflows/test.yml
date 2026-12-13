@@ -42,6 +42,8 @@ jobs:
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_STYLE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-font-style.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_BREAK_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-breaks.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_STRIKE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-font-strike.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_SCRIPT_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-script-settings.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_UNDERLINE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-underline-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_INDENT_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-left-indent.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-settings-account-access.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome PDF_MOVE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-pdf-note-move.mjs
@@ -78,6 +80,8 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/docs-font-style-independent.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/docs-breaks-independent.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-font-strike.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-script-settings.py
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-underline-settings.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-left-indent.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docs-pictures.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-docx-laptop-roundtrip.py
