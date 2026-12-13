@@ -90,7 +90,7 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-xlsx-open.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-cache-publication.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-format-settings.py
-          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-typed-if.py --artifacts work/browser/sheets-typed-if
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-typed-if.py --artifacts ui-rebuild/work/browser/sheets-typed-if
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/independent/sheets_typed_clear_reader.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx-scene-visual.py
       - name: Install locked dependencies
@@ -118,7 +118,7 @@ jobs:
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SLIDES_PARAGRAPH_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-slides-paragraph-apply.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_SETTINGS_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-format-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_TYPED_IF_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-typed-if.mjs
-          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-typed-if.py --artifacts work/browser/sheets-typed-if
+          /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-typed-if.py --artifacts ui-rebuild/work/browser/sheets-typed-if
       - name: Stage the product Worker assets
         run: node scripts/stage-account-preview.mjs
       - name: Validate account and BOT routes
