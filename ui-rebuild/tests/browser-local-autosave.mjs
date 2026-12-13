@@ -36,7 +36,7 @@ try{
    return result;
   };
  });
- await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});
+ await seedWorkspacePage(page,address,{guestStatus:!process.env.AUTOSAVE_URL});await page.goto(address,{waitUntil:'networkidle'});
  async function openDocs(){await page.locator('.file-main').filter({hasText:'Adigun Docs Quick Start Guide.docx'}).click();await page.locator('.document-editor').waitFor()}
  await openDocs();
  const editor=page.locator('.document-editor'),toggle=page.getByRole('switch',{name:'AutoSave',exact:true});

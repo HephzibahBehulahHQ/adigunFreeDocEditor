@@ -15,7 +15,7 @@ try{
  if(!process.env.DOCS_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4173','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Preview exited');try{if((await fetch(address)).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,100))}if(!ready)throw Error('Preview startup timed out');}
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:2027,height:1000}});page.on('pageerror',error=>errors.push(String(error)));
- await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Docs Quick'}).first().click();
+ await seedWorkspacePage(page,address,{guestStatus:!process.env.DOCS_URL});await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Docs Quick'}).first().click();
  const nav=page.locator('.ribbon-menu nav');
  assert.deepEqual(await nav.locator('button').allTextContents(),[...docsRibbonTabs]);
  for(const tab of docsRibbonTabs){

@@ -19,7 +19,7 @@ try{
  }
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));
- await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun Sheets Quick Start Guide.xlsx'}).first().click();await page.getByLabel('Formula bar',{exact:true}).waitFor();
+ await seedWorkspacePage(page,address,{guestStatus:!process.env.SHEETS_RIBBON_URL});await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun Sheets Quick Start Guide.xlsx'}).first().click();await page.getByLabel('Formula bar',{exact:true}).waitFor();
  const ribbon=page.locator('[data-sheets-ribbon]');
  const selectTab=async tab=>{await page.locator('.ribbon-menu nav').getByRole('button',{name:tab,exact:true}).click();await ribbon.waitFor();};
  const command=id=>ribbon.locator(`[data-ribbon-command="${id}"]`).first();

@@ -1,3 +1,4 @@
+import {installGuestStatusTransport} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs';
@@ -11,7 +12,7 @@ try{
  if(!process.env.STUDIO_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4173','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let logs='';server.stderr.on('data',data=>logs+=data);server.stdout.on('data',data=>logs+=data);let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Browser test server failed: '+logs);try{const response=await fetch(address);if(response.ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Browser test server did not become ready: '+logs);}
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));
- await page.goto(address,{waitUntil:'networkidle'});
+ if(!process.env.STUDIO_URL)await installGuestStatusTransport(page,address);await page.goto(address,{waitUntil:'networkidle'});
  assert.equal(await page.locator('#adigun-suite-root').isVisible(),false);await page.getByRole('button',{name:'Sheets',exact:true}).click();assert.equal(await page.locator('#hb-lesson-title').textContent(),'Calculate a simple budget');await page.locator('#hb-show-native-capture').click();await page.locator('#hb-native-capture[open]').waitFor();await page.waitForFunction(()=>document.querySelector('#hb-native-capture img').naturalWidth===1440);await page.locator('#hb-close-native-capture').click();await page.locator('#hb-native-capture').waitFor({state:'hidden'});await page.getByRole('link',{name:'Open native Studio →',exact:true}).click();await page.locator('#adigun-suite-root').waitFor();
  await page.getByRole('button',{name:'Tools',exact:true}).click();
  const rail=await page.locator('.app-rail').boundingBox(),nav=await page.locator('.home-nav').boundingBox();assert.equal(rail.width,56);assert.equal(nav.width,210);

@@ -18,7 +18,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});
 for(const width of [2027,1440,1024]){
  const page=await browser.newPage({viewport:{width,height:1000}}),errors=[];page.on('pageerror',error=>errors.push(String(error)));
- await seedWorkspacePage(page,url);await page.goto(url,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun PDF Quick Start Guide.pdf'}).click();await page.waitForFunction(()=>document.querySelector('.pdf-source-stage > [role="status"]')?.textContent==='Page 1 of 3');
+ await seedWorkspacePage(page,url,{guestStatus:!process.env.PDF_URL});await page.goto(url,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun PDF Quick Start Guide.pdf'}).click();await page.waitForFunction(()=>document.querySelector('.pdf-source-stage > [role="status"]')?.textContent==='Page 1 of 3');
  await page.locator('.quick-access [aria-label="Save"]').click();
  const before=await evaluateWorkspaceFiles(page,(files)=>files.find(file=>file.name==='Adigun PDF Quick Start Guide.pdf').pdfSource.data);
  const nav=page.locator('.ribbon-menu nav');await nav.getByRole('button',{name:'Comment',exact:true}).click();

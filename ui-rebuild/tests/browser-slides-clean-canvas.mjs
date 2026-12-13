@@ -1,3 +1,4 @@
+import {installGuestStatusTransport} from './fixtures/workspace-seed.mjs';
 import {evaluateWorkspaceFiles,observeWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -10,7 +11,7 @@ try{
  if(!process.env.SLIDES_CLEAN_URL){server=spawn(process.execPath,[cwd+'/node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4183','--strictPort'],{cwd,stdio:'pipe'});let ready=false,logs='';server.stdout.on('data',data=>logs+=data);server.stderr.on('data',data=>logs+=data);for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Clean-slide preview exited: '+logs);try{if((await fetch(url)).ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Clean-slide preview unavailable: '+logs)}
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});
  for(const width of [1440,1024]){
-  const page=await browser.newPage({viewport:{width,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));observeWorkspacePage(page);await page.goto(url,{waitUntil:'networkidle'});await page.getByLabel('Open document file',{exact:true}).setInputFiles(fixture);
+  const page=await browser.newPage({viewport:{width,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));observeWorkspacePage(page);if(!process.env.SLIDES_CLEAN_URL)await installGuestStatusTransport(page,url);await page.goto(url,{waitUntil:'networkidle'});await page.getByLabel('Open document file',{exact:true}).setInputFiles(fixture);
   const stage=page.locator('.slides-stage'),scene=stage.locator('.imported-slide-scene'),title=scene.getByRole('textbox').first();await scene.waitFor();assert.equal(await page.locator('.slide-thumb').count(),2);assert.equal(await title.isEditable(),true);
   async function clean(){assert.equal(await stage.locator('.office-import-notice,[role=note]').count(),0);assert.equal(await stage.getByText('PowerPoint import details',{exact:true}).count(),0);assert.ok(!(await stage.innerText()).includes('Fonts and advanced PowerPoint effects can render differently.'));assert.equal(await page.getByRole('dialog',{name:'PowerPoint import details',exact:true}).count(),0)}
   await clean();await page.screenshot({path:out+'/clean-'+width+'.png',fullPage:true});

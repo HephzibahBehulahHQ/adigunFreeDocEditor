@@ -94,3 +94,17 @@ test('explicit DOM Guest transport is stable across focus refresh and never auth
  for(const request of [{step:'guest',allowStart:true},{step:'verify',code:'123456'},{step:'sign-out'}])await assert.rejects(window.fetch('/api/account',{...options,body:JSON.stringify(request)}),/only non-starting Guest/);
  const custom=async()=>{throw Error('Real fixture failure')},other={fetch:custom};installGuestAccountTransport(other);assert.strictEqual(other.fetch,custom);await assert.rejects(other.fetch(),/Real fixture failure/);
 });
+
+test('page Guest status fixture is explicit loopback-only and falls through all member/expiry operations',async()=>{
+ const {installGuestStatusTransport}=await import('./workspace-seed.mjs');
+ let endpoint,handler,calls=0;
+ const page={route:async(url,callback)=>{calls++;endpoint=url;handler=callback}};
+ await assert.rejects(installGuestStatusTransport(page,'https://public.example/'),/HTTP loopback/);
+ await assert.rejects(installGuestStatusTransport(page,'http://public.example/'),/HTTP loopback/);
+ assert.equal(calls,0);
+ await installGuestStatusTransport(page,'http://127.0.0.1:4194/rebuild/');assert.equal(endpoint,'http://127.0.0.1:4194/api/account');
+ const route=(body,method='POST')=>{const outcome={fallback:0,fulfilled:undefined};return {outcome,request:()=>({method:()=>method,postData:()=>typeof body==='string'?body:JSON.stringify(body)}),fallback:async()=>{outcome.fallback++},fulfill:async value=>{outcome.fulfilled=value}}};
+ const guest=route({step:'guest',allowStart:false});await handler(guest);assert.equal(guest.outcome.fallback,0);assert.deepEqual(JSON.parse(guest.outcome.fulfilled.body),{step:'guest',remainingMs:0});assert.equal(guest.outcome.fulfilled.headers,undefined);
+ for(const body of [{step:'guest',allowStart:true},{step:'verify',code:'123456'},{step:'sign-out'},{step:'guest',allowStart:false,storageScope:'forbidden'},null,'malformed']){const protected_=route(body);await handler(protected_);assert.equal(protected_.outcome.fallback,1);assert.equal(protected_.outcome.fulfilled,undefined)}
+ const get=route({step:'guest',allowStart:false},'GET');await handler(get);assert.equal(get.outcome.fallback,1);
+});

@@ -13,7 +13,7 @@ let server,browser;const errors=[];
 try{
  if(!process.env.PDF_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4173','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let logs='';server.stderr.on('data',data=>logs+=data);server.stdout.on('data',data=>logs+=data);let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error(logs);try{if((await fetch(address)).ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Preview did not start: '+logs)}
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
- const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});
+ const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));await seedWorkspacePage(page,address,{guestStatus:!process.env.PDF_URL});await page.goto(address,{waitUntil:'networkidle'});
  await page.locator('.file-main').filter({hasText:'Adigun PDF Quick Start Guide.pdf'}).click();await page.waitForFunction(()=>document.querySelector('.pdf-extracted-text')?.textContent.includes('Project overview'));
  assert.deepEqual(await page.locator('.ribbon-menu nav button').allTextContents(),pdfRibbonTabs.map(tab=>tab.label));
  let measured=0;

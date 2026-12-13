@@ -68,10 +68,11 @@ export async function readWorkspaceFiles(window){
 export async function readWorkspaceJson(window){return JSON.stringify(await readWorkspaceFiles(window))}
 
 /** Install only on this feature-test page, once at the exact requested origin. */
-export async function seedWorkspacePage(page,address,{files=workspaceSeed(),identity=newGuestFixtureIdentity(),payload}={}){
+export async function seedWorkspacePage(page,address,{files=workspaceSeed(),identity=newGuestFixtureIdentity(),payload,guestStatus=false}={}){
  if(seededTargets.has(page))throw Error('A workspace fixture must be installed only once.');
  if(typeof page.on==='function')observeWorkspacePage(page);
  const origin=new URL(address).origin;
+ if(guestStatus)await installGuestStatusTransport(page,address);
  const memory=new Map(),storage={getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,value)};
  await writePrivateWorkspace(identity,payload??{version:1,files},{storage});
  rememberIdentity(page,identity);
@@ -181,4 +182,19 @@ export async function waitForWorkspaceWindow(window,{rows=expectedWindowRows.get
   await new Promise(resolve=>setTimeout(resolve,20));
  }while(Date.now()<deadline);
  throw Error('Timed out awaiting '+rows+' decrypted fixture rows: '+window.document.body.textContent.slice(-1500));
+}
+
+
+/** Explicit self-hosted Vite feature fixture only; real Worker/live tests never opt in. */
+export async function installGuestStatusTransport(page,address){
+ const origin=new URL(address);
+ if(origin.protocol!=='http:'||!['127.0.0.1','localhost','[::1]'].includes(origin.hostname))throw Error('Guest status fixture requires an explicit HTTP loopback preview.');
+ const endpoint=origin.origin+'/api/account';
+ await page.route(endpoint,async route=>{
+  const request=route.request();
+  if(request.method()!=='POST')return route.fallback();
+  let body;try{body=JSON.parse(request.postData()??'')}catch{return route.fallback()}
+  if(!body||Object.keys(body).sort().join(',')!=='allowStart,step'||body.step!=='guest'||body.allowStart!==false)return route.fallback();
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({step:'guest',remainingMs:0})});
+ });
 }

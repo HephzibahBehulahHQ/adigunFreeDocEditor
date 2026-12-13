@@ -23,7 +23,7 @@ try{
  }
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));
- await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:firstName}).click();
+ await seedWorkspacePage(page,address,{guestStatus:!process.env.PDF_HISTORY_URL});await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:firstName}).click();
  await page.waitForFunction(()=>document.querySelector('.pdf-extracted-text')?.textContent.includes('Project overview'));
  const undo=page.locator('.quick-access [aria-label="Undo"]'),redo=page.locator('.quick-access [aria-label="Redo"]');
  const tab=label=>page.locator('.ribbon-menu nav').getByRole('button',{name:label,exact:true});
