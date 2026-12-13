@@ -19,12 +19,12 @@ function cryptoProvider(){
 function encode(bytes:Uint8Array):string{
  let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(binary);
 }
-function decode(value:unknown):Uint8Array{
+function decode(value:unknown):Uint8Array<ArrayBuffer>{
  if(typeof value!=='string'||!value.length||value.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(value))throw Error('Invalid private workspace envelope.');
- let bytes:Uint8Array;try{bytes=Uint8Array.from(atob(value),char=>char.charCodeAt(0))}catch{throw Error('Invalid private workspace envelope.')}
+ let bytes:Uint8Array<ArrayBuffer>;try{bytes=Uint8Array.from(atob(value),char=>char.charCodeAt(0))}catch{throw Error('Invalid private workspace envelope.')}
  if(encode(bytes)!==value)throw Error('Invalid private workspace envelope.');return bytes;
 }
-function readEnvelope(raw:string,scope:string):{iv:Uint8Array;ciphertext:Uint8Array}{
+function readEnvelope(raw:string,scope:string):{iv:Uint8Array<ArrayBuffer>;ciphertext:Uint8Array<ArrayBuffer>}{
  let value:Envelope;try{value=JSON.parse(raw)}catch{throw Error('Invalid private workspace envelope.')}
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).sort().join(',')!=='ciphertext,iv,scope,version'||value.version!==1||value.scope!==scope)throw Error('Invalid private workspace envelope.');
  const iv=decode(value.iv),ciphertext=decode(value.ciphertext);if(iv.length!==12||ciphertext.length<16)throw Error('Invalid private workspace envelope.');return {iv,ciphertext};
