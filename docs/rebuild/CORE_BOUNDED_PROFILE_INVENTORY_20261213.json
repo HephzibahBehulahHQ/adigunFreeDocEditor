@@ -2,8 +2,8 @@
   "schema": "bounded-core-profiles-v1",
   "auditDate": "2026-12-13",
   "sourceMain": "bf1a9260b9717c0abfe319660662bec93b26b78f",
-  "verifiedPublishedRuntime": "5b24851a7efd15ad90c57f5e9c16b278068e3965",
-  "checkpointAuthority": "Root verified PR500\u2013519 live (507docs-only);520merged, production/live verification pending. Profile/path audit remains selected PR500\u2013518 source snapshot; subsequent releases are listed in incremental delivery record.",
+  "verifiedPublishedRuntime": "3d301ec23ee95eafeda0fd58e002aab4c47876cd",
+  "checkpointAuthority": "Root verified PR500\u2013520 live (507docs-only);521merged, production/live verification pending. Profile/path audit remains selected PR500\u2013518 source snapshot; subsequent releases are listed in incremental delivery record.",
   "definitions": {
     "profile": "A precisely bounded operation, not a whole command/tab/product.",
     "commandIds": "Actual catalog IDs only; empty means a viewer/file/input workflow without stable ribbon ID. IDs indicate entrypoints, not complete command acceptance.",
@@ -1052,5 +1052,5 @@
     "Raw permanent PR bodies/links retained in /tmp/core-profile-pr-evidence-20261213.json.",
     "Path-existence checks are not fresh test executions. Any unresolved evidence path is explicit."
   ],
-  "currentMainAtRecord": "3d301ec23ee95eafeda0fd58e002aab4c47876cd"
+  "currentMainAtRecord": "6fcc1f6c9e0da0fc17bea8ac2e6e4576f86e0847"
 }

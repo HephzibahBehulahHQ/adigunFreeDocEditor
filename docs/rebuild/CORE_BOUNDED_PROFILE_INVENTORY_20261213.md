@@ -1,8 +1,8 @@
 # Bounded core-editor profiles — 2026-12-13
 
-Source/path audit main: `bf1a9260b9717c0abfe319660662bec93b26b78f`. Current main checkpoint: `3d301ec23ee95eafeda0fd58e002aab4c47876cd`. Verified published runtime: `5b24851a7efd15ad90c57f5e9c16b278068e3965`.
+Source/path audit main: `bf1a9260b9717c0abfe319660662bec93b26b78f`. Current main checkpoint: `6fcc1f6c9e0da0fc17bea8ac2e6e4576f86e0847`. Verified published runtime: `3d301ec23ee95eafeda0fd58e002aab4c47876cd`.
 
-PR500–519 are delivered; PR507 is documentation only. PR520 is merged but **not live verified**. The itemized profile/path snapshot below remains selected PR500–518. These are bounded profiles, never complete command/functionality/parity counts. Later pending profiles are tracked in the incremental delivery record.
+PR500–520 are delivered; PR507 is documentation only. PR521 is merged but **not live verified**. The itemized profile/path snapshot below remains selected PR500–518. These are bounded profiles, never complete command/functionality/parity counts. Later pending profiles are tracked in the incremental delivery record.
 
 | PR | Module | Profile | Delivery |
 |---|---|---|---|
