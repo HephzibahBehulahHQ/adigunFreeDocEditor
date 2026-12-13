@@ -13,8 +13,8 @@ export function validatePdfFindQuery(query:string){if(query.length>pdfFindLimits
 export function matchPdfFind(pages:readonly PdfFindPage[],query:string){
  validatePdfFindQuery(query);const matches:PdfFindMatch[]=[];let capped=false;const total=pages.reduce((sum,page)=>sum+page.text.length,0);if(total>pdfFindLimits.text)throw Error('This PDF exceeds the 2 million character search limit.');if(!query.length)return{matches,capped,hasText:false};
  const needle=query.toLowerCase();
- for(let page=0;page<pages.length;page++){const text=pages[page].text;let folded='';const starts:number[]=[],ends:number[]=[];let offset=0;
-  for(const char of text){const lower=char.toLowerCase();folded+=lower;for(let i=0;i<lower.length;i++){starts.push(offset);ends.push(offset+char.length)}offset+=char.length;}
+ for(let page=0;page<pages.length;page++){const text=pages[page].text;const folded=text.toLowerCase();const starts:number[]=[],ends:number[]=[];let offset=0;
+  for(const char of text){const lower=char.toLowerCase();for(let i=0;i<lower.length;i++){starts.push(offset);ends.push(offset+char.length)}offset+=char.length;}
   let from=0;for(;;){const index=folded.indexOf(needle,from);if(index<0)break;if(matches.length===pdfFindLimits.results){capped=true;break}const start=starts[index],end=ends[index+needle.length-1];matches.push({page:page+1,start,end,snippet:text.slice(Math.max(0,start-35),Math.min(text.length,end+55))});from=index+needle.length;}
   if(capped)break;
  }
