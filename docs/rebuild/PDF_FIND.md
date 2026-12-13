@@ -29,3 +29,5 @@ Local acceptance on 2026-12-13 used `VITE_PRODUCT_TRIALS=true npm run build`, th
 Remaining broader acceptance: held `getPage` completions, tab switch/close, conflicting modals/operations, explicit image-only/mixed browser fixtures, capped results in browser, and standalone existing PDF history/markup/note-move/selection suite reruns. Pure guards cover changed source/proxy/document/access/query/task identity and access loss, but are not a substitute for all those integrated scenarios. Search never invokes OCR or claims scanned text was searched.
 
 Root integration uses a dedicated source/account/busy access epoch, excluding page, zoom and rotation. Immediate access also checks authoritative history source bytes and the account deadline. Search is disabled until the current source proxy is ready.
+
+Mandatory production-account acceptance sets `PDF_FIND_ACCOUNT_REQUIRED=1`; ordinary non-trial builds retain download/navigation/cancellation checks without claiming trial expiry. Required-account mode refuses external URLs.
