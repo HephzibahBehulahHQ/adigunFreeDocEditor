@@ -1727,6 +1727,66 @@
       ],
       "interactionEvidence": "Actual-origin mixed values, invalid/unsupported draft refusal, alignment/multiple-spacing Apply, isolated undo/redo, stale selection refusal and native/DOCX download/fresh-editor reopen passed without browser errors. Independent python-docx inspected actual live DOCX for justified text/heading,1.75 line spacing, retained6pt/8pt paragraph spacing, bold/italic/Arial and unchanged text. Local native Worker separately verified expiry/OTP and generic/connected settings overlays. Live responses forwarded unchanged through normal TLS-verified curl because Cloud Chromium lacked proxy CA; no browser-native trust claim. Permanent PR504 delivery record.",
       "limitations": "Alignment and Single/1.5/Double/Multiple(0.5\u201310) only; Before/After line-unit fields, indentation, direction and pagination remain outside this dialog Apply. Full WPS/Word parity is incomplete."
+    },
+    {
+      "sourceCommit": "7381efa87708f02b4bd3e1b38a075f0c77729288",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Sheets Format Cells Font and solid Fill/No Fill Apply on a selected rectangle.",
+      "includedPullRequests": [
+        505
+      ],
+      "checks": {
+        "currentHeadValidation": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49065194592",
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49068483974",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49068483960",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49068484010",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49068483681"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true,
+        "actualScreenshotInspected": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2383079,
+          "path": "assets/index-BaGEUvZz.js",
+          "sha256": "75d15b9b7ed9c8cd38b7432a0141144895a727cce239197e995c6ffbdc70826e"
+        },
+        {
+          "bytes": 210333,
+          "path": "assets/index-ClVNWRqj.css",
+          "sha256": "6038f103d2dff12b6e0ca36bdab6c78c9c449129d4b8568a0b1500dba4da7c9f"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-DBPWJBPD.js",
+          "sha256": "d124f1bda4682b4f0f4009a0bbc1dbf260891fbebc09655bf9c42d56be145980"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-rcxrmNJZ.js",
+          "sha256": "f57d06c5064d6b24eca39f4f7ff6e4674170f364ce1b171e97612b012dc790b1"
+        }
+      ],
+      "interactionEvidence": "Actual-origin Font/Fill rectangle Apply, invalid-size refusal, isolated undo/redo, No Fill, Cancel, stale worksheet refusal and actual native/XLSX download/fresh reopen passed without browser errors. Independent openpyxl inspected actual live before/formatted exports for font/fill, values/types/codes, both formula caches and unrelated-cell fonts/fills. Native snapshots retained original source bytes and exact whole-workbook Undo. Reader narrowly decodes standard escaped-underscore inline string representation (openpyxl shared/inline behavior differs), never formula text. Local native Worker separately verified expiry/OTP and non-revival. Live responses forwarded unchanged through normal TLS-verified curl due Cloud Chromium proxy CA; no browser-native trust claim. Permanent PR505 delivery proof.",
+      "limitations": "Font and solid Fill/No Fill only within A1\u2013Z100; Number/Alignment/Border/Protection/pattern processing remain outside this dialog Apply. Native inherited styles are read-only seeds unless explicitly changed. Complete WPS/Excel fidelity remains open."
     }
   ]
 }
