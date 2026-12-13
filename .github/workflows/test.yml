@@ -62,15 +62,7 @@ jobs:
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_NUMBER_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-number-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_BORDERS_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-borders.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_TYPED_IF_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-typed-if.mjs
-      - name: Retain browser screenshots and output evidence
-        continue-on-error: true
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fresh-workspace-browser-checks
-          path: ui-rebuild/work/browser/
-          if-no-files-found: ignore
-          retention-days: 1
+      # Keep evidence in test logs and local outputs; do not consume paid artifact storage.
       - name: Validate document exports with independent readers
         run: |
           python3 -m venv /tmp/adigun-docx-validator
