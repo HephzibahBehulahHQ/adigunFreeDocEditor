@@ -19,8 +19,21 @@ IF support is bounded to the declared typed expression profile; the legacy nativ
 
 The accompanying snapshot is a deterministic source enumeration at `cb3d986a79b58331463a27271d1c09f096ccb685`: Docs 320, Sheets 372, Slides 301 and PDF 124 ribbon placements. Sheets context adds 76; PDF Form Editing adds 31. Repeated commands in different tabs count separately. The JSON defines inclusions and exclusions. These are source placements, not a rendered visual comparison, unique engine count or working-feature total. Existing command-status generators have stale routing heuristics and must not be treated as a fresh acceptance ledger.
 
-## Pending work
+## Latest publication checkpoint — 13 December 2026
 
-[PR #511](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/511), source `3160c9f21100444ed63d8b97e41f717b20db1d35`, has now completed normal checks, publication and strict route/eight-runtime/six-build-file verification. Actual-live Top/Middle/Bottom geometry, guarded history and native/PPTX save plus fresh reopen passed; independent python-pptx confirmed anchors, rich text, geometry and notes. This profile applies to eligible imported text boxes; fixed native title/body fields remain outside it. Docs Break menus, PDF Squiggly, Sheets Alignment, inert XLSX metadata compatibility and PDF Oval remain separate candidates until their own required checks and live evidence are complete. Docs hierarchy checks exposed an availability bug after closing a dialog; the runtime correction passed 120 hierarchy checks, retained required account/Word-file regressions and is carried through the pending release branches for new normal checks. Do not label these candidates delivered from menu presence or unit tests alone.
+The earlier inventory files remain dated snapshots, not current completion totals. Subsequent independently live-verified releases are:
 
-PR #513 is now live verified at `bf1a9260b9717c0abfe319660662bec93b26b78f`: all four Page/Line Break actions, isolated history and actual native/Word save/reopen passed, with independent checks of the four downloaded Word files. Strict root/rebuild/classic, eight-runtime and six exact-build-file checks passed. PR #514 is merged as `e2b1077ae851613dd7f8e9ed5681608ffe3b59af` and is still awaiting publication/live verification. See the [bounded profile inventory](CORE_BOUNDED_PROFILE_INVENTORY_20261213.md) for precise command/settings scope and remaining conventional groups.
+| PR | Delivered source | Bounded behavior |
+| --- | --- | --- |
+| #511 | `3160c9f21100444ed63d8b97e41f717b20db1d35` | Imported textbox Top/Middle/Bottom alignment; native/PPTX roundtrip. |
+| #513 | `bf1a9260b9717c0abfe319660662bec93b26b78f` | Four real Page/Line Break actions; native/Word roundtrip. |
+| #514 | `e2b1077ae851613dd7f8e9ed5681608ffe3b59af` | Standard PDF Squiggly annotations across supported zoom/rotation. |
+| #515 | `626c6c0f7a2553c69c9702051f43130d43c63fd3` | Imported-workbook Left/Center/Right alignment with zero indent. |
+| #516 | `e112e2acf68e4490c48e29e159a6e7705514ec24` | Structurally inert XLSX protection markers; active protection remains refused. |
+| #517 | `3b938a424f824ad084ed06d92ebbb6a34b21a17e` | Standard PDF Circle/Oval annotations with vector appearance and source preservation. |
+
+Each permanent PR body records exact publication runs and actual-origin browser plus independent file-reader evidence. None establishes complete suite parity. The live guest-browser checks did not perform production signup/OTP or alter production clocks; required account checks ran separately in local native Worker fixtures.
+
+PR #518 (Docs direct Strikethrough) merged as `c909089355ae7e4f9b8306913bb06e94d4d62e43`; production checks and actual-live verification are pending at this checkpoint. PR #519 Sheets Number has passed normal checks and is queued. PRs #520–#523 cover horizontal text boxes, Docs Left indent, Sheets borders and Docs script effects; their latest-head checks must finish before publication. The text-box stack includes an exact independent-reader correction for stable exported text IDs, with real browser/export/reader proof; it does not weaken geometry, media or source-retention assertions.
+
+Slides local picture insertion and unchanged Sheets limit centralization are development work. Address expansion and increased stored-cell capacity are not delivered. AI and further standalone Tools remain paused. The core-suite goal remains active.
