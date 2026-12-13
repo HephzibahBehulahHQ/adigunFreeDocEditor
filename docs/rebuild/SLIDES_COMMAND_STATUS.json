@@ -2,8 +2,8 @@
   "inventoryOnlyDoesNotEstablishExactReferenceParity": true,
   "commands": 301,
   "counts": {
-    "unavailable": 197,
-    "partial": 42,
+    "unavailable": 196,
+    "partial": 43,
     "working": 62
   },
   "entries": [
@@ -62,7 +62,7 @@
     {"id":"slides.home.text-highlight-color.theme-colors","label":"Theme Colors","tab":"Home","group":"Font","parent":"slides.home.text-highlight-color","status":"unavailable","scope":"Command engine unavailable","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.text-highlight-color.standard-colors","label":"Standard Colors","tab":"Home","group":"Font","parent":"slides.home.text-highlight-color","status":"unavailable","scope":"Command engine unavailable","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.text-highlight-color.more-colors","label":"More Colors","tab":"Home","group":"Font","parent":"slides.home.text-highlight-color","status":"unavailable","scope":"Command engine unavailable","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
-    {"id":"slides.home.font.dialog","label":"Font settings","tab":"Home","group":"Font","parent":null,"status":"unavailable","scope":"Source-backed settings draft only; Apply disabled; no processing transaction","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
+    {"id":"slides.home.font.dialog","label":"Font settings","tab":"Home","group":"Font","parent":null,"status":"partial","scope":"Guarded selected-text Latin family/four styles/1–400pt/RGB Apply only; unsupported fields disabled; other text settings incomplete","evidence":["tests/slides-font-settings.test.mjs","tests/browser-slides-font-apply.mjs","tests/validate-slides-font-apply.py"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.bullets","label":"Bullets","tab":"Home","group":"Paragraph","parent":null,"status":"partial","scope":"Menu inventory is inspectable; child engines are tracked individually","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.bullets.none","label":"None","tab":"Home","group":"Paragraph","parent":"slides.home.bullets","status":"unavailable","scope":"Command engine unavailable","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.home.bullets.filled-circle","label":"Filled Circle","tab":"Home","group":"Paragraph","parent":"slides.home.bullets","status":"unavailable","scope":"Command engine unavailable","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
@@ -308,5 +308,14 @@
     {"id":"slides.adigun-ai.add-visual-slide","label":"Add Visual Slide","tab":"Adigun AI","group":"Create","parent":null,"status":"unavailable","scope":"Deferred or unavailable; AI paused; no service or purchase simulated","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.adigun-ai.chat-history","label":"Chat History","tab":"Adigun AI","group":"Assistant","parent":null,"status":"unavailable","scope":"Deferred or unavailable; AI paused; no service or purchase simulated","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"},
     {"id":"slides.adigun-ai.settings","label":"Settings","tab":"Adigun AI","group":"Assistant","parent":null,"status":"unavailable","scope":"Deferred or unavailable; AI paused; no service or purchase simulated","evidence":["tests/browser-slides-ribbon.mjs"],"delivery":"pending root integration and verified release"}
+  ],
+  "supplementalProfiles": [
+    {
+      "id": "slides.home.font.dialog",
+      "status": "partial",
+      "delivery": "integrated-and-locally-tested; production verification required",
+      "profile": "Selected native/imported text: existing four families, four styles,1\u2013400pt size and six-digit color; one guarded history edit. Other Font/Paragraph processing remains unavailable.",
+      "evidence": "SLIDES_FONT_APPLY.md"
+    }
   ]
 }
