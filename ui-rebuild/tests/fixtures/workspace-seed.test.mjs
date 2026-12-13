@@ -132,3 +132,14 @@ test('native import equivalence accepts CSS color spelling only and rejects cont
   }
  }finally{if(previous)Object.defineProperty(globalThis,'document',previous);else Reflect.deleteProperty(globalThis,'document');dom.window.close()}
 });
+
+test('captured Guest recovery exposes both the unchanged saved baseline and later unsaved open state',async()=>{
+ const {seedWorkspacePage,captureWorkspaceSource,readCapturedWorkspacePayload}=await import('./workspace-seed.mjs');
+ const {writePrivateWorkspace}=await import('../../src/private-workspace-storage.ts');
+ const values=new Map(),page={addInitScript:async(fn,arg)=>values.set(arg.key,arg.ciphertext),evaluate:async(fn,key)=>values.get(key)??null};
+ await seedWorkspacePage(page,'http://127.0.0.1:4000',{files:workspaceSeed({kinds:['docs']})});
+ const source=await captureWorkspaceSource(page),unsaved=workspaceSeed({kinds:['pdf'],idPrefix:'unsaved-guest'})[0];
+ const payload={version:1,files:[...source.files,unsaved],savedFiles:source.savedFiles,dirtyIds:[unsaved.id],open:[unsaved.id],active:unsaved.id};
+ await writePrivateWorkspace(source.identity,payload,{storage:{setItem:(key,value)=>values.set(key,value)}});
+ const recovered=await readCapturedWorkspacePayload(page,source);assert.deepEqual(recovered,payload);assert.deepEqual(recovered.savedFiles,source.savedFiles);assert.equal(source.files.length,1);assert.equal(recovered.files.length,2);
+});

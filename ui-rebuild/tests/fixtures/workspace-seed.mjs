@@ -138,11 +138,14 @@ export async function captureWorkspaceSource(page){
  const identity={...fixtureIdentities.get(page)};
  const key=privateWorkspaceStorageKey(identity.scope),raw=await page.evaluate(key=>localStorage.getItem(key),key);
  const payload=await readPrivateWorkspace(identity,{getItem:()=>raw});
- return {identity,files:structuredClone(payload?.files??[])};
+ return {identity,files:structuredClone(payload?.files??[]),savedFiles:structuredClone(payload?.savedFiles??payload?.files??[])};
+}
+export async function readCapturedWorkspacePayload(page,capture){
+ const key=privateWorkspaceStorageKey(capture.identity.scope),raw=await page.evaluate(key=>localStorage.getItem(key),key);
+ return await readPrivateWorkspace(capture.identity,{getItem:()=>raw});
 }
 export async function readCapturedWorkspaceSource(page,capture){
- const key=privateWorkspaceStorageKey(capture.identity.scope),raw=await page.evaluate(key=>localStorage.getItem(key),key);
- const payload=await readPrivateWorkspace(capture.identity,{getItem:()=>raw});
+ const payload=await readCapturedWorkspacePayload(page,capture);
  return payload?.files??[];
 }
 
