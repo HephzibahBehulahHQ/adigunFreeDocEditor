@@ -11,4 +11,6 @@ for left,right in zip(original.pages,after.pages):
  assert left.extract_text()==right.extract_text()
  assert left.get_contents().get_data()==right.get_contents().get_data()
  assert left.get('/Annots',[])==right.get('/Annots',[])
-print(json.dumps({'reader':'pypdf','byteIdentity':True,'sha256':hashlib.sha256(a).hexdigest(),'pages':3,'textStreamsAnnotationsUnchanged':True}))
+report={'reader':'pypdf','byteIdentity':True,'sha256':hashlib.sha256(a).hexdigest(),'pages':3,'textStreamsAnnotationsUnchanged':True}
+(root/'pdf-find-reader-report.json').write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps(report))

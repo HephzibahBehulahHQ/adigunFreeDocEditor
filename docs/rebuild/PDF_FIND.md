@@ -14,14 +14,18 @@ Limits: inherited 8 MiB / 200 pages; query 256 UTF-16 units; 2 million total ext
 
 ## Evidence and remaining gates
 
-Pure tests cover adjacent runs, page/EOL boundaries, literal metacharacters, Unicode offsets, empty/scanned text, query/run/text/result limits and navigation wrapping. TypeScript check is required. No browser/build/live claim is made by this module handoff.
+Pure tests cover adjacent runs, page/EOL boundaries, literal metacharacters, Unicode offsets, empty/scanned text, query/run/text/result limits and navigation wrapping. Five pure tests and TypeScript passed. The integrated production-trials build and native-account-fixture browser acceptance also passed locally; publication/live verification remains root-owned.
 
-Candidate root commands after integration and normal build:
+Repeatable acceptance commands after integration and normal build:
 
 - `node tests/browser-pdf-find.mjs` with `PDF_URL` pointing to the integrated preview. Generates a real three-page fixture, checks results/navigation/highlights/literal symbols/clean status and exact saved PDF bytes.
 - `python3 tests/validate-pdf-find.py` with pypdf installed independently: byte identity plus text, streams and annotation invariants.
 - Existing PDF selection, markup, note move, history and account browser regressions.
 
-Root must additionally exercise delayed getPage/getTextContent across source replacement, undo/redo, new query, tab switch/close, modal/account expiry and conflicting PDF operations; all must refuse stale publication/navigation. Check 25–200% zoom and all rotations, geometric highlight alignment, image-only/mixed files, adjacent-run fixture result, keyboard Escape/Enter/Shift+Enter, focus retention, capped results, undo/redo availability and unchanged history cursor. The provided full-app browser candidate is an initial test, not coverage of these outstanding cases. Search never invokes OCR or claims scanned text was searched.
+Local acceptance on 2026-12-13 used `VITE_PRODUCT_TRIALS=true npm run build`, then `node tests/browser-pdf-find.mjs` against the native account server fixture (real application Worker lease checks; no real email registration). Browser report contains zero page errors. It verifies actual Download PDF files before/after Find, exact bytes, clean status/history availability, literal and adjacent-run results, retained results during own page navigation, Enter/Shift+Enter/Escape focus, 25/125/200% zoom, all rotations and highlight bounds, delayed genuine worker text requests cancelled by query changes and same-document source replacement, native account expiry refusal, native pointer text selection and sticky-note create/move-cancel regression. It does not claim a screenshot/reference pixel comparison.
+
+`python3 tests/validate-pdf-find.py` with independent pypdf 6.21.4 passed byte identity, three-page count, extracted text, decoded page streams and annotation invariants. Evidence: `ui-rebuild/work/browser/pdf-find-{report.json,reader-report.json,original.pdf,after.pdf}`; downloaded byte SHA256 `de4853adf14a8a4421cc3ae77fd451dfacc93fdcc0203fba64b50fea9fd7bacf`. Generated fixture metadata can change the hash on future runs; equality within each run is required.
+
+Remaining broader acceptance: held `getPage` completions, tab switch/close, conflicting modals/operations, explicit image-only/mixed browser fixtures, capped results in browser, and standalone existing PDF history/markup/note-move/selection suite reruns. Pure guards cover changed source/proxy/document/access/query/task identity and access loss, but are not a substitute for all those integrated scenarios. Search never invokes OCR or claims scanned text was searched.
 
 Root integration uses a dedicated source/account/busy access epoch, excluding page, zoom and rotation. Immediate access also checks authoritative history source bytes and the account deadline. Search is disabled until the current source proxy is ready.
