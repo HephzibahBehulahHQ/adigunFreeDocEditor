@@ -125,3 +125,29 @@ export async function decryptWorkspacePageCiphertext(page,raw){
  if(!identity)throw Error('No observed private workspace identity.');
  const payload=await readPrivateWorkspace(identity,{getItem:()=>raw});return payload?.files??[];
 }
+
+/** Capture a source vault in Node before an owner boundary; never adopt it automatically. */
+export async function captureWorkspaceSource(page){
+ await readWorkspacePage(page);
+ const identity={...fixtureIdentities.get(page)};
+ const key=privateWorkspaceStorageKey(identity.scope),raw=await page.evaluate(key=>localStorage.getItem(key),key);
+ const payload=await readPrivateWorkspace(identity,{getItem:()=>raw});
+ return {identity,files:structuredClone(payload?.files??[])};
+}
+export async function readCapturedWorkspaceSource(page,capture){
+ const key=privateWorkspaceStorageKey(capture.identity.scope),raw=await page.evaluate(key=>localStorage.getItem(key),key);
+ const payload=await readPrivateWorkspace(capture.identity,{getItem:()=>raw});
+ return payload?.files??[];
+}
+
+/** Explicit user-level native import only AFTER proving that the new member is empty. */
+export async function importIntoEmptyMemberWorkspace(page,file,{kind='docs'}={}){
+ const assert=(await import('node:assert/strict')).default;
+ await page.waitForFunction(()=>document.querySelector('#adigun-suite-root')&&!document.querySelector('#adigun-suite-root').inert);
+ await page.getByLabel('Open document file',{exact:true}).waitFor({state:'attached'});
+ assert.equal(await page.locator('.file-main').count(),0,'A newly verified member must not inherit Guest recent files.');
+ assert.equal(await page.locator('.document-editor,.spreadsheet,.slides-stage,.pdf-source-stage').count(),0,'Guest private editor instances must be unmounted at the owner boundary.');
+ await page.getByLabel('Open document file',{exact:true}).setInputFiles(file);
+ await page.locator({docs:'.document-editor',sheets:'[data-sheet-grid]',slides:'.slides-stage',pdf:'.pdf-source-stage'}[kind]).waitFor();
+ assert.equal(await page.locator('.quick-access [aria-label="Undo"]').isDisabled(),true,'An explicit member import starts a fresh Undo instance.');
+}

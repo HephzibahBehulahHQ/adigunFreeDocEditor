@@ -68,3 +68,20 @@ test('actual initializer preserves reload writes and leaves other origins and co
  // New privacy pages receive no initializer at all; fresh storage stays untouched.
  const fresh=memory();assert.equal(fresh.getItem(fixture.key),null);
 });
+
+test('observed signed identities stay in Node while captured Guest source remains separate',async()=>{
+ const {seedWorkspacePage,captureWorkspaceSource,readCapturedWorkspaceSource,readWorkspacePage,newGuestFixtureIdentity}=await import('./workspace-seed.mjs');
+ const {writePrivateWorkspace,privateWorkspaceStorageKey}=await import('../../src/private-workspace-storage.ts');
+ const values=new Map();let listener,initial;
+ const page={on:(name,callback)=>{assert.equal(name,'response');listener=callback},addInitScript:async(fn,arg)=>{initial=arg;values.set(arg.key,arg.ciphertext)},evaluate:async(fn,key)=>values.get(key)??null};
+ await seedWorkspacePage(page,'https://fixture.test',{files:workspaceSeed({kinds:['docs']})});
+ const source=await captureWorkspaceSource(page),member=newGuestFixtureIdentity();
+ await writePrivateWorkspace(member,{version:1,files:[]},{storage:{setItem:(key,value)=>values.set(key,value)}});
+ listener({url:()=> 'https://fixture.test/api/account',ok:()=>true,json:async()=>({step:'signed-in',storageScope:member.scope,storageKey:member.key})});
+ assert.deepEqual(await readWorkspacePage(page),[]);
+ assert.deepEqual(await readCapturedWorkspaceSource(page,source),source.files);
+ assert.notEqual(initial.identity.scope,member.scope);assert.notEqual(initial.identity.key,member.key);
+ assert.ok([...values.keys()].every(key=>key.startsWith('adigun-private-workspace-v1:')));
+ assert.ok([...values.values()].every(value=>!value.includes(member.key)));
+ assert.ok(values.has(privateWorkspaceStorageKey(member.scope)));
+});

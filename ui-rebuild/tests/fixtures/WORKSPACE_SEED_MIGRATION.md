@@ -20,7 +20,7 @@ and AES-GCM ciphertext only at localStorage `adigun-private-workspace-v1:<scope>
 The helper now uses the actual production vault codec, explicit per-window/page one-shot
 initialization, and Node-only decrypted reads/polling. Real signed response fields
 `storageScope`/`storageKey` are observed by the Node driver and never persisted as signed
-keys. Six focused helper tests pass; browser/DOM syntax checks pass. No build or browser
+keys. Seven focused helper tests pass; browser/DOM syntax checks pass. No build or browser
 suite has run against the pending integrated privacy application.
 
 Existing feature tests now explicitly seed before boot; old global storage selectors
@@ -29,13 +29,18 @@ as invalid input and its UI must remain EMPTY; no valid fallback fixtures are ad
 Autosave's write/quota interception targets the new private namespace, and assertions
 read actual decrypted data rather than looking for plaintext inside ciphertext.
 
-Remaining semantic review: Guest-to-member transitions must show an empty new owner.
-Old account feature tests assert a retained Guest editor after sign-up; these assertions
-have deliberately not been silently weakened or rescued by member auto-seeding. Before
-adoption, revise them to either start with a real signed member and explicit import before
-the feature test (then same-owner expiry/reauthentication), or assert the new member is
-empty and explicitly import a native fixture before testing newly authorized commands.
-Root's independent fresh-context/account-isolation privacy tests remain unseeded.
+Owner-boundary migration now covers all17existing browser register/sign-in cases.
+A newly signed member must render an empty workspace before a normal native file import
+creates member-owned data. The captured Guest source vault remains unchanged; held old
+editor/action handles cannot mutate the new member workspace. Imported members start with
+fresh editor/Undo instances. Guest trial deadline expiry itself retains its same-owner
+readonly editor under the Studio gate; it does not destroy that editor. Actual owner change
+destroys it. Signed-member expiry/recovery remains covered by root's independent privacy
+browser rather than an automatic fixture initializer.
+
+Seven focused fixture tests plus twelve model tests pass (19total). All browser test
+syntax checks pass. No combined application build/browser/full-suite result is claimed.
+Root's fresh-context and A/B privacy tests remain unseeded and untouched.
 
 Required adapter behavior:
 
