@@ -1609,6 +1609,65 @@
       ],
       "interactionEvidence": "Actual-origin browser: four rotations,125% zoom, bounds, cancellation, keyboard, exact undo/redo and native/PDF save/reopen. Independent pypdf inspected actual live downloads for Rect-only changes, preserved note references/attributes, page streams and exact reopened/history bytes. Account expiry tested only with local native Worker fixture. Live responses forwarded unchanged through curl normal TLS verification because Cloud Chromium lacked proxy CA; no browser-native trust claim. Permanent details in PR502.",
       "limitations": "Only supported same-page indirect standard Text notes; no cross-page movement, resizing, signed-document preservation or full WPS/PDF parity claimed."
+    },
+    {
+      "sourceCommit": "bd7966228ae3f90437257618712c70f24733952d",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Slides selected-text Font Apply for native and imported text using existing family/style/size/RGB support.",
+      "includedPullRequests": [
+        503
+      ],
+      "checks": {
+        "currentHeadValidation": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49063073947",
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49064355419",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49064355360",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49064355373",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49064354559"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2367047,
+          "path": "assets/index-DOhmVFhC.js",
+          "sha256": "fb88aa7450a6935e62e3b4b795eb410279701a89ba177dcf6cb30d1455939d32"
+        },
+        {
+          "bytes": 210073,
+          "path": "assets/index-z1X7Ti-k.css",
+          "sha256": "f26a9c39383657d906ee8b634c0145ccb6f4d92fe0eaf01d6adc15cf08c2a1d8"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-CgXWP6g5.js",
+          "sha256": "300ebb3baccd2c6fc1c83e714d7d7dbc8b6bb657746e81c7173c9cf6c425144c"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-1UdKtHyO.js",
+          "sha256": "daf737fcba18a7a5cdcfeaa5ca4e6716af27ac59837019fc75937ebb7e8a4d9b"
+        }
+      ],
+      "interactionEvidence": "Actual-origin native/imported Font Apply, retained rich marks/source/geometry/notes, exact undo/redo, stale selection refusal and real native/PPTX save/reopen passed without browser errors. Independent python-pptx inspected actual live native/imported exports for Arial31.5/#123456 and Arial29/#654321 bold+italic. Local native Worker fixture separately verified expiry/OTP. Live responses forwarded unchanged through normal TLS-verified curl because Cloud Chromium lacked the proxy CA; no browser-native trust claim. See permanent PR503 delivery record.",
+      "limitations": "Selected text only; existing four font families/four styles,1\u2013400pt and six-digit RGB color. Other Font processing remains outside this profile; full WPS/PowerPoint compatibility is incomplete."
     }
   ]
 }
