@@ -1,39 +1,17 @@
 # AdigunFreeDocEditor
 
-AdigunFreeDocEditor is a browser-based office suite. The Overview and Studio share `index.html`. Studio opens in the same tab at `/#studio`. The repository ships **5 application pages**, **4 editors**, and **6 built-in Docs templates**. AI Drafts is the fifth application page. The browser HTML under `tests/` is a test fixture.
+A browser office suite with four editors: Docs, Sheets, Slides and PDF. The current application is the React workspace in `ui-rebuild/`, served at `/` and `/rebuild/`. Documents open in shared tabs; `#studio` selects the editing view. Earlier editor HTML addresses redirect to the current module hubs.
 
-## Run locally
+Fresh workspaces contain **zero preloaded Recent files**. The Templates hub offers **five blank creation cards**, including the retained AI Slides interface. Four quick creation shortcuts also create blank documents; they are not populated project examples. AI development and additional standalone Tools development are paused. Seven of the 16 catalogued tools are available: Merge, Split, Archive, Compare, Markdown/HTML, QR/barcode and Metadata.
 
-Use Node.js 22, npm and Python 3. Run these commands from the repository root.
+The application supports bounded DOCX, XLSX, PPTX and PDF workflows, rather than complete Office or WPS compatibility. Visible menus include unavailable operations. See [capabilities and limits](docs/FEATURE_MATRIX.md).
 
-```powershell
-npm ci
-npm run build:editor
-python scripts/assemble_pdfjs.py
-npm run build:pdf
-npm run build:ocr
-npm test
-python -m http.server 4173
-```
+## Development
 
-Open `http://localhost:4173/`. The local static server runs the file tools and editors. To test the Worker version, stage the generated assets with `node scripts/stage-account-preview.mjs` and use the Wrangler configuration in `wrangler.toml`.
+Use Node.js 22 and npm. Install the root and frontend lockfiles with `npm ci` and `npm --prefix ui-rebuild ci`. Root commands are `npm run dev`, `npm run build`, `npm run build:production`, `npm run stage` and `npm test`. Frontend unit/DOM and browser suites remain available separately. See [development](docs/DEVELOPMENT.md) before running the suites.
 
-## Editors and tools
+## Privacy and deployment
 
-- **Docs** edits and saves documents locally, with formatting, page setup, outline and search, review comments, tracked text revisions, and DOCX and HTML export. The six templates are meeting notes, project brief, formal letter, status report, research notes, and resume.
-- **Sheets** supports XLSX and CSV, formulas, range formatting, sorting and filtering, validation, conditional formatting, notes, links, tables, charts and PivotTables. A workbook supports up to 12 sheets, with 9,999 rows and 26 columns per sheet.
-- **Slides** edits decks with text, shapes, images, notes, tables, charts, transitions and object animations. Search finds slide text, notes, table cells and chart content. PPTX import and export cover supported objects and effects.
-- **PDF** provides navigation, search, markup, form filling, page organization, English OCR and flattened redaction export. Download edited copies to retain them.
-- **File tools** include Open, Convert, Merge, Compress and Unzip. Translation availability depends on provider configuration.
+Browser persistence is encrypted and scoped to the current account or Guest identity. Signed-in keys stay in memory. Legacy browser records are untouched and are never automatically assigned to an account. See [security and privacy](docs/SECURITY_AND_PRIVACY.md).
 
-See the [feature matrix](docs/FEATURE_MATRIX.md) for format limits and the [privacy notes](docs/SECURITY_AND_PRIVACY.md) for storage and network behavior.
-
-## Deployment
-
-The [live site](https://adigunfreedoceditor.hephzibahbehulah.com/) uses the production Cloudflare Worker configured in `wrangler.toml`. The Cloudflare workflow stages static assets and deploys the Worker for the custom domain. The separate Pages workflow publishes static content. The Worker serves optional email-code accounts and Adigun BOT. AI Drafts uses a separate configured relay. See [architecture](docs/ARCHITECTURE.md) for both deployment paths.
-
-## Fresh office-suite rebuild — active owner goal
-
-The owner-approved React/TypeScript/Vite/Tailwind replacement is developed independently in [ui-rebuild](ui-rebuild/README.md). [AGENTS.md](AGENTS.md) defines mandatory interface/functionality parity and incremental verified delivery. [The active goal](docs/rebuild/GOAL.md) and its itemized checklist remain open until all acceptance gates pass.
-
-The first rebuild increment is published at `/rebuild/` through the existing workflows, while the current production version remains available. It is an explicitly incomplete UI foundation, not a declaration that all Office/PDF/AI engines are finished. `release.json` at that route identifies the deployed source commit.
+The production host is <https://adigunfreedoceditor.hephzibahbehulah.com/>, served by the configured Cloudflare Worker. GitHub Pages is not a supported deployment path. See [deployment](docs/DEPLOYMENT.md), [architecture](docs/ARCHITECTURE.md), [repository inventory](docs/REPOSITORY_INVENTORY.json) and [third-party notices](docs/THIRD_PARTY_NOTICES.md).

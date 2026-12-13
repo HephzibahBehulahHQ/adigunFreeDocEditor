@@ -1,8 +1,19 @@
 # Architecture
 
-The frontend is browser-native JavaScript and CSS. `index.html` serves the Overview, Docs Studio and file tools. `sheets.html`, `slides.html`, `pdf.html` and `ai.html` load separate entry modules. The editor tabs and mobile drawer provide same-window navigation.
+## Application
 
-- **Docs** uses the Tiptap runtime bundled from `src/live-editor-runtime.js`. `app.js` coordinates editing and local persistence. `document-model.js` normalizes saved content and forms the HTML and DOCX export boundary. Browser page layout is approximate.
-- **Sheets** separates the grid and ribbon from workbook calculations and XLSX packaging. **Slides** uses `presentation-package.js` for editable PPTX packaging. **PDF** separates rendering, search, annotations, forms, organization, OCR and redaction. A short-lived IndexedDB handoff transfers PDF files from Docs to the PDF workspace.
-- **Cloudflare** stages the production asset tree with `scripts/stage-account-preview.mjs`. `cloudflare/index.mjs` serves the assets and routes `/api/account` and `/api/bot`. The account schema is versioned under `supabase/migrations/`. The GitHub Pages workflow packages a separate static build.
-- **AI Drafts** previews draft content through a separately configured relay. `scripts/ai-relay.mjs` is a loopback relay that reads `ADIGUN_AI_UPSTREAM`, `ADIGUN_AI_MODEL`, `ADIGUN_AI_PROVIDER_KEY`, `ADIGUN_AI_ACCESS_TOKEN` and `ADIGUN_AI_ORIGIN` from its environment.
+`ui-rebuild/src/main.tsx` composes a shared Home/Workspace shell, four conventional editors, module hubs, Tools and the retained AI Slides interface. It uses React, TypeScript and Vite. Documents share a tab strip; `#studio` identifies the editing view. The `module` query accepts `docs`, `sheets`, `slides`, `pdf` and `tools`.
+
+Docs uses TipTap/ProseMirror. Sheets maintains cells, formulas, formatting and bounded workbook models. Slides combines editable text/shapes and supported imported scene objects. PDF uses PDF.js rendering and bounded PDF editing/export helpers. Format parsers, writers and source-retention models live beside their tests in `ui-rebuild/src/`.
+
+## Identity and storage
+
+`PrivateWorkspaceGate.tsx`, `private-workspace-storage.ts` and account helpers bind the mounted workspace to an owner. Account API storage identities are distinct from UI labels. Persistence encrypts private payloads; owner changes invalidate pending work and replace editor instances. See [privacy](SECURITY_AND_PRIVACY.md).
+
+## Server and assets
+
+`cloudflare/index.mjs` routes `/api/account`, `/api/bot` and `/api/cloud-config` to their server modules, and serves generated assets through the `ASSETS` binding. `/` and `/index.html` serve the rebuilt entry with a `/rebuild/` base. Earlier module HTML paths redirect to current query-based hubs. `scripts/stage-account-preview.mjs` and `scripts/stage-rebuild.mjs` assemble deployment assets.
+
+`wrangler.toml` defines preview and production Worker environments. The production custom domain uses the Worker, not GitHub Pages. Account/provider credentials belong in server configuration. Existing AI endpoints are preserved, while further AI development is paused.
+
+The generated [repository inventory](REPOSITORY_INVENTORY.json) records source and catalog counts. Counts do not establish format fidelity or functional parity.

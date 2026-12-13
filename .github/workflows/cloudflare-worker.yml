@@ -13,9 +13,6 @@ on:
       - "scripts/verify-live-rebuild.py"
       - "scripts/verify-live-build-assets.py"
       - ".github/workflows/cloudflare-worker.yml"
-      - "scripts/assemble_pdfjs.py"
-      - "scripts/prepare_pdf_lib.mjs"
-      - "scripts/prepare_ocr.mjs"
       - "assets/**"
       - "*.html"
       - "*.js"
@@ -109,13 +106,6 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx-scene-visual.py
       - name: Install locked dependencies
         run: npm ci
-      - name: Assemble PDF.js runtime assets
-        run: python scripts/assemble_pdfjs.py
-      - name: Build editor and document assets
-        run: |
-          npm run build:editor
-          npm run build:pdf
-          npm run build:ocr
       - name: Verify the production trial build against its native account Worker
         run: |
           VITE_PRODUCT_TRIALS=true npm run build --prefix ui-rebuild
@@ -161,7 +151,7 @@ jobs:
         run: node scripts/stage-account-preview.mjs
       - name: Validate account and BOT routes
         run: |
-          node --test tests/product-entry.test.mjs tests/product-account-worker.test.mjs tests/product-account-storage-identity.test.mjs tests/private-production-staging.test.mjs tests/product-bot.test.mjs tests/assistant-chat.test.mjs tests/product-staged-assets.test.mjs
+          node --test tests/product-entry.test.mjs tests/product-account-worker.test.mjs tests/product-account-storage-identity.test.mjs tests/private-production-staging.test.mjs tests/product-bot.test.mjs tests/product-staged-assets.test.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-lifecycle.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-races.mjs
       - name: Deploy production Worker
