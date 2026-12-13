@@ -68,11 +68,12 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
  const [paragraphSettingsSession]=useState(createDocsParagraphSettingsSession);
  const breakContext=useRef({editor,key:fontSettingsAccessKey,blocked:fontSettingsBlocked||pictureBusy,allowed:fontSettingsAllowed});
  breakContext.current={editor,key:fontSettingsAccessKey,blocked:fontSettingsBlocked||pictureBusy,allowed:fontSettingsAllowed};
- const breakAllowed=()=>{const current=breakContext.current;return current.editor===editor&&current.key===fontSettingsAccessKey&&!current.blocked&&current.allowed?.()!==false&&!document.querySelector('dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]')};
+ const breakContextAllowed=()=>{const current=breakContext.current;return current.editor===editor&&current.key===fontSettingsAccessKey&&!current.blocked&&current.allowed?.()!==false};
+ const breakAllowed=()=>breakContextAllowed()&&!document.querySelector('dialog[open],[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]');
  const activeTab=Object.hasOwn(docsRibbonCatalog,tab)?tab as DocsRibbonTab:'Home';
  const selection=editor?readDocsFormat(editor):{fontFamily:'Calibri',fontSizePt:11,color:'#000000',highlight:'#fff09b'};
  function canRun(item:OfficeRibbonItem){
-  if(Object.hasOwn(docsBreakCommands,item.id))return breakAllowed()&&canInsertDocsBreak(editor,docsBreakCommands[item.id]);
+  if(Object.hasOwn(docsBreakCommands,item.id))return breakContextAllowed()&&canInsertDocsBreak(editor,docsBreakCommands[item.id]);
   if(docsNewMenuIds.has(item.id)&&item.id!=='docs.insert.table.insert-table')return false;
   if(item.id==='docs.page-layout.page-color')return !!editor?.isEditable&&!!layout&&!!onLayoutChange;
   if(item.id==='docs.view.full-screen-mode')return !!view&&!!onViewCommand&&fullscreenAvailable;
@@ -110,7 +111,7 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
   const label=item.label.replace(/ \(unverified tooltip\)/g,'');
   const styleChoice=item.id.startsWith('docs.home.styles-gallery.');
   const styleEnabled=!!editor&&canApplyDocsStyle(editor);
-  return {...item,size:docsStackedLabels.has(item.label)?'small':item.size,nativeMenu:['font-family','font-size','change-case','select','margins','orientation','paper-size'].includes(item.control??''),label,icon:docsCommandIcons[item.label.replace(/\s*\(unverified tooltip\)/g,'')]??item.icon,children,checked:styleChoice?(editor?selectedDocsStyle(editor)===item.label:false):checked,kind:styleChoice?'radio':item.control==='styles'?'button':view&&onViewCommand&&supportedViewIds.has(item.id)?(item.kind??'button'):children?.length&&!direct?'button':item.kind,disabled:item.label==='Pictures'&&pictureBusy|| (styleChoice?!styleEnabled:!available),disabledReason:Object.hasOwn(docsBreakCommands,item.id)&&!direct?'Place the cursor in editable document text and close any open dialog.':item.label==='Pictures'&&pictureBusy?'Opening the selected picture.':(styleChoice?styleEnabled:available)?undefined:!editor?'Open an editable document first.':'This command is not available in this editor yet.'};
+  return {...item,inspectDisabled:Object.hasOwn(docsBreakCommands,item.id)?false:item.inspectDisabled,size:docsStackedLabels.has(item.label)?'small':item.size,nativeMenu:['font-family','font-size','change-case','select','margins','orientation','paper-size'].includes(item.control??''),label,icon:docsCommandIcons[item.label.replace(/\s*\(unverified tooltip\)/g,'')]??item.icon,children,checked:styleChoice?(editor?selectedDocsStyle(editor)===item.label:false):checked,kind:styleChoice?'radio':item.control==='styles'?'button':view&&onViewCommand&&supportedViewIds.has(item.id)?(item.kind??'button'):children?.length&&!direct?'button':item.kind,disabled:item.label==='Pictures'&&pictureBusy|| (styleChoice?!styleEnabled:!available),disabledReason:Object.hasOwn(docsBreakCommands,item.id)&&!direct?'Place the cursor in editable document text and close any open dialog.':item.label==='Pictures'&&pictureBusy?'Opening the selected picture.':(styleChoice?styleEnabled:available)?undefined:!editor?'Open an editable document first.':'This command is not available in this editor yet.'};
  }
  function dispatch(id:string){
   const item=docsRibbonCommand(id);if(!item)return;
