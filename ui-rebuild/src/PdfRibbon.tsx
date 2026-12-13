@@ -80,7 +80,7 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
   if(id==='pdf-select-text'&&onAreaTool){setHand(false);onAreaTool({kind:'select',color:areaTool?.color??'Yellow'});return}
   if(id.startsWith('pdf-highlight-')&&onAreaTool){const color=id.slice('pdf-highlight-'.length).replace(/^./,value=>value.toUpperCase()) as PdfAreaTool['color'];if(onTextMarkup?.({kind:'highlight',color},true)){onAreaTool({kind:'select',color});return;}setHand(false);onAreaTool({kind:'highlight',color});return}
   if(['pdf-sticky-note','pdf-add-comment'].includes(id)&&onAreaTool){setHand(false);onAreaTool({kind:'note',color:areaTool?.color??'Yellow'});return}
-  if(id==='pdf-shape-rectangle'&&onAreaTool){setHand(false);onAreaTool({kind:'rectangle',color:areaTool?.color??'Blue'});return}
+  if(['pdf-shape-rectangle','pdf-shape-oval'].includes(id)&&onAreaTool){setHand(false);onAreaTool({kind:id==='pdf-shape-oval'?'oval':'rectangle',color:areaTool?.color??'Blue'});return}
   setError('');switch(id){
    case 'pdf-open':onOpen();break;case 'pdf-download':onDownload();break;
    case 'pdf-hand':onAreaTool?.(null);setHand(previous=>!previous);break;
@@ -107,7 +107,7 @@ export function PdfRibbon({tab,view,source,onView,onOpen,onDownload,onPageTool,o
   if(onTextMarkup&&['pdf-underline','pdf-strikethrough','pdf-squiggly'].includes(item.id)){next.disabled=false;next.disabledReason='Apply standard PDF markup to selected text.'}
   if(onAreaTool&&item.id==='pdf-select-text'){next.disabled=false;next.disabledReason='Select actual PDF text to copy; image-only pages have no selectable text.';next.kind='check';next.checked=areaTool?.kind==='select'}
   if(onAreaTool&&['pdf-sticky-note','pdf-add-comment'].includes(item.id)){next.disabled=false;next.disabledReason='Place a standard PDF sticky note and enter its comment text.';next.kind='check';next.checked=areaTool?.kind==='note'}
-  if(onAreaTool&&(item.id.startsWith('pdf-highlight-')||item.id==='pdf-shape-rectangle')){next.disabled=false;next.disabledReason=item.id==='pdf-shape-rectangle'?'Drag a persistent rectangle annotation.':'Drag an area highlight, not text selection.';next.kind='check';next.checked=item.id==='pdf-shape-rectangle'?areaTool?.kind==='rectangle':!!areaTool&&['highlight','select'].includes(areaTool.kind)&&item.id==='pdf-highlight-'+areaTool.color.toLowerCase()}
+  if(onAreaTool&&(item.id.startsWith('pdf-highlight-')||['pdf-shape-rectangle','pdf-shape-oval'].includes(item.id))){next.disabled=false;next.disabledReason=item.id==='pdf-shape-oval'?'Drag a persistent oval annotation.':item.id==='pdf-shape-rectangle'?'Drag a persistent rectangle annotation.':'Drag an area highlight, not text selection.';next.kind='check';next.checked=item.id==='pdf-shape-oval'?areaTool?.kind==='oval':item.id==='pdf-shape-rectangle'?areaTool?.kind==='rectangle':!!areaTool&&['highlight','select'].includes(areaTool.kind)&&item.id==='pdf-highlight-'+areaTool.color.toLowerCase()}
   if(item.id==='pdf-hand'){next.kind='check';next.checked=hand}
   if(item.id==='pdf-thumbnails')next.checked=view.thumbnails;
   if(item.id==='pdf-single-page'){next.kind='check';next.checked=true}
