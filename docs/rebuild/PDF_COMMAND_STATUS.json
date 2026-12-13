@@ -258,8 +258,8 @@
       "tab": "Home",
       "group": "Source PDF",
       "id": "pdf-download",
-      "label": "Download Original PDF",
-      "path": "Download Original PDF",
+      "label": "Download PDF",
+      "path": "Download PDF",
       "status": "working",
       "detail": "Connected local workflow; bounded declared subset only."
     },
@@ -870,8 +870,8 @@
       "tab": "Tools",
       "group": "PDF Files",
       "id": "pdf-download",
-      "label": "Download Original PDF",
-      "path": "Download Original PDF",
+      "label": "Download PDF",
+      "path": "Download PDF",
       "status": "working",
       "detail": "Connected local workflow; bounded declared subset only."
     },
@@ -1135,6 +1135,15 @@
       "path": "Translate Page",
       "status": "unavailable",
       "detail": "Required processing or interaction engine not implemented; AI paused."
+    }
+  ],
+  "supplementalProfiles": [
+    {
+      "id": "pdf.note.move",
+      "status": "partial",
+      "delivery": "integrated-and-locally-tested; production verification required",
+      "profile": "Same-page indirect Text note movement with source/history/view/access guards; cross-page movement and resizing unsupported.",
+      "evidence": "PDF_NOTE_MOVEMENT.md"
     }
   ]
 }
