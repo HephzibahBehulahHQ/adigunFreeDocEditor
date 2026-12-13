@@ -1,4 +1,4 @@
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import type {Editor} from '@tiptap/core';
 import {applySlideFontPatch,captureSlideFontSettings,slideFontFamilies,validSlideFontPatch,type SlideFontPatch,type SlideFontSettingsBinding} from './slides-font-settings';
 import {slideFontSettingGroups} from './slides-text-settings-catalog';
@@ -6,6 +6,7 @@ const connected:Record<string,keyof SlideFontPatch>={'latin-font':'family','font
 export function SlidesFontSettingsBody({editor,binding,busy=false,onApplied}:{editor:Editor|undefined;binding:SlideFontSettingsBinding|undefined;busy?:boolean;onApplied?:()=>void}){
  const [snapshot]=useState(()=>editor&&binding?captureSlideFontSettings(editor,binding):undefined),[patch,setPatch]=useState<SlideFontPatch>({}),[tab,setTab]=useState('Font'),[error,setError]=useState('');
  const latest=useRef({editor,binding,busy});latest.current={editor,binding,busy};
+ const [,refresh]=useState(0);useEffect(()=>{if(!editor)return;const changed=()=>refresh(value=>value+1);editor.on('transaction',changed);editor.on('destroy',changed);return()=>{editor.off('transaction',changed);editor.off('destroy',changed)}},[editor]);
  const effectivePatch=Object.fromEntries(Object.entries(patch).filter(([key,value])=>{const initial=snapshot?.values[key as keyof SlideFontPatch];return initial==null||!(key==='color'?value.toUpperCase()===initial.toUpperCase():key==='size'?Number(value)===Number(initial):value===initial)})) as SlideFontPatch;
  const allowed=!!snapshot&&snapshot.valid(editor,binding,busy);
  function change(key:keyof SlideFontPatch,value:string){setPatch(previous=>({...previous,[key]:value}));setError('')}
