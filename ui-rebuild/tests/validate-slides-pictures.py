@@ -26,6 +26,9 @@ for name, imported, fixture in [('native-ordered', False, 'original.png'), ('def
         assert isclose(actual,wanted,abs_tol=2/914400), (name,actual,wanted)
     assert shape._element.nvPicPr.cNvPr.get('descr') == expected['alt']
     assert source['notes'] in deck.slides[0].notes_slide.notes_text_frame.text
+    if name == 'default-jpeg':
+        assert source['title'] == 'Edited fixed title'
+        assert any(item.has_text_frame and item.text == source['title'] for item in deck.slides[0].shapes)
     if not imported:
         actual_order = [item.name for item in deck.slides[0].shapes if item.name.startswith(('Adigun text box ','Adigun picture '))]
         by_id = {item['id']:item for item in source.get('textBoxes',[])+source.get('pictures',[])}
