@@ -25,9 +25,11 @@ These counts were read from the combined candidate's actual JSON rows. A legacy 
 | Slides Font settings | PR503 / `bd7966228ae3f90437257618712c70f24733952d`: published; actual-origin Font Apply/history/native/PPTX roundtrips and independent python-pptx passed | Existing four families/four styles, size and RGB color on selected text; full Font processing remains open |
 | Docs Paragraph settings | PR504 / `0e51d7e4e0b20ce4f2320da6c5f0427324b6d7d1`: published; actual Paragraph/history/native/DOCX checks and independent python-docx passed | Alignment and multiple line spacing only; Before/After line units, indentation and pagination remain outside this dialog's Apply |
 | Sheets Format Cells | PR505 / `7381efa87708f02b4bd3e1b38a075f0c77729288`: published; actual Font/Fill/history/native/XLSX checks and independent openpyxl passed | Font and solid Fill/No Fill only; other dialog categories remain disabled |
-| Slides Paragraph settings | PR506: locally validated; all current-head repository checks passed; waiting for serialized publication | Alignment only; spacing/indentation/direction require schema/import/export work |
+| Slides Paragraph settings | PR506 / `c1aff051ed60be4b914ddd6bf3b8e076684acf88`: published; actual alignment/history/native/PPTX checks and independent python-pptx passed | Alignment only; spacing/indentation/direction require schema/import/export work |
 
 Every published Dec13 increment above passed strict root/rebuild/classic, eight PDF runtime and six exact build-asset checks. Actual-origin browser responses were forwarded unchanged through curl with normal TLS verification because Cloud Chromium lacked the environment proxy CA; browser-native certificate trust is not claimed. Account expiry/password/OTP regressions use local native Worker fixtures, not production registration emails. See [live release registry](LIVE_RELEASES.json) and permanent PR delivery records for precise release evidence.
+
+Later [Sheets supplemental profiles](SHEETS_SUPPLEMENTAL_PROFILES.json) record its delivered Font/Fill subset without rewriting the historical placed-command inventory. Other products retain their bounded supplemental profiles in the linked matrices.
 
 ## File operations and external prerequisites
 
@@ -37,4 +39,4 @@ Local chooser/download and supported OS filesystem access are separate from dire
 
 ## Next acceptance gate
 
-The primary agent serializes publication: PR503, PR504 and PR505 are verified live; next merge/deploy/verify PR506 after all current-head checks succeed and the merge tree matches tested source. Update this checkpoint and supplemental delivery evidence only after each genuine live verification. Preserve existing account leases, latest-context/task guards, history, files and source bytes. Do not bypass checks, enable paid services or change billing/visibility. Continue the remaining conventional command backlog after the release queue is delivered; this checkpoint does not close the global goal.
+The primary agent serializes publication: PR500–506 are verified live; publish these evidence records and continue the remaining conventional command backlog after all current-head checks succeed and the merge tree matches tested source. Update this checkpoint and supplemental delivery evidence only after each genuine live verification. Preserve existing account leases, latest-context/task guards, history, files and source bytes. Do not bypass checks, enable paid services or change billing/visibility. Continue the remaining conventional command backlog after the release queue is delivered; this checkpoint does not close the global goal.

@@ -1,0 +1,23 @@
+{
+  "scope": "Later bounded profiles supplement the historical SHEETS_COMMAND_STATUS.json inventory. No complete command or WPS parity is implied; baseline labels/counts are not promoted.",
+  "profiles": [
+    {
+      "id": "sheets.context.format-cells",
+      "relatedCommandIds": [
+        "sheets.context.format-cells",
+        "sheets.format-cells.alignment"
+      ],
+      "status": "partial",
+      "delivery": "published-and-actual-live-verified",
+      "releaseSourceCommit": "7381efa87708f02b4bd3e1b38a075f0c77729288",
+      "deliveryEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/505",
+      "profile": "Format Cells Font and solid Fill/No Fill on A1\u2013Z100 rectangles. Changed validated family/half-point size/bold/italic/underline/RGB/fill only; mixed/default values, no-op, atomic history, retained original/values/types/codes/current caches and latest worksheet/selection/source/account guards. Number/Alignment/Border/Protection/pattern processing remain disabled within this dialog.",
+      "evidence": [
+        "SHEETS_FONT_FILL_SETTINGS.md",
+        "ui-rebuild/src/sheets-format-settings.test.ts",
+        "ui-rebuild/tests/browser-sheets-format-settings.mjs",
+        "ui-rebuild/tests/validate-sheets-format-settings.py"
+      ]
+    }
+  ]
+}

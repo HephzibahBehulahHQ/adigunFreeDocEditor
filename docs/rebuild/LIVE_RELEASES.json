@@ -1787,6 +1787,65 @@
       ],
       "interactionEvidence": "Actual-origin Font/Fill rectangle Apply, invalid-size refusal, isolated undo/redo, No Fill, Cancel, stale worksheet refusal and actual native/XLSX download/fresh reopen passed without browser errors. Independent openpyxl inspected actual live before/formatted exports for font/fill, values/types/codes, both formula caches and unrelated-cell fonts/fills. Native snapshots retained original source bytes and exact whole-workbook Undo. Reader narrowly decodes standard escaped-underscore inline string representation (openpyxl shared/inline behavior differs), never formula text. Local native Worker separately verified expiry/OTP and non-revival. Live responses forwarded unchanged through normal TLS-verified curl due Cloud Chromium proxy CA; no browser-native trust claim. Permanent PR505 delivery proof.",
       "limitations": "Font and solid Fill/No Fill only within A1\u2013Z100; Number/Alignment/Border/Protection/pattern processing remain outside this dialog Apply. Native inherited styles are read-only seeds unless explicitly changed. Complete WPS/Excel fidelity remains open."
+    },
+    {
+      "sourceCommit": "c1aff051ed60be4b914ddd6bf3b8e076684acf88",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Slides Paragraph settings alignment on selected native and imported text.",
+      "includedPullRequests": [
+        506
+      ],
+      "checks": {
+        "currentHeadValidation": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49066871318",
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49070160632",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49070160639",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49070160643",
+        "codeQL": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49070160112"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 210333,
+          "path": "assets/index-ClVNWRqj.css",
+          "sha256": "6038f103d2dff12b6e0ca36bdab6c78c9c449129d4b8568a0b1500dba4da7c9f"
+        },
+        {
+          "bytes": 2386460,
+          "path": "assets/index-DPzegmDd.js",
+          "sha256": "7e679630349b5eb15c9e78d04849be09b7fc025b4fef2af167349a9e24cb52a1"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-Dze9ErXw.js",
+          "sha256": "c18b2e85799d581386a1fbaa588c08c4c2b8098705e7ca19d77ff09fa10da9a3"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-DD29FHrH.js",
+          "sha256": "c29a8606d8ffb0b2970ef92c97bc148301041242874f86db45dbf157ec4960a4"
+        }
+      ],
+      "interactionEvidence": "Actual-origin mixed/partial selected-text alignment, whole intersected paragraphs, retained marks/unrelated objects/geometry/notes/source, isolated undo/redo, no-op history, stale selection refusal and real native/PPTX downloads/fresh reopen passed without browser errors. Independent python-pptx inspected actual live exports: native five-slide title RIGHT/RIGHT/JUSTIFY; imported two-slide text CENTER/CENTER. Local native Worker separately verified expiry/OTP/non-revival and Font regressions. Live responses forwarded unchanged through normal TLS-verified curl due Cloud Chromium proxy CA; no browser-native trust claim. Permanent PR506 delivery record.",
+      "limitations": "Genuine selected text required; alignment Left/Center/Right/Justified only. Distributed, paragraph spacing, indentation and direction remain disabled; complete WPS/PowerPoint compatibility remains open."
     }
   ]
 }
