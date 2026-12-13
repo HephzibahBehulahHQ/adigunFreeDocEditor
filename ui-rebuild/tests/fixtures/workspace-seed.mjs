@@ -151,7 +151,13 @@ export async function importIntoEmptyMemberWorkspace(page,file,{kind='docs'}={})
  assert.equal(await page.locator('.document-editor,.spreadsheet,.slides-stage,.pdf-source-stage').count(),0,'Guest private editor instances must be unmounted at the owner boundary.');
  await page.getByLabel('Open document file',{exact:true}).setInputFiles(file);
  await page.locator({docs:'.document-editor',sheets:'[data-sheet-grid]',slides:'.slides-stage',pdf:'.pdf-source-stage'}[kind]).waitFor();
- assert.equal(await page.locator('.quick-access [aria-label="Undo"]').isDisabled(),true,'An explicit member import starts a fresh Undo instance.');
+ if(kind==='docs'){
+  const editor=page.locator('.document-editor'),before=await editor.evaluate(element=>element.editor.getJSON());
+  assert.equal(await editor.evaluate(element=>element.editor.can().undo()),false,'An explicit member import starts a fresh Docs Undo instance.');
+  await page.locator('.quick-access [aria-label="Undo"]').click();
+  assert.deepEqual(await editor.evaluate(element=>element.editor.getJSON()),before,'The physical Undo button cannot change a fresh imported document.');
+  assert.equal(await editor.evaluate(element=>element.editor.can().undo()),false);
+ }else assert.equal(await page.locator('.quick-access [aria-label="Undo"]').isDisabled(),true,'An explicit member import starts a fresh Undo instance.');
 }
 
 
