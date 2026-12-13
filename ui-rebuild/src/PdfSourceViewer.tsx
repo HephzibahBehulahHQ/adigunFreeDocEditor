@@ -31,7 +31,7 @@ export function PdfSourceViewer({source,view,onView,areaTool,onReplaceSource,onB
  useLayoutEffect(()=>{clearFind()},[source,documentId,findAccessKey,blocked]);
  function changeFindQuery(query:string){clearFind();setFindQuery(query)}
  function closeFind(){clearFind();setFindOpen(false)}
- function findAllowed(){const latest=findLatest.current;return latest.findAccessKey!==undefined&&!!latest.canFind&&latest.canFind()&&!latest.blocked;}
+ function findAllowed(){const latest=findLatest.current;return !!latest.pdf&&pdfFindOwner.current?.source===latest.source&&pdfFindOwner.current.proxy===latest.pdf&&latest.findAccessKey!==undefined&&!!latest.canFind&&latest.canFind()&&!latest.blocked;}
  async function searchPdf(){
   if(!findAllowed()||!findLatest.current.pdf||!findQuery.length||pdfFindOwner.current?.source!==source||pdfFindOwner.current.proxy!==findLatest.current.pdf)return;
   const snapshot=findLatest.current,proxy=snapshot.pdf!,generation=++findGeneration.current;
