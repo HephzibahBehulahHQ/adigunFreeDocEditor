@@ -16,3 +16,7 @@ for old,new in zip(a,b):
    assert (ac[old.title][cell.coordinate].value,ac[old.title][cell.coordinate].data_type)==(bc[old.title][cell.coordinate].value,bc[old.title][cell.coordinate].data_type),(old.title,cell.coordinate,'cache')
    if old.title!=name or cell.coordinate!='A1':assert cell.number_format==target.number_format,(old.title,cell.coordinate,'unselected number format')
 print('PASS independent Number native/XLSX raw types, formulas, caches, source, Undo and selected code')
+
+iso=json.loads((root/'iso-date.adigun.json').read_text())['document'];assert iso['workbook']['worksheets'][0]['cellTypes']['C2']=='date';assert iso['workbook']['worksheets'][0]['cells']['C2']=='2024-01-02T00:00:00'
+for address,kind,raw in [('A1','string','00123'),('A6','boolean','TRUE'),('C3','number','12.5')]:
+ control=json.loads((root/('control-'+address+'.adigun.json')).read_text())['document'];sheet=control['workbook']['worksheets'][index];assert sheet['cells'][address]==raw;assert sheet['cellTypes'][address]==kind;assert control['xlsxSource']==before['xlsxSource']
