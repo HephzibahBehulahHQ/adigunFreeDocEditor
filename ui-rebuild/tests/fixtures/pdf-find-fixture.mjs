@@ -1,0 +1,3 @@
+/** Actual multipage PDF bytes; deliberately separate adjacent text drawing operations. */
+import {PDFDocument,StandardFonts} from 'pdf-lib';
+export async function pdfFindFixture(){const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica);for(let index=0;index<3;index++){const page=pdf.addPage([400,500]);page.drawText(index===1?'Image-free blank search page':'Needle '+(index+1)+' literal .* [x] $',{x:30,y:430,font,size:14});if(index===0){page.drawText('Adjacent',{x:30,y:390,font,size:14});page.drawText('Runs',{x:30+font.widthOfTextAtSize('Adjacent',14),y:390,font,size:14})}}return pdf.save()}
