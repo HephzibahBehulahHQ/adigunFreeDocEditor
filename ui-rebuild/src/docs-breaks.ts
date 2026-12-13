@@ -1,6 +1,6 @@
 import type {Editor} from '@tiptap/core';
 import {Fragment} from '@tiptap/pm/model';
-import {TextSelection,type Transaction} from '@tiptap/pm/state';
+import {AllSelection,TextSelection,type Transaction} from '@tiptap/pm/state';
 import {dispatchDocsAction} from './docs-history.ts';
 export type DocsBreakKind='page'|'line';
 export const docsBreakCommands:Readonly<Record<string,DocsBreakKind>>=Object.freeze({
@@ -8,11 +8,11 @@ export const docsBreakCommands:Readonly<Record<string,DocsBreakKind>>=Object.fre
  'docs.page-layout.breaks.page-break':'page','docs.page-layout.breaks.line-break':'line',
 });
 function prepareDocsBreak(editor:Editor,kind:DocsBreakKind):Transaction|undefined{
- if(editor.isDestroyed||!editor.isEditable||!(editor.state.selection instanceof TextSelection)||!['page','line'].includes(kind))return;
+ if(editor.isDestroyed||!editor.isEditable||(!(editor.state.selection instanceof TextSelection)&&!(editor.state.selection instanceof AllSelection))||!['page','line'].includes(kind))return;
  const {selection}=editor.state;
  // A Line Break must insert an inline hard break, not use exitCode's different
  // code-block behavior. Other contexts retain the existing schema's commands.
- if(kind==='line'&&(!selection.$from.parent.type.contentMatch.matchType(editor.schema.nodes.hardBreak)))return;
+ if(kind==='line'&&selection instanceof TextSelection&&!selection.$from.parent.type.contentMatch.matchType(editor.schema.nodes.hardBreak))return;
  let transaction:Transaction|undefined;
  // Tiptap's locked command manager honors preventDispatch. Build using exactly
  // its existing insertContent/setHardBreak semantics, then dispatch once with a
