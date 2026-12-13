@@ -66,3 +66,11 @@ export function formatSheetDisplay(calculatedValue:string,format:SheetCellFormat
  const decimals=normalized.decimals??(mode==='Percentage'?0:2);
  return new Intl.NumberFormat('en-US',{style:mode==='Currency'?'currency':mode==='Percentage'?'percent':'decimal',...(mode==='Currency'?{currency:'USD',currencyDisplay:'symbol'}:{}),useGrouping:mode==='Currency',minimumFractionDigits:decimals,maximumFractionDigits:decimals,notation:'standard'}).format(Object.is(number,-0)?0:number);
 }
+
+/** Resolve shared requests once onto reserved grid edges; never change cell geometry. */
+export function sheetBorderPresentation(formats:SheetFormats,key:string,hiddenRows:ReadonlySet<number>=new Set<number>()):{borderRightColor?:string;borderBottomColor?:string;boxShadow?:string}{
+ if(!address.test(key))throw Error('Border address must remain within A1–Z100.');const row=Number(key.slice(1)),column=key.charCodeAt(0),own=formats[key]?.borderSides??0;if(hiddenRows.has(row))return {};
+ let previous=row-1,next=row+1;while(previous>=1&&hiddenRows.has(previous))previous--;while(next<=100&&hiddenRows.has(next))next++;
+ const right=!!(own&2)||(column<90&&!!((formats[String.fromCharCode(column+1)+row]?.borderSides??0)&8)),bottom=!!(own&4)||(next<=100&&!!((formats[String.fromCharCode(column)+next]?.borderSides??0)&1)),shadows=[previous<1&&own&1?'inset 0 1px #000000':'',column===65&&own&8?'inset 1px 0 #000000':''].filter(Boolean);
+ return {...(right?{borderRightColor:'#000000'}:{}),...(bottom?{borderBottomColor:'#000000'}:{}),...(shadows.length?{boxShadow:shadows.join(', ')}:{})};
+}
