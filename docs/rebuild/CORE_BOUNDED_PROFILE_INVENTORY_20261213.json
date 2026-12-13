@@ -1,0 +1,1044 @@
+{
+  "schema": "bounded-core-profiles-v1",
+  "auditDate": "2026-12-13",
+  "sourceMain": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+  "verifiedPublishedRuntime": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+  "checkpointAuthority": "Root verified500\u2013513 live (507docs-only);514merged but production/livepending;515\u2013518unmerged. Source/path audit remains the declared source snapshot.",
+  "definitions": {
+    "profile": "A precisely bounded operation, not a whole command/tab/product.",
+    "commandIds": "Actual catalog IDs only; empty means a viewer/file/input workflow without stable ribbon ID. IDs indicate entrypoints, not complete command acceptance.",
+    "status": "verified_live derives from permanent PR delivery evidence and root checkpoint, not merge alone; pending module tests are reported candidate evidence only.",
+    "transport": "Live responses were forwarded unchanged through normal TLS-verified curl because Cloud Chromium lacked proxy CA. No native-browser certificate trust claim.",
+    "scope": "Selected Dec13 profiles PR500\u2013518, not exhaustive prior-working features or rendered/menu counts. AI and standalone Tools excluded."
+  },
+  "profiles": [
+    {
+      "profile": "selected-text Font family/size/color",
+      "module": "Docs",
+      "pr": 500,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/500",
+      "mergeCommit": "452251a2d24f2d6777633257618fedede09e31d3",
+      "candidateHead": "747d9d86b8197f68aed6261210beceb71f43f03a",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "docs.home.font.dialog"
+      ],
+      "settingsFields": [
+        "Latin text font",
+        "Size",
+        "Font color"
+      ],
+      "prerequisites": [
+        "Nonempty editable text selection",
+        "Same editor/doc/selection/revision and current account access; busy/modal guards"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/DocsFontSettingsApply.tsx",
+        "ui-rebuild/src/docs-font-settings.ts",
+        "ui-rebuild/src/DocsRibbon.tsx"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/docs-font-settings.test.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-docs-font-settings.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/docs-font-settings-independent.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Changed attributes only; single family name <=128 characters, 1\u2013200pt half-point sizes, six-digit RGB",
+        "Installed font availability and advanced typography not guaranteed"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49059341418",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49059341939",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49059341971",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49059342010"
+      ],
+      "publishedProofExcerpt": "ions/runs/49059341971), [CodeQL49059341418](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49059341418): success.\n- Root independently verified exact live source, main/rebuild/classic entries,8 PDF runtime assets and all6 locally built JS/CSS files byte for byte.\n- Actual published-origin browser: real typing+undo, mixed selected-text Font Apply, one-step undo/redo, stale-range refusal, native project and DOCX save/reopen; no page errors. Independent python-docx opened the actual live DOCX and confirmed Georgia24pt/1267AB/bold, preserved Beta italic and untouched other paragraph; native HTML retains the same formatting.\n- Local integrated production/account tests cover expiry\u2192password/OTP reauthentication, ordinary pointer/input access to expired pending panels, fullscreen and landing navigation without document mutation. Existing three-width settings and native-key modal regressions pass. Browser roundtrips wait for fresh imported editor identity and eligible Apply state.\n\nLive-browser transport: Cloud Chromium returned a certificate-authority error, so unchanged actual-origin responses were forwarded through normal TLS-verified curl. No insecure TLS or substitute build assets; normal Chromium certificate trust is not claimed.\n\nScope remains partial: other Font/Paragraph processing and full WPS compatibility are unfinished. The owner resumed core editors; AI/standalone Tools remain paused and GitHub Free only. Root continues serial verified releases.\n"
+    },
+    {
+      "profile": "formatting preserves imported formula caches",
+      "module": "Sheets",
+      "pr": 501,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/501",
+      "mergeCommit": "0560a23d0ce7975e5b7b3277e79f24956cf4486e",
+      "candidateHead": "0a3794bb62abca775da6b057c227e4b41d524fed",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "sheets.bold",
+        "sheets.fill-color"
+      ],
+      "settingsFields": [
+        "Direct formatting; cache preservation through formatting/Undo"
+      ],
+      "prerequisites": [
+        "Imported typed workbook; bounded worksheet cells",
+        "Formatting-only edits; value/type changes invalidate caches"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/model.ts",
+        "ui-rebuild/src/sheets-format.ts"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/browser-sheets-cache-publication.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-sheets-cache-publication.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Not a general formula engine or guaranteed cache restoration after value Undo",
+        "IDs identify representative formatting entrypoints, not exclusive ownership"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060897935",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060898434",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060898470",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060898506"
+      ],
+      "publishedProofExcerpt": "tor/actions/runs/49060898506), [Pages49060898434](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060898434), [CodeQL49060897935](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060897935): success.\n- Root independently verified exact live source, main/rebuild/classic entries,8 PDF runtime assets and all6 locally built JS/CSS files byte for byte.\n- Actual live browser imported the genuine two-sheet fixture, formatted/undid to clean state, preserved cached unsupported-formula display, native workbook/source equality, then made a value edit and verified later formatting/undo could not resurrect invalidated caches. No page errors.\n- Independent openpyxl read actual live XLSX downloads: both IF caches1 after format undo, absent after value edit; raw formulas, numeric-looking literal string00123 and date/custom codes retained.\n-29 related module tests and normal browser/reader workflow regressions passed. LibreOffice was unavailable locally and is not claimed.\n\nTransport: unchanged actual published-origin responses were forwarded through normal TLS-verified curl because Cloud Chromium returned a certificate-authority error. No insecure TLS or replacement build assets; normal Chromium certificate trust is not claimed.\n\nLimits: retained unsupported values are imported caches, not a new formula engine. Full cache restoration after value Undo and full Excel compatibility remain unfinished. AI/standalone Tools paused; GitHub Free only.\n"
+    },
+    {
+      "profile": "same-page standard sticky-note movement",
+      "module": "PDF",
+      "pr": 502,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/502",
+      "mergeCommit": "c49dba263fda600902329a8c3516d80fd9187694",
+      "candidateHead": "3e4a5088a68c866f73ad299f9169e7dd715825a6",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [],
+      "settingsFields": [
+        "Move Note",
+        "Pointer drag",
+        "Keyboard movement",
+        "Cancel Move"
+      ],
+      "prerequisites": [
+        "Supported indirect standard Text annotation selected from Page sticky notes",
+        "Same source/page/view/access; not busy; within page bounds"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/PdfSourceViewer.tsx",
+        "ui-rebuild/src/pdf-note-move.ts"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/src/pdf-note-move.test.ts",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-pdf-note-move.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-pdf-note-move-access.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-pdf-note-move.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "No cross-page move or resize; preserve non-Rect attributes and original streams",
+        "Move Note is a viewer button, not a ribbon catalog ID"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": "-head check succeeds, then publish and independently verify exact runtime source/assets and actual browser behavior. Supplemental Move UI is not a claim of exact WPS interface parity.\n\n\n### Verified production delivery \u2014 2026-12-13\n\nPublished source `c49dba263fda600902329a8c3516d80fd9187694`. Main CI49062296046, production Worker49062296062 and Pages49062296064 succeeded. Independent strict HTTPS checks verified root/rebuild/classic entry points, eight PDF runtime assets and all six exact tested build files.\n\nAn actual-origin browser run passed sticky-note pointer/keyboard movement at four rotations and125% zoom, page bounds, pointer cancellation/lost capture/blur/second pointer, exact undo/redo and no-op redo retention, plus native and laptop PDF downloads/reopen. An independent pypdf reader inspected those actual live downloads and verified Rect-only changes, retained non-Rect note fields/references/size and unchanged page content streams; history and reopened files matched exact bytes. No browser errors. Account expiry/OTP tests ran only in the local native Worker fixture, without real production registration emails.\n\nCloud Chromium lacks the environment proxy CA: live browser HTTP responses were forwarded unchanged through curl with normal TLS verification. No insecure TLS flag, substituted local app assets or native-browser certificate-trust claim. Movement remains limited to supported same-page standard sticky notes; this release does not establish full PDF/WPS parity.\n"
+    },
+    {
+      "profile": "selected-text Font settings",
+      "module": "Slides",
+      "pr": 503,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/503",
+      "mergeCommit": "bd7966228ae3f90437257618712c70f24733952d",
+      "candidateHead": "9a26616aec3977ae10065bab4ecd7c4c39bbff3a",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "slides.home.font.dialog"
+      ],
+      "settingsFields": [
+        "Font",
+        "Font style",
+        "Size",
+        "Font color"
+      ],
+      "prerequisites": [
+        "Genuine nonempty editable selected text in native or imported slide",
+        "Current text editor/slide/object/source revision and account lease; no pending task"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/SlidesFontSettingsBody.tsx",
+        "ui-rebuild/src/slides-font-settings.ts",
+        "ui-rebuild/src/SlidesRibbonConnected.tsx"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/slides-font-settings.test.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-slides-font-apply.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-slides-font-apply.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Four families/four styles, 1\u2013400pt, RGB only",
+        "Other Font effects and font availability are not established"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": "document/history/keyboard assertions. The corrected compiled-production visibility audit passes with no browser errors; no processing support was removed and no checks were bypassed.\n\n\n### Verified production delivery \u2014 2026-12-13\n\nPublished source `bd7966228ae3f90437257618712c70f24733952d`. Current-head validation49063073947, mainCI49064355419, productionWorker49064355360, Pages49064355373 and CodeQL49064354559 succeeded. The merge tree matched the tested tree before merge. Independent strict HTTPS checks verified root/rebuild/classic entries, eight PDF runtime assets and all six exact tested build files.\n\nActual-origin browser checks passed selected native/imported-text Font Apply, mixed/untouched rich marks and notes, original source bytes and object geometry, one-step undo/redo, stale-away-and-back selection refusal, and genuine native/PPTX download/reopen. Independent python-pptx read those actual live downloads and confirmed Arial31.5/#123456 bold+italic in the native presentation and Arial29/#654321 bold+italic in imported text. No browser errors. Account expiry\u2192password/OTP regressions ran only in the local native Worker fixture; no live registration emails were sent.\n\nCloud Chromium lacked the environment proxy CA. Actual-origin responses were forwarded unchanged through curl with normal TLS verification; no insecure flag, local replacement assets or browser-native certificate-trust claim. This remains a selected-text Font subset, not complete WPS/PowerPoint parity.\n"
+    },
+    {
+      "profile": "Paragraph alignment and multiple line spacing",
+      "module": "Docs",
+      "pr": 504,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/504",
+      "mergeCommit": "0e51d7e4e0b20ce4f2320da6c5f0427324b6d7d1",
+      "candidateHead": "8d568ace32af84e1823cf1d9cbca96edb67f36a7",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "docs.home.paragraph.dialog"
+      ],
+      "settingsFields": [
+        "Alignment: Left/Centered/Right/Justified",
+        "Line Spacing: Single/1.5 lines/Double/Multiple",
+        "At: Multiple 0.5\u201310"
+      ],
+      "prerequisites": [
+        "Editable TextSelection: cursor in supported paragraph/heading or selected paragraphs",
+        "Current editor/doc/selection/revision/access; preserve mixed values unless changed"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/DocsParagraphSettingsApply.tsx",
+        "ui-rebuild/src/docs-paragraph-settings.ts"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/docs-paragraph-settings.test.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-docs-paragraph-settings.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/docs-paragraph-settings-independent.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Whole intersected supported paragraphs only",
+        "Before/After line units, indentation, direction, At least/Exactly and pagination excluded"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": "ted current-head normal checks are required. PR503 is merged; its production/live verification remains the delivery gate before this PR can merge.\n\n\n### Verified production delivery \u2014 2026-12-13\n\nPublished source `0e51d7e4e0b20ce4f2320da6c5f0427324b6d7d1`. Current-head validation49065188756, mainCI49066696726, productionWorker49066696783, Pages49066696933 and CodeQL49066696002 succeeded. Pre/post merge trees matched the tested candidate. Independent strict HTTPS verified root/rebuild/classic entries, eight PDF runtime assets and all six exact tested build files.\n\nActual-origin browser checks passed mixed seeds, unsupported/invalid draft refusal, real alignment/multiple-spacing Apply, single undo/redo, stale-away-and-back refusal and genuine native/DOCX download/reopen with fresh editor identity. Independent python-docx inspected the actual live Word download: justified text/heading,1.75 multiple line spacing, retained6pt/8pt before/after spacing, bold/italic/Arial and unchanged text. No browser errors. Account expiry/password/OTP/overlay regressions used local native Worker fixtures only; no production registration emails.\n\nCloud Chromium lacked the environment proxy CA. Responses were forwarded unchanged through curl with normal TLS verification, with no insecure flag or substituted local app assets; browser-native certificate trust is not claimed. This remains alignment and multiple-spacing processing only; other Paragraph fields and complete WPS compatibility remain open.\n"
+    },
+    {
+      "profile": "Format Cells Font and solid Fill",
+      "module": "Sheets",
+      "pr": 505,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/505",
+      "mergeCommit": "7381efa87708f02b4bd3e1b38a075f0c77729288",
+      "candidateHead": "f0db6e7d20088868f8ba60cccf986cdcb5e5c46d",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "sheets.format-cells.alignment",
+        "sheets.context.format-cells",
+        "sheets.number.more-formats"
+      ],
+      "settingsFields": [
+        "Font family",
+        "Font size",
+        "Bold",
+        "Italic",
+        "Underline",
+        "Font color",
+        "Solid Fill",
+        "No Fill"
+      ],
+      "prerequisites": [
+        "Current editable A1\u2013Z100 rectangle and worksheet/workbook identity",
+        "Current cell/type/format revisions and account lease; not busy"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/SheetsFormatSettingsApply.tsx",
+        "ui-rebuild/src/sheets-format-settings.ts",
+        "ui-rebuild/src/SheetsRibbonConnected.tsx"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/src/sheets-format-settings.test.ts",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-sheets-format-settings.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-sheets-format-settings.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Launcher is a Format Cells entrypoint; Alignment category remains excluded until pending515",
+        "Other Number/Border/Protection/pattern operations not established"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": "onWorker49068483960, Pages49068484010 and CodeQL49068483681 succeeded. The pre/post merge trees matched the tested candidate. Strict HTTPS independently verified root/rebuild/classic entries, eight PDF runtime assets and all six exact tested build files.\n\nActual-origin browser checks passed real Font/Fill rectangle Apply, invalid-size refusal, isolated undo/redo, No Fill, Cancel, stale-worksheet programmatic refusal, actual native/XLSX downloads and fresh reopen. Independent openpyxl inspected the actual live Excel exports for Georgia18.5 italic/#123456 font and #ABCDEF solid fill, retained raw values/types/number-format codes and both formula caches, and unchanged other-cell font/fill versus baseline export. Native snapshots retained original XLSX bytes and exact whole-workbook Undo. The actual live screenshot was inspected. No browser errors.\n\nThe reader narrowly normalizes the standard OOXML escaped-underscore representation for inline strings because openpyxl decodes it only for shared strings; formula text is never normalized. Account expiry\u2192OTP and old-draft non-revival used only a local native Worker fixture; no live registration emails. Cloud Chromium lacked the environment proxy CA, so live responses were forwarded unchanged through curl with normal TLS verification, without insecure flags or local replacement app assets. Browser-native certificate trust and complete WPS/Excel fidelity are not claimed. Other Format Cells categories remain outside this Apply profile.\n"
+    },
+    {
+      "profile": "selected-text Paragraph horizontal alignment",
+      "module": "Slides",
+      "pr": 506,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/506",
+      "mergeCommit": "c1aff051ed60be4b914ddd6bf3b8e076684acf88",
+      "candidateHead": "7ce9c45de253a5675c04c99bc222b75e7e2b259b",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "slides.home.paragraph.dialog"
+      ],
+      "settingsFields": [
+        "Left",
+        "Centered",
+        "Right",
+        "Justified"
+      ],
+      "prerequisites": [
+        "Nonempty editable text selection; whole intersected paragraphs",
+        "Current active slide/text object/revision/account lease"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/SlidesParagraphSettingsBody.tsx",
+        "ui-rebuild/src/slides-paragraph-settings.ts"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/slides-paragraph-settings.test.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-slides-paragraph-apply.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-slides-paragraph-apply.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Distributed/spacing/indentation/direction not connected"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": "71318, mainCI49070160632, productionWorker49070160639, Pages49070160643 and CodeQL49070160112 succeeded. Pre/post merge trees matched the tested candidate. Strict HTTPS independently verified root/rebuild/classic entries, eight PDF runtime assets and all six exact tested build files.\n\nActual-origin browser checks passed mixed/partial selected-text alignment across complete intersected paragraphs, retained rich marks and unrelated objects/geometry/notes/source, one-step undo/redo, unchanged-alignment no-op, stale-away-and-back refusal, and genuine native/PPTX download/reopen. Independent python-pptx inspected the actual live exports: five-slide native presentation has RIGHT/RIGHT/JUSTIFY on the edited title; two-slide imported presentation has CENTER/CENTER on the edited text box. No browser errors. Account expiry/OTP/non-revival and the Font regression used local native Worker fixtures only; no production registration emails.\n\nCloud Chromium lacked the environment proxy CA. Live responses were forwarded unchanged through curl with normal TLS verification, with no insecure flag or substituted local app assets; browser-native certificate trust is not claimed. This is alignment processing only. Paragraph spacing/indentation/direction and complete WPS/PowerPoint parity remain open. The earlier general visibility test was updated to assert unsupported spacing fields remain visible/disabled; its existing saved-data/history/menu/focus/keyboard assertions remained intact and passed.\n"
+    },
+    {
+      "profile": "verified-release ledger and open acceptance checkpoint",
+      "module": "Documentation",
+      "pr": 507,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/507",
+      "mergeCommit": "c382a06d048395b6620849ce5ba8c4c707ed480d",
+      "candidateHead": "958eefa09a025ce65ccf664edc6e233d87d0afed",
+      "delivery": "delivered_documentation_only",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [],
+      "settingsFields": [],
+      "prerequisites": [
+        "Documentation only"
+      ],
+      "runtimePaths": [
+        "docs/rebuild/CORE_EDITOR_ACCEPTANCE_20261213.md",
+        "docs/rebuild/LIVE_RELEASES.json"
+      ],
+      "testsAndReaders": [],
+      "limits": [
+        "No new editor engine; docs-only publication did not trigger product Worker"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": null
+    },
+    {
+      "profile": "Font style Regular/Bold/Italic/Bold Italic",
+      "module": "Docs",
+      "pr": 508,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/508",
+      "mergeCommit": "9adc4075c6e93a1b97731f4605d4bc6c983920d5",
+      "candidateHead": "2c2148cabb5282093d41dbaea7ae02fba0eb409c",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "docs.home.font.dialog",
+        "docs.home.bold",
+        "docs.home.italic"
+      ],
+      "settingsFields": [
+        "Font style"
+      ],
+      "prerequisites": [
+        "Current nonempty editable selection; inherited effective emphasis resolved",
+        "Same guarded Font Apply session/access"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/docs-font-style.ts",
+        "ui-rebuild/src/docs-font-settings.ts",
+        "ui-rebuild/src/docs-format.ts"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/docs-font-style.test.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-docs-font-style.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/docs-font-style-independent.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Four emphasis states only; advanced effects not promoted"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": "148cabb5282093d41dbaea7ae02fba0eb409c. The merge tree and resulting main tree matched that tested tree.\n\n## Verified production delivery\n\nSource **9adc4075c6e93a1b97731f4605d4bc6c983920d5** is live at https://adigunfreedoceditor.hephzibahbehulah.com/.\n\n- PR validation:49077374923; CodeQL:49077372029 \u2014 success.\n- Main validation:49079067436; Worker:49079067448; Pages:49079084645; main security:49079067186 \u2014 success.\n- Strict HTTPS verified root/rebuild/classic routes, expected release identity and all8 PDF runtime assets. All6 application build assets matched exact expected SHA256 bytes.\n- Actual-origin browser passed real four-style selection/application, native and Word downloads and fresh reopen, original-source retention and keyboard/toolbar behavior. Independent python-docx checked the actual downloaded Word file, including explicit false Bold/Italic in the retained bold Heading2 style and Arial18/#123456 attributes.\n\nEvidence logs: /tmp/adigun-docs-styles-9adc-live-{routes,assets}.json and-live-{browser,reader}.log. Actual files: /tmp/adigun-docs-font-styles-live-20261213/ui-rebuild/work/docs-font-style-live/.\n\nCloud Chromium lacks the environment proxy CA. Actual-origin requests were forwarded unchanged through curl\u2019s normal TLS verifier; no insecure TLS flags or local application assets were substituted. This does not claim browser-native certificate trust, pixel-exact WPS parity or whole-suite completion. AI remains paused; no billing or visibility changes were made.\n"
+    },
+    {
+      "profile": "imported-object property draft synchronization",
+      "module": "Slides",
+      "pr": 508,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/508",
+      "mergeCommit": "9adc4075c6e93a1b97731f4605d4bc6c983920d5",
+      "candidateHead": "2c2148cabb5282093d41dbaea7ae02fba0eb409c",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [],
+      "settingsFields": [
+        "Existing imported-object property fields"
+      ],
+      "prerequisites": [
+        "Existing imported object selected",
+        "Draft updates must match current object/slide identity before editing events"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/ImportedObjectProperties.tsx"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/browser-pptx-object-properties.mjs",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Correctness repair, not additional object type or menu engine"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": "148cabb5282093d41dbaea7ae02fba0eb409c. The merge tree and resulting main tree matched that tested tree.\n\n## Verified production delivery\n\nSource **9adc4075c6e93a1b97731f4605d4bc6c983920d5** is live at https://adigunfreedoceditor.hephzibahbehulah.com/.\n\n- PR validation:49077374923; CodeQL:49077372029 \u2014 success.\n- Main validation:49079067436; Worker:49079067448; Pages:49079084645; main security:49079067186 \u2014 success.\n- Strict HTTPS verified root/rebuild/classic routes, expected release identity and all8 PDF runtime assets. All6 application build assets matched exact expected SHA256 bytes.\n- Actual-origin browser passed real four-style selection/application, native and Word downloads and fresh reopen, original-source retention and keyboard/toolbar behavior. Independent python-docx checked the actual downloaded Word file, including explicit false Bold/Italic in the retained bold Heading2 style and Arial18/#123456 attributes.\n\nEvidence logs: /tmp/adigun-docs-styles-9adc-live-{routes,assets}.json and-live-{browser,reader}.log. Actual files: /tmp/adigun-docs-font-styles-live-20261213/ui-rebuild/work/docs-font-style-live/.\n\nCloud Chromium lacks the environment proxy CA. Actual-origin requests were forwarded unchanged through curl\u2019s normal TLS verifier; no insecure TLS flags or local application assets were substituted. This does not claim browser-native certificate trust, pixel-exact WPS parity or whole-suite completion. AI remains paused; no billing or visibility changes were made.\n"
+    },
+    {
+      "profile": "extractable-text Find and page navigation",
+      "module": "PDF",
+      "pr": 509,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/509",
+      "mergeCommit": "d0c1a0759dd973062210ed6aa126bcd2dc3f087f",
+      "candidateHead": "0e29719c5856f51640d1326e43264e5b5fc9f3de",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [],
+      "settingsFields": [
+        "Search rail",
+        "Find PDF text",
+        "Search",
+        "Next match",
+        "Previous match",
+        "Clear",
+        "Close Search"
+      ],
+      "prerequisites": [
+        "Rendered original PDF with extractable text",
+        "Current source/page owner/query generation/account access; not blocked"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/PdfFindDrawer.tsx",
+        "ui-rebuild/src/pdf-find.ts",
+        "ui-rebuild/src/PdfSourceViewer.tsx"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/src/pdf-find.test.ts",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-pdf-find.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-pdf-find.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Viewer drawer has no stable ribbon command ID",
+        "No OCR, replacement or guarantee of visual reading order"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": "d6aa126bcd2dc3f087f** is live at https://adigunfreedoceditor.hephzibahbehulah.com/.\n\nMain validation49084590651, Worker49084590609, Pages49084590606 and main security49084590164 all succeeded. Strict HTTPS verified expected source, root/rebuild/classic routes,8 PDF runtime assets and all6 exact application build assets.\n\nActual-origin browser passed literal/adjacent-run search, own-page navigation, keyboard focus,25/125/200% zoom, all quarter turns, held-query/source cancellation, unchanged Find history and native selection/sticky-note regression with zero page errors. Real downloaded before/after PDFs were byte-identical. Independent pypdf confirmed3 pages, identical text, decoded page streams and annotations; SHA25613527e36e797afc9c27efe735abe047bfc819b1f4cd89a02914dbef08f8e9c47. Actual-origin mode did not run fixture clock/OTP; account expiry is covered separately by the required local native-Worker production-build test.\n\nEvidence: /tmp/adigun-pdf-find-d0-live-{routes,assets}.json and-live-{browser,reader}.log; actual files under /tmp/adigun-pdf-find-live-20261213/ui-rebuild/work/browser/pdf-find-live/.\n\nCloud Chromium requests were forwarded unchanged through curl\u2019s normal TLS verifier because its proxy CA is missing; no insecure TLS flag, fake clock or local application asset substitution was used for actual-origin proof. This does not claim browser-native certificate trust, complete WPS parity or whole-suite completion. AI remains paused; billing/visibility unchanged.\n"
+    },
+    {
+      "profile": "typed-workbook IF evaluation",
+      "module": "Sheets",
+      "pr": 510,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/510",
+      "mergeCommit": "cb3d986a79b58331463a27271d1c09f096ccb685",
+      "candidateHead": "53edc8aedb30e048ebad48ba764de7f9b978758c",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [],
+      "settingsFields": [
+        "Cell formula input",
+        "Formula bar; =IF(...)"
+      ],
+      "prerequisites": [
+        "Supported typed worksheet expression and references within existing bounded evaluator",
+        "Worksheet/workbook identity and calculation budgets; value edits recalculate/invalidate as defined"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/typed-sheet-expression.ts",
+        "ui-rebuild/src/sheet-formulas.ts",
+        "ui-rebuild/src/model.ts"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/browser-sheets-typed-if.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-sheets-typed-if.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Both branches parse; only chosen branch evaluates",
+        "Does not make the Logical ribbon inspector a function wizard or establish all Excel functions"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49087878189",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49087878200",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49087878202"
+      ],
+      "publishedProofExcerpt": "HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49087878202), [production Worker](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49087878200) and [Pages](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49087878189) succeeded. Fresh current-head checks and exact merge-tree equality passed before merging.\n\nActual-live verification: strict HTTPS confirmed exact source, root/rebuild/classic routes, eight PDF runtime assets and all six compiled build files by SHA-256. Actual live browser editing, typed/lazy calculation, Undo/Redo, native/XLSX save and fresh reopen passed; independent openpyxl confirmed raw formulas, literal types, number formats, original source retention and absence of fabricated calculation caches. This browser did not run account-expiry tests on production; those use the required local native Worker fixture. Cloud Chromium requests were forwarded unchanged through curl normal TLS verification because its proxy CA was unavailable; no insecure TLS flags or substituted local assets were used.\n\nAdditional advisory audit: 86 synthetic cases were independently recalculated by LibreOfficeDev in isolated temporary profiles. There were 63 exact value/type matches and 23 documented Calc-versus-existing-Excel-policy differences. Fourteen direct controls were unchanged on pre-IF source; no IF-specific divergence was isolated. This is not a claim of complete Excel/WPS parity. Complete core-editor acceptance remains active.\n"
+    },
+    {
+      "profile": "imported text-box vertical anchoring",
+      "module": "Slides",
+      "pr": 511,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/511",
+      "mergeCommit": "3160c9f21100444ed63d8b97e41f717b20db1d35",
+      "candidateHead": "5bafc50abb598621c9e2e7e0a4ac5d1e09bced14",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "slides.home.align-text.top",
+        "slides.home.align-text.middle",
+        "slides.home.align-text.bottom"
+      ],
+      "settingsFields": [
+        "Top",
+        "Middle",
+        "Bottom"
+      ],
+      "prerequisites": [
+        "Selected imported PPTX text object; current object/scene snapshot",
+        "Current account access/task and stale selection guards"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/slides-vertical-align.ts",
+        "ui-rebuild/src/SlidesVerticalAlignmentCapture.tsx",
+        "ui-rebuild/src/pptx-scene.ts"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/slides-vertical-align.test.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/slides-vertical-align-menu.test.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-slides-vertical-align.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-slides-vertical-align.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Imported text-box property only; no new text directions or arbitrary object layout engine"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49089495193",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49089495215",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49089495218"
+      ],
+      "publishedProofExcerpt": "ference was corrected in test normalization only after verifying actual column direction, writing mode and physical geometry; numeric Top/Middle/Bottom positions are asserted. No runtime workaround or tolerance waiver was used.\n\nAll five current-head checks and exact tested merge-tree equality passed before merge. [Main validation](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49089495218), [production Worker](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49089495193), [Pages](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49089495215) and main security completed successfully.\n\nActual-live proof: strict HTTPS verified the exact source, root/rebuild/classic routes, eight PDF runtime assets and all six compiled build files by SHA-256. The actual live browser verified placement geometry, keyboard menu operation, one-property changes, no-op behavior, Undo/Redo, held-menu/source-revision refusal and native/PPTX save plus fresh reopen. Independent python-pptx confirmed three real DrawingML anchors, retained rich text/geometry/notes and original source equality. Production account expiry/OTP was explicitly skipped; required account coverage uses the local native Worker fixture. Cloud Chromium received unchanged actual-origin responses through curl normal TLS verification because its proxy CA was unavailable; no insecure TLS flag or local asset substitution was used.\n\nThe wider core-editor goal remains active.\n"
+    },
+    {
+      "profile": "significant whitespace through native and Word files",
+      "module": "Docs",
+      "pr": 512,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/512",
+      "mergeCommit": "d99b21e58b12545b1fdbe42986817ed3bbb3de16",
+      "candidateHead": "cae006a41bc43c33d31a7c57f17de9e4f64ab6b2",
+      "delivery": "verified_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [],
+      "settingsFields": [
+        "Existing Open/Save As file workflows"
+      ],
+      "prerequisites": [
+        "Supported native HTML and DOCX profile",
+        "Fresh actual file opens; retained original bytes distinct from edited export"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/docs-engine.ts",
+        "ui-rebuild/src/docs-docx-import.ts",
+        "ui-rebuild/src/docs-docx.ts"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/browser-docs-docx-roundtrip.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/fixtures/independent-whitespace.docx",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/fixtures/make-independent-whitespace.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "No new ribbon action; file fidelity repair",
+        "Arbitrary source-HTML newline normalization and full Word layout remain limited"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": "ceditor.hephzibahbehulah.com/.\n\n- PR validation49080500471 and CodeQL49080498749 \u2014 success.\n- Main validation49082228430, Worker49082228467, Pages49082228441 and main security49082227308 \u2014 success.\n- Strict HTTPS confirmed expected source and root/rebuild/classic routes, all8 PDF runtime assets and6 exact compiled application assets.\n- Actual-origin full existing/new Word-file browser passed with original-source integration required. Actual native/Word saves, fresh editor reopens, exact canonical HTML/JSON, untrimmed spaces/tabs/breaks, original bytes, legacy PNGs/tables/lists/bookmarks and rejected-file invariants passed. Independent python-docx/Pillow/XML reader checked actual downloads successfully.\n\nEvidence: /tmp/adigun-docs-whitespace-d99-live-{routes,assets}.json,-live-browser.log and-live-reader-final.log. Actual files: /tmp/adigun-docs-whitespace-live-20261213/ui-rebuild/work/browser/docs-whitespace-live/. The isolated proof reader\u2019s new-output path needed correction before its final successful run; application files and assertions were unchanged.\n\nActual-origin requests were forwarded unchanged through curl\u2019s normal TLS verifier because Cloud Chromium lacks the proxy CA. No insecure TLS flag or local application assets were substituted; browser-native certificate trust is not claimed. Arbitrary source-HTML newline interpretation has the normalization behavior described above; complete Word layout/WPS parity is not claimed. No billing or visibility settings changed.\n"
+    },
+    {
+      "profile": "real Page Break and Line Break submenus",
+      "module": "Docs",
+      "pr": 513,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/513",
+      "mergeCommit": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "candidateHead": "47c767f304ca7510b4e17769bdc8022fee4f8692",
+      "delivery": "verified_live",
+      "evidenceBasis": "Root exact source/root/rebuild/classic/eight-runtime/six-build-file checks and actual live four-command/history/native+Word save/reopen with independent python-docx passed; production account expiry skipped, local required fixture passed.",
+      "commandIds": [
+        "docs.insert.breaks.page-break",
+        "docs.insert.breaks.line-break",
+        "docs.page-layout.breaks.page-break",
+        "docs.page-layout.breaks.line-break"
+      ],
+      "settingsFields": [
+        "Page Break",
+        "Line Break"
+      ],
+      "prerequisites": [
+        "Editable supported TextSelection or AllSelection",
+        "Current allowed account/task access; actual changed transaction; code/unsupported contexts refuse"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/docs-breaks.ts",
+        "ui-rebuild/src/DocsRibbon.tsx"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/docs-breaks.test.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-docs-breaks.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/docs-breaks-independent.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "Merged at source main; ROOT HAS NOT VERIFIED LIVE at this checkpoint",
+        "Column and section breaks remain unavailable"
+      ],
+      "sourceRefForPaths": "bf1a9260b9717c0abfe319660662bec93b26b78f",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49091627707",
+        "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49091627729"
+      ],
+      "publishedProofExcerpt": "Deliveredbf1a926: actual-live four Break commands, Undo/Redo, native/Word downloads and fresh reopen, original source bytes and independent Word break/text/format checks."
+    },
+    {
+      "profile": "selected-text Squiggly annotation",
+      "module": "PDF",
+      "pr": 514,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/514",
+      "mergeCommit": "e2b1077ae851613dd7f8e9ed5681608ffe3b59af",
+      "candidateHead": "19bad669a1db852a6802418717e6f0ba53211d32",
+      "delivery": "merged_not_live",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "pdf-squiggly"
+      ],
+      "settingsFields": [
+        "Squiggly"
+      ],
+      "prerequisites": [
+        "Valid selected extractable PDF text",
+        "Existing source/page/view/busy/task guards; bounded regions/waves"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/pdf-text-markup.ts"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/browser-pdf-squiggly.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-pdf-squiggly.py",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-pdf-squiggly-fixture.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "UNMERGED and NOT LIVE; no OCR/content editing or new account callback claimed"
+      ],
+      "sourceRefForPaths": "19bad669a1db852a6802418717e6f0ba53211d32",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": null
+    },
+    {
+      "profile": "Format Cells horizontal alignment",
+      "module": "Sheets",
+      "pr": 515,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/515",
+      "mergeCommit": null,
+      "candidateHead": "a9f63b4c20e044655902324bb1c49aa459a8c1c2",
+      "delivery": "unmerged_pending",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "sheets.format-cells.alignment",
+        "sheets.context.format-cells"
+      ],
+      "settingsFields": [
+        "Horizontal: Left/Center/Right"
+      ],
+      "prerequisites": [
+        "Current editable bounded cell rectangle",
+        "Same worksheet/value/type/format/access snapshot"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/sheets-format-settings.ts",
+        "ui-rebuild/src/SheetsFormatSettingsApply.tsx"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/browser-sheets-alignment-settings.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-sheets-alignment-settings.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "UNMERGED and NOT LIVE; other alignment choices/wrap/rotation/merge remain excluded"
+      ],
+      "sourceRefForPaths": "a9f63b4c20e044655902324bb1c49aa459a8c1c2",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": null
+    },
+    {
+      "profile": "strictly inert workbookProtection open compatibility",
+      "module": "Sheets",
+      "pr": 516,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/516",
+      "mergeCommit": null,
+      "candidateHead": "5df8f007e4825ddbf75cdc57479fedf8c226ecc3",
+      "delivery": "unmerged_pending",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [],
+      "settingsFields": [
+        "Existing XLSX Open/Save workflows"
+      ],
+      "prerequisites": [
+        "Strict inert metadata; no password/hash/security flags",
+        "Existing worksheet/file-sharing restrictions still enforced"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/sheets-xlsx.ts",
+        "ui-rebuild/src/xlsx-workbook-protection.ts"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/browser-xlsx-inert-protection.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-xlsx-inert-protection.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "UNMERGED and NOT LIVE; no protected-file editing/unlocking"
+      ],
+      "sourceRefForPaths": "5df8f007e4825ddbf75cdc57479fedf8c226ecc3",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": null
+    },
+    {
+      "profile": "guarded oval annotation",
+      "module": "PDF",
+      "pr": 517,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/517",
+      "mergeCommit": null,
+      "candidateHead": "5ef65708c3f654691ad05c61773c3561961af3f4",
+      "delivery": "unmerged_pending",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "pdf-shape-oval"
+      ],
+      "settingsFields": [
+        "Ellipse drag"
+      ],
+      "prerequisites": [
+        "Current editable PDF page/view/source; inherited access/busy/task guards",
+        "Positive bounded rectangle; no pending stale owner"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/pdf-oval.ts",
+        "ui-rebuild/src/PdfSourceViewer.tsx"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/src/pdf-oval.test.ts",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-pdf-oval.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/browser-pdf-oval-guards.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-pdf-oval.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "UNMERGED and NOT LIVE; Circle annotation shape only, not content editing or form fields"
+      ],
+      "sourceRefForPaths": "5ef65708c3f654691ad05c61773c3561961af3f4",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": null
+    },
+    {
+      "profile": "Font Strikethrough direct effect",
+      "module": "Docs",
+      "pr": 518,
+      "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/518",
+      "mergeCommit": null,
+      "candidateHead": "ae544cfd2722fa310de5972bd6f8189243dfff88",
+      "delivery": "unmerged_pending",
+      "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
+      "commandIds": [
+        "docs.home.font.dialog",
+        "docs.home.strikethrough"
+      ],
+      "settingsFields": [
+        "Strikethrough"
+      ],
+      "prerequisites": [
+        "Guarded nonempty editable text selection",
+        "Mixed checkbox/effective source revision and account access"
+      ],
+      "runtimePaths": [
+        "ui-rebuild/src/docs-font-settings.ts",
+        "ui-rebuild/src/DocsTextSettings.tsx"
+      ],
+      "testsAndReaders": [
+        {
+          "path": "ui-rebuild/tests/browser-docs-font-strike.mjs",
+          "presentAtProfileRef": true
+        },
+        {
+          "path": "ui-rebuild/tests/validate-docs-font-strike.py",
+          "presentAtProfileRef": true
+        }
+      ],
+      "limits": [
+        "UNMERGED and NOT LIVE; double strike/other Font effects not promoted"
+      ],
+      "sourceRefForPaths": "ae544cfd2722fa310de5972bd6f8189243dfff88",
+      "unresolvedEvidencePaths": [],
+      "permanentProofLinks": [],
+      "publishedProofExcerpt": null
+    }
+  ],
+  "remainingConventionalGroups": [
+    {
+      "module": "Docs",
+      "groups": [
+        "Font advanced typography",
+        "Paragraph indentation/direction/before-after line units/pagination",
+        "References",
+        "Review",
+        "Insert objects"
+      ],
+      "remaining": [
+        "Asian/complex-script/spacing/kerning/advanced effects/defaults",
+        "At least/Exactly, unit-safe indent and spacing, pagination",
+        "Actual footnotes/endnotes/captions/TOC/citations/index/mail merge fields",
+        "Comments, tracked revisions/accept/reject/protection",
+        "Document insertion prototype archived and not release-ready; columns/section breaks/objects/headers need genuine engines"
+      ],
+      "evidence": [
+        "docs/rebuild/DOCS_FONT_PARAGRAPH_FIELDS.md",
+        "docs/rebuild/DOCS_FOOTNOTE_SETTINGS.md",
+        "docs/rebuild/DOCS_CAPTION_SETTINGS.md",
+        "ui-rebuild/src/DocsRibbon.tsx"
+      ]
+    },
+    {
+      "module": "Sheets",
+      "groups": [
+        "Format Cells",
+        "Workbook structure",
+        "Calculation",
+        "Data"
+      ],
+      "remaining": [
+        "Number/Border/Protection/pattern and broader alignment;515 limited horizontal pending",
+        "Full range/worksheet operations, merges and typed bulk command coverage remain guarded/partial",
+        "Complete function library/external references/advanced Excel semantics not established by IF",
+        "Conditional Formatting galleries and unsupported tools are not rule engines"
+      ],
+      "evidence": [
+        "ui-rebuild/src/sheets-ribbon-commands.ts",
+        "ui-rebuild/src/SheetsCellFormatOptions.tsx",
+        "docs/rebuild/SHEETS_HIERARCHY_COVERAGE.md"
+      ]
+    },
+    {
+      "module": "Slides",
+      "groups": [
+        "Paragraph",
+        "Insert",
+        "Design/layout",
+        "Transitions/Animations",
+        "Review"
+      ],
+      "remaining": [
+        "Spacing/indentation/direction/Distributed",
+        "Tables/charts/media/Smart Graphics/action links beyond actual supported objects",
+        "Full native/imported master/theme/layout parity beyond bounded templates and anchoring",
+        "Real transition/animation timing/playback engines",
+        "Comments/review processing"
+      ],
+      "evidence": [
+        "ui-rebuild/src/SlidesRibbonConnected.tsx",
+        "ui-rebuild/src/SlidesFeatureOptions.tsx",
+        "docs/rebuild/SLIDES_TEXT_SETTINGS.md"
+      ]
+    },
+    {
+      "module": "PDF",
+      "groups": [
+        "Edit",
+        "Forms/signatures",
+        "Security",
+        "Conversion",
+        "Annotations"
+      ],
+      "remaining": [
+        "Real PDF text/image content editing and replacement",
+        "Form creation/filling and real signature placement",
+        "Encryption/security/redaction engines; deleting annotations is not secure redaction",
+        "Layout-aware Office conversion/OCR",
+        "514/517 pending do not cover all shapes/markup editing/stamps"
+      ],
+      "evidence": [
+        "ui-rebuild/src/PdfRibbon.tsx",
+        "ui-rebuild/src/PdfFormEditingRibbon.tsx",
+        "docs/rebuild/PDF_COMMAND_STATUS.md"
+      ]
+    }
+  ],
+  "notes": [
+    "No source, build, browser, billing or publication action occurred in this audit.",
+    "Raw permanent PR bodies/links retained in /tmp/core-profile-pr-evidence-20261213.json.",
+    "Path-existence checks are not fresh test executions. Any unresolved evidence path is explicit."
+  ],
+  "currentMainAtRecord": "e2b1077ae851613dd7f8e9ed5681608ffe3b59af"
+}
