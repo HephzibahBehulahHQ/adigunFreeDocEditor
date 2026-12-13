@@ -29,6 +29,7 @@ export function workspaceSeedImports(options){
 // Identities are supplied explicitly and are never injected by a shared launcher.
 const guestIdentityKey='adigun-private-guest-identity-v1';
 const seededTargets=new WeakSet();
+const expectedWindowRows=new WeakMap();
 const fixtureIdentities=new WeakMap();
 const {webcrypto,randomBytes}=await import('node:crypto');
 const {readPrivateWorkspace,writePrivateWorkspace,privateWorkspaceStorageKey}=await import('../../src/private-workspace-storage.ts');
@@ -52,7 +53,8 @@ function windowIdentity(window){
 export async function seedWorkspaceWindow(window,{files=workspaceSeed(),identity=newGuestFixtureIdentity(),payload}={}){
  if(seededTargets.has(window))throw Error('A workspace fixture must be installed only once.');
  if(window.sessionStorage.getItem(guestIdentityKey)!==null)throw Error('Refusing to replace an existing guest identity.');
- installWebCrypto(window);rememberIdentity(window,identity);
+ installWebCrypto(window);installGuestAccountTransport(window);rememberIdentity(window,identity);
+ expectedWindowRows.set(window,(payload?.files??files).length);
  window.sessionStorage.setItem(guestIdentityKey,JSON.stringify(identity));
  await writePrivateWorkspace(identity,payload??{version:1,files},{storage:window.localStorage});
  seededTargets.add(window);
@@ -150,4 +152,27 @@ export async function importIntoEmptyMemberWorkspace(page,file,{kind='docs'}={})
  await page.getByLabel('Open document file',{exact:true}).setInputFiles(file);
  await page.locator({docs:'.document-editor',sheets:'[data-sheet-grid]',slides:'.slides-stage',pdf:'.pdf-source-stage'}[kind]).waitFor();
  assert.equal(await page.locator('.quick-access [aria-label="Undo"]').isDisabled(),true,'An explicit member import starts a fresh Undo instance.');
+}
+
+
+/** Explicit logical-DOM transport only: never authenticates a member or starts a trial. */
+export function installGuestAccountTransport(window){
+ if(typeof window.fetch==='function')return;
+ window.fetch=async(url,options)=>{
+  const request=JSON.parse(options.body);
+  if(url!=='/api/account'||request.step!=='guest'||request.allowStart!==false||options.credentials!=='same-origin')throw Error('The feature DOM fixture permits only non-starting Guest status reads.');
+  return {ok:true,json:async()=>({step:'guest',remainingMs:0})};
+ };
+}
+
+/** Await the real decrypted workspace mount, not an arbitrary crypto delay. */
+export async function waitForWorkspaceWindow(window,{rows=expectedWindowRows.get(window),timeout=10000}={}){
+ if(!Number.isSafeInteger(rows)||rows<0)throw Error('An explicit expected fixture row count is required.');
+ const deadline=Date.now()+timeout;
+ do{
+  const document=window.document;
+  if(document.querySelector('[aria-label="Open document file"]')&&document.querySelectorAll('.file-row').length===rows)return;
+  await new Promise(resolve=>setTimeout(resolve,20));
+ }while(Date.now()<deadline);
+ throw Error('Timed out awaiting '+rows+' decrypted fixture rows: '+window.document.body.textContent.slice(-1500));
 }

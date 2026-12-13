@@ -85,3 +85,12 @@ test('observed signed identities stay in Node while captured Guest source remain
  assert.ok([...values.values()].every(value=>!value.includes(member.key)));
  assert.ok(values.has(privateWorkspaceStorageKey(member.scope)));
 });
+
+test('explicit DOM Guest transport is stable across focus refresh and never authenticates or starts a trial',async()=>{
+ const {installGuestAccountTransport}=await import('./workspace-seed.mjs');
+ const window={};installGuestAccountTransport(window);
+ const options={body:JSON.stringify({step:'guest',allowStart:false}),credentials:'same-origin'};
+ for(let refresh=0;refresh<2;refresh++)assert.deepEqual(await(await window.fetch('/api/account',options)).json(),{step:'guest',remainingMs:0});
+ for(const request of [{step:'guest',allowStart:true},{step:'verify',code:'123456'},{step:'sign-out'}])await assert.rejects(window.fetch('/api/account',{...options,body:JSON.stringify(request)}),/only non-starting Guest/);
+ const custom=async()=>{throw Error('Real fixture failure')},other={fetch:custom};installGuestAccountTransport(other);assert.strictEqual(other.fetch,custom);await assert.rejects(other.fetch(),/Real fixture failure/);
+});
