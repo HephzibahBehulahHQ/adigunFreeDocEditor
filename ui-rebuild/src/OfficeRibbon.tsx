@@ -115,6 +115,7 @@ export function OfficeRibbon({groups,onCommand,renderControl,ariaLabel='Document
   document.addEventListener('pointerdown',outside,true);window.addEventListener('resize',dismiss);window.addEventListener('blur',dismiss);document.addEventListener('scroll',scroll,true);
   return()=>{document.removeEventListener('pointerdown',outside,true);window.removeEventListener('resize',dismiss);window.removeEventListener('blur',dismiss);document.removeEventListener('scroll',scroll,true);};
  },[menus]);
+ useEffect(()=>{const leaveStudio=()=>{if(!window.location.hash.startsWith('#studio')){setMenus([]);setPending(null)}};window.addEventListener('hashchange',leaveStudio);return()=>window.removeEventListener('hashchange',leaveStudio)},[]);
  const groupStructureKey=groups.map(group=>group.id).join('\u001f');
  useEffect(()=>{setMenus([]);setPending(null);},[groupStructureKey]);
  function menuKey(event:KeyboardEvent<HTMLDivElement>,level:number){
