@@ -31,7 +31,10 @@ try{
    assert.equal(await account.getByLabel('Account email',{exact:true}).inputValue(),'settings-access@example.test');
    assert.deepEqual(await editor.evaluate(element=>element.editor.getJSON()),before);
    await account.getByRole('button',{name:'Close account',exact:true}).click();await account.waitFor({state:'hidden'});
-   checks.push({fullscreen,pendingPanelCannotBlockAccount:true,realPointerAndAccountInput:true,editorUnchanged:true});
+   await gate.getByRole('link',{name:'Back to landing',exact:true}).click();
+   await page.waitForFunction(()=>location.hash==='#home'&&!document.querySelector('.office-ribbon-pending-backdrop'));
+   assert.deepEqual(await editor.evaluate(element=>element.editor.getJSON()),before);
+   checks.push({fullscreen,pendingPanelCannotBlockAccount:true,realPointerAndAccountInput:true,landingDismissesRibbonDraft:true,editorUnchanged:true});
   }finally{await context.close();await fixture.close();}
  }
  assert.deepEqual(errors,[]);mkdirSync(new URL('../work/browser/settings-account-access/',import.meta.url),{recursive:true});writeFileSync(new URL('../work/browser/settings-account-access/report.json',import.meta.url),JSON.stringify({checks,errors},null,2));console.log(JSON.stringify({checks,errors}));
