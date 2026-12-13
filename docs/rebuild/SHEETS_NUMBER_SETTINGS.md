@@ -1,0 +1,15 @@
+# Typed workbook Number settings
+
+Format Cells connects General, Number and Percentage for imported/typed workbooks. Number and Percentage accept integer precision 0–10. Changing category and precision is one atomic draft and one existing history transaction, including simultaneous Font, Fill or horizontal Alignment changes.
+
+An imported retained format code is shown as Existing Excel format, with its exact code; mixed codes/categories are Mixed. Opening the panel does not replace a code or emit a number-format patch. Only an explicit supported category/precision choice replaces retained codes inside the selected rectangle. This remains a real reversible history edit when direct style properties already match. Other cells' codes remain intact. Repeated matching direct settings without retained codes are no-ops.
+
+Numeric samples use actual numeric results. Numeric-looking text, booleans, error values, unavailable formulas and blanks retain their actual sample value. Raw literal types, formulas and current source-authoritative caches are not converted or synthesized. XLSX reimports serial formats as retained codes; roundtrip acceptance therefore checks the exact code and displayed result rather than assuming direct category properties survive import.
+
+The Number controls require a typed workbook. Existing native sheets have an unresolved numeric-looking-text distinction, so these controls stay disabled there while Font, Fill and horizontal Alignment remain usable. A selection containing date cells similarly refuses only the number-format group because date rendering is outside this profile. Currency, grouping, accounting, dates, fractions, scientific and custom-code editing remain disabled. This is a bounded conventional subset, not a complete WPS/Excel parity claim.
+
+Selection, worksheet, raw source, metadata, access/deadline and task state are rechecked before the existing guarded apply transaction. Busy clipboard/filter-hidden/read-only restrictions remain in the main binding. Source metadata is compared canonically so a getter returning equivalent cloned maps does not make every operation stale. Malformed metadata and unsupported synthetic requests refuse rather than silently succeeding.
+
+The existing bounded grid still exports formatted absent cells as empty strings. This increment does not change that materialization behavior or the codec/model; acceptance uses populated numeric, text, boolean, error and formula cells. Original uploaded source-byte retention belongs to the existing document wrapper and requires actual download/browser verification.
+
+Validation: `sheets-number-settings.test.ts` covers the supported modes/precision range, code-only Undo/Redo, selected-code isolation, no-op, native/date refusal, nonnumeric samples, canonical metadata stability, stale source/access, malformed inputs, and a real imported XLSX roundtrip. Production browser and independent-reader evidence must be recorded separately before publication; unit success alone does not certify the live UI.
