@@ -1,6 +1,6 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {nativeAccountServer} from './fixtures/native-account-server.mjs';
-test('native HTTP fixture assigns distinct verified users and stable account vault identities',async()=>{
- const server=await nativeAccountServer('/tmp/account-identity-no-static-build-needed');
+import {test} from 'node:test';import assert from 'node:assert/strict';import {nativeAccountServer} from './fixtures/native-account-server.mjs';import {nativeAccountServer as stagedAccountServer} from '../../tests/fixtures/native-staged-account-server.mjs';
+for(const [name,create] of [['rebuilt',nativeAccountServer],['staged',stagedAccountServer]])test(name+' HTTP fixture assigns distinct verified users and stable account vault identities',async()=>{
+ const server=await create('/tmp/account-identity-no-static-build-needed');
  try{const origin=new URL(server.url).origin;async function post(body,cookie=''){return fetch(origin+'/api/account',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body)})}const cookies=r=>r.headers.getSetCookie().map(value=>value.split(';')[0]).join('; ');
  async function begin(email,mode){const start=await post({step:'begin',mode,email,password:'Native fixture-only password 123'});assert.equal(start.status,200);return post({step:'verify',code:'123456'},cookies(start))}
  const owners=['one@fixture.test','two@fixture.test'];for(const owner of owners)assert.equal((await(await begin(owner,'register')).json()).step,'registered');

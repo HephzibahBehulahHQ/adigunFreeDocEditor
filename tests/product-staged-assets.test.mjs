@@ -68,7 +68,7 @@ test("opening the account dialog before session restoration keeps it open", asyn
     const dialog = window.document.querySelector(".product-account");
     window.document.querySelector(".powerlab-account-launch").click();
     assert.equal(dialog.open, true);
-    restoreSession({ ok: true, json: async () => ({ step: "signed-in",remainingMs:30000,serverNow:1000,expiresAt:31000 }) });
+    restoreSession({ ok: true, json: async () => ({ step: "signed-in",remainingMs:30000,serverNow:1000,expiresAt:31000,storageScope:"a".repeat(64),storageKey:"b".repeat(64) }) });
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(dialog.open, true);
     assert.equal(dialog.querySelector("[data-signout]").hidden, false);
