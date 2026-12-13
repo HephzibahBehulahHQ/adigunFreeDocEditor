@@ -1,7 +1,8 @@
 """Independent python-docx reader for generated Font Apply artifacts."""
 from pathlib import Path
 from docx import Document
-paths = [Path('work/docs-font-settings/font-settings.docx'), Path('work/docs-font-settings/browser-font.docx')]
+root = Path(__file__).resolve().parent.parent / 'work' / 'docs-font-settings'
+paths = [root / 'font-settings.docx', root / 'browser-font.docx']
 for path in paths:
     document = Document(path)
     runs = [run for paragraph in document.paragraphs for run in paragraph.runs if run.text.strip()]

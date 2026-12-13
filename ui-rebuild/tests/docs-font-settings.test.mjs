@@ -1,3 +1,5 @@
+import {fileURLToPath} from 'node:url';
+const out=fileURLToPath(new URL('../work/docs-font-settings/',import.meta.url));
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {writeFileSync,mkdirSync} from 'node:fs';
@@ -25,7 +27,7 @@ test('rejects collapsed/read-only/destroyed/other-document and selection/content
 });
 test('unsupported code selection refuses atomically without changing earlier valid text',()=>withEditor('<p>Text</p><pre><code>Code</code></pre>',e=>{e.commands.setTextSelection({from:1,to:e.state.doc.content.size-1});const before=snap(e);assert.throws(()=>applyDocsFontSettings(captureDocsFontSettings(e),e,{color:'#00ff00'}),/cannot accept/);assert.deepEqual(snap(e),before)}));
 test('combined family/size/color survives native HTML and DOCX roundtrip',async()=>withEditor('<p><strong>Roundtrip</strong></p>',async e=>{
- e.commands.setTextSelection({from:1,to:10});applyDocsFontSettings(captureDocsFontSettings(e),e,{fontFamily:'Arial',fontSize:'24',color:'#1267ab'});const html=e.getHTML(),native=createDocsEditor(html);try{assert.equal(native.getHTML(),html);const bytes=await exportDocsDocx(native);mkdirSync('work/docs-font-settings',{recursive:true});writeFileSync('work/docs-font-settings/font-settings.docx',bytes);const imported=importDocsDocx(bytes),other=createDocsEditor(imported.html);try{const marks=other.getJSON().content[0].content[0].marks;assert.ok(marks.some(m=>m.type==='bold'));const attrs=marks.find(m=>m.type==='textStyle').attrs;assert.equal(attrs.fontFamily,'Arial');assert.equal(attrs.fontSize,'24pt');assert.match(attrs.color,/^(#1267ab|rgb\(18, 103, 171\))$/)}finally{other.destroy()}}finally{native.destroy()}
+ e.commands.setTextSelection({from:1,to:10});applyDocsFontSettings(captureDocsFontSettings(e),e,{fontFamily:'Arial',fontSize:'24',color:'#1267ab'});const html=e.getHTML(),native=createDocsEditor(html);try{assert.equal(native.getHTML(),html);const bytes=await exportDocsDocx(native);mkdirSync(out,{recursive:true});writeFileSync(out+'font-settings.docx',bytes);const imported=importDocsDocx(bytes),other=createDocsEditor(imported.html);try{const marks=other.getJSON().content[0].content[0].marks;assert.ok(marks.some(m=>m.type==='bold'));const attrs=marks.find(m=>m.type==='textStyle').attrs;assert.equal(attrs.fontFamily,'Arial');assert.equal(attrs.fontSize,'24pt');assert.match(attrs.color,/^(#1267ab|rgb\(18, 103, 171\))$/)}finally{other.destroy()}}finally{native.destroy()}
 }));
 
 test('equivalent serialized color is a no-op',()=>withEditor('<p><span style="color:rgb(18,103,171)">Color</span></p>',e=>{e.commands.setTextSelection({from:1,to:6});const before=snap(e);assert.equal(applyDocsFontSettings(captureDocsFontSettings(e),e,{color:'#1267ab'}),false);assert.deepEqual(snap(e),before)}));

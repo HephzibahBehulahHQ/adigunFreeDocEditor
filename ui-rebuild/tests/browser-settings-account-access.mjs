@@ -34,5 +34,5 @@ try{
    checks.push({fullscreen,pendingPanelCannotBlockAccount:true,realPointerAndAccountInput:true,editorUnchanged:true});
   }finally{await context.close();await fixture.close();}
  }
- assert.deepEqual(errors,[]);mkdirSync('work/browser/settings-account-access',{recursive:true});writeFileSync('work/browser/settings-account-access/report.json',JSON.stringify({checks,errors},null,2));console.log(JSON.stringify({checks,errors}));
+ assert.deepEqual(errors,[]);mkdirSync(new URL('../work/browser/settings-account-access/',import.meta.url),{recursive:true});writeFileSync(new URL('../work/browser/settings-account-access/report.json',import.meta.url),JSON.stringify({checks,errors},null,2));console.log(JSON.stringify({checks,errors}));
 }finally{await browser.close();}
