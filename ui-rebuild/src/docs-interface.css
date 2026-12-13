@@ -48,3 +48,6 @@
 .docs-reference-ribbon [data-ribbon-group="docs.home.font"]>.office-ribbon-items>.office-ribbon-custom[data-ribbon-control="docs.home.change-case"]{grid-row:1;grid-column:12/span 2}
 .docs-reference-ribbon [data-ribbon-control="docs.home.font-family"]>select{width:160px!important;max-width:100%!important;min-width:0}
 .docs-reference-ribbon [data-ribbon-control="docs.home.font-size"]>select{width:70px!important;max-width:100%!important;min-width:0}
+
+/* A semantic Bold run is 700 rather than relative bolder inside a 650 heading. */
+.document-editor strong,.document-editor b{font-weight:700}

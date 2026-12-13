@@ -1,3 +1,4 @@
+import {readDocsFontStyle} from './docs-font-style.ts';
 import type {Editor} from '@tiptap/core';
 import DOMPurify from 'dompurify';
 
@@ -94,7 +95,7 @@ export function readDocsFormat(editor:Editor){
    if(fontSizePt!==run.fontSizePt)fontSizePt=null;
   });
  }
- return {...current,fontFamily,fontSizePt,color,highlight};
+ return {...current,fontFamily,fontSizePt,color,highlight,...readDocsFontStyle(editor)};
 }
 function stepFontSize(current:number,direction:1|-1){
  return direction===1?docPointSizes.find(size=>size>current)??Math.max(72,current):[...docPointSizes].reverse().find(size=>size<current)??Math.min(8,current);

@@ -99,7 +99,8 @@ export function DocsRibbon({editor,tab,onAction,onCommand,onMessage,layout,onLay
   const marks:Record<string,string>={Bold:'bold',Italic:'italic',Underline:'underline',Strikethrough:'strike',Subscript:'subscript',Superscript:'superscript'};
   const align:Record<string,string>={'Align Left':'left',Center:'center','Align Right':'right',Justify:'justify'};
   const viewChecked:Record<string,boolean|undefined>={'docs.view.full-screen-mode':fullscreen,'docs.view.ruler':view?.ruler,'docs.view.navigation-pane':view?.navigation,'docs.view.gridlines':view?.gridlines,'docs.view.eye-protection-mode':view?.eyeProtection,'docs.view.page-width':view?.fitWidth,'docs.view.100':view?view.zoom===100&&!view.fitWidth:undefined};
-  const checked=view&&Object.hasOwn(viewChecked,item.id)?viewChecked[item.id]:marks[item.label]?editor?.isActive(marks[item.label])??false:align[item.label]?editor?.isActive({textAlign:align[item.label]})??false:item.checked;
+  const effectiveEmphasis=item.label==='Bold'&&'bold' in selection?selection.bold===true:item.label==='Italic'&&'italic' in selection?selection.italic===true:undefined;
+  const checked=effectiveEmphasis!==undefined?effectiveEmphasis:view&&Object.hasOwn(viewChecked,item.id)?viewChecked[item.id]:marks[item.label]?editor?.isActive(marks[item.label])??false:align[item.label]?editor?.isActive({textAlign:align[item.label]})??false:item.checked;
   const label=item.label.replace(/ \(unverified tooltip\)/g,'');
   const styleChoice=item.id.startsWith('docs.home.styles-gallery.');
   const styleEnabled=!!editor&&canApplyDocsStyle(editor);
