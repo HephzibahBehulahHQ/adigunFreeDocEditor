@@ -26,3 +26,17 @@ test('mock HTTP: save sends actual binary multipart and creates a new file, neve
 });
 
  test('mock HTTP: Office files saved without filename extensions reopen with their real MIME-associated suffix',async()=>{const {downloadDriveFile}=await import('./google-drive.ts');for(const [mimeType,suffix]of [['application/vnd.openxmlformats-officedocument.wordprocessingml.document','.docx'],['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.xlsx'],['application/vnd.openxmlformats-officedocument.presentationml.presentation','.pptx'],['application/pdf','.pdf'],['application/json','.json']]){const bytes=new Uint8Array([80,75,1,2]),transport:typeof fetch=async url=>String(url).includes('alt=media')?new Response(bytes):Response.json({id:'named_file',name:'My project',mimeType,size:String(bytes.length)});const file=await downloadDriveFile('named_file','test-token',undefined,transport);assert.equal(file.name,'My project'+suffix);assert.deepEqual(new Uint8Array(await file.arrayBuffer()),bytes)}});
+
+test('owner reset rejects all pending authorizations and late callbacks cannot restore another owner token',async()=>{
+ const {authorizeDrive,currentDriveToken,forgetDriveToken}=await import('./google-drive.ts');
+ const old=Object.getOwnPropertyDescriptor(globalThis,'window');const callbacks:any[]=[],revoked:string[]=[];
+ Object.defineProperty(globalThis,'window',{configurable:true,value:{google:{accounts:{oauth2:{initTokenClient:(options:any)=>{callbacks.push(options.callback);return {requestAccessToken(){}}},revoke:(value:string)=>revoked.push(value)}}}}});
+ try{
+  const config={status:'configured',clientId:'public',apiKey:'',appId:'',pickerConfigured:false,scope:driveScope};
+  const first=authorizeDrive(config),second=authorizeDrive(config);const rejected=Promise.all([assert.rejects(first,/cancelled/),assert.rejects(second,/cancelled/)]);
+  forgetDriveToken();await rejected;callbacks[0]({access_token:'old-owner',expires_in:3600});callbacks[1]({access_token:'old-owner-2',expires_in:3600});assert.equal(currentDriveToken(),undefined);
+  const next=authorizeDrive(config);callbacks[2]({access_token:'new-owner',expires_in:3600});assert.equal(await next,'new-owner');assert.equal(currentDriveToken(),'new-owner');
+  callbacks[0]({access_token:'late-again',expires_in:3600});assert.equal(currentDriveToken(),'new-owner');forgetDriveToken();assert.equal(currentDriveToken(),undefined);assert.deepEqual(revoked,['new-owner']);
+  const abort=new AbortController(),pending=authorizeDrive(config,abort.signal);const cancelled=assert.rejects(pending,/cancelled/);abort.abort();await cancelled;callbacks[3]({access_token:'aborted',expires_in:3600});assert.equal(currentDriveToken(),undefined);
+ }finally{forgetDriveToken();if(old)Object.defineProperty(globalThis,'window',old);else Reflect.deleteProperty(globalThis,'window')}
+});
