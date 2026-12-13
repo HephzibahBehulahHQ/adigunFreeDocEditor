@@ -1,17 +1,18 @@
 import {useEffect,useId,useState,type InputHTMLAttributes} from 'react';
 import './docs-text-settings.css';
+import type {DocsParagraphSettingsSeed} from './docs-paragraph-settings';
 export type DocsTextSettingsSeed={fontFamily:string|null;fontSizePt:number|null;color:string|null};
 type Draft=Record<string,string|boolean>;
 const lineModes=['Single','1.5 lines','Double','At least','Exactly','Multiple'];
 function initial(seed?:DocsTextSettingsSeed):Draft{return {latin:seed?.fontFamily??'',asian:'',complex:'',fontStyle:'',complexStyle:'',size:seed?.fontSizePt==null?'':String(seed.fontSizePt),complexSize:'',fontColor:seed?.color??'',underlineStyle:'(None)',underlineColor:'#000000',emphasis:'(None)',scale:'100',spacing:'Normal',spacingBy:'',position:'Normal',positionBy:'',kern:false,kernSize:'',fontGrid:true,alignment:'Left',outline:'Body text',direction:'Left-to-right',left:'0',right:'0',special:'(None)',indentBy:'',rightGrid:true,before:'0',after:'0',lineMode:'Single',lineAt:'1',paragraphGrid:true,widow:true,keepNext:false,keepLines:false,pageBefore:false,asianRules:true,latinWrap:false,hangingPunctuation:true,compress:false,asianLatin:true,asianNumbers:true,textAlignment:'Auto'}}
-/** These fields are local dialog drafts. They do not dispatch formatting or document transactions. */
-export function DocsTextSettings({mode,seed,onDraftChange}:{mode:'font'|'paragraph';seed?:DocsTextSettingsSeed;onDraftChange?:(changes:Record<string,string|boolean>)=>void}){
- const[baseline]=useState<Draft>(()=>initial(seed)),[draft,setDraft]=useState<Draft>(()=>({...baseline})),[tab,setTab]=useState(0),uid=useId();
+/** Local drafts: the connected Font/Paragraph footers validate and apply their supported subsets. */
+export function DocsTextSettings({mode,seed,paragraphSeed,onDraftChange}:{mode:'font'|'paragraph';seed?:DocsTextSettingsSeed;paragraphSeed?:DocsParagraphSettingsSeed;onDraftChange?:(changes:Record<string,string|boolean>)=>void}){
+ const[baseline]=useState<Draft>(()=>({...initial(seed),...(mode==='paragraph'&&paragraphSeed?{alignment:paragraphSeed.alignment,lineMode:paragraphSeed.lineMode,lineAt:paragraphSeed.lineAt}:{})})),[draft,setDraft]=useState<Draft>(()=>({...baseline})),[tab,setTab]=useState(0),uid=useId();
  useEffect(()=>{onDraftChange?.(Object.fromEntries(Object.entries(draft).filter(([key,value])=>value!==baseline[key]&&!(baseline[key]===undefined&&value===false))))},[draft,baseline,onDraftChange]);
  const tabs=mode==='font'?['Font','Character Spacing']:['Indents and Spacing','Line and Page Breaks'];
  const update=(key:string,value:string|boolean)=>setDraft(old=>({...old,[key]:value}));
  function field(label:string,key:string,props:InputHTMLAttributes<HTMLInputElement>={},unit?:string){return <label className="docs-text-field">{label}<span><input aria-label={props['aria-label']??label} {...props} placeholder={['latin','size','fontColor'].includes(key)&&baseline[key]===''?'Mixed':props.placeholder} value={props.type==='color'&&!draft[key]?'#000000':String(draft[key]??'')} onChange={event=>update(key,event.target.value)}/>{unit&&<small>{unit}</small>}</span></label>}
- function select(label:string,key:string,options:readonly string[]){return <label className="docs-text-field">{label}<select aria-label={label} value={String(draft[key])} onChange={event=>update(key,event.target.value)}>{options.map(option=><option key={option}>{option}</option>)}</select></label>}
+ function select(label:string,key:string,options:readonly string[]){return <label className="docs-text-field">{label}<select aria-label={label} value={String(draft[key])} onChange={event=>update(key,event.target.value)}>{baseline[key]===''&&['alignment','lineMode'].includes(key)&&<option value="">{key==='alignment'?paragraphSeed?.alignmentHint??'Choose alignment':paragraphSeed?.lineHint??'Choose line spacing'}</option>}{options.map(option=><option key={option}>{option}</option>)}</select></label>}
  function check(label:string,key:string){return <label className="docs-text-check"><input type="checkbox" checked={!!draft[key]} onChange={event=>update(key,event.target.checked)}/>{label}</label>}
  const fontEffects=[['Strikethrough','strike'],['Small caps','smallCaps'],['Double strikethrough','doubleStrike'],['All caps','allCaps'],['Superscript','super'],['Hidden','hidden'],['Subscript','sub']];
  const cancel=()=>document.getElementById(uid)?.closest('[role=dialog]')?.querySelector<HTMLButtonElement>('[aria-label="Close feature panel"]')?.click();

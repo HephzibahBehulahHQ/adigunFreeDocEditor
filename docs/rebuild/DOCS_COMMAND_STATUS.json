@@ -2776,6 +2776,13 @@
       "delivery": "implemented-and-locally-tested; production verification required",
       "profile": "Changed Latin font family, 1\u2013200pt half-step size and six-digit color on a nonempty selected-text range; one undo, source/history/access guards. Unsupported edited fields block Apply. Other Font/Paragraph processing remains unavailable.",
       "evidence": "DOCS_FONT_SETTINGS_APPLY.md; docs-font-settings.test.mjs; browser-docs-font-settings.mjs; independent python-docx reader."
+    },
+    {
+      "id": "docs.home.paragraph.dialog",
+      "status": "partial",
+      "delivery": "implemented-and-locally-tested; root integration and production verification required",
+      "profile": "Actual/mixed alignment and line-spacing seeds; changed Left/Centered/Right/Justified alignment and Single/1.5/Double/Multiple (0.5\u201310) Apply to complete selected paragraphs/headings or caret paragraph; isolated undo, no-op/refused/stale/source/access guards. Unsupported draft edits block Apply; Before/After line values are never reinterpreted as point spacing. Other paragraph settings remain unavailable.",
+      "evidence": "DOCS_PARAGRAPH_SETTINGS_APPLY.md; docs-paragraph-settings.test.mjs; browser-docs-paragraph-settings.mjs; docs-paragraph-settings-independent.py."
     }
   ]
 }

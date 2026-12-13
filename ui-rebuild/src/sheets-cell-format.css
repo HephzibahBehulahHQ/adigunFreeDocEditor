@@ -13,3 +13,7 @@
 .sheet-stage .spreadsheet td>input{font-family:Calibri,Arial,sans-serif;font-size:11pt;font-weight:inherit}
 /* Native field companions must override catalog selectors that also match the arrow's ID. */
 [data-sheets-ribbon] [data-ribbon-group] .office-ribbon-custom>button.office-ribbon-dropdown[data-ribbon-command]{width:12px;min-width:0;height:20px;padding:0;border:0;background:transparent;flex:none}
+
+.sheets-format-body>.sheets-format-fields-boundary{border:0;padding:0;margin:0;min-width:0;}
+.sheets-format-apply-error{margin:4px 16px;color:#8b2c20;font-size:12px;}
+.sheets-format-font small,.sheets-format-fill small{font-size:11px;color:#59645d;margin-left:6px;}
