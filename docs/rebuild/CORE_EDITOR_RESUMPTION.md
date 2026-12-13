@@ -15,3 +15,10 @@ The four module owners first audit current source and propose the smallest usefu
 Primary agent alone integrates shared code, opens small release PRs, checks all current-head validations, merges and serializes production publication. Verify exact live source, routes/runtime assets, built file bytes and representative actual browser workflows before recording delivery. Preserve original worktrees and honestly archive or defer unwired experiments. Do not loosen tests, fabricate successful processing or treat visual menu coverage as functional completion.
 
 AI and further standalone Tools remain paused. No paid services, billing changes, visibility changes or paid runners. Keep genuine existing authentication and do not fabricate provider connections. Full WPS parity remains unfinished until requirement-level implementation, test and live evidence supports it.
+
+## Verified delivery — first two increments
+
+- PR #500, source `452251a2d24f2d6777633257618fedede09e31d3`: Docs selected-text Font Apply for family, size and color, with stale-selection and account-access guards. Actual live native/DOCX save and reopen passed, including independent python-docx inspection. Other settings are not thereby implemented.
+- PR #501, source `0560a23d0ce7975e5b7b3277e79f24956cf4486e`: Sheets formatting and Undo retain current formula caches, original workbook bytes, value types and format codes. Actual live XLSX downloads passed independent openpyxl inspection. Value/type changes still invalidate caches; this is not a complete formula engine.
+
+Both releases passed normal checks and production publication. Strict HTTPS verified root/rebuild/classic entries, eight PDF runtime assets and all six exact build assets. Actual-origin browser checks used unchanged responses forwarded through TLS-verified curl because Cloud Chromium lacked the environment proxy CA; no certificate bypass or substituted local assets were used. Permanent PR records contain delivery details. Full core-editor acceptance remains open.

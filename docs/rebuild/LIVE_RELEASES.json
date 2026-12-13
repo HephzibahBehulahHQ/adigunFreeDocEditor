@@ -1438,6 +1438,120 @@
       "remaining": [
         "Conditional-format galleries and Format Cells processing are unavailable; settings drafts are not applied formatting. Full WPS parity remains unfinished and paused under owner instruction."
       ]
+    },
+    {
+      "sourceCommit": "452251a2d24f2d6777633257618fedede09e31d3",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Docs selected-text Font Apply and settings/account guards.",
+      "includedPullRequests": [
+        500
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49059342010",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49059341939",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49059341971"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2351014,
+          "path": "assets/index-BOn2_106.js",
+          "sha256": "d6872c5d6255d8ba2fe762e59be7b5b399df7de2fe619510528c7fac62be42ac"
+        },
+        {
+          "bytes": 209173,
+          "path": "assets/index-kKJTJiI9.css",
+          "sha256": "36329881f13ba43aec31d5e4a71164f0e00a19c403dfba8e3d8901034152002c"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-BwfDURqx.js",
+          "sha256": "e81d0ccbd572c25817f38536b24c0a8515607e8cb896600209bb3a5dc54cdb20"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-CQdx5II9.js",
+          "sha256": "ff1962c87df49a780cccc380c882ec803471cad5b03958975dc41cb8565ddff6"
+        }
+      ],
+      "interactionEvidence": "Actual-origin browser save/reopen and independent downloaded-file validation. Cloud Chromium lacks the environment proxy CA; unchanged live responses were forwarded through curl with normal TLS verification. Browser-native certificate trust is not claimed. Details in the permanent pull-request delivery record.",
+      "limitations": "Supported selected-text family, size and color changes only; unsupported settings stay disabled. Full WPS parity remains incomplete."
+    },
+    {
+      "sourceCommit": "0560a23d0ce7975e5b7b3277e79f24956cf4486e",
+      "verifiedOn": "2026-12-13",
+      "status": "published-and-delivery-verified",
+      "scope": "Sheets format-only edits and Undo retain current worksheet formula caches.",
+      "includedPullRequests": [
+        501
+      ],
+      "checks": {
+        "mainCI": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060898506",
+        "productionWorker": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060898470",
+        "pages": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/actions/runs/49060898434"
+      },
+      "deliveryChecks": {
+        "mainEntry": true,
+        "rebuildEntry": true,
+        "classicEntry": true,
+        "pdfRuntimeAssets": 8,
+        "exactBuildAssetCount": 6,
+        "actualOriginBrowser": true,
+        "independentDownloadedFileReader": true
+      },
+      "buildAssets": [
+        {
+          "bytes": 33,
+          "path": "assets/__vite-browser-external-BIHI7g3E.js",
+          "sha256": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5"
+        },
+        {
+          "bytes": 2351379,
+          "path": "assets/index-Dh1razcD.js",
+          "sha256": "5dfe1bac5fced45fd84ffcdf487dd553fbb7e06c2d0e550d58576cf3c41f4205"
+        },
+        {
+          "bytes": 209173,
+          "path": "assets/index-kKJTJiI9.css",
+          "sha256": "36329881f13ba43aec31d5e4a71164f0e00a19c403dfba8e3d8901034152002c"
+        },
+        {
+          "bytes": 501336,
+          "path": "assets/pdf-AVAxhmeW.js",
+          "sha256": "0422b7ecf2cb466d87cfe7001fb1b7ab3dab34b11847028588cc77bbf76bbb7e"
+        },
+        {
+          "bytes": 382910,
+          "path": "assets/slides-pptx-BbWBpde8.js",
+          "sha256": "7999adc0bd5a9b9bf358b164f59e16d6e346691210b3e8e5df3adb222374bef6"
+        },
+        {
+          "bytes": 21302,
+          "path": "assets/slides-pptx-import-N4Zb7Luu.js",
+          "sha256": "60ea6a23ef82ee8df2d89e708c7666dc4fe4e0d2a687b935e25e1be466eeeaa2"
+        }
+      ],
+      "interactionEvidence": "Actual-origin browser save/reopen and independent downloaded-file validation. Cloud Chromium lacks the environment proxy CA; unchanged live responses were forwarded through curl with normal TLS verification. Browser-native certificate trust is not claimed. Details in the permanent pull-request delivery record.",
+      "limitations": "Value/type edits still invalidate formula caches; retained source caches do not imply support for unsupported formulas."
     }
   ]
 }
