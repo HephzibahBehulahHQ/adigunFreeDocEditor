@@ -1,6 +1,7 @@
 export type AccountMode='sign-in'|'register'|'reset-password';
 export type AccountRequest={step:'guest';allowStart:boolean}|{step:'begin';mode:AccountMode;email:string;password:string}|{step:'verify';code:string}|{step:'sign-out'};
-export type AccountResult={step:'signed-in'|'signed-out'|'guest'|'verify'|'registered'|'password-reset';remainingMs?:number;expiresAt?:number;serverNow?:number;requestElapsedMs?:number;trialAvailable?:boolean};
+export type StorageIdentity=Readonly<{scope:string;key:string}>;
+export type AccountResult={step:'signed-in'|'signed-out'|'guest'|'verify'|'registered'|'password-reset';storageScope?:string;storageKey?:string;remainingMs?:number;expiresAt?:number;serverNow?:number;requestElapsedMs?:number;trialAvailable?:boolean};
 const messages:Record<string,string>={
  'invalid-product-credentials':'Check your AdigunFreeDocEditor email and password.',
  'invalid-or-expired-email-code':'That email code is incorrect or expired.',
@@ -19,8 +20,9 @@ export async function accountRequest(data:AccountRequest,signal?:AbortSignal,fet
  if(!response.ok){const code=result&&typeof result==='object'&&'error' in result?String(result.error):'';throw Error(messages[code]??'Account service unavailable. Try again later.')}
  const r=result as AccountResult,allowed={guest:['guest','signed-in'],begin:['verify'],verify:['signed-in','registered','password-reset'],'sign-out':['signed-out']}[data.step];
  if(!r||!allowed.includes(r.step)||(r.step==='signed-in'&&(!Number.isFinite(r.remainingMs)||r.remainingMs!<=0||r.remainingMs!>24*60*60*1000)))throw Error('Account service returned an unexpected response. Try again.');
+ if(r.step==='signed-in'&&(typeof r.storageScope!=='string'||typeof r.storageKey!=='string'||!/^[a-f0-9]{64}$/.test(r.storageScope??'')||!/^[a-f0-9]{64}$/.test(r.storageKey??'')||r.storageScope===r.storageKey))throw Error('Account service returned an invalid storage identity. Sign in again.');
  const lease=r.step==='signed-in'||r.step==='guest';
  if(lease&&r.remainingMs!==undefined&&(!Number.isFinite(r.remainingMs)||r.remainingMs<0||r.remainingMs>(r.step==='guest'?240000:24*60*60*1000)))throw Error('Account service returned an invalid lifetime.');
  if((r.expiresAt!==undefined||r.serverNow!==undefined)&&(!Number.isFinite(r.expiresAt)||!Number.isFinite(r.serverNow)))throw Error('Account service returned an invalid deadline.');
- return {step:r.step,...(lease?{remainingMs:r.remainingMs??0,expiresAt:r.expiresAt,serverNow:r.serverNow,requestElapsedMs:Math.max(0,performance.now()-started),...(typeof r.trialAvailable==='boolean'?{trialAvailable:r.trialAvailable}:{})}:{})};
+ return {step:r.step,...(r.step==='signed-in'?{storageScope:r.storageScope,storageKey:r.storageKey}:{}),...(lease?{remainingMs:r.remainingMs??0,expiresAt:r.expiresAt,serverNow:r.serverNow,requestElapsedMs:Math.max(0,performance.now()-started),...(typeof r.trialAvailable==='boolean'?{trialAvailable:r.trialAvailable}:{})}:{})};
 }

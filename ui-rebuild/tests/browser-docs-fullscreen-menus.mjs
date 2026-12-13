@@ -1,3 +1,4 @@
+import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
@@ -9,7 +10,7 @@ try{
  if(!process.env.DOCS_URL){server=spawn(process.execPath,[base+'/node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4185','--strictPort'],{cwd:base,stdio:'pipe'});let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Fullscreen-menu preview exited');try{if((await fetch(address)).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,100))}if(!ready)throw Error('Fullscreen-menu preview startup timeout');}
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});
  for(const width of [2027,1440,1024]){
- const page=await browser.newPage({viewport:{width,height:1000}});page.on('pageerror',error=>errors.push(String(error)));await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Docs Quick'}).first().click();const editor=page.locator('.document-editor');await editor.waitFor();await editor.click();await page.keyboard.press('Control+End');await page.keyboard.type('BEFORE FULLSCREEN');
+ const page=await browser.newPage({viewport:{width,height:1000}});page.on('pageerror',error=>errors.push(String(error)));await seedWorkspacePage(page,address,{guestStatus:!process.env.DOCS_URL});await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Docs Quick'}).first().click();const editor=page.locator('.document-editor');await editor.waitFor();await editor.click();await page.keyboard.press('Control+End');await page.keyboard.type('BEFORE FULLSCREEN');
  const snapshot=()=>editor.evaluate(el=>({json:el.editor.getJSON(),undo:el.editor.can().undo(),redo:el.editor.can().redo()}));const baseline=(await snapshot()).json;assert.equal((await snapshot()).undo,true);
  const nav=page.locator('.ribbon-menu nav'),insert=page.getByRole('region',{name:'Docs Insert ribbon',exact:true});
  const table=()=>insert.getByRole('button',{name:'Table options',exact:true}),icons=()=>insert.getByRole('button',{name:'Icons',exact:true});

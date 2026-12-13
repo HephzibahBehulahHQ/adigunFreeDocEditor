@@ -79,8 +79,8 @@ for attempt in range(6):
             if root_assets != assets:
                 raise RuntimeError('The main website serves different rebuild assets')
             classic_html = get('../?classic=1').decode()
-            if 'product-overview' not in classic_html or 'adigun-suite-root' in classic_html:
-                raise RuntimeError('The previous website entry is not preserved')
+            if 'adigun-suite-root' not in classic_html or 'product-overview' in classic_html:
+                raise RuntimeError('The retired classic entry does not serve the fresh private workspace')
         print(json.dumps({'sourceCommit': args.expected_commit, 'url': base,
                           'entryAndAssetsVerified': True, 'mainWebsiteVerified': args.expected_root_workspace, 'assetCount': len(assets), 'pdfRuntimeAssetsVerified': pdf_runtime_assets,
                           'capabilityCodeDelivered': args.expected_capability,

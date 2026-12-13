@@ -52,7 +52,7 @@ test("product registration and every sign-in require email OTP before releasing 
       return Response.json({
         access_token: "auth-access",
         refresh_token: "auth-refresh",
-        user: { id: "test", email, email_confirmed_at: "2026-11-22" },
+        user: { id: "11111111-1111-4111-a111-111111111111", email, email_confirmed_at: "2026-11-22" },
       });
     }
     assert.equal(init.headers["Content-Profile"], "public");
@@ -116,6 +116,7 @@ test("product registration and every sign-in require email OTP before releasing 
     assert.match(signedIn.headers.get("Set-Cookie"), /Max-Age=0/);
     const memberLease=await signedIn.json();
     assert.equal(memberLease.step,"signed-in");
+    assert.match(memberLease.storageScope,/^[a-f0-9]{64}$/);assert.match(memberLease.storageKey,/^[a-f0-9]{64}$/);assert.notEqual(memberLease.storageScope,memberLease.storageKey);
     assert.equal(memberLease.remainingMs,28_800_000);
     assert.equal(memberLease.expiresAt-memberLease.serverNow,28_800_000);
     assert.ok(Number.isSafeInteger(memberLease.serverNow));

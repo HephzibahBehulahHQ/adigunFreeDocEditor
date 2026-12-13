@@ -68,7 +68,7 @@ test("opening the account dialog before session restoration keeps it open", asyn
     const dialog = window.document.querySelector(".product-account");
     window.document.querySelector(".powerlab-account-launch").click();
     assert.equal(dialog.open, true);
-    restoreSession({ ok: true, json: async () => ({ step: "signed-in",remainingMs:30000,serverNow:1000,expiresAt:31000 }) });
+    restoreSession({ ok: true, json: async () => ({ step: "signed-in",remainingMs:30000,serverNow:1000,expiresAt:31000,storageScope:"a".repeat(64),storageKey:"b".repeat(64) }) });
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(dialog.open, true);
     assert.equal(dialog.querySelector("[data-signout]").hidden, false);
@@ -108,9 +108,11 @@ test("a delayed initial session response leaves an active guest trial unlocked",
   }
 });
 
-test("Worker staging includes the shared footer loaded by every product page", async () => {
+test("historical source keeps its footer but is excluded from private production staging", async () => {
   const staging = await readFile(new URL("../scripts/stage-account-preview.mjs",import.meta.url), "utf8");
-  assert.ok(staging.includes('"company-footer.js"'));
+  assert.ok(!staging.includes('"company-footer.js"'));
+  assert.ok(staging.includes('stageRebuild'));
+  assert.ok(staging.includes('await rm(output,{recursive:true,force:true})')); 
 
   for (const page of pages) {
     const html = await readFile(new URL("../"+page,import.meta.url), "utf8");
@@ -126,7 +128,7 @@ test("Worker staging includes the shared footer loaded by every product page", a
 test("suite preferences sync the theme with the Docs workspace across pages", async () => {
   const { JSDOM } = await import("jsdom");
   const staging = await readFile(new URL("../scripts/stage-account-preview.mjs",import.meta.url), "utf8");
-  assert.ok(staging.includes('"suite-preferences.js"'));
+  assert.ok(!staging.includes('"suite-preferences.js"')); 
   for (const page of ["sheets.html", "slides.html", "pdf.html", "ai.html"]) {
     const html = await readFile(new URL("../"+page,import.meta.url), "utf8");
     assert.match(html, /suite-preferences\.js/);

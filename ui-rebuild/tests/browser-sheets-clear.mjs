@@ -1,3 +1,4 @@
+import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -7,11 +8,11 @@ const out=fileURLToPath(new URL('../work/browser/sheets-clear/',import.meta.url)
 const address=process.env.SHEETS_URL||'http://127.0.0.1:4173/#studio';
 const executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync);
 if(!executablePath)throw Error('Chromium is required.');
-let server,browser;const errors=[],checks=[],storageKey='adigun-rebuild-files';
+let server,browser;const errors=[],checks=[];
 try{
  if(!process.env.SHEETS_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4173','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let ready=false,logs='';server.stdout.on('data',data=>logs+=data);server.stderr.on('data',data=>logs+=data);for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Preview exited: '+logs);try{if((await fetch(address)).ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Preview startup timed out: '+logs)}
  browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
- const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});page.on('pageerror',e=>errors.push(String(e)));await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun Sheets Quick Start Guide.xlsx'}).click();await page.getByLabel('Formula bar',{exact:true}).waitFor();
+ const page=await browser.newPage({viewport:{width:1600,height:1000},acceptDownloads:true});page.on('pageerror',e=>errors.push(String(e)));await seedWorkspacePage(page,address,{guestStatus:!process.env.SHEETS_URL});await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun Sheets Quick Start Guide.xlsx'}).click();await page.getByLabel('Formula bar',{exact:true}).waitFor();
  const cell=k=>page.getByLabel('Cell '+k,{exact:true}),button=id=>page.locator(`button[data-command-id="${id}"]`).first(),undo=()=>page.locator('.quick-access [aria-label="Undo"]'),redo=()=>page.locator('.quick-access [aria-label="Redo"]');
  async function select(range){await page.getByLabel('Name box',{exact:true}).fill(range);await page.getByLabel('Name box',{exact:true}).press('Enter')}
  async function put(k,v){await select(k);await page.getByLabel('Formula bar',{exact:true}).fill(v);await page.getByLabel('Formula bar',{exact:true}).press('Tab')}
