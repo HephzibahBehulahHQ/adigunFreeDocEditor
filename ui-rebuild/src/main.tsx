@@ -15,7 +15,8 @@ import {DriveFilesDialog} from './DriveFilesDialog';
 import type {DriveSavePayload} from './google-drive';
 import {makeDocxSource,decodeDocxSource} from './docx-source';
 import {ImportedObjectProperties,type ImportedObjectPatch} from './ImportedObjectProperties';
-import {normalizeSheetWorkbook,type SheetWorkbook} from './sheets-workbook';
+import type {SheetWorkbook} from './sheets-workbook';
+import {publishSheetWorkbook} from './sheets-publish-workbook';
 import {ImportedSlideScene} from './ImportedSlideScene';
 import {OfficeImportNotice} from './OfficeImportNotice';
 import {isPptxSlideScene} from './pptx-scene';
@@ -254,7 +255,7 @@ function App(){
  function sheetSession(id:string,cells:Record<string,string>){let session=sheetSessions.current.get(id);if(!session){const file=files.find(file=>file.id===id),worksheet=file?.workbook?.worksheets[file.workbook.activeSheet];session=new SheetHistory(cells,{},file?.cellFormats??{},worksheet?{cellTypes:worksheet.cellTypes,formulaCaches:worksheet.formulaCaches,formatCodes:worksheet.formatCodes}:undefined);sheetSessions.current.set(id,session)}return session}
  function publishSheet(id:string,cells:Record<string,string>,formats=sheetSessions.current.get(id)?.formats??{}){
   const normalized=normalizeSheetFormats(formats);
-  const current=files.find(file=>file.id===id);let workbook:SheetWorkbook|undefined;if(current?.workbook){const metadata=sheetSessions.current.get(id)?.metadata;if(!metadata)throw Error('Typed worksheet history is unavailable.');workbook=normalizeSheetWorkbook({...current.workbook,worksheets:current.workbook.worksheets.map((sheet,index)=>index===current.workbook!.activeSheet?{...sheet,cells,cellFormats:normalized,...metadata,formatCodes:metadata.formatCodes??{},formulaCaches:{}}:{...sheet,formulaCaches:{}})});}
+  const current=files.find(file=>file.id===id);let workbook:SheetWorkbook|undefined;if(current?.workbook){const metadata=sheetSessions.current.get(id)?.metadata;if(!metadata)throw Error('Typed worksheet history is unavailable.');workbook=publishSheetWorkbook(current.workbook,cells,normalized,metadata);}
   setFiles(previous=>previous.map(file=>file.id===id?{...file,cells,cellFormats:normalized,...(workbook?{workbook}:{})}:file));
   const saved=savedFiles.current.get(id),sameCells=!!saved&&Object.keys(saved.cells).length===Object.keys(cells).length&&Object.keys(cells).every(key=>Object.hasOwn(saved.cells,key)&&saved.cells[key]===cells[key]);
   const changed=(workbook!==undefined&&JSON.stringify(saved?.workbook)!==JSON.stringify(workbook))||!sameCells||JSON.stringify(normalizeSheetFormats(saved?.cellFormats??{}))!==JSON.stringify(normalized);
