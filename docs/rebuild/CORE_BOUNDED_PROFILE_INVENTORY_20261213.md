@@ -1,8 +1,8 @@
 # Bounded core-editor profiles — 2026-12-13
 
-Source/path audit main: `bf1a9260b9717c0abfe319660662bec93b26b78f`. Current main checkpoint: `c909089355ae7e4f9b8306913bb06e94d4d62e43`. Verified published runtime: `3b938a424f824ad084ed06d92ebbb6a34b21a17e`.
+Source/path audit main: `bf1a9260b9717c0abfe319660662bec93b26b78f`. Current main checkpoint: `5b24851a7efd15ad90c57f5e9c16b278068e3965`. Verified published runtime: `c909089355ae7e4f9b8306913bb06e94d4d62e43`.
 
-PR500–517 are delivered; PR507 is documentation only. PR518 is merged but **not live verified**. These are bounded profiles, never complete command/functionality/parity counts. Later pending profiles are tracked in the incremental delivery record.
+PR500–518 are delivered; PR507 is documentation only. PR519 is merged but **not live verified**. These are bounded profiles, never complete command/functionality/parity counts. Later pending profiles are tracked in the incremental delivery record.
 
 | PR | Module | Profile | Delivery |
 |---|---|---|---|
@@ -25,7 +25,7 @@ PR500–517 are delivered; PR507 is documentation only. PR518 is merged but **no
 | [515](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/515) | Sheets | Format Cells horizontal alignment | verified_live |
 | [516](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/516) | Sheets | strictly inert workbookProtection open compatibility | verified_live |
 | [517](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/517) | PDF | guarded oval annotation | verified_live |
-| [518](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/518) | Docs | Font Strikethrough direct effect | merged_not_live |
+| [518](https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/518) | Docs | Font Strikethrough direct effect | verified_live |
 
 Each [JSON entry](CORE_BOUNDED_PROFILE_INVENTORY_20261213.json) maps exact IDs/settings fields, selection/access prerequisites, runtime files, tests/readers, limits and permanent PR evidence. Empty IDs mean existing viewer/file/input routes, not invented ribbon IDs. Path presence does not establish a test pass. Candidate evidence is not live delivery.
 

@@ -2,8 +2,8 @@
   "schema": "bounded-core-profiles-v1",
   "auditDate": "2026-12-13",
   "sourceMain": "bf1a9260b9717c0abfe319660662bec93b26b78f",
-  "verifiedPublishedRuntime": "3b938a424f824ad084ed06d92ebbb6a34b21a17e",
-  "checkpointAuthority": "Root verified PR500\u2013517 live (507 docs-only);518 merged, production/live verification pending. Source/path audit remains the declared source snapshot.",
+  "verifiedPublishedRuntime": "c909089355ae7e4f9b8306913bb06e94d4d62e43",
+  "checkpointAuthority": "Root verified PR500\u2013518 live (507docs-only);519merged, production/live verification pending. Source/path audit remains the declared source snapshot.",
   "definitions": {
     "profile": "A precisely bounded operation, not a whole command/tab/product.",
     "commandIds": "Actual catalog IDs only; empty means a viewer/file/input workflow without stable ribbon ID. IDs indicate entrypoints, not complete command acceptance.",
@@ -922,7 +922,7 @@
       "permanentEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/518",
       "mergeCommit": "c909089355ae7e4f9b8306913bb06e94d4d62e43",
       "candidateHead": "ae544cfd2722fa310de5972bd6f8189243dfff88",
-      "delivery": "merged_not_live",
+      "delivery": "verified_live",
       "evidenceBasis": "Permanent PR body + repository source; no new browser execution in this audit.",
       "commandIds": [
         "docs.home.font.dialog",
@@ -955,7 +955,7 @@
       "sourceRefForPaths": "ae544cfd2722fa310de5972bd6f8189243dfff88",
       "unresolvedEvidencePaths": [],
       "permanentProofLinks": [],
-      "publishedProofExcerpt": null
+      "publishedProofExcerpt": "The existing Docs Font Strikethrough checkbox now edits the same direct text mark as the toolbar and keyboard shortcut. It reports true/off/mixed selections, preserves explicit false changes, combines font changes atomically and supports Undo/Redo plus real native/Word save and reopen. Other effects remain outside this increment.\n\nThis profile removes direct strike marks for Off under the current rebuilt styles. It does not claim persistent OOXML strike=false overrides for inherited external Word styles. Original source bytes remain available.\n\nValidation: 190 Docs engine/font/style/paragraph units, TypeScript, production build, mandatory local native-account Strike browser and independent real Word/native/source reader passed. Existing Font, FontStyle and Paragraph account browsers and independent readers passed. Stale/read-only/empty/modal/expiry guards, mixed checkbox state, combined history and toolbar/shortcut consistency were covered. An unsupported inline-line-height test fixture was corrected without weakening the existing Word-export refusal; early failure evidence is retained in the profile documentation. Required regular and production account/browser/reader gates are added.\n\nThis candidate follows the preceding checked core-editor release queue. It awaits current-head checks, serial publication and exact actual-live verification; full suite acceptance remains active. See docs/rebuild/DOCS_DIRECT_STRIKETHROUGH.md.\n\n\nDelivered source: `c909089355ae7e4f9b8306913bb06e94d4d62e43`. Main validation 49102418667, production Worker 49102418608, Pages 49102418643 and main security 49102417892 succeeded. Actual-live strict HTTPS confirmed exact source, root/rebuild/classic entries, eight PDF runtime assets and all six compiled build files by SHA-256. Real browser single-strike/mixed-state editing, history and actual native/Word save/fresh reopen passed; independent Word/native/source reader passed. Required account expiry/stale-access checks ran separately in the local native Worker fixture. Live guest proof used unchanged actual-origin responses forwarded through curl normal TLS verification because Cloud Chromium lacks the proxy CA; no insecure flags, substituted assets, production OTP or clock manipulation. This covers direct single-strike marks, not inherited Word strike-off overrides. Complete core-suite parity remains unfinished.\n"
     }
   ],
   "remainingConventionalGroups": [
@@ -1052,5 +1052,5 @@
     "Raw permanent PR bodies/links retained in /tmp/core-profile-pr-evidence-20261213.json.",
     "Path-existence checks are not fresh test executions. Any unresolved evidence path is explicit."
   ],
-  "currentMainAtRecord": "c909089355ae7e4f9b8306913bb06e94d4d62e43"
+  "currentMainAtRecord": "5b24851a7efd15ad90c57f5e9c16b278068e3965"
 }
