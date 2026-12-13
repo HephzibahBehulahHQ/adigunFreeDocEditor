@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "scope": "Current ui-rebuild source declarations and catalog placements; not a claim of full feature implementation or WPS parity.",
+  "counts": {
+    "coreEditors": 4,
+    "tsxSourceModules": 86,
+    "namedJsxComponentAndHelperDeclarations": 118,
+    "preloadedRecentProjects": 0,
+    "blankCreationKinds": 5,
+    "quickCreationShortcuts": 4,
+    "toolsCatalogued": 16,
+    "toolsAvailable": 7,
+    "toolGroups": 4,
+    "ribbonPlacements": 1069,
+    "dialogLaunchers": 4
+  },
+  "entryPaths": [
+    "/",
+    "/rebuild/"
+  ],
+  "moduleQueryValues": [
+    "docs",
+    "sheets",
+    "slides",
+    "pdf",
+    "tools"
+  ],
+  "creationKinds": [
+    "docs",
+    "sheets",
+    "slides",
+    "pdf",
+    "ai"
+  ],
+  "quickCreationShortcuts": [
+    "Project Proposal",
+    "Meeting Notes",
+    "Budget Planner",
+    "Modern Corporate"
+  ],
+  "editors": {
+    "docs": {
+      "tabs": 9,
+      "groups": 51,
+      "topLevelControls": 209,
+      "nestedPlacements": 67,
+      "ribbonPlacements": 276,
+      "dialogLaunchers": 0
+    },
+    "sheets": {
+      "tabs": 10,
+      "groups": 29,
+      "topLevelControls": 113,
+      "nestedPlacements": 258,
+      "ribbonPlacements": 371,
+      "dialogLaunchers": 1
+    },
+    "slides": {
+      "tabs": 11,
+      "groups": 39,
+      "topLevelControls": 139,
+      "nestedPlacements": 159,
+      "ribbonPlacements": 298,
+      "dialogLaunchers": 3
+    },
+    "pdf": {
+      "tabs": 10,
+      "groups": 24,
+      "topLevelControls": 82,
+      "nestedPlacements": 42,
+      "ribbonPlacements": 124,
+      "dialogLaunchers": 0
+    }
+  },
+  "availableToolIds": [
+    "qr",
+    "merge",
+    "split",
+    "metadata",
+    "markdown",
+    "archive",
+    "compare"
+  ],
+  "definitions": {
+    "namedJsxComponentAndHelperDeclarations": "Uppercase named function declarations or uppercase arrow/function variable declarations containing JSX descendants, counted in src TSX files; excludes imported icons and does not count mounted instances.",
+    "ribbonPlacements": "Top-level catalog items plus recursively nested children in four editor ribbon catalogs. Shared File menus, context menus and launchers are separate.",
+    "preloadedRecentProjects": "A fresh private workspace starts with zero files. Generic example factories and test fixtures are not a production project library.",
+    "blankCreationKinds": "Docs, Sheets, Slides, PDF and the existing AI Slides surface. AI processing remains paused."
+  }
+}

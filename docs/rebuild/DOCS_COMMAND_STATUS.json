@@ -1,5 +1,5 @@
 {
-  "scope": "Historical 276-placement catalog audit with later bounded supplemental profiles. Catalog counts do not establish full WPS parity or deployment; root release verification remains separate.",
+  "scope": "Current bounded-profile ledger classifications. Catalog and status totals are not independently verified unique-feature counts or WPS parity claims. Source modules and executable tests define behavior.",
   "baseline": "4e1b926e60d8788bcc6f4ceac8cbd94c2cd99fdf",
   "count": 276,
   "counts": {
@@ -1053,7 +1053,7 @@
       "tab": "Insert",
       "group": "Tables",
       "parent": "docs.insert.table",
-      "label": "Table grid (1\u201310 columns \u00d7 1\u20138 rows)",
+      "label": "Table grid (1–10 columns × 1–8 rows)",
       "status": "partial",
       "evidence": "Opens real bounded table picker rather than directly selecting a grid cell.",
       "reference": "Owner screenshot/catalog requirement."
@@ -2774,19 +2774,17 @@
       "id": "docs.home.font.dialog",
       "status": "partial",
       "delivery": "published-and-actual-live-verified",
-      "profile": "Changed Latin font family, 1\u2013200pt half-step size and six-digit color on a nonempty selected-text range; one undo, source/history/access guards. Unsupported edited fields block Apply. Other Font processing remains outside this Apply profile; Paragraph has its own bounded supplemental profile.",
-      "evidence": "DOCS_FONT_SETTINGS_APPLY.md; docs-font-settings.test.mjs; browser-docs-font-settings.mjs; independent python-docx reader.",
-      "releaseSourceCommit": "452251a2d24f2d6777633257618fedede09e31d3",
-      "deliveryEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/500"
+      "profile": "Changed Latin font family, 1–200pt half-step size and six-digit color on a nonempty selected-text range; one undo, source/history/access guards. Unsupported edited fields block Apply. Other Font processing remains outside this Apply profile; Paragraph has its own bounded supplemental profile.",
+      "evidence": "docs/FEATURE_MATRIX.md; docs-font-settings.test.mjs; browser-docs-font-settings.mjs; independent python-docx reader.",
+      "releaseSourceCommit": "452251a2d24f2d6777633257618fedede09e31d3"
     },
     {
       "id": "docs.home.paragraph.dialog",
       "status": "partial",
       "delivery": "published-and-actual-live-verified",
-      "profile": "Actual/mixed alignment and line-spacing seeds; changed Left/Centered/Right/Justified alignment and Single/1.5/Double/Multiple (0.5\u201310) Apply to complete selected paragraphs/headings or caret paragraph; isolated undo, no-op/refused/stale/source/access guards. Unsupported draft edits block Apply; Before/After line values are never reinterpreted as point spacing. Other paragraph settings remain unavailable.",
-      "evidence": "DOCS_PARAGRAPH_SETTINGS_APPLY.md; docs-paragraph-settings.test.mjs; browser-docs-paragraph-settings.mjs; docs-paragraph-settings-independent.py.",
-      "releaseSourceCommit": "0e51d7e4e0b20ce4f2320da6c5f0427324b6d7d1",
-      "deliveryEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/504"
+      "profile": "Actual/mixed alignment and line-spacing seeds; changed Left/Centered/Right/Justified alignment and Single/1.5/Double/Multiple (0.5–10) Apply to complete selected paragraphs/headings or caret paragraph; isolated undo, no-op/refused/stale/source/access guards. Unsupported draft edits block Apply; Before/After line values are never reinterpreted as point spacing. Other paragraph settings remain unavailable.",
+      "evidence": "docs/FEATURE_MATRIX.md; docs-paragraph-settings.test.mjs; browser-docs-paragraph-settings.mjs; docs-paragraph-settings-independent.py.",
+      "releaseSourceCommit": "0e51d7e4e0b20ce4f2320da6c5f0427324b6d7d1"
     },
     {
       "id": "docs.home.font.dialog",
@@ -2794,7 +2792,7 @@
       "status": "partial",
       "delivery": "implemented-and-locally-tested; root integration and production verification required",
       "profile": "Separate extension: Regular/Bold/Italic/Bold Italic via direct400/700 normal/italic and coherent semantic marks, effective/custom650/mixed reader, toolbar and Ctrl+B/I transitions, atomic native/DOCX positive+negative emphasis persistence. Unsupported changed fields still block Apply; arbitrary numeric-weight import and other Font settings remain outside scope.",
-      "evidence": "DOCS_FONT_STYLE_APPLY.md; docs-font-style.test.mjs; browser-docs-font-style.mjs; docs-font-style-independent.py."
+      "evidence": "docs/FEATURE_MATRIX.md; docs-font-style.test.mjs; browser-docs-font-style.mjs; docs-font-style-independent.py."
     },
     {
       "id": "docs.insert.breaks.page-break",
@@ -2802,7 +2800,7 @@
       "status": "partial",
       "delivery": "implemented-and-locally-tested; root integration and production verification required",
       "profile": "Guarded existing Page/Hard Break insertion only; current editor/account/modal rechecks, same SDK selection semantics, isolated undo/no-op/redo and real DOCX/native profiles. Column/section processing and full pagination fidelity remain outside scope.",
-      "evidence": "DOCS_BREAK_SUBMENUS.md; docs-breaks.test.mjs; browser-docs-breaks.mjs; docs-breaks-independent.py."
+      "evidence": "docs/FEATURE_MATRIX.md; docs-breaks.test.mjs; browser-docs-breaks.mjs; docs-breaks-independent.py."
     },
     {
       "id": "docs.insert.breaks.line-break",
@@ -2810,7 +2808,7 @@
       "status": "partial",
       "delivery": "implemented-and-locally-tested; root integration and production verification required",
       "profile": "Guarded existing Page/Hard Break insertion only; current editor/account/modal rechecks, same SDK selection semantics, isolated undo/no-op/redo and real DOCX/native profiles. Column/section processing and full pagination fidelity remain outside scope.",
-      "evidence": "DOCS_BREAK_SUBMENUS.md; docs-breaks.test.mjs; browser-docs-breaks.mjs; docs-breaks-independent.py."
+      "evidence": "docs/FEATURE_MATRIX.md; docs-breaks.test.mjs; browser-docs-breaks.mjs; docs-breaks-independent.py."
     },
     {
       "id": "docs.page-layout.breaks.page-break",
@@ -2818,7 +2816,7 @@
       "status": "partial",
       "delivery": "implemented-and-locally-tested; root integration and production verification required",
       "profile": "Guarded existing Page/Hard Break insertion only; current editor/account/modal rechecks, same SDK selection semantics, isolated undo/no-op/redo and real DOCX/native profiles. Column/section processing and full pagination fidelity remain outside scope.",
-      "evidence": "DOCS_BREAK_SUBMENUS.md; docs-breaks.test.mjs; browser-docs-breaks.mjs; docs-breaks-independent.py."
+      "evidence": "docs/FEATURE_MATRIX.md; docs-breaks.test.mjs; browser-docs-breaks.mjs; docs-breaks-independent.py."
     },
     {
       "id": "docs.page-layout.breaks.line-break",
@@ -2826,7 +2824,7 @@
       "status": "partial",
       "delivery": "implemented-and-locally-tested; root integration and production verification required",
       "profile": "Guarded existing Page/Hard Break insertion only; current editor/account/modal rechecks, same SDK selection semantics, isolated undo/no-op/redo and real DOCX/native profiles. Column/section processing and full pagination fidelity remain outside scope.",
-      "evidence": "DOCS_BREAK_SUBMENUS.md; docs-breaks.test.mjs; browser-docs-breaks.mjs; docs-breaks-independent.py."
+      "evidence": "docs/FEATURE_MATRIX.md; docs-breaks.test.mjs; browser-docs-breaks.mjs; docs-breaks-independent.py."
     }
   ]
 }

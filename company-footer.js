@@ -4,7 +4,6 @@ const links = [
   ["X", "https://x.com/HephzibaBehulah"],
   ["Instagram", "https://www.instagram.com/hephzibahbehulah/"],
   ["TikTok", "https://www.tiktok.com/@hephzibahbhehulah"],
-  ["LinkedIn", "https://www.linkedin.com/in/isaacoluwoleadigun/"],
 ];
 
 const footer = document.createElement("footer");
@@ -28,7 +27,7 @@ nav.className = "hb-company-footer-links";
 nav.setAttribute("aria-label", "Company contact and social links");
 
 const contact = document.createElement("a");
-contact.href = "mailto:isaacadigunoluwole@gmail.com";
+contact.href = "https://hephzibahbehulah.com/";
 contact.textContent = "Contact";
 nav.append(contact);
 

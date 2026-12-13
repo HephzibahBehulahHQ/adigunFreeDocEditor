@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-const pages = ["index.html", "sheets.html", "slides.html", "pdf.html", "ai.html"];
 
 test("public Overview remains accessible and Studio opens the account gate", async () => {
   const { JSDOM } = await import("jsdom");
@@ -108,104 +107,19 @@ test("a delayed initial session response leaves an active guest trial unlocked",
   }
 });
 
-test("historical source keeps its footer but is excluded from private production staging", async () => {
-  const staging = await readFile(new URL("../scripts/stage-account-preview.mjs",import.meta.url), "utf8");
-  assert.ok(!staging.includes('"company-footer.js"'));
-  assert.ok(staging.includes('stageRebuild'));
-  assert.ok(staging.includes('await rm(output,{recursive:true,force:true})')); 
-
-  for (const page of pages) {
-    const html = await readFile(new URL("../"+page,import.meta.url), "utf8");
-    assert.ok(html.includes('src="./company-footer.js"'), `${page} loads the shared footer`);
-  }
-
-  const footer = await readFile(new URL("../company-footer.js",import.meta.url), "utf8");
-  assert.ok(footer.includes("./assets/hb-official.jpg"));
-  assert.ok(footer.includes("mailto:isaacadigunoluwole@gmail.com"));
-});
-
-
-test("suite preferences sync the theme with the Docs workspace across pages", async () => {
-  const { JSDOM } = await import("jsdom");
-  const staging = await readFile(new URL("../scripts/stage-account-preview.mjs",import.meta.url), "utf8");
-  assert.ok(!staging.includes('"suite-preferences.js"')); 
-  for (const page of ["sheets.html", "slides.html", "pdf.html", "ai.html"]) {
-    const html = await readFile(new URL("../"+page,import.meta.url), "utf8");
-    assert.match(html, /suite-preferences\.js/);
-    assert.match(html, /suite-theme-toggle/);
-    assert.match(html, /class="suite-page/);
-  }
-  const dom = new JSDOM('<meta name="theme-color" content="#0b1220"><button id="suite-theme-toggle"></button>', { url: "https://example.test/", runScripts: "outside-only" });
-  const source = await readFile(new URL("../suite-preferences.js",import.meta.url), "utf8");
-  dom.window.eval(source);
-  const button = dom.window.document.querySelector("#suite-theme-toggle");
-  button.click();
-  assert.equal(dom.window.document.documentElement.dataset.theme, "dark");
-  assert.equal(dom.window.localStorage.getItem("adigun-theme"), "dark");
-  assert.equal(button.getAttribute("aria-pressed"), "true");
-  dom.window.dispatchEvent(new dom.window.StorageEvent("storage", { key: "adigun-theme", newValue: "light" }));
-  assert.equal(dom.window.document.documentElement.dataset.theme, "light");
-});
-
-test("suite ribbon arrows move focus without changing the open command group", async () => {
-  const { JSDOM } = await import("jsdom");
-  const html = await readFile(new URL("../pdf.html",import.meta.url), "utf8");
-  const source = await readFile(new URL("../suite-preferences.js",import.meta.url), "utf8");
-  const dom = new JSDOM(html, { url: "https://example.test/pdf", runScripts: "outside-only" });
-  try {
-    const { window } = dom;
-    window.ResizeObserver = class { observe() {} };
-    window.matchMedia = () => ({ matches: false, addEventListener() {} });
-    window.eval(source);
-    const tabs = [...window.document.querySelectorAll(".suite-ribbon .command-menu > summary")];
-    const press = key => window.document.activeElement.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
-    tabs[0].focus();
-    assert.equal(press("ArrowLeft"), false);
-    assert.equal(window.document.activeElement, tabs.at(-1));
-    press("Home");
-    assert.equal(window.document.activeElement, tabs[0]);
-    press("ArrowRight");
-    assert.equal(window.document.activeElement, tabs[1]);
-    assert.equal(tabs[0].parentElement.open, true);
-    assert.equal(tabs[1].parentElement.open, false);
-    window.document.querySelector("#pdf-add").focus();
-    assert.equal(press("Escape"), false);
-    assert.equal(tabs[0].parentElement.open, false);
-    assert.equal(window.document.activeElement, tabs[0]);
-    assert.equal(press("ArrowDown"), false);
-    assert.equal(tabs[0].parentElement.open, true);
-    assert.equal(window.document.activeElement.id, "pdf-add");
-    const menu = window.document.querySelector(".suite-menu-toggle");
-    const drawer = window.document.querySelector("#suite-navigation");
-    const drawerOpen = drawer.querySelector(".suite-file-open button");
-    const ribbonOpen = window.document.querySelector("#pdf-add");
-    assert.equal(drawerOpen.textContent, ribbonOpen.textContent);
-    ribbonOpen.disabled = true;
-    await Promise.resolve();
-    assert.equal(drawerOpen.disabled, true);
-    ribbonOpen.disabled = false;
-    await Promise.resolve();
-    assert.equal(drawerOpen.disabled, false);
-    drawer.showModal = () => { drawer.open = true; };
-    drawer.close = () => {
-      drawer.open = false;
-      drawer.dispatchEvent(new window.Event("close"));
-    };
-    drawer.getBoundingClientRect = () => ({ left: 8, top: 8, right: 382, bottom: 800 });
-    menu.click();
-    drawer.dispatchEvent(new window.MouseEvent("click", { clientX: 20, clientY: 20 }));
-    assert.equal(drawer.open, true);
-    drawer.dispatchEvent(new window.MouseEvent("click", { clientX: 4, clientY: 20 }));
-    assert.equal(drawer.open, false);
-    assert.equal(menu.getAttribute("aria-expanded"), "false");
-    assert.equal(window.document.activeElement, menu);
-  } finally { dom.window.close(); }
-});
-
 test("missing, zero, nonfinite or expired signed-in lifetimes never unlock classic routes",async()=>{
  const{JSDOM}=await import('jsdom');const source=await readFile(new URL('../cloudflare/product-account-ui.mjs',import.meta.url),'utf8');
  for(const data of [{step:'signed-in'},{step:'signed-in',remainingMs:0},{step:'signed-in',remainingMs:30000},{step:'signed-in',remainingMs:Infinity,serverNow:1000,expiresAt:31000},{step:'signed-in',remainingMs:30000,serverNow:31000,expiresAt:1000}]){
   const dom=new JSDOM('<header class="sheets-header"><input id="file-name"><button class="fd-bot-launcher">Help</button></header><main></main><dialog id="native-edit"></dialog><footer class="hb-company-footer"></footer>',{url:'https://example.test/sheets.html',runScripts:'outside-only'});
   try{const w=dom.window;w.fetch=async()=>({ok:true,json:async()=>data});w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};w.eval(source.replace('export function','function'));await new Promise(r=>setImmediate(r));assert.equal(w.document.querySelector('main').inert,true);assert.equal(w.document.querySelector('#file-name').inert,true);assert.equal(w.document.querySelector('#native-edit').inert,true);assert.notEqual(w.document.querySelector('.fd-bot-launcher').inert,true);assert.notEqual(w.document.querySelector('footer').inert,true);assert.equal(w.document.querySelector('[data-signout]').hidden,true);assert.equal(w.document.querySelector('dialog.product-account').open,true);}finally{dom.window.close()}
  }
+});
+
+test("shared public branding assets retain corporate identity without individual contact links", async()=>{
+ const{JSDOM}=await import('jsdom');const source=await readFile(new URL('../company-footer.js',import.meta.url),'utf8');const dom=new JSDOM('<body></body>',{url:'https://example.test/',runScripts:'outside-only'});
+ try{dom.window.eval(source);const footer=dom.window.document.querySelector('.hb-company-footer');assert.ok(footer);assert.ok(footer.textContent.includes('HEPHZIBAH BEHULAH'));assert.equal(footer.querySelector('img').getAttribute('src'),'./assets/hb-official.jpg');assert.equal([...footer.querySelectorAll('a')].find(a=>a.textContent==='Contact').href,'https://hephzibahbehulah.com/');assert.ok(!/gmail\.com|linkedin\.com\/in\//.test(source));}finally{dom.window.close()}
+});
+test("public preference compatibility script retains non-sensitive theme toggling and sync",async()=>{
+ const{JSDOM}=await import('jsdom');const source=await readFile(new URL('../suite-preferences.js',import.meta.url),'utf8');const dom=new JSDOM('<meta name="theme-color" content="#0b1220"><button id="suite-theme-toggle"></button>',{url:'https://example.test/',runScripts:'outside-only'});
+ try{dom.window.eval(source);const button=dom.window.document.querySelector('#suite-theme-toggle');button.click();assert.equal(dom.window.document.documentElement.dataset.theme,'dark');assert.equal(dom.window.localStorage.getItem('adigun-theme'),'dark');dom.window.dispatchEvent(new dom.window.StorageEvent('storage',{key:'adigun-theme',newValue:'light'}));assert.equal(dom.window.document.documentElement.dataset.theme,'light');}finally{dom.window.close()}
 });

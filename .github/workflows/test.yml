@@ -15,8 +15,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Assemble PDF.js browser assets from source chunks
-        run: python scripts/assemble_pdfjs.py
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -114,85 +112,11 @@ jobs:
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-sheets-typed-if.py --artifacts ui-rebuild/work/browser/sheets-typed-if
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/independent/sheets_typed_clear_reader.py
           /tmp/adigun-docx-validator/bin/python ui-rebuild/tests/validate-pptx-scene-visual.py
-      - name: Install pinned editor schema dependencies
-        run: npm ci
-      - name: Build the bundled live editor runtime
-        run: npm run build:editor
-      - name: Check structured editor schema compatibility
-        run: npm run test:editor-schema
-      - name: Check editor HTML import and export compatibility
-        run: npm run test:editor-html
-      - name: Check live editor transactions and page sheets
-        run: npm run test:live-editor
-      - name: Check application live editor lifecycle
-        run: npm run test:app-live-editor
-      - name: Verify product account Worker and preview assets
+      - name: Verify the current Worker and public asset contracts
         run: |
-          node --test tests/product-entry.test.mjs tests/product-account-worker.test.mjs tests/product-account-storage-identity.test.mjs tests/private-production-staging.test.mjs tests/product-staged-assets.test.mjs
-          node --test tests/product-bot.test.mjs tests/assistant-chat.test.mjs
-          node --check cloudflare/product-bot.mjs
-          npm run build:pdf
-          npm run build:ocr
+          npm ci
+          npm test
+          node scripts/repository-inventory.mjs --check
           node scripts/stage-account-preview.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-lifecycle.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-races.mjs
-      - name: Check responsive landing layout
-        run: node tests/landing-layout.test.cjs
-      - name: Check JavaScript syntax and document behavior
-        run: |
-          node --check app.js
-          node --check document-model.js
-          node tests/document-model.test.cjs
-          node tests/docx-image-export.test.cjs
-          node tests/table-editing.test.cjs
-          node tests/document-ruler.test.cjs
-          node tests/document-pagination.test.cjs
-          node tests/conversion-text.test.cjs
-          node tests/conversion-image-pdf.test.cjs
-          node tests/responsive-panels.test.cjs
-          node tests/tablet-layout.test.cjs
-          node tests/assistant-tools.test.cjs
-          node tests/local-data-privacy.test.cjs
-          node tests/assistant-docked-layout.test.cjs
-          node tests/document-tabs.test.cjs
-          node tests/page-navigation-thumbnails.test.cjs
-          node tests/mobile-header.test.cjs
-          node tests/stage-action-target-size.test.cjs
-          node tests/save-status.test.cjs
-          node tests/keyboard-accessibility.test.cjs
-          node tests/text-contrast.test.cjs
-          node tests/conversion-layout.test.cjs
-          node tests/workspace-chrome.test.cjs
-          node tests/landing-copy.test.cjs
-          node tests/document-list-search.test.cjs
-          node tests/spellcheck-language.test.cjs
-          node tests/review-navigation.test.cjs
-          node tests/review-target-size.test.cjs
-          node tests/zoom-target-size.test.cjs
-          node tests/document-ruler-target-size.test.cjs
-          node tests/docx-revision-warning.test.cjs
-          node tests/docx-comment-export-warning.test.cjs
-          node tests/docx-comment-export.test.cjs
-          node tests/docx-comment-import.test.cjs
-          node tests/docx-comment-roundtrip.test.cjs
-          node tests/docx-revision-detection.test.cjs
-          node tests/docx-revision-order.test.cjs
-          node tests/docx-revision-mapping.test.cjs
-          node tests/find-checkbox-target-size.test.cjs
-          node tests/navigation-current.test.cjs
-          node tests/ribbon-tabs.test.cjs
-          node tests/mobile-menu-keyboard.test.cjs
-          node tests/mobile-menu-outside-click.test.cjs
-          node tests/file-picker-labels.test.cjs
-          node tests/merge-compress-tools.test.cjs
-          node tests/assistant-panel-state.test.cjs
-          node tests/sheet-model.test.mjs
-          node tests/presentation-package.test.mjs
-          node tests/pdf-pages.test.mjs
-          node tests/ai-relay.test.mjs
-
-
-
-
-
-

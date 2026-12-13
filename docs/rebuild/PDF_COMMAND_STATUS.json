@@ -1,5 +1,5 @@
 {
-  "scope": "Current-main sticky-note binary workflow; interface visibility is separate from functioning engines, no exact native parity claim.",
+  "scope": "Current bounded-profile ledger classifications. Catalog and status totals are not independently verified unique-feature counts or WPS parity claims. Source modules and executable tests define behavior.",
   "evidence": [
     "pdf-area-annotation.test.ts",
     "browser-pdf-annotations.mjs",
@@ -1143,9 +1143,8 @@
       "status": "partial",
       "delivery": "published-and-actual-live-verified",
       "profile": "Same-page indirect Text note movement with source/history/view/access guards; cross-page movement and resizing unsupported.",
-      "evidence": "PDF_NOTE_MOVEMENT.md",
-      "releaseSourceCommit": "c49dba263fda600902329a8c3516d80fd9187694",
-      "deliveryEvidence": "https://github.com/HephzibahBehulahHQ/adigunFreeDocEditor/pull/502"
+      "evidence": "docs/FEATURE_MATRIX.md",
+      "releaseSourceCommit": "c49dba263fda600902329a8c3516d80fd9187694"
     }
   ]
 }
