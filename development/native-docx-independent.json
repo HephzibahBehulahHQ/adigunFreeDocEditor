@@ -1,0 +1,6 @@
+{
+  "status": "passed",
+  "scope": "Actual browser-downloaded DOCX independently parsed as validZIP/OpenXML, notJSON",
+  "documentText": "Project update\nWe completed the first review.",
+  "boldRunProperties": 1
+}

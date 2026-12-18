@@ -1,3 +1,4 @@
+import {CinematicEntrance} from './CinematicEntrance';
 import {PrivateWorkspaceGate,type PrivateWorkspaceBinding,type PrivateWorkspacePayload} from './PrivateWorkspaceGate';
 import {forgetDriveToken} from './google-drive';
 import {defaultSlideTextRich} from './slides-text-engine';
@@ -594,4 +595,4 @@ function Workspace({privateWorkspace,account,accountOpen,setAccountOpen,accountO
  {toast&&<div className="toast" role="status"><I name="Check" size={17}/>{toast}</div>}
  </div>
 }
-createRoot(document.getElementById('adigun-suite-root')!).render(<App/>);
+createRoot(document.getElementById('adigun-suite-root')!).render(<><CinematicEntrance/><div className="cine-studio-shell"><App/></div></>);

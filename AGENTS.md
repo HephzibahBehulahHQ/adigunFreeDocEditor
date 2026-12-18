@@ -16,3 +16,9 @@ Follow [PROJECT_PROMPT.md](PROJECT_PROMPT.md). Describe implemented compatibilit
 - Do not create backup/archive copies of removed material. Update references when removing obsolete documentation.
 
 See [development](docs/DEVELOPMENT.md), [deployment](docs/DEPLOYMENT.md) and the generated [inventory](docs/REPOSITORY_INVENTORY.json). Documentation changes do not authorize unrelated feature work or deployment.
+
+## Product-local cinematic entrance
+
+Keep the approved SPs structure: official identity and five functional brand links at the top, top-right Studio entry, centered product name and entry arrow, compact bottom icon dock, slim company/social footer. Detailed copy, resources, search and native learning stay on demand. Preserve all original scenes/features/defaults; additional films must suit the real product purpose (this is an office/document suite classified under Trading, not a stock-exchange app). All code/media/assets/licences must be local; corporate navigation is optional new-tab navigation, never a runtime dependency.
+
+The learning dialog must use this repository's actual Docs engine and serializers. Start blank, remain ephemeral, never seed or mutate member/Guest Recent files, never bypass StudioAccountGate or PrivateWorkspaceGate. Preserve all existing editors, encrypted persistence, ownership epochs, local open/save, unavailable operations and truthful format limits. Four written languages and real responsive/keyboard/media/native checks precede release. The canonical13gate record remains truthful; a private preview is not proof of live account/backend/privacy isolation.

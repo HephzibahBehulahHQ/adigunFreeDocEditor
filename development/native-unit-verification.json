@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "command": "node --experimental-strip-types --test tests/docs-engine.test.mjs src/private-workspace-storage.test.ts src/docs-docx-png-roundtrip.test.ts",
+  "tests": 177,
+  "failed": 0,
+  "skipped": 0,
+  "scope": "Native Docs/DOCX and encrypted private-storage source regressions; not live account/provider/two-user evidence."
+}
