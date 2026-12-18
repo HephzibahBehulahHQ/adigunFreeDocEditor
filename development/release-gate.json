@@ -27,7 +27,9 @@
       "verification": "mixed",
       "note": "Actual owner-private deployed product typed7words, boldselectedword, realDOCXexport/reimport preservedtext+format, no persistentrecords. Sameown nativeDocsengine, independentZIP/OpenXML check. No account-backed/save-data certification.",
       "evidence": [
-        "development/cinematic-preview.md"
+        "development/cinematic-preview.md",
+        "development/private-preview-verification.json",
+        "development/private-settings-verification.json"
       ]
     },
     {
@@ -36,7 +38,9 @@
       "verification": "mixed",
       "note": "Actual private Site media/play/pause/mute, Settings/theme/nativeprefsync/fullscreen,4language/search/Escape, old4lessons/nativecapture verified; actual Studio denialguard preserved. Full original CI stillpending.",
       "evidence": [
-        "development/cinematic-preview.md"
+        "development/cinematic-preview.md",
+        "development/private-preview-verification.json",
+        "development/private-settings-verification.json"
       ]
     },
     {
@@ -115,9 +119,11 @@
       "id": "interactive-owner-review",
       "status": "pending",
       "verification": "mixed",
-      "note": "Actual owner-only private Site deployed and remotely verified; root reviewed final clean desktop/phone, nativeDocx/no-persistence/4language/groupedSettings/guards. New host-boundary source007d published aspackagef93aa98; no product session injected. Full required CI stillpending.",
+      "note": "Actual owner-only private Site deployed and remotely verified; root reviewed final clean desktop/phone, nativeDocx/no-persistence/4language/groupedSettings/guards. New host-boundary source74abb0c published aspackagea8f5a43; no product session injected. Full required CI stillpending.",
       "evidence": [
-        "development/cinematic-preview.md"
+        "development/cinematic-preview.md",
+        "development/private-preview-verification.json",
+        "development/private-settings-verification.json"
       ]
     }
   ],

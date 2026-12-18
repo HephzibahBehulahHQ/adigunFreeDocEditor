@@ -1,0 +1,19 @@
+{
+  "scope": "Actual owner-private deployed website; supported OAI-Sites-Authorization only to this Site origin. No product account/session/test fixture injected. Chromium ignoreHTTPSErrors solely environment proxyCA; static Site does not deploy the product account backend.",
+  "checks": [
+    "Clean resting frame and real1080movie; five functional optional new-tab brand links",
+    "ACTUAL native Docs editor typed7words, bold, real DOCX download/reimport preserved text and formatting",
+    "Ephemeral lesson did not create browser persistence records or Recent documents",
+    "Four written language switches and functional filtered search",
+    "Actual production-profile Studio entry preserved existing account/trial guard; no login bypass",
+    "320\u00d7568 phone geometry and reduced-motion pause; no cropped entry/dock"
+  ],
+  "errors": [],
+  "deployedSource": "74abb0c973fd7b83f3a5c192fe534a00473079f6",
+  "movie": {
+    "width": 1920,
+    "height": 1080,
+    "frames": 8
+  },
+  "status": "passed"
+}
