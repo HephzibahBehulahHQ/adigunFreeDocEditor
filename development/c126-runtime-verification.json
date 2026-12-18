@@ -1,0 +1,46 @@
+{
+  "source": "c1261ccd4e5c292acecb62918b91eda22b925b9a",
+  "change": "Preserve native editor selection using same mousedown preventDefault as canonical Btn; stronger real keyboard selection precondition; all original formatting/DOCX assertions and timeouts retained",
+  "artifact": 17194868953,
+  "run": 50226174594,
+  "verifiedArtifactFiles": 219,
+  "sitePackage": "e401aa3d41538b796d9650fbaac6831dbf318cc8",
+  "archiveSHA256": "1477b5344ecd43c63673f6d756c4fef9319170d23605ea0a15963aa3903c620b",
+  "localLanding": {
+    "scope": "Real compiled production-profile candidate; no account/session/test fixture injected",
+    "checks": [
+      "Clean resting frame and real1080movie; five functional optional new-tab brand links",
+      "ACTUAL native Docs editor typed7words, bold, real DOCX download/reimport preserved text and formatting",
+      "Ephemeral lesson did not create browser persistence records or Recent documents",
+      "Four written language switches and functional filtered search",
+      "Actual production-profile Studio entry preserved existing account/trial guard; no login bypass",
+      "320\u00d7568 phone geometry and reduced-motion pause; no cropped entry/dock"
+    ],
+    "errors": [],
+    "movie": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 6
+    },
+    "status": "passed"
+  },
+  "localSettings": {
+    "checks": [
+      "Actual video mute/unmute",
+      "Theme updates both cinematic shell and original native preferences",
+      "Real fullscreen enter/exit and Settings Escape",
+      "All four ORIGINAL office lesson selectors and original native capture preserved on demand; bound original DOM retained without duplicate nodes"
+    ],
+    "errors": [],
+    "status": "passed"
+  },
+  "privateDeployment": {
+    "id": "appgdep_6b24b9baab248191b428366da4da6524",
+    "status": "succeeded",
+    "package": "e401aa3d41538b796d9650fbaac6831dbf318cc8",
+    "audience": "1owner/0editors/0groups/0externalvisitors",
+    "scope": "Native Sites deployment result; hosted browser QA not performed in this continuation. Independent repository browser suites exercised exact artifact locally."
+  },
+  "released": false,
+  "canonical13Pending": true
+}

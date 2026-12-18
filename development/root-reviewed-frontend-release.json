@@ -5,26 +5,26 @@
   "authorization": "root-delegated-freedoc-cinematic-2026-12-18",
   "reviewer": "/root",
   "scope": "reviewed-frontend-and-local-native-study-only",
-  "approvedRuntimeSource": "74abb0c973fd7b83f3a5c192fe534a00473079f6",
+  "approvedRuntimeSource": "c1261ccd4e5c292acecb62918b91eda22b925b9a",
   "privatePreview": {
     "projectId": "appgprj_6b24a368200c8191844a841bb47afdea",
-    "packageCommit": "a8f5a4317cf1d4acb934258538b234f34ee935a8",
+    "packageCommit": "e401aa3d41538b796d9650fbaac6831dbf318cc8",
     "url": "https://adigunfreedoceditor-cinematic-review.balancedgnat256.chatgpt.site",
     "audience": "1owner/0editors/0groups/0externalvisitors",
-    "deploymentId": "appgdep_6b24ac4d227881918509783daf53d5ad",
-    "buildRun": 50219019105,
+    "deploymentId": "appgdep_6b24b9baab248191b428366da4da6524",
+    "buildRun": 50226174594,
     "evidence": [
-      "development/private-preview-verification.json",
-      "development/private-settings-verification.json"
-    ]
+      "development/c126-runtime-verification.json"
+    ],
+    "verificationScope": "Native private deployment provenance plus independent repository suites against exact compiled artifact locally; hosted browser QA not performed in this continuation"
   },
   "source": {
-    "digest": "5bdce8216701965e5f21f720909ea5382610ad716cfb9529f1aecfe3e9e73b5b",
+    "digest": "94b78989a137e41cc0e2f0d9ebde6a74d3e5e1aed448f8df94712ca4a85b18e6",
     "fileCount": 667
   },
   "runtimeHashes": {
     "ui-rebuild/index.html": "0e01bfee3ffab9f9ed1ae8165d094d9e6ffc9b32ca94f5a1e82adafdcb2e9697",
-    "ui-rebuild/src/CinematicEntrance.tsx": "5b1452b5be8884c9dec193003a65e18e75c4819a7a32499bf302648ae83fccef",
+    "ui-rebuild/src/CinematicEntrance.tsx": "315ab13611af99e922a0cdc289cb56a92d8913f3dd7f07918803620736c7c79e",
     "ui-rebuild/src/cinematic-entrance.css": "c5b17146fa4725b9990df16dfa21128290d78090089e3d41c15ee3eefac84b78",
     "ui-rebuild/src/main.tsx": "35eb981be551f212bb4b2c08405f9a923429c738a639c5957db7d187492c174f",
     "ui-rebuild/src/product-shell.ts": "9f79b1c1c44d444d7266481a1d869851827f21fb3bd7062fc70a077a954a1962"
