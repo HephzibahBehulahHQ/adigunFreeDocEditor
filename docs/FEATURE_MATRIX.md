@@ -15,7 +15,7 @@ The suite has four conventional editors. Supported workflows are bounded profile
 
 ## Reproducible structural counts
 
-The source baseline contains 86 TSX files and 118 named uppercase JSX-bearing function/arrow declarations, including local helpers. These are not counts of rendered pages. There are five blank creation cards, four quick blank-creation shortcuts and zero preloaded Recent files.
+The source baseline contains 87 TSX files and 122 named uppercase JSX-bearing function/arrow declarations, including local helpers. These are not counts of rendered pages. There are five blank creation cards, four quick blank-creation shortcuts and zero preloaded Recent files.
 
 | Ribbon | Tabs | Groups | Top-level placements | Nested placements | Total | Separate launchers |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
