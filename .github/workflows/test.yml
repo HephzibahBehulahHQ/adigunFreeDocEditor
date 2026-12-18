@@ -10,6 +10,28 @@ permissions:
   contents: read
 
 jobs:
+  production-preview-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the exact-source production-profile preview without secrets
+        run: |
+          npm ci --prefix ui-rebuild
+          npm run build:production
+          node scripts/write-preview-build.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freedoc-production-preview-${{ github.run_id }}
+          path: ui-rebuild/dist/
+          if-no-files-found: error
+          retention-days: 1
   validate:
     runs-on: ubuntu-latest
     steps:

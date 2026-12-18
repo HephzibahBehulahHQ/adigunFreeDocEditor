@@ -595,4 +595,6 @@ function Workspace({privateWorkspace,account,accountOpen,setAccountOpen,accountO
  {toast&&<div className="toast" role="status"><I name="Check" size={17}/>{toast}</div>}
  </div>
 }
-createRoot(document.getElementById('adigun-suite-root')!).render(<><CinematicEntrance/><div className="cine-studio-shell"><App/></div></>);
+const cinematicHost=document.getElementById('adigun-cinematic-root');
+if(cinematicHost)createRoot(cinematicHost).render(<CinematicEntrance/>);
+createRoot(document.getElementById('adigun-suite-root')!).render(<App/>);
