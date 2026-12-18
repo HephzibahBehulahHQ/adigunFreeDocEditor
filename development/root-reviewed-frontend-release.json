@@ -14,12 +14,13 @@
     "deploymentId": "appgdep_6b24b9baab248191b428366da4da6524",
     "buildRun": 50226174594,
     "evidence": [
-      "development/c126-runtime-verification.json"
+      "development/c126-runtime-verification.json",
+      "development/cinematic-keyboard-completion-verification.json"
     ],
     "verificationScope": "Native private deployment provenance plus independent repository suites against exact compiled artifact locally; hosted browser QA not performed in this continuation"
   },
   "source": {
-    "digest": "94b78989a137e41cc0e2f0d9ebde6a74d3e5e1aed448f8df94712ca4a85b18e6",
+    "digest": "1b1d3114c4d6a34726447fae932eb880c25a49c4b63e36e08547d6ea667b9723",
     "fileCount": 667
   },
   "runtimeHashes": {
