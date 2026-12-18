@@ -20,7 +20,7 @@
     "verificationScope": "Native private deployment provenance plus independent repository suites against exact compiled artifact locally; hosted browser QA not performed in this continuation"
   },
   "source": {
-    "digest": "ce48be8f17fee6d5765304fe896915dcfe00b336d0e9d7f0a068b0ef2bdf32bf",
+    "digest": "8fd856966c9eb0e837678bf7997062e2c15cb3850a3588cff7b75217d35a7adf",
     "fileCount": 667
   },
   "runtimeHashes": {
