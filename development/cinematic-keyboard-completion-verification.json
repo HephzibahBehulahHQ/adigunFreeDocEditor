@@ -1,0 +1,28 @@
+{
+  "runtime": "c1261ccd4e5c292acecb62918b91eda22b925b9a",
+  "previousRun": 50226815263,
+  "failure": "Actual keyboard selected empty string before formatting; original native/build/account Worker passed",
+  "change": "Test only: assert real click owns native focus, observe actual ControlHome collapsed caret at first paragraph offset0 with existing default wait before next real key, retain exact Project selection and all Bold/DOCX checks",
+  "mutations": "No focus/selection/model/DOM mutations injected",
+  "localExactCompiledResult": {
+    "scope": "Real compiled production-profile candidate; no account/session/test fixture injected",
+    "checks": [
+      "Clean resting frame and real1080movie; five functional optional new-tab brand links",
+      "ACTUAL native Docs editor typed7words, bold, real DOCX download/reimport preserved text and formatting",
+      "Ephemeral lesson did not create browser persistence records or Recent documents",
+      "Four written language switches and functional filtered search",
+      "Actual production-profile Studio entry preserved existing account/trial guard; no login bypass",
+      "320\u00d7568 phone geometry and reduced-motion pause; no cropped entry/dock"
+    ],
+    "errors": [],
+    "movie": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 7
+    },
+    "status": "passed"
+  },
+  "privatePackageUnchanged": "e401aa3d41538b796d9650fbaac6831dbf318cc8",
+  "privateDeploymentUnchanged": "appgdep_6b24b9baab248191b428366da4da6524",
+  "allOriginalCIRequired": true
+}
