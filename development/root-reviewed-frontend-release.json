@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "product": "AdigunFreeDocEditor",
+  "repository": "HephzibahBehulahHQ/adigunFreeDocEditor",
+  "authorization": "root-delegated-freedoc-cinematic-2026-12-18",
+  "reviewer": "/root",
+  "scope": "reviewed-frontend-and-local-native-study-only",
+  "approvedRuntimeSource": "007d5f73cab9a412f79d862f85b1f2ecb09aa82f",
+  "privatePreview": {
+    "projectId": "appgprj_6b24a368200c8191844a841bb47afdea",
+    "packageCommit": "f93aa982b87f2ff00c1917c26a472972237c43a0",
+    "url": "https://adigunfreedoceditor-cinematic-review.balancedgnat256.chatgpt.site",
+    "audience": "1owner/0editors/0groups/0externalvisitors"
+  },
+  "source": {
+    "digest": "744230f3216fd03df803d0213f9c2e8d7bad36518338227588e67de70233670e",
+    "fileCount": 667
+  },
+  "runtimeHashes": {
+    "ui-rebuild/index.html": "0e01bfee3ffab9f9ed1ae8165d094d9e6ffc9b32ca94f5a1e82adafdcb2e9697",
+    "ui-rebuild/src/CinematicEntrance.tsx": "0c2a2775157c1cad8b4917b319451947f89b0c3cf889a2d4aa0339c091d291bc",
+    "ui-rebuild/src/cinematic-entrance.css": "c5b17146fa4725b9990df16dfa21128290d78090089e3d41c15ee3eefac84b78",
+    "ui-rebuild/src/main.tsx": "35eb981be551f212bb4b2c08405f9a923429c738a639c5957db7d187492c174f",
+    "ui-rebuild/src/product-shell.ts": "9f79b1c1c44d444d7266481a1d869851827f21fb3bd7062fc70a077a954a1962"
+  },
+  "protectedBaseline": "dd95a07ab4742e72dec385e0e14a4aab260d85bd",
+  "protectedUnchangedFiles": {
+    "cloudflare/account.mjs": "f6b8b55d3493d7ed030fce69d55d7269398c7700c9bc71a075bec8fd98bedb6a",
+    "cloudflare/cloud-config.mjs": "5ab6776f88609cf17564446a7ebe7cf871bbb183cf003970bb29ce66f6bb8fc1",
+    "cloudflare/index.mjs": "7a7dbd45fccc70a39d9a6046ac65729bcb55db1e6e013642ff3b1e2dbe47caa2",
+    "cloudflare/product-account-ui.css": "28e9bc01d13524f13182d85605e33d90423ad29701398ca4460529077677d398",
+    "cloudflare/product-account-ui.mjs": "3bcd3b88aa5899637c79ce1a1875fc9489f6f08ed812da50107493c465bc23d1",
+    "cloudflare/product-bot.mjs": "8de46d2c656f1cb4d4958dc178381d1740e6e9a0cb0919e3290d726113cd7675",
+    "package.json": "0670c10ad4323d561e98d8786cf61b2438b5ce910c436cf5bafcd82de82c5b04",
+    "supabase/migrations/20261123003016_adigunfreedoceditor_product_accounts.sql": "99fb69fbb93f126ec5585eb08a7d96587071bc382dc50da81868407ab02705a0",
+    "ui-rebuild/package.json": "121f212e81f363ee71b36292cc6eacb5cd0c719a9cc96f3cda7b8871f2f7fc98",
+    "ui-rebuild/src/AccountDialog.tsx": "5272a8777e3d60d7fb0e7844bdba6c9f0d42b9403582908f861bb5077fac4da2",
+    "ui-rebuild/src/PrivateWorkspaceGate.tsx": "3c46abd15df6f94c837bd36c52cb5e032b31cf74fb1f09c5066fbd183d796ed8",
+    "ui-rebuild/src/accounts.ts": "376c472a3fcf126f6aabf5729c185ee2ee09c4b4d5bf5a614f8ca7bc56e6b524",
+    "ui-rebuild/src/private-workspace-storage.ts": "86c39935e2f10ca86571570fe67ee69c88e99d2524fa8ade9f339526fdd6e7a4",
+    "ui-rebuild/src/useLocalAutosave.ts": "c6a514c76c82b99e6426910494f5236e6df6609b3dbfd41b4c104f08f469fcca",
+    "wrangler.toml": "64ec615abb352852000b2669d2b09cbed9672e14f42e28f6792b006aadf636ac"
+  },
+  "canonicalGateSHA256": "d0e699bf7a390afaab14e513a95adc1a4b861b934f96476bc4deb30d4443f192",
+  "pendingCanonicalGates": [
+    "cinematic-clean",
+    "educational-product-truth",
+    "native-learning",
+    "functional-controls",
+    "native-studio-data",
+    "four-languages-themes",
+    "standalone-files-build",
+    "backend-ownership",
+    "privacy-auth",
+    "licensed-media",
+    "responsive-accessibility-motion",
+    "free-services",
+    "interactive-owner-review"
+  ],
+  "canonicalReleaseGatePassed": false,
+  "liveAccountTested": false,
+  "twoUserPrivacyTested": false,
+  "allOriginalRequiredCIStillRequired": true,
+  "limitations": [
+    "Static private preview does not deploy accountbackend; no live authenticated/two-user isolation or native-speaker certification.",
+    "Existing 7of16availableTools and bounded Office-format compatibility remain; no AI/extraTools resumption or fullOffice parity claim.",
+    "Every original required validation, normalpublisher and actual public byte/native checks remain mandatory."
+  ]
+}

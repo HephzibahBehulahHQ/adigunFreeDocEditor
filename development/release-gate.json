@@ -25,7 +25,7 @@
       "id": "native-learning",
       "status": "pending",
       "verification": "mixed",
-      "note": "Actual product Docs engine/commands/word count/DOCX export+reopen passed in compiled browser; independent real ZIP/OpenXML text+bold proof. Private remote proof pending.",
+      "note": "Actual owner-private deployed product typed7words, boldselectedword, realDOCXexport/reimport preservedtext+format, no persistentrecords. Sameown nativeDocsengine, independentZIP/OpenXML check. No account-backed/save-data certification.",
       "evidence": [
         "development/cinematic-preview.md"
       ]
@@ -34,7 +34,7 @@
       "id": "functional-controls",
       "status": "pending",
       "verification": "mixed",
-      "note": "Local actual media, grouped Settings, fullscreen, theme, language, search, Escape, original4lesson selectors/capture passed; actual remote preview remains to verify.",
+      "note": "Actual private Site media/play/pause/mute, Settings/theme/nativeprefsync/fullscreen,4language/search/Escape, old4lessons/nativecapture verified; actual Studio denialguard preserved. Full original CI stillpending.",
       "evidence": [
         "development/cinematic-preview.md"
       ]
@@ -115,7 +115,7 @@
       "id": "interactive-owner-review",
       "status": "pending",
       "verification": "mixed",
-      "note": "Root-delegated desktop/phone frame approval received; actual owner-only interactive Site is registered/unpublished, remote proof remains pending.",
+      "note": "Actual owner-only private Site deployed and remotely verified; root reviewed final clean desktop/phone, nativeDocx/no-persistence/4language/groupedSettings/guards. New host-boundary source007d published aspackagef93aa98; no product session injected. Full required CI stillpending.",
       "evidence": [
         "development/cinematic-preview.md"
       ]
