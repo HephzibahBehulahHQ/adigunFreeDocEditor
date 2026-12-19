@@ -5,7 +5,7 @@
   "authorization": "root-delegated-freedoc-cinematic-2026-12-18",
   "reviewer": "/root",
   "scope": "reviewed-frontend-and-local-native-study-only",
-  "approvedRuntimeSource": "2020d50ec8dbbdf8dc2c8b0d7ece9ad291e35a40",
+  "approvedRuntimeSource": "c7a4d63b96639840bd5dfdae05a0059075d0c227",
   "privatePreview": {
     "projectId": "appgprj_6b24a368200c8191844a841bb47afdea",
     "packageCommit": "e401aa3d41538b796d9650fbaac6831dbf318cc8",
@@ -20,13 +20,13 @@
     "verificationScope": "Original private-package provenance retained; that package predates the scoped native lesson keyboard fix. Current reviewed source still requires all original CI and production verification. No current hosted browser QA claimed."
   },
   "source": {
-    "digest": "4757cba63fde6e3d225513cef41c67c0f17cc4e6fbe39c935cdd2302f39c8fe7",
+    "digest": "7a30bb8f34d82608e0ee6eb89edef1f68f0bc3a7ed60ac2ebfed2f88d7b0cd39",
     "fileCount": 667
   },
   "runtimeHashes": {
     "ui-rebuild/index.html": "0e01bfee3ffab9f9ed1ae8165d094d9e6ffc9b32ca94f5a1e82adafdcb2e9697",
     "ui-rebuild/src/CinematicEntrance.tsx": "7724fe96f8ec9f9ea677a3b13f729d6369aeefd927cafb6ea1255e9ea7509ad0",
-    "ui-rebuild/src/cinematic-entrance.css": "c5b17146fa4725b9990df16dfa21128290d78090089e3d41c15ee3eefac84b78",
+    "ui-rebuild/src/cinematic-entrance.css": "fb3de30bcc9a23ffda2051d1cb3911f79881473a4199ada2c9de084ff954c6b4",
     "ui-rebuild/src/main.tsx": "35eb981be551f212bb4b2c08405f9a923429c738a639c5957db7d187492c174f",
     "ui-rebuild/src/product-shell.ts": "9f79b1c1c44d444d7266481a1d869851827f21fb3bd7062fc70a077a954a1962"
   },
@@ -71,7 +71,8 @@
   "limitations": [
     "Static private preview does not deploy accountbackend; no live authenticated/two-user isolation or native-speaker certification.",
     "Existing 7of16availableTools and bounded Office-format compatibility remain; no AI/extraTools resumption or fullOffice parity claim.",
-    "Every original required validation, normalpublisher and actual public byte/native checks remain mandatory."
+    "Every original required validation, normalpublisher and actual public byte/native checks remain mandatory.",
+    "Landing-dialog follow-up: source-only fixed centring/scroll/sticky Close plus original-suite geometry regression checks. Baseline live dialogs reproduced at top-left; source CSS diagnostic passed25panel/size cases. All original required CI/publisher and actual post-deploy verification remain required; no account/backend changes or additional privacy certification."
   ],
   "routingScope": "Root delegate approved only two new entryhrefs /#studio through existing same-path hash handler; actual private rootpath/native guard verified, staged / and /rebuild/ lifecycle remains mandatory CI."
 }
