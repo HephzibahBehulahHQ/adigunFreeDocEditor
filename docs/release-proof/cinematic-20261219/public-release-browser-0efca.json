@@ -1,0 +1,127 @@
+{
+  "origin": "https://adigunfreedoceditor.hephzibahbehulah.com",
+  "expectedCommit": "0efca94ba434442ade17abf818cb1ccc2dd13ac0",
+  "scope": "Fresh real public guest and owned synthetic DOCX only. Actual canonical HTTPS bytes through normal-CA curl transport; no private Site, TLS bypass, model/session/clock injection or real-user credentials.",
+  "checks": [
+    "Actual public release metadata matches the approved merge.",
+    "Clean desktop/320px public entrance, six controls, five real brand destinations, reduced-motion default and actual 1080p film play/pause.",
+    "Real public native lesson: genuine Ctrl+Home/End document boundaries, word selection/Bold and actual DOCX download.",
+    "All four public navigation language controls operate.",
+    "Actual anonymous production guest starts through original account Worker, Recent starts empty, owned DOCX imports, native Save and reload reopen retain the edit."
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rebuild/release.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/native-docs-capture.png",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/hb-official.jpg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/assets/index-D1CJMwmz.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/assets/index-8sS1cJmS.css",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/account",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/hb-official.jpg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/cinema/office-work.jpg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/cinema/office-work.webm",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/hb-official.jpg",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/account",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/hb-official.jpg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/assets/index-8sS1cJmS.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/native-docs-capture.png",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/assets/index-D1CJMwmz.js",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/account",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/hb-official.jpg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/cinema/office-work.jpg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rebuild/cinema/office-work.webm",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "limits": [
+    "Guest-only verification; no authenticated account, OTP or two-user privacy certification.",
+    "Service workers are blocked only for faithful public-response transport verification; this is not offline-install certification."
+  ],
+  "guestStatus": "Guest · 4:00\nAccount",
+  "status": "passed",
+  "checkedAt": "2026-12-19T14:40:32.894Z"
+}

@@ -1,0 +1,78 @@
+BEGIN chromium 320 false
+PASS chromium 320 false
+BEGIN chromium 320 true
+PASS chromium 320 true
+BEGIN chromium 1440 false
+PASS chromium 1440 false
+BEGIN chromium 1440 true
+PASS chromium 1440 true
+[
+  {
+    "engine": "chromium",
+    "width": 320,
+    "returnToLanding": false,
+    "retiredClassic": true,
+    "heldInitialNativeResponse": true,
+    "noPhantomTrial": true,
+    "emptyPrivateWorkspace": true,
+    "requests": [
+      {
+        "allowStart": false,
+        "remainingMs": 0
+      },
+      {
+        "allowStart": true,
+        "remainingMs": 240000
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "returnToLanding": true,
+    "retiredClassic": true,
+    "heldInitialNativeResponse": true,
+    "noPhantomTrial": true,
+    "emptyPrivateWorkspace": true,
+    "requests": [
+      {
+        "allowStart": false,
+        "remainingMs": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "returnToLanding": false,
+    "retiredClassic": true,
+    "heldInitialNativeResponse": true,
+    "noPhantomTrial": true,
+    "emptyPrivateWorkspace": true,
+    "requests": [
+      {
+        "allowStart": false,
+        "remainingMs": 0
+      },
+      {
+        "allowStart": true,
+        "remainingMs": 240000
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "returnToLanding": true,
+    "retiredClassic": true,
+    "heldInitialNativeResponse": true,
+    "noPhantomTrial": true,
+    "emptyPrivateWorkspace": true,
+    "requests": [
+      {
+        "allowStart": false,
+        "remainingMs": 0
+      }
+    ]
+  }
+]

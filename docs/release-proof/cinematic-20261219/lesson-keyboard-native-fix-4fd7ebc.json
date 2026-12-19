@@ -1,0 +1,15 @@
+{
+  "product": "AdigunFreeDocEditor",
+  "head": "4fd7ebc2238f6cab6f0b3d3b231504d4f400a1a0",
+  "runtime": "2020d50ec8dbbdf8dc2c8b0d7ece9ad291e35a40",
+  "nativeCause": "ProseMirror1.44.0 DOM observer recent-focus (<200ms) doc-start guard discards browser-default Ctrl+Home as focus reset and restores previous engine selection.",
+  "readOnlyReproduction": "home-observer-probe.json: actual key event age157ms; selectionchange198ms resetslastFocus0, engine remains47. Othercontextsselectionchange237/436ms retainHome1. No browser/model/clock monkeypatch.",
+  "fix": "Lesson-only native keymap ModHome/End uses Selection.atStart/End(document) in normal focused+editable editor transaction. Core Docs engine unchanged; all other shortcuts preserved.",
+  "test": "Original cinema suite stillactualkeyboard/DOM+modelack, nativewordselect/Bold/DOCX; added actualCtrlEnd+Home document boundary assertions across2paragraphs. No removedassertions or timeoutchange.",
+  "strictScope": "Runtimehash/digest updated after rootreview,667sourcefiles and15protectedauthpins retained,8negativecontractsPASS,13canonicalpending. Privatepreview explicitlypredateskeyboardfix.",
+  "ci": 50495548320,
+  "earlyExactCompileAndNativeRegression": "PASS",
+  "fullOriginalCI": "PENDING",
+  "publicReleased": false,
+  "createdAt": "2026-12-19T14:02:54.736055+00:00"
+}

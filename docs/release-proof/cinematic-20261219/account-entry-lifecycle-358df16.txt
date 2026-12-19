@@ -1,0 +1,62 @@
+BEGIN chromium 320 docs
+PASS chromium 320 docs
+BEGIN chromium 320 sheets
+PASS chromium 320 sheets
+BEGIN chromium 1440 docs
+PASS chromium 1440 docs
+BEGIN chromium 1440 sheets
+PASS chromium 1440 sheets
+[
+  {
+    "engine": "chromium",
+    "width": 320,
+    "kind": "docs",
+    "retiredRoutes": true,
+    "emptyGuest": true,
+    "realOtp": true,
+    "monotonicGuestDeadline": true,
+    "staleEightHourSessionRejected": true,
+    "newMemberEmptyBeforeExplicitImport": true,
+    "crossTabLogout": true,
+    "forgedBroadcastRefused": true
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "kind": "sheets",
+    "retiredRoutes": true,
+    "emptyGuest": true,
+    "realOtp": true,
+    "monotonicGuestDeadline": true,
+    "staleEightHourSessionRejected": true,
+    "newMemberEmptyBeforeExplicitImport": true,
+    "crossTabLogout": true,
+    "forgedBroadcastRefused": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "kind": "docs",
+    "retiredRoutes": true,
+    "emptyGuest": true,
+    "realOtp": true,
+    "monotonicGuestDeadline": true,
+    "staleEightHourSessionRejected": true,
+    "newMemberEmptyBeforeExplicitImport": true,
+    "crossTabLogout": true,
+    "forgedBroadcastRefused": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "kind": "sheets",
+    "retiredRoutes": true,
+    "emptyGuest": true,
+    "realOtp": true,
+    "monotonicGuestDeadline": true,
+    "staleEightHourSessionRejected": true,
+    "newMemberEmptyBeforeExplicitImport": true,
+    "crossTabLogout": true,
+    "forgedBroadcastRefused": true
+  }
+]

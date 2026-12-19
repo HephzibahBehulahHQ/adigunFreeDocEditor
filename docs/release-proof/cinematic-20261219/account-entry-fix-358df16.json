@@ -1,0 +1,25 @@
+{
+  "product": "AdigunFreeDocEditor",
+  "source": "358df161ababd4675e7ab60951ebe16eab099be7",
+  "runtime": "c1261ccd4e5c292acecb62918b91eda22b925b9a",
+  "changedPaths": [
+    "tests/browser-classic-account-lifecycle.mjs",
+    "tests/browser-classic-account-races.mjs",
+    "development/root-reviewed-frontend-release.json"
+  ],
+  "change": "Use actual visible .cine-top-entry link and assert original /#studio destination. Strict source digest refreshed after root reviewed exact2 test changes; all runtime/protected pins retained.",
+  "tests": {
+    "lifecycle": "PASS original4 Chromium320/1440 docs/sheets cases",
+    "races": "PASS original4 Chromium320/1440 stayStudio/returnLanding cases",
+    "strictNegativeContracts": "PASS8/8",
+    "runtimeModified": false,
+    "originalAssertionsRelaxed": false,
+    "originalFixtureOrClockChanged": false
+  },
+  "remoteRequiredCI": 50493184386,
+  "remoteCIStillRequired": true,
+  "publicRelease": false,
+  "accountRealUserCertified": false,
+  "crossUserProductionCertified": false,
+  "timestamp": "2026-12-19T13:31:33.948924+00:00"
+}

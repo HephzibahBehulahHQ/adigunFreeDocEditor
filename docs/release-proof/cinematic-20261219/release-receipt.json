@@ -1,0 +1,83 @@
+{
+  "product": "AdigunFreeDocEditor",
+  "state": "LIVE; scoped cinematic frontend and native lesson released and verified",
+  "url": "https://adigunfreedoceditor.hephzibahbehulah.com/",
+  "pr": 530,
+  "approvedHead": "4fd7ebc2238f6cab6f0b3d3b231504d4f400a1a0",
+  "runtime": "2020d50ec8dbbdf8dc2c8b0d7ece9ad291e35a40",
+  "merge": "0efca94ba434442ade17abf818cb1ccc2dd13ac0",
+  "rootApproved": true,
+  "normalExpectedHeadMerge": true,
+  "adminBypass": false,
+  "ci": {
+    "originalRequiredPR": {
+      "id": 50495548320,
+      "conclusion": "success"
+    },
+    "originalMainValidation": {
+      "id": 50497759056,
+      "conclusion": "success"
+    },
+    "normalProductionWorkerPublisher": {
+      "id": 50497759064,
+      "conclusion": "success",
+      "publicExpectedCommitAndAllBuildAssetBytes": "passed"
+    },
+    "mainCodeQL": {
+      "id": 50497757854,
+      "conclusion": "success"
+    }
+  },
+  "fixes": [
+    "Original lifecycle and race suites now click the actual visible cinematic Studio link and check its unchanged /#studio destination.",
+    "Real native lesson Ctrl+Home/End commands use document boundaries through focused editable ProseMirror transactions, preventing the observed recent-focus guard reset. All original assertions and timeouts remain."
+  ],
+  "sourceScope": {
+    "fileCount": 667,
+    "protectedAuthProviderFiles": 15,
+    "strictNegativeContracts": "8/8 pass",
+    "sourceInventory": "matches source;87 TSX/122 named JSX declarations",
+    "coreNativeEditorsOrAccountSourceChanged": false
+  },
+  "publicVerification": {
+    "canonicalSourceCommitMatched": true,
+    "ownedFilesIndependentlyHashMatched": 8,
+    "actualFullFlowHTTPSResponses": 21,
+    "realAccountWorker200GuestResponses": 3,
+    "public1080FilmDecodedPlayedAndPaused": true,
+    "desktopAnd320CleanFrame": true,
+    "fourNavigationLanguages": true,
+    "realNativeHomeEndAndBold": true,
+    "actualNativeDOCXDownload": true,
+    "freshGuestRecentEmpty": true,
+    "realGuestOwnDOCXImportEditSaveReloadReopened": true,
+    "originalGuestStatus": "Guest \u00b7 4:00",
+    "browserErrors": []
+  },
+  "limits": {
+    "canonicalReleaseGatePassed": false,
+    "pendingCanonicalGates": [
+      "cinematic-clean",
+      "educational-product-truth",
+      "native-learning",
+      "functional-controls",
+      "native-studio-data",
+      "four-languages-themes",
+      "standalone-files-build",
+      "backend-ownership",
+      "privacy-auth",
+      "licensed-media",
+      "responsive-accessibility-motion",
+      "free-services",
+      "interactive-owner-review"
+    ],
+    "liveAuthenticatedAccountCertified": false,
+    "twoUserProductionPrivacyCertified": false,
+    "nativeSpeakerCertified": false,
+    "offlineInstallCertifiedByPublicProbe": false,
+    "publicProbeTransport": "Actual canonical HTTPS bytes via normal-CA curl; original method/body/Origin/Referer/cookies forwarded in memory; no TLS bypass or model/session/clock injection. Service workers blocked for transport-only verification.",
+    "privatePreview": "Earlier package e401aa3d41538b796d9650fbaac6831dbf318cc8 predates the scoped keyboard fix; no current hosted browser QA claimed. No private Site token used or rotated."
+  },
+  "agentDisposition": "Current release complete; stop, no new milestone.",
+  "verifiedAt": "2026-12-19T14:43:35.297112+00:00"
+}
