@@ -14,3 +14,6 @@ html[data-cinematic=landing] .cine-dialog #landing{display:flex!important;positi
 
 @media(max-width:650px){.cine-dock{width:calc(100% - 20px);max-width:310px;flex-wrap:nowrap;gap:6px;bottom:80px}}
 html[data-cinematic] .cine-center,html[data-cinematic] .cine-center h1{text-decoration:none!important}
+/* Explicitly restore modal geometry after the shared page's margin reset. */
+.cine-dialog{position:fixed;inset:0;margin:auto;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.cine-dialog>header{position:sticky;top:0;z-index:1;background:inherit}
