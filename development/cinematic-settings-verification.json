@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "Actual video mute/unmute",
+    "Theme updates both cinematic shell and original native preferences",
+    "Real fullscreen enter/exit and Settings Escape",
+    "All four ORIGINAL office lesson selectors and original native capture preserved on demand; bound original DOM retained without duplicate nodes"
+  ],
+  "errors": [],
+  "status": "passed"
+}

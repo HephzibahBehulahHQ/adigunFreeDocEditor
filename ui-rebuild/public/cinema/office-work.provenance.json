@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "product": "AdigunFreeDocEditor",
+  "title": "People Looking at Work Documents",
+  "creator": "kaboompics",
+  "creatorProfile": "https://www.pexels.com/@karola-g/",
+  "sourcePage": "https://www.pexels.com/video/people-looking-at-work-documents-7710597/",
+  "license": "Pexels License",
+  "licenseURL": "https://www.pexels.com/license/",
+  "sourceFile": "https://videos.pexels.com/video-files/7710597/7710597-hd_2048_1080_25fps.mp4",
+  "sourceSHA256": "52351b7e752cea557e3fd7b5a2ca2330c1d4c7e44a1309742a8255b6c203438b",
+  "sourceDimensions": [
+    2048,
+    1080
+  ],
+  "modification": "Silent10second excerpt0.5\u201310.5s; centered1920x1080 crop (64pixels each horizontal edge); H264andVP9 derivatives. Actual real office document/chart collaboration; not product screen or endorsement.",
+  "files": {
+    "office-work.jpg": {
+      "sha256": "0a85d6d0388ec60886ac3946f6ecc64bc732d96572c9678228bc8e1586b620fc",
+      "bytes": 81601
+    },
+    "office-work.webm": {
+      "sha256": "1eacf153558bd382d66c8cc0842fd221fdd09fbfa168a225d88ef50e58bea01d",
+      "bytes": 1510423,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "vp9",
+            "codec_type": "video",
+            "width": 1920,
+            "height": 1080,
+            "r_frame_rate": "25/1"
+          }
+        ]
+      }
+    },
+    "office-work.mp4": {
+      "sha256": "7dcf5dd4f09e056e59859c76dbbb0339634f269d9792a1c2653880e95e185829",
+      "bytes": 2142915,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1920,
+            "height": 1080,
+            "r_frame_rate": "25/1",
+            "duration": "10.000000"
+          }
+        ]
+      }
+    }
+  },
+  "actualCadence": {
+    "decodedFrames": 250,
+    "uniqueFrameHashes": 250,
+    "fps": 25,
+    "durationSeconds": 10
+  }
+}

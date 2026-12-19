@@ -1,0 +1,12 @@
+{
+  "scope": "Actual owner-private website; supported Site header only; no product session injection; browser proxyCA accommodation explicit",
+  "checks": [
+    "Actual video mute/unmute",
+    "Theme updates both cinematic shell and original native preferences",
+    "Real fullscreen enter/exit and Settings Escape",
+    "All four ORIGINAL office lesson selectors and original native capture preserved on demand; bound original DOM retained without duplicate nodes"
+  ],
+  "errors": [],
+  "deployedSource": "74abb0c973fd7b83f3a5c192fe534a00473079f6",
+  "status": "passed"
+}

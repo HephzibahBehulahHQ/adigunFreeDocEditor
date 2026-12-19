@@ -1,4 +1,4 @@
-import {readInterfacePreferences,saveInterfacePreferences,interfaceText,INTERFACE_PREFERENCES_KEY} from './interface-preferences';
+import {readInterfacePreferences,saveInterfacePreferences,interfaceText,INTERFACE_PREFERENCES_KEY,INTERFACE_PREFERENCES_EVENT} from './interface-preferences';
 import './product-shell.css';
 function route(){document.body.classList.toggle('hb-office-studio',location.hash.startsWith('#studio'));}
 addEventListener('hashchange',route);route();
@@ -48,3 +48,6 @@ document.getElementById('hb-command-search')?.addEventListener('click',()=>{if(!
 if(nativeCommandDialog){const root=document.getElementById('adigun-suite-root');if(root)new MutationObserver(()=>{if(root.inert)nativeCommandDialog.close()}).observe(root,{attributes:true,attributeFilter:['inert']})}
 applyInterfacePreferences();
 addEventListener('keydown',event=>{if(!nativeCommandDialog?.open)return;if(event.key==='Escape'){event.stopImmediatePropagation();return;}if((event.ctrlKey||event.metaKey)&&['z','y','s','f'].includes(event.key.toLowerCase())){event.stopImmediatePropagation();if(['s','f'].includes(event.key.toLowerCase()))event.preventDefault()}},true);
+
+// Same-tab cinematic and native controls share the existing persisted preferences.
+addEventListener(INTERFACE_PREFERENCES_EVENT,()=>{interfacePreferences=readInterfacePreferences();applyInterfacePreferences()});

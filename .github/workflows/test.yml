@@ -10,6 +10,36 @@ permissions:
   contents: read
 
 jobs:
+  production-preview-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the exact-source production-profile preview without secrets
+        run: |
+          npm ci --prefix ui-rebuild
+          npm run build:production
+          node scripts/write-preview-build.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freedoc-production-preview-${{ github.run_id }}
+          path: ui-rebuild/dist/
+          if-no-files-found: error
+          retention-days: 1
+      - name: Verify the exact production preview cinematic controls early
+        run: |
+          python3 -m http.server 4380 --bind 127.0.0.1 --directory ui-rebuild/dist > /tmp/freedoc-cinema-http.log 2>&1 &
+          cinema_server_pid=$!
+          trap 'kill "$cinema_server_pid" 2>/dev/null || true' EXIT
+          cd ui-rebuild
+          CHROMIUM_PATH=/usr/bin/google-chrome node tests/cinematic-landing.mjs
+          CHROMIUM_PATH=/usr/bin/google-chrome node tests/cinematic-settings.mjs
   validate:
     runs-on: ubuntu-latest
     steps:
@@ -19,6 +49,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Verify the product-specific reviewed frontend source scope
+        run: |
+          node --test scripts/freedoc-reviewed-frontend-release.test.mjs
+          node scripts/product-release-gate.mjs
+          node scripts/freedoc-reviewed-frontend-release.mjs
       - name: Build and verify the fresh office workspace
         run: |
           npm ci --prefix ui-rebuild
@@ -60,6 +95,14 @@ jobs:
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_NUMBER_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-number-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_BORDERS_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-borders.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome SHEETS_TYPED_IF_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-sheets-typed-if.mjs
+      - name: Verify the real cinematic native study and grouped controls
+        run: |
+          python3 -m http.server 4380 --bind 127.0.0.1 --directory ui-rebuild/dist > /tmp/freedoc-cinema-http.log 2>&1 &
+          cinema_server_pid=$!
+          trap 'kill "$cinema_server_pid" 2>/dev/null || true' EXIT
+          cd ui-rebuild
+          CHROMIUM_PATH=/usr/bin/google-chrome node tests/cinematic-landing.mjs
+          CHROMIUM_PATH=/usr/bin/google-chrome node tests/cinematic-settings.mjs
       # Keep evidence in test logs and local outputs; do not consume paid artifact storage.
       - name: Validate document exports with independent readers
         run: |

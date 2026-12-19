@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "product": "AdigunFreeDocEditor",
+  "instruction": "Independent preview work in progress; no scoped release authorization yet. Canonical pending gates do not certify live account/privacy behavior.",
+  "gates": [
+    {
+      "id": "cinematic-clean",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "FreeDocEditor-specific scope and remaining checks recorded in development/cinematic-preview.md; not yet certified.",
+      "evidence": [
+        "development/cinematic-preview.md"
+      ]
+    },
+    {
+      "id": "educational-product-truth",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "FreeDocEditor-specific scope and remaining checks recorded in development/cinematic-preview.md; not yet certified.",
+      "evidence": [
+        "development/cinematic-preview.md"
+      ]
+    },
+    {
+      "id": "native-learning",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Actual owner-private deployed product typed7words, boldselectedword, realDOCXexport/reimport preservedtext+format, no persistentrecords. Sameown nativeDocsengine, independentZIP/OpenXML check. No account-backed/save-data certification.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/private-preview-verification.json",
+        "development/private-settings-verification.json"
+      ]
+    },
+    {
+      "id": "functional-controls",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Actual private Site media/play/pause/mute, Settings/theme/nativeprefsync/fullscreen,4language/search/Escape, old4lessons/nativecapture verified; actual Studio denialguard preserved. Full original CI stillpending.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/private-preview-verification.json",
+        "development/private-settings-verification.json"
+      ]
+    },
+    {
+      "id": "native-studio-data",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Original Studio/account/trial guard source preserved; actual production-profile entry denied withoutverifiedsession. Existing177source regressions passed; no live account-backed editing/save certification.",
+      "evidence": [
+        "development/cinematic-preview.md"
+      ]
+    },
+    {
+      "id": "four-languages-themes",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "EN/DE/YO/PCM newtask/control copy switches passed. Same-tab cinematic/native theme synchronization verified. Human native-speaker review not claimed.",
+      "evidence": [
+        "development/cinematic-preview.md"
+      ]
+    },
+    {
+      "id": "standalone-files-build",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Own frontend lockfiles installed, own production-profile build/typecheck passed; all newmedia/code local. Optional corporate navigation is not a required runtime dependency. Full required CI pending.",
+      "evidence": [
+        "development/cinematic-preview.md"
+      ]
+    },
+    {
+      "id": "backend-ownership",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "FreeDocEditor-specific scope and remaining checks recorded in development/cinematic-preview.md; not yet certified.",
+      "evidence": [
+        "development/cinematic-preview.md"
+      ]
+    },
+    {
+      "id": "privacy-auth",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Ephemeral native lesson added no browser persistence records and no account/GuestRecent files. Original guards/source preserved. Live authenticated/two-user isolation nottested orcertified.",
+      "evidence": [
+        "development/cinematic-preview.md"
+      ]
+    },
+    {
+      "id": "licensed-media",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Own Pexels7710597 derivatives/provenance/licence/credit stored locally;250decodedframes/250unique, real10s1080officevideo, rootsubjectapproved; no endorsement.",
+      "evidence": [
+        "development/cinematic-preview.md"
+      ]
+    },
+    {
+      "id": "responsive-accessibility-motion",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "FreeDocEditor-specific scope and remaining checks recorded in development/cinematic-preview.md; not yet certified.",
+      "evidence": [
+        "development/cinematic-preview.md"
+      ]
+    },
+    {
+      "id": "free-services",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "FreeDocEditor-specific scope and remaining checks recorded in development/cinematic-preview.md; not yet certified.",
+      "evidence": [
+        "development/cinematic-preview.md"
+      ]
+    },
+    {
+      "id": "interactive-owner-review",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Actual owner-only private Site deployed and remotely verified; root reviewed final clean desktop/phone, nativeDocx/no-persistence/4language/groupedSettings/guards. New host-boundary source74abb0c published aspackagea8f5a43; no product session injected. Full required CI stillpending.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/private-preview-verification.json",
+        "development/private-settings-verification.json"
+      ]
+    }
+  ],
+  "postRelease": {
+    "status": "pending",
+    "requiredEvidence": "Exact deployed source revision, existing publisher result and actual public route/core behavior; record only after release."
+  }
+}
