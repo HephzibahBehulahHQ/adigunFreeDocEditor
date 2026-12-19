@@ -1,6 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import type {Editor} from '@tiptap/core';
+import {keymap} from '@tiptap/pm/keymap';
+import {Selection,type Command} from '@tiptap/pm/state';
 import {createDocsEditor,docsWordCount,runDocsCommand} from './docs-engine';
 import {exportDocsDocx} from './docs-docx';
 import {importDocsDocx} from './docs-docx-import';
@@ -19,9 +21,16 @@ const paths:Record<string,string>={enter:'M7 17 17 7M7 7h10v10',learn:'m3 8 9-5 
 paths.settings=paths.theme;
 function Icon({name}:{name:string}){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]??paths.info}/></svg>}
 function download(bytes:Uint8Array,name:string){const u=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+// Handle genuine document-boundary keys through the native editor transaction.
+// Browser-default Ctrl+Home can otherwise hit ProseMirror's recent-focus reset guard.
+function lessonDocumentBoundary(end:boolean):Command{return(state,dispatch,view)=>{
+ if(!view?.editable||!view.hasFocus())return false;
+ if(dispatch)dispatch(state.tr.setSelection(end?Selection.atEnd(state.doc):Selection.atStart(state.doc)).scrollIntoView());
+ return true;
+}}
 function NativeDocumentLesson({t}:{t:typeof words.en}){
  const host=useRef<HTMLDivElement>(null),editor=useRef<Editor|null>(null),input=useRef<HTMLInputElement>(null);const [count,setCount]=useState(0),[notice,setNotice]=useState('');
- useEffect(()=>{const e=createDocsEditor('<p></p>');editor.current=e;host.current?.appendChild(e.view.dom);const update=()=>setCount(docsWordCount(e));e.on('update',update);return()=>{e.off('update',update);e.destroy();editor.current=null}},[]);
+ useEffect(()=>{const e=createDocsEditor('<p></p>');e.registerPlugin(keymap({'Mod-Home':lessonDocumentBoundary(false),'Mod-End':lessonDocumentBoundary(true)}));editor.current=e;host.current?.appendChild(e.view.dom);const update=()=>setCount(docsWordCount(e));e.on('update',update);return()=>{e.off('update',update);e.destroy();editor.current=null}},[]);
  return <section data-native-document-lesson><h2>{t.task}</h2><p>{t.steps}</p><p className="cine-scope">{t.scope}</p><div className="cine-native-toolbar">{(['bold','undo','redo'] as const).map(cmd=><button key={cmd} onMouseDown={event=>event.preventDefault()} onClick={()=>{const e=editor.current;if(e)runDocsCommand(e,cmd)}}>{t[cmd]}</button>)}<button onClick={()=>{if(editor.current)download(exportDocsDocx(editor.current),'adigun-study.docx')}}>{t.save}</button><button onClick={()=>input.current?.click()}>{t.open}</button><output aria-live="polite">{t.count}: {count}</output></div><input ref={input} hidden type="file" accept=".docx" aria-label={t.open} onChange={async ev=>{const file=ev.currentTarget.files?.[0];ev.currentTarget.value='';if(!file)return;try{if(file.size>16*1024*1024)throw Error('DOCX limit:16MB');const e=editor.current;if(!e)return;const imported=importDocsDocx(new Uint8Array(await file.arrayBuffer()));if(editor.current!==e||e.isDestroyed)return;e.commands.setContent(imported.html);setNotice(t.result)}catch(error){setNotice(error instanceof Error?error.message:'DOCX could not open')}}}/><div className="cine-native-page" ref={host}/><p role="status">{notice}</p></section>
 }
 function OriginalOfficeGuide(){
