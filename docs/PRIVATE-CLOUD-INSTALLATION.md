@@ -1,6 +1,14 @@
 # Private cloud/profile installation handoff
 
-**Status: not installed or activated.** This is a product-local proposal for the integrator's review. Existing Supabase baseline account tables, Worker proof and authentication settings must not be re-created, re-keyed or replayed. Never run blanket `supabase db push`, repair shared migration history, print secret values or request passwords/tokens in chat.
+**Current status: schema installed centrally by root; runtime remains OFF and merge remains held.** Do not replay the draft migration or treat the original fresh-install sequence below as permission to rerun it.
+
+## Recorded central installation receipt
+
+Root reported applying the exact reviewed SQL SHA-256 `cd2f479b64cfba24238970a6df71c01893aa082aaa6542d0db0ada996dce244f` to the intended Supabase project `fqcbfnktdvqojyezxeis`, migration version **20261220090141**, name **adigunfreedoceditor_private_cloud_profiles**. The pre-existing account baseline was recorded in provider history as **20261123234945**; it was not replayed. The draft source file remains unchanged so its reviewed checksum is reproducible.
+
+Root's read-only preflight passed before installation. Reported post-install checks: both new tables have RLS enabled; direct SELECT is denied to `anon` and `authenticated`; only `anon` has EXECUTE on the new proof/session-gated Worker RPC, with `authenticated` denied; actual database wrong-proof invocation returned `unauthorized`. These are schema/grant checks, **not hosted two-user HTTP or production email acceptance**. Root reported no changes to existing data, shared Auth or provider settings. `PRIVATE_CLOUD_ENABLED` is still absent/OFF; account PR532 remains held for unrelated feature integration. Do not reapply the draft now that its objects exist; collision failure is expected and must not be bypassed.
+
+The remaining instructions describe the reviewed installation/rollback contract and future isolated-environment setup. This is a product-local handoff for the integrator's review. Existing Supabase baseline account tables, Worker proof and authentication settings must not be re-created, re-keyed or replayed. Never run blanket `supabase db push`, repair shared migration history, print secret values or request passwords/tokens in chat.
 
 ## Exact scope and prerequisites
 
@@ -43,7 +51,7 @@ Use only the two owner-controlled test identities coordinated by root. The code/
 | Cloud offline/unconfigured/failure/limit | Clear error, no false Saved; device save/download remain available; exact provider Retry-After only when supplied |
 | Delete and sign-out | Delete affects that exact owned cloud revision only; downloaded/device files are not implicitly deleted; verify unsaved-work policy |
 
-Actual deployed provider checks remain pending. Passing browser fixtures plus disposable SQL is not the same as the whole hosted matrix. Current UI intentionally creates new cloud copies; it does not offer a misleading overwrite control. Closed-popup challenge continuity, provider-backed resend, full detailed-copy translation and unsaved-work choice review remain follow-up gates for full proposal completion.
+Actual hosted provider and two-account HTTP checks remain pending despite the recorded schema installation. Passing browser fixtures plus disposable SQL is not the same as the whole hosted matrix. Current UI intentionally creates new cloud copies; it does not offer a misleading overwrite control. Closed-popup challenge continuity, provider-backed resend, full detailed-copy translation and unsaved-work choice review remain follow-up gates for full proposal completion.
 
 ## Rollback without data loss
 

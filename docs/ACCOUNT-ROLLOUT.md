@@ -13,7 +13,7 @@ Cloud/project ownership comes only from the encrypted HttpOnly product cookie's 
 3. Set `PRIVATE_CLOUD_ENABLED=true` only on the intended product Worker after those checks. Existing `SUPABASE_URL`, publishable key, account secret/proof and limiter bindings remain required. No values belong in this document or public assets.
 4. Run all canonical release gates, then normal publisher and exact-live checks. A draft PR, synthetic test or migration source is not proof of deployed isolation.
 
-No real mail, shared provider settings, Supabase migration, production credentials or deployment have been changed by this branch.
+This agent has not sent real mail, applied shared migrations, changed provider settings or deployed production. Root subsequently installed the reviewed schema centrally; see the installation receipt below.
 
 ## Implemented and verified on this branch
 
@@ -26,6 +26,12 @@ Verification: root Node suite26passed; targeted account/cloud13passed (including
 
 ## Remaining gates / merge queue
 
-No shared schema has been applied; PRIVATE_CLOUD_ENABLED is absent/off. Actual hosted cloud/profile, two-real-user authorization, real-mail registration/sign-in/recovery, deployment and full canonical13gate acceptance remain pending. Closed-popup challenge/retry continuity and a provider-backed resend action are not yet implemented. Some detailed server/status copy remains English; native-speaker review and full profile/cloud-language coverage remain pending. This branch is a reviewable increment, not a completedall-productrollout.
+Root centrally installed schema version20261220090141 using exact reviewed SQLcd2f479b64cfba24238970a6df71c01893aa082aaa6542d0db0ada996dce244f. Do not replay it. PRIVATE_CLOUD_ENABLED remains absent/off. Actual hosted cloud/profile, two-real-user authorization, real-mail registration/sign-in/recovery, deployment and full canonical13gate acceptance remain pending. Closed-popup challenge/retry continuity and a provider-backed resend action are not yet implemented. Some detailed server/status copy remains English; native-speaker review and full profile/cloud-language coverage remain pending. This branch is a reviewable increment, not a completedall-productrollout.
 
 At preflight, main was ccae7ca2bcb3a39eaf9d4cbf68f65bacfe8512bd. Existing non-account feature PRs523–526 touch main.tsx and several updated nativebrowsertests. Hold account merge until that independent integration is coordinated; preserve otheragents' features, then rebase/retest against final main. No forcepush or secret changes. Latest observed main Worker deployment50522817609 and validation50522817539 succeeded; separate homepage notification50525259011 failed and was not changed here. No queued/inprogress deployment was observed in the inspected latest10runs.
+
+## Central schema receipt / remaining activation boundary
+
+Root applied `adigunfreedoceditor_private_cloud_profiles` version20261220090141 to `fqcbfnktdvqojyezxeis` after the scoped read-only preflight passed. Both tables' RLS and denied direct anon/authenticated SELECT were verified; the new proof/session-gated RPC permits anon execution only, and actual wrong-proof database invocation returned unauthorized. The original account migration20261123234945 and existing data/Auth/provider settings were preserved. Exact source checksum and full handoff: [PRIVATE-CLOUD-INSTALLATION.md](PRIVATE-CLOUD-INSTALLATION.md).
+
+These provider receipts do not certify real two-account HTTP project privacy, real OTP/recovery delivery or live account UI. No runtime flag activation, merge or deployment has occurred. The immutable draft source is retained for checksum/reference; installation must not be replayed against existing objects.
