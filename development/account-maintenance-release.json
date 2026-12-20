@@ -14,8 +14,8 @@
   "canonicalReleaseGatePassed": false,
   "allOriginalRequiredCIStillRequired": true,
   "baselineCommit": "ccae7ca2bcb3a39eaf9d4cbf68f65bacfe8512bd",
-  "candidateSourceCommit": "ae1507811a57997f87cac841983fbdedc7c0b8e0",
-  "candidateParent": "75099b54eab2de92bb71823c2fd7d163ab554e84",
+  "candidateSourceCommit": "2d3354dbb95627ca64b95f6272e4a37567adb4df",
+  "candidateParent": "6402b72c7c4d697328904dd079ee7f67ccfad820",
   "files": [
     ".github/workflows/cloudflare-worker.yml",
     ".github/workflows/notify-public-product.yml",
@@ -725,7 +725,7 @@
     "ui-rebuild/vite.pdf-assets.ts",
     "wrangler.toml"
   ],
-  "sourceDigest": "84a67e3479877505b0867794c1382b1976187594452ca3694300d77ccd3699c4",
+  "sourceDigest": "3a5661ec4dec61f78ff7435af80e1bbc027539efadf5b1c6cce5185bdfe471f7",
   "fileCount": 707,
   "changedPaths": [
     ".github/workflows/cloudflare-worker.yml",
@@ -897,8 +897,8 @@
     "hostedTwoAccountHTTPVerified": false
   },
   "review": {
-    "status": "root-source-reviewed",
-    "reviewer": "/root"
+    "status": "pending-root-review",
+    "reviewer": null
   },
   "limits": "No merge during external feature overlap. Installed schema is not real mail, cloud activation or privacy acceptance. Every original required CI check remains required."
 }
