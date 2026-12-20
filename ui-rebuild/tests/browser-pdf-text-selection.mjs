@@ -9,7 +9,20 @@ try{
  const button=id=>page.locator('[data-ribbon-command="'+id+'"]');await button('pdf-select-text').click();
  const textReady=()=>page.locator('.pdf-selectable-text[data-text-ready="true"]').waitFor();await textReady();
  async function select(text){
-  const span=page.locator('.pdf-selectable-text span').filter({hasText:new RegExp('^'+text+'$')});await span.waitFor();await span.scrollIntoViewIfNeeded();const bounds=await span.boundingBox();assert.ok(bounds.width>1&&bounds.height>1);
+  const span=page.locator('.pdf-selectable-text span').filter({hasText:new RegExp('^'+text+'$')});await span.waitFor();await span.scrollIntoViewIfNeeded();let bounds=await span.boundingBox();assert.ok(bounds.width>1&&bounds.height>1);
+  // Rotated glyph bounds may extend beyond the scroll viewport despite native scrollIntoView.
+  // Use the real wheel before dragging; do not drag into surrounding toolbars or page notes.
+  const pane=await page.locator('.pdf-source-stage').boundingBox();
+  if(bounds.y<pane.y+4||bounds.y+bounds.height>pane.y+pane.height-4){
+   await page.mouse.move(pane.x+pane.width-20,pane.y+pane.height/2);
+   await page.mouse.wheel(0,bounds.y+bounds.height/2-(pane.y+pane.height/2));
+   await page.waitForFunction(text=>{
+    const node=[...document.querySelectorAll('.pdf-selectable-text span')].find(node=>node.textContent===text),pane=node?.closest('.pdf-source-stage');
+    if(!node||!pane)return false;const bounds=node.getBoundingClientRect(),clip=pane.getBoundingClientRect();
+    return bounds.top>=clip.top&&bounds.bottom<=Math.min(clip.bottom,innerHeight);
+   },text,{timeout:5000});bounds=await span.boundingBox();
+  }
+  assert.ok(bounds.y>=pane.y&&bounds.y+bounds.height<=Math.min(pane.y+pane.height,page.viewportSize().height),'The entire drag target must be visible inside its actual PDF scroll viewport');
   const vertical=bounds.height>bounds.width,start=vertical?[bounds.x+bounds.width/2,bounds.y+1]:[bounds.x+1,bounds.y+bounds.height/2],end=vertical?[bounds.x+bounds.width/2,bounds.y+bounds.height-1]:[bounds.x+bounds.width-1,bounds.y+bounds.height/2];
   await page.mouse.move(...start);await page.mouse.down();await page.mouse.move(...end,{steps:10});await page.mouse.up();const selected=await page.evaluate(()=>getSelection().toString());assert.ok(selected.includes(text),JSON.stringify({selected,text,bounds}));await page.keyboard.press('Control+c');assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),selected);return bounds;
  }
