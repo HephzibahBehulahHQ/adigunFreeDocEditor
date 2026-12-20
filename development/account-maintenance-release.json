@@ -896,8 +896,8 @@
     "hostedTwoAccountHTTPVerified": false
   },
   "review": {
-    "status": "pending-root-review",
-    "reviewer": null
+    "status": "root-source-reviewed",
+    "reviewer": "/root"
   },
   "limits": "No merge during external feature overlap. Installed schema is not real mail, cloud activation or privacy acceptance. Every original required CI check remains required."
 }
