@@ -14,8 +14,8 @@
   "canonicalReleaseGatePassed": false,
   "allOriginalRequiredCIStillRequired": true,
   "baselineCommit": "ccae7ca2bcb3a39eaf9d4cbf68f65bacfe8512bd",
-  "candidateSourceCommit": "3c6639c1c38cbeaaf945b4c876548178f2607441",
-  "candidateParent": "e1e68d313ba36b3a080ed056e075ae3089996b64",
+  "candidateSourceCommit": "10b8e0e618acc6064f31015edfac2b37bfb789f7",
+  "candidateParent": "496495c6f7905fd70cd0e5d486ba6f9c859cb73e",
   "files": [
     ".github/workflows/cloudflare-worker.yml",
     ".github/workflows/notify-public-product.yml",
@@ -725,7 +725,7 @@
     "ui-rebuild/vite.pdf-assets.ts",
     "wrangler.toml"
   ],
-  "sourceDigest": "f38218deb67b90519aa6f23abb9f758ac76837bfca4ae6a684f394c3354a7e8f",
+  "sourceDigest": "c469c334606dd2c9ec7e4ea2ff719e2d64cd1ed4fc931406eef29e4b5842549c",
   "fileCount": 707,
   "changedPaths": [
     ".github/workflows/cloudflare-worker.yml",
