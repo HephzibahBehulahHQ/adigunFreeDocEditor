@@ -1,0 +1,31 @@
+# Account rollout · in progress, not live
+
+Baseline: ccae7ca2bcb3a39eaf9d4cbf68f65bacfe8512bd. The account proposal in hallo is read-only design reference, never a production dependency.
+
+The existing Worker already implements registration credentials→OTP→registered and separate sign-in credentials→OTP→session. Verified sessions have private encrypted browser storage; that is not account cloud project saving. This branch adds a gated private cloud/profile API and a reviewed migration proposal. `PRIVATE_CLOUD_ENABLED` defaults absent/disabled; it must stay disabled until migration and real two-account staging validation pass.
+
+Cloud/project ownership comes only from the encrypted HttpOnly product cookie's provider subject/session, not request-supplied owner or email. The database independently checks the Worker proof and active verified product session. Password-reset revocation invalidates that DB session. Existing cookies lacking provider subject/session may still open device records but must sign in freshly for cloud. Native project payloads use the existing `adigun-native-preview` version1 document format, not a new Office-conversion claim. Optimistic revisions prevent lost updates; limits are 2MiB per request and 500 projects per account. Avatar inputs allow PNG/JPEG/WebP data only, bounded to 140000 encoded characters; no SVG/HTML. Content remains private JSON, not public object URLs.
+
+## Deployment prerequisites / root review
+
+1. Review and test `supabase/migrations/DRAFT_20261220_private_cloud.sql` on an isolated database with existing account schema. Do not run on the shared project automatically. Preview namespace needs an independently reviewed equivalent; production migration does not add it.
+2. Verify two owner-controlled accounts' create/list/read/update/delete/avatar paths, direct-ID denial, session expiry/recovery revocation, conflict handling and native save/reopen.
+3. Set `PRIVATE_CLOUD_ENABLED=true` only on the intended product Worker after those checks. Existing `SUPABASE_URL`, publishable key, account secret/proof and limiter bindings remain required. No values belong in this document or public assets.
+4. Run all canonical release gates, then normal publisher and exact-live checks. A draft PR, synthetic test or migration source is not proof of deployed isolation.
+
+No real mail, shared provider settings, Supabase migration, production credentials or deployment have been changed by this branch.
+
+## Implemented and verified on this branch
+
+- Compact sign-in/create tabs and separate recovery/code steps; password visibility toggle; no duplicate action select. Existing password+email-code protocol unchanged.
+- Four interface language translations for account controls; existing theme with dark account surface. Native modal focus return/Escape and background inertness. Corrected an observed production trial observer conflict that otherwise cleared account-modal inertness.
+- Optional profile editor and actual native cloud document list/create/read/delete UI. Cloud creates a new named copy, opens as a new independent draft; never silently overwrites device files. Update endpoint supports revision conflicts; UI does not claim an overwrite action it does not expose.
+- Worker forwards valid provider Retry-After; frontend no longer invents a one-minute wait. No change to anti-abuse limits, SMTP, provider settings or accounts.
+
+Verification: root Node suite26passed; targeted account/cloud13passed (including allfouractual native FileDoc transport roundtrips and complete cookie<4096bytes); actual disposable PostgreSQL16 grants/ownership proof/session tests; final TypeScript+production build passed. Existing compiled account DOM lifecycle passed on the development artifact. Final production Chromium compactaccount12language/viewportcases and existing nativeaccount lifecycle320/1440 passed, including allfourOfficeformat downloads, immutableguestlease, registration/sign-in, delayedsessionexpiry and preservedexplicitGuestcopy. Provider OTP/mail in these tests is deliberately synthetic/loopback; no real delivery has been verified for this rollout. Browser assertions/SQL source live in this repository; screenshots/reports are local generatedwork, not privateproductiondocuments.
+
+## Remaining gates / merge queue
+
+No shared schema has been applied; PRIVATE_CLOUD_ENABLED is absent/off. Actual hosted cloud/profile, two-real-user authorization, real-mail registration/sign-in/recovery, deployment and full canonical13gate acceptance remain pending. Closed-popup challenge/retry continuity and a provider-backed resend action are not yet implemented. Some detailed server/status copy remains English; native-speaker review and full profile/cloud-language coverage remain pending. This branch is a reviewable increment, not a completedall-productrollout.
+
+At preflight, main was ccae7ca2bcb3a39eaf9d4cbf68f65bacfe8512bd. Existing non-account feature PRs523–526 touch main.tsx and several updated nativebrowsertests. Hold account merge until that independent integration is coordinated; preserve otheragents' features, then rebase/retest against final main. No forcepush or secret changes. Latest observed main Worker deployment50522817609 and validation50522817539 succeeded; separate homepage notification50525259011 failed and was not changed here. No queued/inprogress deployment was observed in the inspected latest10runs.

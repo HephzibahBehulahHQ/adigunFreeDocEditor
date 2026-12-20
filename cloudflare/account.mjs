@@ -135,7 +135,7 @@ async function begin(body, env, origin) {
     email,
     create_user: mode === "register",
   }, { redirectTo: origin });
-  if (sent.status === 429) return reply(429, { error: "wait-and-retry" });
+  if (sent.status === 429) return providerLimited(sent);
   if (!sent.ok) {
     const detail = await sent.json().catch(() => null);
     const code = detail?.error_code ?? detail?.code;
@@ -177,7 +177,7 @@ async function verify(body, request, env, origin) {
     token: body.code,
     type: "email",
   });
-  if (checked.status === 429) return reply(429, { error: "wait-and-retry" });
+  if (checked.status === 429) return providerLimited(checked);
   if (checked.status >= 500)
     return reply(503, { error: "account-unavailable" });
   if (!checked.ok)
@@ -226,6 +226,7 @@ async function verify(body, request, env, origin) {
   const sessionValue = await seal(env, {
     kind: "session",
     expiresAt, storageIdentityVersion: 1, storageScope, storageKey,
+    ...cloudClaims(session),
   });
   return reply(200, { step: "signed-in", remainingMs: sessionAge * 1000, expiresAt, serverNow, storageScope, storageKey }, [
     cleared,
@@ -267,11 +268,12 @@ async function rpc(env, name, data, token) {
   return allowed;
 }
 
-function reply(status, payload, setCookie) {
+function reply(status, payload, setCookie, extraHeaders) {
   const headers = new Headers({
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
   });
+  for (const [name,value] of Object.entries(extraHeaders??{})) headers.set(name,value);
   for (const value of [setCookie].flat().filter(Boolean))
     headers.append("Set-Cookie", value);
   return Response.json(payload, { status, headers });
@@ -339,3 +341,28 @@ async function open(env, value) {
   }
 }
 
+
+// Claims come only from the provider response already accepted by the product-session RPC.
+// Older cookies remain valid for device storage but cannot access private cloud endpoints.
+function cloudClaims(session) {
+  try {
+    const part=session.access_token.split('.')[1];
+    const claims=JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/')));
+    const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+    if(claims.sub!==session.user.id||!uuid.test(claims.session_id??''))return {};
+    return {subject:session.user.id.toLowerCase(),sessionId:claims.session_id.toLowerCase()};
+  } catch {return {}}
+}
+export async function verifiedCloudSession(request,env){
+  const session=await open(env,readCookie(request,sessionCookieName));
+  const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+  return session?.kind==='session'&&session.expiresAt>Date.now()&&validStorageIdentity(session)&&uuid.test(session.subject??'')&&uuid.test(session.sessionId??'')?{subject:session.subject,sessionId:session.sessionId}:null;
+}
+
+function providerLimited(response){
+ const value=response.headers.get('Retry-After');let seconds;
+ if(value&&/^\d+$/.test(value))seconds=Number(value);
+ else if(value){const time=Date.parse(value);if(Number.isFinite(time))seconds=Math.max(0,Math.ceil((time-Date.now())/1000))}
+ if(!Number.isSafeInteger(seconds)||seconds<0||seconds>86400)return reply(429,{error:'wait-and-retry'});
+ return reply(429,{error:'wait-and-retry',retryAfterSeconds:seconds},undefined,{'Retry-After':String(seconds)});
+}

@@ -16,3 +16,9 @@ test('verified storage identity is strict opaque memory-only allowlisted data',a
  const result=await accountRequest({step:'verify',code:'123456'},undefined,transport({...valid,email:'private@example.test',access_token:'private',refresh_token:'private',user:{id:'private'}}));assert.equal(result.storageScope,valid.storageScope);assert.equal(result.storageKey,valid.storageKey);assert.equal('email' in result,false);assert.equal('access_token' in result,false);assert.equal('user' in result,false);
  const guest=await accountRequest({step:'guest',allowStart:false},undefined,transport({step:'guest',remainingMs:0,storageScope:valid.storageScope,storageKey:valid.storageKey}));assert.equal('storageScope' in guest,false);assert.equal('storageKey' in guest,false);
 });
+
+test('rate-limit UI shows a real Retry-After and never guesses a minute',async()=>{
+ const data:AccountRequest={step:'begin',mode:'register',email:'a@example.test',password:'test-password-only'};
+ await assert.rejects(accountRequest(data,undefined,async()=>Response.json({error:'wait-and-retry'},{status:429,headers:{'Retry-After':'17'}})),/Retry in 17 seconds/);
+ await assert.rejects(accountRequest(data,undefined,async()=>Response.json({error:'wait-and-retry'},{status:429})),/no exact retry time was supplied/);
+});
