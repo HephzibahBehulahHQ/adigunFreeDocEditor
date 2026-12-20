@@ -69,6 +69,7 @@ export const accountAllowedPaths=[
   "ui-rebuild/tests/browser-docs-text-settings.mjs",
   "ui-rebuild/tests/browser-docs-view.mjs",
   "ui-rebuild/tests/browser-file-menu.mjs",
+  "ui-rebuild/tests/browser-interface-preferences.mjs",
   "ui-rebuild/tests/browser-local-autosave.mjs",
   "ui-rebuild/tests/browser-local-file-save.mjs",
   "ui-rebuild/tests/browser-manual-save.mjs",
