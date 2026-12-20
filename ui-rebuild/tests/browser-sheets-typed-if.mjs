@@ -1,3 +1,4 @@
+import {chooseNativeSaveAs,chooseDeviceSave} from './fixtures/manual-save-actions.mjs';
 import {captureWorkspaceSource,readCapturedWorkspaceSource,importIntoEmptyMemberWorkspace} from './fixtures/workspace-seed.mjs';
 import {waitForWorkspaceFiles} from './fixtures/workspace-seed.mjs';
 import {evaluateWorkspaceFiles,observeWorkspacePage} from './fixtures/workspace-seed.mjs';
@@ -14,7 +15,7 @@ const {browser,address}=await launchSheetsBrowser(chromium,{executablePath:proce
 try{
  const page=await browser.newPage({viewport:{width:1600,height:1100},acceptDownloads:true}),errors=[];page.on('pageerror',error=>errors.push(String(error)));if(accountRequired)await page.clock.install();observeWorkspacePage(page);await page.goto(address,{waitUntil:'networkidle'});if(accountRequired)await page.waitForFunction(()=>document.querySelector('.studio-trial-status')?.textContent.startsWith('Guest'));
  const input=page.getByLabel('Open document file',{exact:true});await input.setInputFiles(fileURLToPath(new URL('./fixtures/independent-if-workbook.xlsx',import.meta.url)));await page.locator('.sheet-tabs .selected').filter({hasText:'Second Sheet'}).waitFor();await page.locator('.sheet-tabs').getByRole('button',{name:'Ledger',exact:true}).click();
- async function download(label,name){await page.locator('.menu-button').click();const wait=page.waitForEvent('download');await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:label,exact:true}).click();await(await wait).saveAs(out+name);return name.endsWith('.json')?JSON.parse(readFileSync(out+name,'utf8')).document:undefined}
+ async function download(label,name){await page.locator('.menu-button').click();const wait=page.waitForEvent('download');await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:label,exact:true}).click();await chooseNativeSaveAs(page,label);await(await wait).saveAs(out+name);return name.endsWith('.json')?JSON.parse(readFileSync(out+name,'utf8')).document:undefined}
  async function check(expected){for(const [key,value]of Object.entries(expected))assert.equal(await page.getByLabel('Cell '+key,{exact:true}).inputValue(),value,key)}
  const initial={E1:'00123',E2:'TRUE',E3:'#DIV/0!',E4:'=UNSUPPORTED_FN(A4)',E5:'20',E6:'safe',E7:'0',E8:'2',E9:'0',E10:''};await check(initial);const before=await download('Save As...','before.adigun.json');
  await page.getByLabel('Name box',{exact:true}).fill('E7:E9');await page.getByLabel('Name box',{exact:true}).press('Enter');const summary=page.locator('[data-sheet-aggregates="sheets-range-selection"]');assert.match(await summary.innerText(),/Count: 2/);assert.match(await summary.innerText(),/Sum: 0/);
@@ -24,7 +25,7 @@ try{
  await reopen(out+'edited.adigun.json');await check(changed);await reopen(out+'edited.xlsx');await check(changed);await page.getByLabel('Name box',{exact:true}).fill('E7:E9');await page.getByLabel('Name box',{exact:true}).press('Enter');assert.match(await summary.innerText(),/Count: 2/);assert.match(await summary.innerText(),/Sum: 0/);
  if(accountRequired){
   // Fresh imports are deliberately unsaved until the user chooses Save.
-  await page.locator('.quick-access [aria-label=Save]').click();
+  await page.locator('.quick-access [aria-label=Save]').click();await chooseDeviceSave(page);
   const cell=page.getByLabel('Cell A4',{exact:true});await cell.click();await cell.press('End');
   await waitForWorkspaceFiles(page,(files,id)=>files.some(file=>file.id===id&&file.cells.A4==='0'),await page.locator('[data-sheet-grid]').getAttribute('data-sheet-id'));
   const filesBefore=await evaluateWorkspaceFiles(page,(files)=>JSON.stringify(files)),activeId=await page.locator('[data-sheet-grid]').getAttribute('data-sheet-id'),beforeExpiry=JSON.parse(filesBefore).find(file=>file.id===activeId),boundarySource=await captureWorkspaceSource(page),box=await cell.boundingBox();

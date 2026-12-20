@@ -54,6 +54,8 @@ function windowIdentity(window){
  return identity;
 }
 export async function seedWorkspaceWindow(window,{files=workspaceSeed(),identity=newGuestFixtureIdentity(),payload}={}){
+ // JSDOM does not expose the browser structuredClone API. Use Node's real implementation.
+ window.structuredClone=structuredClone;
  if(seededTargets.has(window))throw Error('A workspace fixture must be installed only once.');
  if(window.sessionStorage.getItem(guestIdentityKey)!==null)throw Error('Refusing to replace an existing guest identity.');
  installWebCrypto(window);installGuestAccountTransport(window);rememberIdentity(window,identity);

@@ -1,3 +1,4 @@
+import {chooseDeviceSaveWindow,chooseNativeSaveAsWindow} from './fixtures/manual-save-actions.mjs';
 import {seedWorkspaceWindow,readWorkspaceJson,waitForWorkspaceWindow} from './fixtures/workspace-seed.mjs';
 import {builtEntryForDom} from './built-entry.mjs';
 import {JSDOM,VirtualConsole} from 'jsdom';
@@ -13,7 +14,7 @@ const click=async node=>{assert.ok(node);node.click();await wait()};const button
 const file=name=>[...d.querySelectorAll('.file-main')].find(node=>node.textContent.includes(name));const tab=name=>[...d.querySelectorAll('.window-tab')].find(node=>node.querySelector('.tab-title')?.textContent.includes(name));
 const unload=()=>{const event=new w.Event('beforeunload',{cancelable:true});w.dispatchEvent(event);return event.defaultPrevented};
 // A background Docs edit must not label a clean Sheets tab dirty, and closing it requires a decision.
-await click(file('Docs Quick'));const first=d.querySelector('.document-editor').editor,baseline=first.getHTML();await click(d.querySelector('.quick-access [aria-label="Save"]'));
+await click(file('Docs Quick'));const first=d.querySelector('.document-editor').editor,baseline=first.getHTML();await click(d.querySelector('.quick-access [aria-label="Save"]'));await chooseDeviceSaveWindow(d.defaultView);
 await click(d.querySelector('.home-tab'));await click(file('Sheets Quick'));first.commands.insertContentAt(1,'Unsaved background text');await wait();assert.ok(tab('Docs Quick').querySelector('.tab-unsaved'));assert.equal(tab('Sheets Quick').querySelector('.tab-unsaved'),null);assert.equal(d.querySelector('.status-bar .unsaved'),null);assert.equal(unload(),true);
 await click(tab('Docs Quick').querySelector('.tab-close'));assert.ok(d.querySelector('[role="dialog"]').textContent.includes('Docs Quick'));assert.equal(d.activeElement.textContent,'Cancel');await click(button('Cancel'));assert.equal(d.querySelector('[role="dialog"]'),null);assert.equal(first.isDestroyed,false);assert.ok(first.getText().includes('Unsaved background text'));
 // Escape cancels, focus is trapped, and a failed browser save leaves the dialog/content intact.
@@ -30,5 +31,5 @@ await click(d.querySelector('[aria-label="New document"]'));await click([...d.qu
 // Download requested during a quota failure cannot silently clear another document's unsaved state.
 await click(file('Docs Quick'));const current=d.querySelector('.document-editor').editor;current.commands.insertContentAt(1,'Keep unsaved');await wait();w.Storage.prototype.setItem=()=>{throw new w.DOMException('Full','QuotaExceededError')};w.URL.createObjectURL=()=> 'blob:test';w.URL.revokeObjectURL=()=>{};w.HTMLAnchorElement.prototype.click=function(){};
 await click(tab('Sheets Quick').querySelector('.tab-title'));const formula=d.querySelector('[aria-label="Formula bar"]');Object.getOwnPropertyDescriptor(w.HTMLTextAreaElement.prototype,'value').set.call(formula,'123');formula.dispatchEvent(new w.Event('input',{bubbles:true}));await wait();assert.equal(d.querySelectorAll('.tab-unsaved').length,2);
-await click(d.querySelector('.menu-button'));await click(button('Save As...'));await until(()=>d.querySelector('[role="status"]')?.textContent.includes('Private browser copy remains unsaved'));assert.equal(d.querySelectorAll('.tab-unsaved').length,2);assert.equal(unload(),true);assert.ok(d.querySelector('[role="status"]').textContent.includes('Private browser copy remains unsaved'));w.Storage.prototype.setItem=setItem;
+await click(d.querySelector('.menu-button'));await click(button('Save As...'));await chooseNativeSaveAsWindow(d.defaultView);await until(()=>d.querySelector('[role="status"]')?.textContent.includes('File download requested:'));assert.equal(d.querySelectorAll('.tab-unsaved').length,2);assert.equal(unload(),true);assert.ok(d.querySelector('[role="status"]').textContent.includes('File download requested:'));w.Storage.prototype.setItem=setItem;
 assert.equal(errors.length,0,errors.join('\n'));console.log('PASS: document-specific dirty state; active/background close, cancel/Escape/focus trap, failed save, discard/restore/session cleanup, saved reopen, new-file discard and download fallback.');w.close();

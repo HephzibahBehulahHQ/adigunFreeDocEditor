@@ -1,3 +1,4 @@
+import {chooseNativeSaveAs} from './fixtures/manual-save-actions.mjs';
 import {captureWorkspaceSource,readCapturedWorkspaceSource,importIntoEmptyMemberWorkspace} from './fixtures/workspace-seed.mjs';
 import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import assert from 'node:assert/strict';import {chromium} from 'playwright-core';import {nativeAccountServer} from './fixtures/native-account-server.mjs';import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';import {fileURLToPath} from 'node:url';
@@ -7,7 +8,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});const page=await browser.newPage({viewport:{width:1600,height:1100},acceptDownloads:true});if(accountRequired)await page.clock.install();page.on('pageerror',error=>errors.push(error.message));await seedWorkspacePage(page,address);await page.goto(address,{waitUntil:'networkidle'});await page.waitForFunction(()=>document.querySelector('#adigun-suite-root')&&!document.querySelector('#adigun-suite-root').inert);if(accountRequired)assert.equal(await page.locator('.studio-trial-status').count(),1,'Required account mode needs a VITE_PRODUCT_TRIALS=true build');
  const input=page.getByLabel('Open document file',{exact:true}),owner=page.locator('button[data-command-id="slides.home.align-text"]'),body=page.locator('.slides-stage [role=textbox]').filter({hasText:'Editable body'}).first();
  async function reopen(files){const previous=await page.locator('.slides-stage').getAttribute('data-slide-doc').catch(()=>null);await input.setInputFiles(files);await page.waitForFunction(previous=>document.querySelector('.slides-stage')&&document.querySelector('.slides-stage').getAttribute('data-slide-doc')!==previous,previous)}
- async function download(label,name){await page.locator('.menu-button').click();const pending=page.waitForEvent('download');await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:label,exact:true}).click();await(await pending).saveAs(out+name);return out+name}
+ async function download(label,name){await page.locator('.menu-button').click();const pending=page.waitForEvent('download');await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:label,exact:true}).click();await chooseNativeSaveAs(page,label);await(await pending).saveAs(out+name);return out+name}
  async function save(name){return JSON.parse(readFileSync(await download('Save As...',name),'utf8')).document}
  function choice(label){return page.locator('[data-command-id="slides.home.align-text.'+label.toLowerCase()+'"][role^="menuitem"]')}
  async function open(){await owner.click();await choice('Top').waitFor()}

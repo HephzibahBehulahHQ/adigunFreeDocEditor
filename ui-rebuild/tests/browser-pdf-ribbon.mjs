@@ -1,3 +1,4 @@
+import {chooseDeviceSave} from './fixtures/manual-save-actions.mjs';
 import {evaluateWorkspaceFiles,seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -35,7 +36,7 @@ try{
  await page.locator('[data-ribbon-command="pdf-rotate-pages"]').click();await page.locator('[data-ribbon-command="pdf-rotate-page-right"]').click();await page.waitForFunction(()=>{const canvas=document.querySelector('[aria-label="Rendered PDF page 2"]');return canvas&&!canvas.hidden&&canvas.width>canvas.height});
  await page.locator('.ribbon-menu nav button').filter({hasText:/^Home$/}).click();pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF',exact:true}).click();download=await pending;await download.saveAs(out+'pdf-ribbon-edited.pdf');let parsed=await readPdf(new Uint8Array(readFileSync(out+'pdf-ribbon-edited.pdf')));assert.equal(parsed.getPageCount(),4);assert.equal(parsed.getPage(1).getRotation().angle,90);
  await page.locator('.ribbon-menu nav button').filter({hasText:/^Page$/}).click();page.once('dialog',dialog=>dialog.accept());await page.locator('[data-ribbon-command="pdf-delete-page"]').click();await page.waitForFunction(()=>document.querySelector('.pdf-source-stage [role="status"]')?.textContent==='Page 2 of 3');
- await page.locator('.quick-access [aria-label="Save"]').click();const saved=await evaluateWorkspaceFiles(page,(files)=>files.find(file=>file.name==='Adigun PDF Quick Start Guide.pdf'));assert.equal(saved.pdfSource.pageCount,3);assert.equal(saved.page,2);
+ await page.locator('.quick-access [aria-label="Save"]').click();await chooseDeviceSave(page);const saved=await evaluateWorkspaceFiles(page,(files)=>files.find(file=>file.name==='Adigun PDF Quick Start Guide.pdf'));assert.equal(saved.pdfSource.pageCount,3);assert.equal(saved.page,2);
  await page.screenshot({path:out+'pdf-ribbon-desktop.png',fullPage:true});assert.deepEqual(errors,[]);
  const report={inventory:pdfRibbonInventory(),measuredPlacements:measured,realBinaryInsertRotateDelete:true,actualPngDownload:true,fitWidth:true,handMode:true,saveModifiedSource:true,errors,remaining:'Area annotations have separate tests. Existing area annotation editing, content editing, secure protection, Office conversion and AI engines remain unavailable.'};writeFileSync(out+'pdf-ribbon-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await browser?.close();server?.kill()}

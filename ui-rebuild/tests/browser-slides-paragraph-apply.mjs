@@ -1,3 +1,4 @@
+import {chooseNativeSaveAs} from './fixtures/manual-save-actions.mjs';
 import {captureWorkspaceSource,readCapturedWorkspaceSource,importIntoEmptyMemberWorkspace} from './fixtures/workspace-seed.mjs';
 import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});const page=await browser.newPage({viewport:{width:1600,height:1100},acceptDownloads:true});if(accountRequired)await page.clock.install();page.on('pageerror',error=>errors.push(error.message));await seedWorkspacePage(page,process.env.SLIDES_PARAGRAPH_URL||fixture.url+'#studio');await page.goto(process.env.SLIDES_PARAGRAPH_URL||fixture.url+'#studio',{waitUntil:'networkidle'});await page.waitForFunction(()=>document.querySelector('#adigun-suite-root')&&!document.querySelector('#adigun-suite-root').inert);await page.locator('.file-main').filter({hasText:'Adigun Slides Quick Start Guide.pptx'}).click();
  const input=page.getByLabel('Open document file',{exact:true}),dialog=page.getByRole('dialog',{name:'Paragraph settings',exact:true});
  async function reopen(files){const before=await page.locator('.slides-stage').getAttribute('data-slide-doc');await input.setInputFiles(files);await page.waitForFunction(previous=>document.querySelector('.slides-stage')?.getAttribute('data-slide-doc')!==previous,before)}
- async function download(label,name){await page.locator('.menu-button').click();const pending=page.waitForEvent('download');await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:label,exact:true}).click();await(await pending).saveAs(out+name);return out+name}
+ async function download(label,name){await page.locator('.menu-button').click();const pending=page.waitForEvent('download');await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:label,exact:true}).click();await chooseNativeSaveAs(page,label);await(await pending).saveAs(out+name);return out+name}
  async function save(name){return JSON.parse(readFileSync(await download('Save As...',name),'utf8')).document}
  async function select(target,range){await target.click();if(range)await target.evaluate((el,range)=>el.editor.commands.setTextSelection(range),range);else await target.press('ControlOrMeta+a')}
  function canonicalMarks(rich){const copy=structuredClone(rich);for(const p of copy.content)for(const node of p.content??[])if(node.marks)node.marks.sort((a,b)=>a.type.localeCompare(b.type));return copy}

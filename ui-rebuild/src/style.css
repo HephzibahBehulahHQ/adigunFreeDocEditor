@@ -85,3 +85,5 @@
 .account-tabs{display:flex;gap:8px;margin:18px 0}.account-tabs button{flex:1;padding:10px;border:1px solid #8a9ab0;border-radius:6px}.account-tabs [aria-pressed=true]{background:#e2eef8;color:#183958}.account-action-select{font-size:11px}
 
 body[data-office-theme=dark] .account-dialog{background:#101d2d;color:#eef4fb;border:1px solid #52677e}body[data-office-theme=dark] .account-dialog input,body[data-office-theme=dark] .account-dialog select{background:#17283c;color:#eef4fb;border-color:#52677e}body[data-office-theme=dark] .account-dialog p,body[data-office-theme=dark] .account-dialog small{color:#c6d3e2}body[data-office-theme=dark] .account-tabs [aria-pressed=true]{background:#28425e;color:#eef4fb}
+
+body[data-private-revalidating=true] #adigun-suite-root,body[data-private-revalidating=true] [data-account-service]{visibility:hidden!important}body[data-private-revalidating=true]::after{content:'Verifying private account…';position:fixed;inset:0;display:grid;place-items:center;background:#0b1220;color:#f8fafc;z-index:10000}

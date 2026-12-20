@@ -35,3 +35,13 @@ At preflight, main was ccae7ca2bcb3a39eaf9d4cbf68f65bacfe8512bd. Existing non-ac
 Root applied `adigunfreedoceditor_private_cloud_profiles` version20261220090141 to `fqcbfnktdvqojyezxeis` after the scoped read-only preflight passed. Both tables' RLS and denied direct anon/authenticated SELECT were verified; the new proof/session-gated RPC permits anon execution only, and actual wrong-proof database invocation returned unauthorized. The original account migration20261123234945 and existing data/Auth/provider settings were preserved. Exact source checksum and full handoff: [PRIVATE-CLOUD-INSTALLATION.md](PRIVATE-CLOUD-INSTALLATION.md).
 
 These provider receipts do not certify real two-account HTTP project privacy, real OTP/recovery delivery or live account UI. No runtime flag activation, merge or deployment has occurred. The immutable draft source is retained for checksum/reference; installation must not be replayed against existing objects.
+
+### 20 December: account and saving standard adoption
+
+Reviewed HB Brand Rules `global-accounts-and-trials/account-and-saving-standard.md`, version 1 (20 December), canonical main `41f8dcc`. This is a review reference, not a runtime or build dependency.
+
+The current bounded candidate makes manual Save an explicit named destination choice, using the existing native format chooser. Device means this browser’s private workspace; downloading requests a genuine file and does not also perform a device/cloud save. Save As allocates a separate native project identity and retains the original editor. Normal Office serializers and the editable `adigun-native-preview` format remain in use. Empty/default Untitled names are rejected and errors/cancellation leave the document open. Browser recovery/autosave remains separate and labelled.
+
+Page lifecycle and cross-tab account invalidation redact the workspace immediately and restore it only after provider/session revalidation. Unknown legacy plaintext drafts remain quarantined, with no preview/import/adoption UI; verified owners reopen only their own encrypted namespace. Downloaded OS files are outside app-account isolation and are never automatically imported.
+
+Acceptance remains layered: synthetic loopback Worker/browser checks and actual disposable PostgreSQL role/session ownership tests do not certify real hosted two-account/email privacy. Cloud runtime stays OFF despite the installed schema. The original 13 release gates remain pending. External feature PRs 523–526 still require merge/deployment coordination.
