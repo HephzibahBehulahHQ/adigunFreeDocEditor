@@ -3,8 +3,8 @@
   "scope": "Current ui-rebuild source declarations and catalog placements; not a claim of full feature implementation or WPS parity.",
   "counts": {
     "coreEditors": 4,
-    "tsxSourceModules": 87,
-    "namedJsxComponentAndHelperDeclarations": 122,
+    "tsxSourceModules": 89,
+    "namedJsxComponentAndHelperDeclarations": 124,
     "preloadedRecentProjects": 0,
     "blankCreationKinds": 5,
     "quickCreationShortcuts": 4,

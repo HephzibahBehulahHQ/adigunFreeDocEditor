@@ -28,6 +28,7 @@ export const accountAllowedPaths=[
   "scripts/verify-product-release.mjs",
   "supabase/migrations/DRAFT_20261220_private_cloud.sql",
   "supabase/private-cloud-preflight.sql",
+  "tests/browser-classic-account-lifecycle.mjs",
   "tests/private-cloud-isolation.sql",
   "tests/private-cloud-worker.test.mjs",
   "tests/product-account-worker.test.mjs",
