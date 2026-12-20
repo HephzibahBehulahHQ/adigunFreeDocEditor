@@ -36,11 +36,15 @@ jobs:
     steps:
       - name: Checkout product source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - name: Require this exact separately reviewed product release
+        run: node scripts/verify-product-release.mjs
       - name: Build and verify the fresh office workspace
         run: |
           npm ci --prefix ui-rebuild
@@ -154,6 +158,8 @@ jobs:
           node --test tests/product-entry.test.mjs tests/product-account-worker.test.mjs tests/product-account-storage-identity.test.mjs tests/private-production-staging.test.mjs tests/product-bot.test.mjs tests/product-staged-assets.test.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-lifecycle.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node tests/browser-classic-account-races.mjs
+      - name: Recheck exact source before publishing
+        run: node scripts/verify-product-release.mjs
       - name: Deploy production Worker
         uses: cloudflare/wrangler-action@v4
         with:

@@ -1,3 +1,4 @@
+import {chooseBrowserSave} from './fixtures/manual-save-actions.mjs';
 import {evaluateWorkspaceFiles,seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -19,7 +20,7 @@ try{
 for(const width of [2027,1440,1024]){
  const page=await browser.newPage({viewport:{width,height:1000}}),errors=[];page.on('pageerror',error=>errors.push(String(error)));
  await seedWorkspacePage(page,url,{guestStatus:!process.env.PDF_URL});await page.goto(url,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun PDF Quick Start Guide.pdf'}).click();await page.waitForFunction(()=>document.querySelector('.pdf-source-stage > [role="status"]')?.textContent==='Page 1 of 3');
- await page.locator('.quick-access [aria-label="Save"]').click();
+ await page.locator('.quick-access [aria-label="Save"]').click();await chooseBrowserSave(page);
  const before=await evaluateWorkspaceFiles(page,(files)=>files.find(file=>file.name==='Adigun PDF Quick Start Guide.pdf').pdfSource.data);
  const nav=page.locator('.ribbon-menu nav');await nav.getByRole('button',{name:'Comment',exact:true}).click();
  await page.locator('.office-ribbon [data-ribbon-command="pdf-shapes"]').click();
@@ -46,6 +47,6 @@ for(const width of [2027,1440,1024]){
  await stamp.getByLabel('Stamp Picture',{exact:true}).setInputFiles({name:'local-stamp.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAIAAAB/FOjAAAAAGklEQVR4nGP8z4AdMDJgl2HCoR4nGNVADAAAAHACD7N656kAAAAASUVORK5CYII=','base64')});await page.evaluate(()=>{window.__stampFileInput=document.querySelector('[aria-label="Stamp Picture"]')});
  await page.screenshot({path:new URL(`${width}-custom-stamp.png`,out).pathname});await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>window.__stampFileInput.files.length),0);await page.evaluate(()=>delete window.__stampFileInput);await page.locator('.office-ribbon [data-ribbon-command="pdf-edit-stamp"]').click();await page.locator('[role="menu"] [data-ribbon-command="pdf-stamp-custom-add"]').click();const reopened=page.getByRole('dialog',{name:'Add Custom Stamp',exact:true});assert.equal(await reopened.getByRole('tab',{name:'Round Stamp',exact:true}).getAttribute('aria-selected'),'true');assert.equal(await reopened.getByLabel('Content 1',{exact:true}).inputValue(),'');await page.keyboard.press('Escape');
  assert.equal(await page.locator('.quick-access [aria-label="Undo"]').isEnabled(),false);assert.equal(await page.locator('.quick-access [aria-label="Redo"]').isEnabled(),false);assert.equal(await page.locator('.window-tab.selected .tab-unsaved').count(),0);
- await page.locator('.quick-access [aria-label="Save"]').click();assert.equal(await evaluateWorkspaceFiles(page,(files)=>files.find(file=>file.name==='Adigun PDF Quick Start Guide.pdf').pdfSource.data),before);assert.deepEqual(errors,[]);
+ await page.locator('.quick-access [aria-label="Save"]').click();await chooseBrowserSave(page);assert.equal(await evaluateWorkspaceFiles(page,(files)=>files.find(file=>file.name==='Adigun PDF Quick Start Guide.pdf').pdfSource.data),before);assert.deepEqual(errors,[]);
  reports.push({width,sevenShapeChoices:true,linkDropdown:true,stampDropdownAndThreeCustomTabs:true,appearanceAndFourActions:true,unavailableApplyDisabled:true,noDeveloperStatusLabels:true,bytesUnchanged:true,noHistoryOrDirtyMutation:true,errors});await page.close();
 }writeFileSync(new URL('report.json',out),JSON.stringify(reports,null,2));console.log(JSON.stringify(reports));}finally{try{await browser?.close()}finally{if(server){server.kill();await new Promise(resolve=>{if(server.exitCode!==null||server.signalCode)resolve();else server.once('exit',resolve)})}}}

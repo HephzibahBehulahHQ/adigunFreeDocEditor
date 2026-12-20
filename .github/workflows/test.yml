@@ -17,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
@@ -45,15 +46,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Verify the product-specific reviewed frontend source scope
         run: |
-          node --test scripts/freedoc-reviewed-frontend-release.test.mjs
+          node --test scripts/freedoc-reviewed-frontend-release.test.mjs scripts/account-maintenance-release.test.mjs
           node scripts/product-release-gate.mjs
-          node scripts/freedoc-reviewed-frontend-release.mjs
+          node scripts/verify-product-release.mjs
       - name: Build and verify the fresh office workspace
         run: |
           npm ci --prefix ui-rebuild
@@ -73,6 +76,8 @@ jobs:
           VITE_PRODUCT_TRIALS=true npm run build --prefix ui-rebuild
           PRIVATE_WORKSPACE_PYTHON=/tmp/adigun-docx-validator/bin/python BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node --experimental-strip-types ui-rebuild/tests/browser-private-workspaces.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-native-account-lifecycle.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-manual-save.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-account-verification-resume.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_FONT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-docs-font-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_PARAGRAPH_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-paragraph-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_STYLE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-font-style.mjs

@@ -1,3 +1,4 @@
+import {chooseBrowserSave} from './fixtures/manual-save-actions.mjs';
 import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -34,7 +35,7 @@ try{
   if(kind==='sheets')assert.equal(await page.locator('.sheets-ribbon-quick-actions').count(),0,'Only one genuine worksheet ribbon should appear');
   if(kind==='docs'){
    assert.equal(await page.locator('.office-ribbon .docs-shading-control').count(),0);assert.equal(await page.locator('.office-ribbon .docs-borders-control').count(),0);assert.equal(await page.locator('.docs-reference-style-preview').count(),2);assert.equal(await page.locator('.office-ribbon .docs-style-gallery').count(),0);
-   const editor=page.locator('.document-editor');await editor.waitFor();await page.locator('.quick-access [aria-label="Save"]').click();
+   const editor=page.locator('.document-editor');await editor.waitFor();await page.locator('.quick-access [aria-label="Save"]').click();await chooseBrowserSave(page);
    const before=await editor.evaluate(element=>element.editor.getHTML());await editor.evaluate(element=>element.editor.commands.setTextSelection({from:1,to:5}));
    for(const label of ['Shading','Borders']){
     const trigger=page.getByRole('button',{name:label+' options',exact:true});await trigger.click();const popup=page.getByRole('dialog',{name:label+' options',exact:true});await popup.waitFor();

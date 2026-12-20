@@ -1,3 +1,4 @@
+import {chooseBrowserSave} from './fixtures/manual-save-actions.mjs';
 import {evaluateWorkspaceFiles,seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ let browser,server;const errors=[],checks=[];
 try{
  if(!process.env.SLIDES_URL){server=spawn(process.execPath,[fileURLToPath(new URL('../node_modules/vite/bin/vite.js',import.meta.url)),'preview','--host','127.0.0.1','--port','4183','--strictPort'],{cwd:fileURLToPath(new URL('..',import.meta.url)),stdio:'pipe'});let ready=false;for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Slides show setup preview exited');try{if((await fetch('http://127.0.0.1:4183/#studio')).ok){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}if(!ready)throw Error('Slides show setup preview startup timed out')}
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
- const page=await browser.newPage({viewport:{width:2027,height:1000}});page.on('pageerror',error=>errors.push(String(error)));await seedWorkspacePage(page,process.env.SLIDES_URL||'http://127.0.0.1:4183/#studio',{guestStatus:!process.env.SLIDES_URL});await page.goto(process.env.SLIDES_URL||'http://127.0.0.1:4183/#studio');await page.locator('.file-main').filter({hasText:'Adigun Slides Quick Start Guide.pptx'}).click();await page.locator('.quick-access [aria-label="Save"]').click();
+ const page=await browser.newPage({viewport:{width:2027,height:1000}});page.on('pageerror',error=>errors.push(String(error)));await seedWorkspacePage(page,process.env.SLIDES_URL||'http://127.0.0.1:4183/#studio',{guestStatus:!process.env.SLIDES_URL});await page.goto(process.env.SLIDES_URL||'http://127.0.0.1:4183/#studio');await page.locator('.file-main').filter({hasText:'Adigun Slides Quick Start Guide.pptx'}).click();await page.locator('.quick-access [aria-label="Save"]').click();await chooseBrowserSave(page);
  const saved=await evaluateWorkspaceFiles(page,(files)=>JSON.stringify(files));await page.locator('.ribbon-menu nav').getByRole('button',{name:'Slide Show',exact:true}).click();
  for(const width of [2027,1440,1024]){
   const height=width===1024?650:1000;await page.setViewportSize({width,height});const trigger=page.getByRole('button',{name:'Set Up Slide Show',exact:true});await trigger.click();const dialog=page.getByRole('dialog',{name:'Set Up Slide Show',exact:true});await dialog.waitFor();const body=dialog.locator('.slides-show-setup');

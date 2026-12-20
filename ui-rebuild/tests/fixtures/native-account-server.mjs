@@ -26,11 +26,11 @@ async function serve(buildDirectory){
  const server=http.createServer(async(req,res)=>{try{
   const host=req.headers.host;if(!/^127\.0\.0\.1:\d+$/.test(host)){res.writeHead(403);return res.end();}
   const pathname=new URL(req.url,'http://'+host).pathname;
-  if(pathname==='/api/account'){
+  if(pathname==='/api/account'||pathname==='/api/private-cloud'){
    const chunks=[];let size=0;for await(const c of req){size+=c.length;if(size>16384){res.writeHead(413);return res.end();}chunks.push(c);}
    const headers=new Headers();for(const [key,value]of Object.entries(req.headers))if(value)headers.set(key,Array.isArray(value)?value.join(','):value);
    headers.set('cookie',(headers.get('cookie')||'').replaceAll('qa-adigunfreedoceditor-','__Host-adigunfreedoceditor-'));
-   const response=await worker.fetch(new Request('http://'+host+'/api/account',{method:req.method,headers,body:Buffer.concat(chunks).toString()}),bindings);
+   const response=await worker.fetch(new Request('http://'+host+pathname,{method:req.method,headers,body:Buffer.concat(chunks).toString()}),bindings);
    if(holdNextSession&&response.ok){const payload=await response.clone().json();if(payload.step==='signed-in'){holdNextSession=false;process.send?.({held:true});await new Promise(resolve=>releaseHeld=resolve);releaseHeld=null;}}
    res.statusCode=response.status;for(const [key,value]of response.headers)if(key!=='set-cookie')res.setHeader(key,value);
    const cookies=response.headers.getSetCookie();if(cookies.length)res.setHeader('set-cookie',cookies.map(c=>c.replaceAll('__Host-adigunfreedoceditor-','qa-adigunfreedoceditor-').replace(/; Secure/gi,'')));

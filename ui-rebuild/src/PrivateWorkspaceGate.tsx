@@ -6,7 +6,7 @@ import {readPrivateWorkspace,writePrivateWorkspace,type PrivateWorkspaceIdentity
 
 export const guestIdentityStorageKey='adigun-private-guest-identity-v1';
 export type PrivateWorkspacePayload={version:1;files:FileDoc[];savedFiles?:FileDoc[];dirtyIds?:string[];open?:string[];active?:string};
-export type PrivateWorkspaceBinding={scope:string;initial:PrivateWorkspacePayload;current:()=>boolean;save:(payload:PrivateWorkspacePayload)=>Promise<void>;recover:(payload:PrivateWorkspacePayload)=>Promise<void>};
+export type PrivateWorkspaceBinding={scope:string;initial:PrivateWorkspacePayload;current:()=>boolean;save:(payload:PrivateWorkspacePayload,intentCurrent?:()=>boolean)=>Promise<void>;recover:(payload:PrivateWorkspacePayload)=>Promise<void>};
 const pendingWrites=new Map<string,Promise<void>>();
 const hex=/^[0-9a-f]{64}$/;
 function randomHex(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('')}
@@ -41,7 +41,7 @@ export function PrivateWorkspaceGate({account,children,empty}:{account:AccountCo
  useEffect(()=>{
   if(!identity)return;let alive=true;const captured={scope:identity.scope,key:identity.key};
   const current=()=>alive&&frame.current.ownerKey===ownerKey&&frame.current.epoch===epoch&&account.getPrivacyEpoch()===epoch&&(kind==='member'?account.getStorageIdentity()?.scope===captured.scope&&account.getStorageIdentity()?.key===captured.key:!account.getStorageIdentity());
-  void (async()=>{try{await pendingWrites.get(captured.scope)?.catch(()=>{});const initial=payload(await readPrivateWorkspace(captured));if(!current())return;setLoaded({ownerKey,epoch,binding:{scope:captured.scope,initial,current,save:value=>queueWrite(captured,value,current),recover:value=>queueWrite(captured,value,()=>true)}})}catch(error){if(current())setLoaded({ownerKey,epoch,error:error instanceof Error?error.message:'Private browser storage could not be opened.'})}})();
+  void (async()=>{try{await pendingWrites.get(captured.scope)?.catch(()=>{});const initial=payload(await readPrivateWorkspace(captured));if(!current())return;setLoaded({ownerKey,epoch,binding:{scope:captured.scope,initial,current,save:(value,intentCurrent)=>queueWrite(captured,value,()=>current()&&(!intentCurrent||intentCurrent())),recover:value=>queueWrite(captured,value,()=>true)}})}catch(error){if(current())setLoaded({ownerKey,epoch,error:error instanceof Error?error.message:'Private browser storage could not be opened.'})}})();
   return()=>{alive=false};
  },[ownerKey,epoch,identity?.key]);
  if(!identity)return <>{empty(account.storageStatus==='checking'?'Checking your private session…':'Sign in to open your private workspace.')}</>;

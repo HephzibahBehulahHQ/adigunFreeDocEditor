@@ -16,3 +16,16 @@ test('verified storage identity is strict opaque memory-only allowlisted data',a
  const result=await accountRequest({step:'verify',code:'123456'},undefined,transport({...valid,email:'private@example.test',access_token:'private',refresh_token:'private',user:{id:'private'}}));assert.equal(result.storageScope,valid.storageScope);assert.equal(result.storageKey,valid.storageKey);assert.equal('email' in result,false);assert.equal('access_token' in result,false);assert.equal('user' in result,false);
  const guest=await accountRequest({step:'guest',allowStart:false},undefined,transport({step:'guest',remainingMs:0,storageScope:valid.storageScope,storageKey:valid.storageKey}));assert.equal('storageScope' in guest,false);assert.equal('storageKey' in guest,false);
 });
+
+test('rate-limit UI shows a real Retry-After and never guesses a minute',async()=>{
+ const data:AccountRequest={step:'begin',mode:'register',email:'a@example.test',password:'test-password-only'};
+ await assert.rejects(accountRequest(data,undefined,async()=>Response.json({error:'wait-and-retry'},{status:429,headers:{'Retry-After':'17'}})),/Retry in 17 seconds/);
+ await assert.rejects(accountRequest(data,undefined,async()=>Response.json({error:'wait-and-retry'},{status:429})),/no exact retry time was supplied/);
+});
+
+test('pending verification is server-confirmed safe metadata and never carries email or credentials',async()=>{
+ const verification={mode:'register',remainingMs:600000,expiresAt:601000,serverNow:1000,email:'must-not-return@example.test',passwordProof:'must-not-return'};
+ const result=await accountRequest({step:'guest',allowStart:false},undefined,transport({step:'guest',remainingMs:0,verification}));assert.deepEqual(result.verification,{mode:'register',remainingMs:600000,expiresAt:601000,serverNow:1000});assert.equal('email'in result.verification!,false);
+ for(const patch of [{mode:'unknown'},{remainingMs:600001},{expiresAt:601001},{serverNow:undefined},{remainingMs:-1}])await assert.rejects(accountRequest({step:'guest',allowStart:false},undefined,transport({step:'guest',remainingMs:0,verification:{...verification,...patch}})),/verification status/);
+ const cancelled=await accountRequest({step:'cancel-verification'},undefined,transport({step:'verification-cancelled'}));assert.deepEqual(cancelled,{step:'verification-cancelled'});
+});
