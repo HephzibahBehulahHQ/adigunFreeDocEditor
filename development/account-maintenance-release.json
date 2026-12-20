@@ -14,8 +14,8 @@
   "canonicalReleaseGatePassed": false,
   "allOriginalRequiredCIStillRequired": true,
   "baselineCommit": "ccae7ca2bcb3a39eaf9d4cbf68f65bacfe8512bd",
-  "candidateSourceCommit": "d9e2e1cf54840262e4abe05511be4a22592bdadb",
-  "candidateParent": "bb71d19fd7a9dab7f67c6ea74fcd6b391d1513b0",
+  "candidateSourceCommit": "3c6639c1c38cbeaaf945b4c876548178f2607441",
+  "candidateParent": "e1e68d313ba36b3a080ed056e075ae3089996b64",
   "files": [
     ".github/workflows/cloudflare-worker.yml",
     ".github/workflows/notify-public-product.yml",
@@ -899,8 +899,7 @@
     "hostedTwoAccountHTTPVerified": false
   },
   "review": {
-    "status": "root-source-reviewed",
-    "reviewer": "/root"
+    "status": "pending-root-source-review"
   },
   "limits": "No merge during external feature overlap. Installed schema is not real mail, cloud activation or privacy acceptance. Every original required CI check remains required."
 }
