@@ -13,7 +13,14 @@ try:
  else:raise RuntimeError('PostgreSQL readiness timeout')
  for folder in ['supabase/migrations','tests']:
   run(['exec',name,'mkdir','-p','/work/'+folder])
- for p in ['supabase/migrations/20261123003016_adigunfreedoceditor_product_accounts.sql','supabase/migrations/DRAFT_20261220_private_cloud.sql','tests/private-cloud-isolation.sql']:
+ for p in ['supabase/migrations/20261123003016_adigunfreedoceditor_product_accounts.sql','supabase/migrations/DRAFT_20261220_private_cloud.sql','tests/private-cloud-isolation.sql','supabase/private-cloud-preflight.sql']:
   run(['cp',str(root/p),name+':/work/'+p])
  run(['exec',name,'psql','-U','postgres','-v','ON_ERROR_STOP=1','-f','/work/tests/private-cloud-isolation.sql'])
+ for target in ['/work/supabase/private-cloud-preflight.sql','/work/supabase/migrations/DRAFT_20261220_private_cloud.sql']:
+  collision=subprocess.run(base+['exec',name,'psql','-U','postgres','-v','ON_ERROR_STOP=1','-f',target],capture_output=True,text=True)
+  assert collision.returncode!=0 and 'collision' in collision.stderr.lower(), 'Expected explicit object-collision abort'
+ kept=run(['exec',name,'psql','-U','postgres','-At','-c','select count(*)=1 from adigunfreedoceditor_private.cloud_profiles'],capture_output=True,text=True)
+ assert kept.stdout.strip()=='t','Collision abort must preserve existing profile data'
+ print('PASS: repeated migration/preflight collisions abort and existing data remains')
+
 finally:run(['stop',name],stdout=subprocess.DEVNULL)

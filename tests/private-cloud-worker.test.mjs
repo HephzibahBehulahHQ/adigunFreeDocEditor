@@ -18,7 +18,7 @@ test('private cloud uses only sealed subject/session, fails closed and never ref
  assert.equal((await post(cloud,{action:'list'})).status,401);assert.equal((await post(cloud,{action:'list'},a,{PRIVATE_CLOUD_ENABLED:'false'})).status,503);
  assert.equal((await post(cloud,{action:'create',project:{...project,document:{kind:'docs'}}},a)).status,400);
  assert.equal((await post(cloud,{action:'profile-save',profile:{displayName:'x',avatar:'data:image/svg+xml;base64,AAA='}},a)).status,400);
- for(const [cookie,subject]of [[a,subjectA],[b,subjectB]]){const r=await post(cloud,{action:'list',owner:subject===subjectA?subjectB:subjectA,worker_proof:'attacker',subject_id:'attacker'},cookie);assert.equal(r.status,200);assert.equal(calls.at(-1).subject_id,subject);assert.equal(calls.at(-1).verified_session_id,sessionId);assert.equal(calls.at(-1).worker_proof,env.ACCOUNT_RPC_PROOF)}
+ for(const [cookie,subject]of [[a,subjectA],[b,subjectB]]){const r=await post(cloud,{action:'list',owner:subject===subjectA?subjectB:subjectA,worker_proof:'attacker',subject_id:'attacker'},cookie);assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.equal(calls.at(-1).subject_id,subject);assert.equal(calls.at(-1).verified_session_id,sessionId);assert.equal(calls.at(-1).worker_proof,env.ACCOUNT_RPC_PROOF)}
  const created=await post(cloud,{action:'create',project},a);assert.equal(created.status,200);assert.deepEqual(calls.at(-1).value,project);
  assert.equal((await post(cloud,{action:'update',id:subjectA,project},a)).status,400);
  assert.equal((await post(cloud,{action:'create',project:{...project,title:'x'.repeat(2100000)}},a)).status,413);

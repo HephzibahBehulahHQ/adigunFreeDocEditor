@@ -2,6 +2,10 @@
 -- Prerequisite: existing adigunfreedoceditor product account migration and worker proof.
 -- Production namespace only; a preview deployment needs an isolated equivalent reviewed separately.
 begin;
+do $$begin
+ if to_regnamespace('adigunfreedoceditor_private') is null or to_regclass('adigunfreedoceditor_private.product_accounts') is null or to_regclass('adigunfreedoceditor_private.verified_sessions') is null or to_regprocedure('adigunfreedoceditor_private.worker_is_authorized(text)') is null then raise exception 'Missing existing product account prerequisites; do not reapply baseline migration';end if;
+ if to_regclass('adigunfreedoceditor_private.cloud_projects') is not null or to_regclass('adigunfreedoceditor_private.cloud_profiles') is not null or to_regclass('adigunfreedoceditor_private.cloud_projects_owner') is not null or exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='adigunfreedoceditor_private_cloud') then raise exception 'Private cloud object collision; stop without overwriting existing data';end if;
+end $$;
 create table adigunfreedoceditor_private.cloud_projects (
  id uuid primary key default pg_catalog.gen_random_uuid(),
  owner_id uuid not null references adigunfreedoceditor_private.product_accounts(user_id) on delete cascade,
