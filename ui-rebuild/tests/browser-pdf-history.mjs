@@ -1,4 +1,4 @@
-import {chooseDeviceSave,chooseNativeSaveAs} from './fixtures/manual-save-actions.mjs';
+import {chooseBrowserSave,chooseNativeSaveAs} from './fixtures/manual-save-actions.mjs';
 import {evaluateWorkspaceFiles,waitForWorkspaceFiles} from './fixtures/workspace-seed.mjs';
 import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 /** Run against root's coordinated build; PDF_HISTORY_URL reuses an existing preview. */
@@ -33,7 +33,7 @@ try{
  async function saved(name=firstName){return evaluateWorkspaceFiles(page,(files,{storageKey,name})=>files.find(file=>file.name===name),{storageKey,name})}
  async function downloadPdf(stem){await tab('Home').click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF',exact:true}).click();const download=await pending,path=out+stem+'.pdf';await download.saveAs(path);return readFileSync(path)}
  async function pageCommand(parent,child){await tab('Page').click();if(parent)await page.locator(`[data-ribbon-command="${parent}"]`).click();await page.locator(`[data-ribbon-command="${child}"]`).click()}
- await position(1,3);await page.locator('.quick-access [aria-label="Save"]').click();await chooseDeviceSave(page);await dirty(false);
+ await position(1,3);await page.locator('.quick-access [aria-label="Save"]').click();await chooseBrowserSave(page);await dirty(false);
  const baselineFile=await saved(),baseline=Buffer.from(baselineFile.pdfSource.data,'base64');assert.equal((await PDFDocument.load(baseline)).getPageCount(),3);assert.equal(await undo.isDisabled(),true);assert.equal(await redo.isDisabled(),true);
  await pageCommand('pdf-insert-pages','pdf-insert-blank');await position(2,4);await dirty(true);const inserted=await downloadPdf('pdf-history-inserted');assert.equal((await PDFDocument.load(inserted)).getPageCount(),4);
  await undo.click();await position(1,3);await dirty(false);assert.deepEqual(await downloadPdf('pdf-history-baseline-restored'),baseline);assert.equal(await redo.isEnabled(),true);
@@ -46,7 +46,7 @@ try{
  await page.keyboard.press('Control+z');await position(2,4);assert.deepEqual(await downloadPdf('pdf-history-keyboard-undone'),inserted);
  await page.keyboard.press('Control+Shift+z');await position(4,4);assert.deepEqual(await downloadPdf('pdf-history-keyboard-redone'),rotated);
  checks.push('Binary rotation undo/redo uses keyboard shortcuts and restores each snapshot\'s selected page after navigation');
- await page.locator('.quick-access [aria-label="Save"]').click();await chooseDeviceSave(page);await dirty(false);assert.equal(await undo.isEnabled(),true);
+ await page.locator('.quick-access [aria-label="Save"]').click();await chooseBrowserSave(page);await dirty(false);assert.equal(await undo.isEnabled(),true);
  await undo.click();await position(2,4);await dirty(true);await redo.click();await position(4,4);await dirty(false);
  checks.push('Manual Save preserves undo history; returning to the saved binary/page snapshot clears dirty state');
  const autoSave=page.getByRole('switch',{name:'AutoSave',exact:true});await autoSave.click();assert.equal(await autoSave.getAttribute('aria-checked'),'true');

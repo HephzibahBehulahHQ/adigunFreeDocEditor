@@ -1,4 +1,4 @@
-import {chooseDeviceSave} from './fixtures/manual-save-actions.mjs';
+import {chooseBrowserSave} from './fixtures/manual-save-actions.mjs';
 import {decryptWorkspacePageCiphertext} from './fixtures/workspace-seed.mjs';
 import {evaluateWorkspaceFiles,waitForWorkspaceFiles} from './fixtures/workspace-seed.mjs';
 import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
@@ -48,7 +48,7 @@ try{
  async function dirty(expected){await page.waitForFunction(wanted=>Boolean(document.querySelector('.window-tab.selected .tab-unsaved'))===wanted,expected)}
  async function waitStored(marker){await waitForWorkspaceFiles(page,(files,{key,marker})=>{const value=JSON.stringify(files);return !!value&&JSON.parse(value).some(file=>file.kind==='docs'&&file.html.includes(marker))},{key,marker});await dirty(false)}
  assert.equal(await checked(),'false');
- await page.locator('.quick-access [aria-label="Save"]').click();await chooseDeviceSave(page);await dirty(false);
+ await page.locator('.quick-access [aria-label="Save"]').click();await chooseBrowserSave(page);await dirty(false);
  const baseline=await storage(),baselineWrites=await writeCount();
  await append('AutoSave default-off unsaved edit');await dirty(true);await page.waitForTimeout(debounce*2+200);
  assert.equal(await storage(),baseline);assert.equal(await writeCount(),baselineWrites);assert.equal(await checked(),'false');
@@ -75,7 +75,7 @@ try{
  assert.equal(await storage(),beforeQuota);assert.equal(await writeCount(),writesBeforeQuota);assert.match(await editor.innerText(),/AutoSave quota failure retained edit/);await dirty(true);
  assert.equal(await page.evaluate(()=>window.__localAutoSaveAttempts.filter(attempt=>attempt.quota).length),1);
  checks.push('Quota exception disables AutoSave, reports failure and retains unsaved live content without overwriting stored files');
- await page.evaluate(()=>{window.__localAutoSaveQuota=false});await page.locator('.quick-access [aria-label="Save"]').click();await chooseDeviceSave(page);await waitStored('AutoSave quota failure retained edit');
+ await page.evaluate(()=>{window.__localAutoSaveQuota=false});await page.locator('.quick-access [aria-label="Save"]').click();await chooseBrowserSave(page);await waitStored('AutoSave quota failure retained edit');
  await toggle.click();assert.equal(await checked(),'true');
  // The same switch must save genuine edits in the other document models without clearing undo history.
  const sheetMarker='AutoSaved ledger heading',slideMarker='AutoSaved presentation title';

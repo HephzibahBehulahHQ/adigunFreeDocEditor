@@ -1,3 +1,4 @@
+import {useDownloadFallback} from './fixtures/manual-save-actions.mjs';
 import {observeWorkspacePage,captureWorkspaceSource,readCapturedWorkspaceSource,importIntoEmptyMemberWorkspace} from './fixtures/workspace-seed.mjs';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});if(accountRequired)await page.clock.install();const errors=[];page.on('pageerror',e=>errors.push(e.message));observeWorkspacePage(page);await page.goto(process.env.DOCS_INDENT_URL||fixture.url+'/#studio');await page.waitForFunction(()=>!document.querySelector('#adigun-suite-root').inert);
  const input=page.getByLabel('Open document file',{exact:true}),sourcePath=fileURLToPath(new URL('./fixtures/independent-left-indent.docx',import.meta.url)),source=readFileSync(sourcePath);await input.setInputFiles(sourcePath);const editor=page.locator('.document-editor');await editor.waitFor();
  const json=()=>editor.evaluate(el=>el.editor.getJSON()),home=page.getByRole('region',{name:'Docs Home ribbon'}),open=async()=>{await home.getByRole('button',{name:'Paragraph settings',exact:true}).click();return page.getByRole('dialog',{name:'Paragraph settings',exact:true})};
- async function download(format,path){await page.locator('.menu-button').click();await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:'Save to laptop...',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:format,exact:true}).click();try{await(await pending).saveAs(path)}catch(error){console.error('DOWNLOAD FAILURE STATUS',await page.locator('body').innerText());throw error}}
+ async function download(format,path){await page.locator('.menu-button').click();await useDownloadFallback(page);await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:'Save to laptop...',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:format,exact:true}).click();try{await(await pending).saveAs(path)}catch(error){console.error('DOWNLOAD FAILURE STATUS',await page.locator('body').innerText());throw error}}
  await download('Adigun editable project (.adigun.json)',out+'source-before.adigun.json');const originalNative=JSON.parse(readFileSync(out+'source-before.adigun.json','utf8'));assert.ok(originalNative.document.docxSource);assert.deepEqual(Buffer.from(originalNative.document.docxSource.data,'base64'),source);
 
 

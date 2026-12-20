@@ -1,3 +1,4 @@
+import {useDownloadFallback} from './fixtures/manual-save-actions.mjs';
 import {observeWorkspacePage,captureWorkspaceSource,readCapturedWorkspaceSource,importIntoEmptyMemberWorkspace,assertDocsNativeImportEquivalent} from './fixtures/workspace-seed.mjs';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ const cases=[['insert','Insert','docs.insert.breaks.page-break','page'],['insert
 try{
  const page=await browser.newPage({viewport:{width:1600,height:1100},acceptDownloads:true});if(accountRequired)await page.clock.install();const errors=[];page.on('pageerror',e=>errors.push(e.message));observeWorkspacePage(page);await page.goto(process.env.DOCS_BREAK_URL||fixture.url+'/#studio');await page.waitForFunction(()=>!document.querySelector('#adigun-suite-root').inert);
  const input=page.getByLabel('Open document file',{exact:true}),sourcePath=fileURLToPath(new URL('./fixtures/independent-basic.docx',import.meta.url)),source=readFileSync(sourcePath);await input.setInputFiles(sourcePath);const editor=page.locator('.document-editor');await editor.waitFor();const json=()=>editor.evaluate(el=>el.editor.getJSON()),snapshot=()=>editor.evaluate(el=>({json:el.editor.getJSON(),undo:el.editor.can().undo(),redo:el.editor.can().redo()}));
- async function download(format,path){await page.locator('.menu-button').click();await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:'Save to laptop...',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:format,exact:true}).click();await(await pending).saveAs(path)}
+ async function download(format,path){await page.locator('.menu-button').click();await useDownloadFallback(page);await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:'Save to laptop...',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:format,exact:true}).click();await(await pending).saveAs(path)}
  async function menu(tab){await page.locator('.ribbon-menu nav').getByRole('button',{name:tab,exact:true}).click();await page.getByRole('region',{name:'Docs '+tab+' ribbon',exact:true}).getByRole('button',{name:'Breaks',exact:true}).click()}
  async function reset(){await editor.evaluate((el,html)=>{el.editor.commands.setContent(html);el.editor.commands.setTextSelection(6)},sourceHtml)}
  function assertBreak(data,kind){let pages=0,lines=0;const visit=node=>{if(node.type==='pageBreak')pages++;if(node.type==='hardBreak')lines++;for(const child of node.content??[])visit(child)};visit(data);assert.equal(pages,kind==='page'?1:0);assert.equal(lines,kind==='line'?1:0);assert.ok(data.content.some(node=>node.content?.some(text=>text.text==='Unchanged')))}

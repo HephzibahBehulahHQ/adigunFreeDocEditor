@@ -1,4 +1,4 @@
-import {chooseNativeSaveAs,chooseDeviceSave} from './fixtures/manual-save-actions.mjs';
+import {chooseNativeSaveAs,chooseBrowserSave} from './fixtures/manual-save-actions.mjs';
 import {captureWorkspaceSource,readCapturedWorkspaceSource,importIntoEmptyMemberWorkspace} from './fixtures/workspace-seed.mjs';
 import {waitForWorkspaceFiles} from './fixtures/workspace-seed.mjs';
 import {evaluateWorkspaceFiles,observeWorkspacePage} from './fixtures/workspace-seed.mjs';
@@ -25,7 +25,7 @@ try{
  await reopen(out+'edited.adigun.json');await check(changed);await reopen(out+'edited.xlsx');await check(changed);await page.getByLabel('Name box',{exact:true}).fill('E7:E9');await page.getByLabel('Name box',{exact:true}).press('Enter');assert.match(await summary.innerText(),/Count: 2/);assert.match(await summary.innerText(),/Sum: 0/);
  if(accountRequired){
   // Fresh imports are deliberately unsaved until the user chooses Save.
-  await page.locator('.quick-access [aria-label=Save]').click();await chooseDeviceSave(page);
+  await page.locator('.quick-access [aria-label=Save]').click();await chooseBrowserSave(page);
   const cell=page.getByLabel('Cell A4',{exact:true});await cell.click();await cell.press('End');
   await waitForWorkspaceFiles(page,(files,id)=>files.some(file=>file.id===id&&file.cells.A4==='0'),await page.locator('[data-sheet-grid]').getAttribute('data-sheet-id'));
   const filesBefore=await evaluateWorkspaceFiles(page,(files)=>JSON.stringify(files)),activeId=await page.locator('[data-sheet-grid]').getAttribute('data-sheet-id'),beforeExpiry=JSON.parse(filesBefore).find(file=>file.id===activeId),boundarySource=await captureWorkspaceSource(page),box=await cell.boundingBox();

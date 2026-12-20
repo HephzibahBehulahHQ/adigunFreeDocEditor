@@ -1,3 +1,4 @@
+import {useDownloadFallback} from './fixtures/manual-save-actions.mjs';
 import {observeWorkspacePage,captureWorkspaceSource,readCapturedWorkspaceSource,importIntoEmptyMemberWorkspace} from './fixtures/workspace-seed.mjs';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});if(accountRequired)await page.clock.install();const errors=[];page.on('pageerror',e=>errors.push(e.message));observeWorkspacePage(page);await page.goto(process.env.DOCS_STYLE_URL||fixture.url+'/#studio');await page.waitForFunction(()=>!document.querySelector('#adigun-suite-root').inert);
  const input=page.getByLabel('Open document file',{exact:true}),sourcePath=fileURLToPath(new URL('./fixtures/independent-basic.docx',import.meta.url)),source=readFileSync(sourcePath);await input.setInputFiles(sourcePath);const editor=page.locator('.document-editor');await editor.waitFor();
  const json=()=>editor.evaluate(el=>el.editor.getJSON()),home=page.getByRole('region',{name:'Docs Home ribbon'}),open=async()=>{await home.getByRole('button',{name:'Font settings',exact:true}).click();return page.getByRole('dialog',{name:'Font settings',exact:true})};
- async function download(format,path){await page.locator('.menu-button').click();await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:'Save to laptop...',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:format,exact:true}).click();await(await pending).saveAs(path)}
+ async function download(format,path){await page.locator('.menu-button').click();await useDownloadFallback(page);await page.getByRole('region',{name:'File menu'}).getByRole('button',{name:'Save to laptop...',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:format,exact:true}).click();await(await pending).saveAs(path)}
  await download('Adigun editable project (.adigun.json)',out+'source-before.adigun.json');const originalNative=JSON.parse(readFileSync(out+'source-before.adigun.json','utf8'));assert.ok(originalNative.document.docxSource);assert.deepEqual(Buffer.from(originalNative.document.docxSource.data,'base64'),source);
  await editor.evaluate((el,rows)=>el.editor.commands.setContent(rows.map(row=>'<h2><u><span style="font-family:Arial;font-size:18pt;color:#123456">'+row[0]+'</span></u></h2>').join('')+'<p>Unchanged</p>'),rows);
  async function selectParagraph(index){await editor.evaluate((el,index)=>{let range;el.editor.state.doc.forEach((node,offset,i)=>{if(i===index)range={from:offset+1,to:offset+node.nodeSize-1}});el.editor.commands.setTextSelection(range)},index)}

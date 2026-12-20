@@ -40,7 +40,8 @@ async function handleRequest(request, env, origin) {
       return reply(429, { error: "wait-and-retry" });
     if (body?.step === "guest") return await guestTrial(body, request, env);
     if (body?.step === "sign-out")
-      return reply(200, { step: "signed-out" }, cookie("", 0, sessionCookieName));
+      return reply(200, { step: "signed-out" }, [cookie("", 0, sessionCookieName),cookie("",0)]);
+    if (body?.step === "cancel-verification") return reply(200,{step:"verification-cancelled"},cookie("",0));
     if (body?.step === "begin") {
       return await begin(body, env, origin);
     }
@@ -69,11 +70,12 @@ async function guestTrial(body, request, env) {
   const session = await open(env, readCookie(request, sessionCookieName));
   if (session?.kind === "session" && session.expiresAt > Date.now() && validStorageIdentity(session))
     return reply(200, { step: "signed-in", remainingMs: session.expiresAt - Date.now(), expiresAt: session.expiresAt, serverNow: Date.now(), storageScope: session.storageScope, storageKey: session.storageKey });
+  const pending=await open(env,readCookie(request,cookieName)),now=Date.now();
+  const verification=pending&&pending.origin===new URL(request.url).origin&&["register","sign-in","reset-password"].includes(pending.mode)&&typeof pending.email==='string'&&typeof pending.passwordProof==='string'&&Number.isSafeInteger(pending.expiresAt)&&pending.expiresAt>now&&pending.expiresAt-now<=challengeTime?{mode:pending.mode,remainingMs:pending.expiresAt-now,expiresAt:pending.expiresAt,serverNow:now}:undefined;
   // Older cookies contain no verified subject. They cannot own a file namespace.
-  const guestReply = (payload, setCookie) => reply(200, payload, [session?.kind === 'session' ? cookie('', 0, sessionCookieName) : null, setCookie].flat().filter(Boolean));
+  const guestReply = (payload, setCookie) => reply(200, {...payload,...(verification?{verification}:{})}, [readCookie(request,cookieName)&&!verification?cookie("",0):null,session?.kind === 'session' ? cookie('', 0, sessionCookieName) : null, setCookie].flat().filter(Boolean));
   const saved = readCookie(request, guestCookieName);
   const trial = saved ? await open(env, saved) : null;
-  const now = Date.now();
   if (trial?.kind === "guest" && Number.isSafeInteger(trial.expiresAt)) {
     return guestReply({
       step: "guest",
@@ -147,16 +149,17 @@ async function begin(body, env, origin) {
     }
   }
 
+  const issuedAt=Date.now(),expiresAt=issuedAt+challengeTime;
   const challenge = await seal(env, {
     mode,
     email,
     passwordProof,
     origin,
-    expiresAt: Date.now() + challengeTime,
+    expiresAt,
   });
   return reply(
     200,
-    { step: "verify" },
+    { step: "verify",verification:{mode,remainingMs:challengeTime,expiresAt,serverNow:issuedAt} },
     cookie(challenge, challengeTime / 1000),
   );
 }

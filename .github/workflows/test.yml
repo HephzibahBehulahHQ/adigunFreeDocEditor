@@ -77,6 +77,7 @@ jobs:
           PRIVATE_WORKSPACE_PYTHON=/tmp/adigun-docx-validator/bin/python BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node --experimental-strip-types ui-rebuild/tests/browser-private-workspaces.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-native-account-lifecycle.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-manual-save.mjs
+          BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome node ui-rebuild/tests/browser-account-verification-resume.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_FONT_ACCOUNT_REQUIRED=1 node ui-rebuild/tests/browser-docs-font-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_PARAGRAPH_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-paragraph-settings.mjs
           BROWSER_EXECUTABLE_PATH=/usr/bin/google-chrome DOCS_STYLE_ACCOUNT_REQUIRED=1 node --experimental-strip-types ui-rebuild/tests/browser-docs-font-style.mjs

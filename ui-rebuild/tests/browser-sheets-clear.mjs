@@ -1,4 +1,4 @@
-import {chooseNativeSaveAs,chooseDeviceSave} from './fixtures/manual-save-actions.mjs';
+import {chooseNativeSaveAs,chooseBrowserSave} from './fixtures/manual-save-actions.mjs';
 import {seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ try{
  async function expect(k,v){await page.waitForFunction(({k,v})=>document.querySelector(`[aria-label="Cell ${k}"]`)?.value===v,{k,v})}
  async function style(k){return cell(k).evaluate(e=>({bold:getComputedStyle(e).fontWeight,fill:getComputedStyle(e.closest('td')).backgroundColor}))}
  async function native(stem){await page.locator('.menu-button').click();const p=page.waitForEvent('download');await page.getByRole('button',{name:'Save As...',exact:true}).click();await chooseNativeSaveAs(page,'Save As...');await(await p).saveAs(out+stem+'.adigun.json');return JSON.parse(readFileSync(out+stem+'.adigun.json','utf8')).document}
- await put('W90','4');await put('W91','=SUM(W90:W90)');await put('X90','keep');await select('W90:W91');await button('sheets.bold').click();await page.getByLabel('Fill color',{exact:true}).fill('#ff0000');await page.locator('.quick-access [aria-label="Save"]').click();await chooseDeviceSave(page);
+ await put('W90','4');await put('W91','=SUM(W90:W90)');await put('X90','keep');await select('W90:W91');await button('sheets.bold').click();await page.getByLabel('Fill color',{exact:true}).fill('#ff0000');await page.locator('.quick-access [aria-label="Save"]').click();await chooseBrowserSave(page);
  await clear('formats');await expect('W91','4');assert.equal((await style('W90')).bold,'400');assert.notEqual((await style('W90')).fill,'rgb(255, 0, 0)');await select('W91');assert.equal(await page.getByLabel('Formula bar',{exact:true}).inputValue(),'=SUM(W90:W90)');await undo().click();assert.equal((await style('W90')).bold,'700');assert.equal((await style('W90')).fill,'rgb(255, 0, 0)');checks.push('clear-formats-preserves-formulas-undo');
  await select('W90:W91');await clear('all');await expect('W90','');await expect('W91','');assert.equal((await style('W90')).bold,'400');await expect('X90','keep');await undo().click();await expect('W90','4');await expect('W91','4');assert.equal((await style('W90')).bold,'700');assert.equal((await style('W90')).fill,'rgb(255, 0, 0)');assert.equal(await page.locator('.window-tab.selected .tab-unsaved').count(),0);await redo().click();await expect('W91','');checks.push('clear-all-single-undo-redo-restores-values-formats-saved-baseline');
  await undo().click();await select('Z100');await clear('all');assert.equal(await redo().isDisabled(),false);await select('W90:W91');await redo().click();await expect('W90','');checks.push('clear-noop-preserves-redo');

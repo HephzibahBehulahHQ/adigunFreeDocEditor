@@ -1,4 +1,4 @@
-import {chooseDeviceSave,chooseNativeSaveAs} from './fixtures/manual-save-actions.mjs';
+import {chooseBrowserSave,chooseNativeSaveAs} from './fixtures/manual-save-actions.mjs';
 import {evaluateWorkspaceFiles,seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ const executablePath=process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','
 if(!executablePath)throw Error('Chromium is required.');
 browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:2027,height:1000},acceptDownloads:true});page.on('pageerror',error=>errors.push(String(error)));
- await seedWorkspacePage(page,address,{guestStatus:!process.env.SLIDES_URL});await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun Slides Quick Start Guide.pptx'}).click();await page.locator('.quick-access [aria-label="Save"]').click();await chooseDeviceSave(page);
+ await seedWorkspacePage(page,address,{guestStatus:!process.env.SLIDES_URL});await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:'Adigun Slides Quick Start Guide.pptx'}).click();await page.locator('.quick-access [aria-label="Save"]').click();await chooseBrowserSave(page);
  const fixture=await evaluateWorkspaceFiles(page,(files)=>files.find(file=>file.name==='Adigun Slides Quick Start Guide.pptx'));fixture.name='Design themes.pptx';fixture.slides=fixture.slides.slice(0,2);fixture.slides[0].title='Theme colors';delete fixture.slides[0].titleRich;
  const input=page.getByLabel('Open document file',{exact:true});await input.setInputFiles({name:'design.adigun.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'adigun-native-preview',version:1,document:fixture}))});await page.waitForFunction(()=>document.querySelector('.window-tab.selected .tab-title')?.textContent?.includes('Design themes.pptx'));
  await page.locator('.ribbon-menu nav').getByRole('button',{name:'Design',exact:true}).click();

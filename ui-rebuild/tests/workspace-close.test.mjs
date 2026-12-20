@@ -1,4 +1,4 @@
-import {chooseDeviceSaveWindow,chooseNativeSaveAsWindow} from './fixtures/manual-save-actions.mjs';
+import {chooseBrowserSaveWindow,chooseNativeSaveAsWindow} from './fixtures/manual-save-actions.mjs';
 import {seedWorkspaceWindow,readWorkspaceJson,waitForWorkspaceWindow} from './fixtures/workspace-seed.mjs';
 import {builtEntryForDom} from './built-entry.mjs';
 import {JSDOM,VirtualConsole} from 'jsdom';
@@ -14,7 +14,7 @@ const click=async node=>{assert.ok(node);node.click();await wait()};const button
 const file=name=>[...d.querySelectorAll('.file-main')].find(node=>node.textContent.includes(name));const tab=name=>[...d.querySelectorAll('.window-tab')].find(node=>node.querySelector('.tab-title')?.textContent.includes(name));
 const unload=()=>{const event=new w.Event('beforeunload',{cancelable:true});w.dispatchEvent(event);return event.defaultPrevented};
 // A background Docs edit must not label a clean Sheets tab dirty, and closing it requires a decision.
-await click(file('Docs Quick'));const first=d.querySelector('.document-editor').editor,baseline=first.getHTML();await click(d.querySelector('.quick-access [aria-label="Save"]'));await chooseDeviceSaveWindow(d.defaultView);
+await click(file('Docs Quick'));const first=d.querySelector('.document-editor').editor,baseline=first.getHTML();await click(d.querySelector('.quick-access [aria-label="Save"]'));await chooseBrowserSaveWindow(d.defaultView);
 await click(d.querySelector('.home-tab'));await click(file('Sheets Quick'));first.commands.insertContentAt(1,'Unsaved background text');await wait();assert.ok(tab('Docs Quick').querySelector('.tab-unsaved'));assert.equal(tab('Sheets Quick').querySelector('.tab-unsaved'),null);assert.equal(d.querySelector('.status-bar .unsaved'),null);assert.equal(unload(),true);
 await click(tab('Docs Quick').querySelector('.tab-close'));assert.ok(d.querySelector('[role="dialog"]').textContent.includes('Docs Quick'));assert.equal(d.activeElement.textContent,'Cancel');await click(button('Cancel'));assert.equal(d.querySelector('[role="dialog"]'),null);assert.equal(first.isDestroyed,false);assert.ok(first.getText().includes('Unsaved background text'));
 // Escape cancels, focus is trapped, and a failed browser save leaves the dialog/content intact.

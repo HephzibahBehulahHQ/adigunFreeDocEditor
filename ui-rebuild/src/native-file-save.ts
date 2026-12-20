@@ -1,0 +1,6 @@
+export type NativeFileHandle={name:string;createWritable:()=>Promise<{write:(data:Uint8Array)=>Promise<void>;close:()=>Promise<void>;abort:()=>Promise<void>}>};
+export type NativePicker=(options:{suggestedName:string;types:{description:string;accept:Record<string,string[]>}[]})=>Promise<NativeFileHandle>;
+export function nativeFilePicker():NativePicker|undefined{const runtime=globalThis as typeof globalThis&{showSaveFilePicker?:NativePicker};return typeof runtime.showSaveFilePicker==='function'?runtime.showSaveFilePicker.bind(runtime):undefined}
+/** Invoke directly inside the format-button user gesture, before asynchronous serialization. */
+export function chooseNativeFile(picker:NativePicker,name:string,mimeType:string,extension:string){return picker({suggestedName:name,types:[{description:'Document file',accept:{[mimeType]:[extension]}}]})}
+export async function writeNativeFile(handle:NativeFileHandle,bytes:Uint8Array,current:()=>boolean){if(!current())throw Error('Document or account changed. The file was not written.');const stream=await handle.createWritable();try{if(!current())throw Error('Document or account changed. The file was not written.');await stream.write(bytes);if(!current())throw Error('Document or account changed. The file save was cancelled.');await stream.close()}catch(error){try{await stream.abort()}catch{}throw error}}

@@ -1,4 +1,4 @@
-import {chooseDeviceSave} from './fixtures/manual-save-actions.mjs';
+import {chooseBrowserSave} from './fixtures/manual-save-actions.mjs';
 import {evaluateWorkspaceFiles,seedWorkspacePage} from './fixtures/workspace-seed.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),headless:true,args:['--no-sandbox']});
  for(const [kind,name] of [['Docs','Adigun Docs Quick Start Guide.docx'],['Sheets','Adigun Sheets Quick Start Guide.xlsx'],['Slides','Adigun Slides Quick Start Guide.pptx'],['PDF','Adigun PDF Quick Start Guide.pdf']]){
   const page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',error=>errors.push(String(error)));await seedWorkspacePage(page,address,{guestStatus:!process.env.FILE_MENU_URL});await page.goto(address,{waitUntil:'networkidle'});await page.locator('.file-main').filter({hasText:name}).click();if(kind==='PDF')await page.waitForFunction(()=>/^Page \d+ of \d+$/.test(document.querySelector('.pdf-source-stage > [role="status"]')?.textContent||''));
-  const trigger=page.locator('.menu-button'),menu=page.getByRole('region',{name:'File menu',exact:true});await page.locator('.quick-access [aria-label="Save"]').click();await chooseDeviceSave(page);
+  const trigger=page.locator('.menu-button'),menu=page.getByRole('region',{name:'File menu',exact:true});await page.locator('.quick-access [aria-label="Save"]').click();await chooseBrowserSave(page);
   const saved=()=>evaluateWorkspaceFiles(page,(files,name)=>{const f=files.find(file=>file.name===name);if(!f)throw Error('Saved document missing');return {html:f.html,cells:f.cells,cellFormats:f.cellFormats,slides:f.slides,pdfSource:f.pdfSource,pageLayout:f.pageLayout,page:f.page}},name),baseline=await saved();
   async function open(){await trigger.click();await menu.waitFor();await page.waitForFunction(()=>document.activeElement===document.querySelector('.file-menu button'));assert.equal(await trigger.getAttribute('aria-expanded'),'true')}
   async function focused(text){await page.waitForFunction(text=>document.activeElement?.textContent===text,text)}
