@@ -26,6 +26,7 @@ export const accountAllowedPaths=[
   "scripts/account-maintenance-release.mjs",
   "scripts/account-maintenance-release.test.mjs",
   "scripts/prepare-account-release-record.mjs",
+  "scripts/stage-account-preview.mjs",
   "scripts/test-private-cloud-sql.py",
   "scripts/verify-product-release.mjs",
   "supabase/migrations/DRAFT_20261220_private_cloud.sql",
@@ -52,6 +53,11 @@ export const accountAllowedPaths=[
   "ui-rebuild/src/private-cloud.ts",
   "ui-rebuild/src/save-file-dialog.css",
   "ui-rebuild/src/style.css",
+  "ui-rebuild/index.html",
+  "ui-rebuild/public/_headers",
+  "ui-rebuild/public/app-icon-192.png",
+  "ui-rebuild/public/app-icon-512.png",
+  "ui-rebuild/public/manifest.webmanifest",
   "ui-rebuild/tests/browser-account-compact-rollout.mjs",
   "ui-rebuild/tests/browser-account-verification-resume.mjs",
   "ui-rebuild/tests/browser-codes.mjs",
@@ -199,3 +205,4 @@ export function inspectAccountMaintenance(root,record,{policy=defaultAccountPoli
  if(record?.review?.status!=='root-source-reviewed'||record.review.reviewer!=='/root')errors.push('New account source awaits exact root review; old frontend approval cannot substitute');
  return {product:'AdigunFreeDocEditor',candidateValid,scopedAccountReleaseAllowed:errors.length===0,canonicalReleaseGatePassed:false,liveAccountTested:false,twoUserPrivacyTested:false,allOriginalRequiredCIStillRequired:true,sourceDigest:snapshot?.sourceDigest,fileCount:snapshot?.fileCount,pendingCanonicalGates:pending,errors,limit:'Only this newly reviewed exact bounded account source with cloud OFF; existing CI remains required. Installed SQL is not proof of hosted account/privacy acceptance.'};
 }
+
