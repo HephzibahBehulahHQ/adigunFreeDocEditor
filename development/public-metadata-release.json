@@ -31,6 +31,7 @@
     "scripts/public-metadata-release.mjs",
     "scripts/stage-account-preview.mjs",
     "scripts/verify-product-release.mjs",
+    "tests/private-production-staging.test.mjs",
     "tests/public-metadata-release.test.mjs",
     "ui-rebuild/index.html",
     "ui-rebuild/public/app-icon-192.png",
