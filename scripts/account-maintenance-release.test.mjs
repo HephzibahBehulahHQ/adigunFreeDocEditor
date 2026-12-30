@@ -14,6 +14,7 @@ function recordFor(x,{review='root-source-reviewed'}={}){const candidateSourceCo
 function commitRecord(x,r){put(x.root,accountRecordPath,JSON.stringify(r));git(x.root,'add',accountRecordPath);git(x.root,'commit','-m','synthetic record fixture');return r}
 function inspect(x,r){return inspectAccountMaintenance(x.root,r,{policy:x.policy})}
 function withFixture(run){const x=fixture();try{return run(x)}finally{rmSync(x.root,{recursive:true,force:true})}}
+test('public search and PWA assets have an explicit bounded account-preview allowlist',()=>{const expected=['scripts/stage-account-preview.mjs','ui-rebuild/index.html','ui-rebuild/public/_headers','ui-rebuild/public/app-icon-192.png','ui-rebuild/public/app-icon-512.png','ui-rebuild/public/manifest.webmanifest'];assert.deepEqual(expected.filter(path=>defaultAccountPolicy.allowedPaths.includes(path)),expected)});
 test('synthetic complete tracked source and real Git lineage can pass only the separate account authority',()=>withFixture(x=>{const r=commitRecord(x,recordFor(x));const result=inspect(x,r);assert.equal(result.candidateValid,true,JSON.stringify(result));assert.equal(result.scopedAccountReleaseAllowed,true);assert.equal(result.canonicalReleaseGatePassed,false);assert.equal(result.twoUserPrivacyTested,false);assert.equal(result.pendingCanonicalGates.length,13)}));
 test('pending root review never authorizes release even when exact candidate is valid',()=>withFixture(x=>{const r=commitRecord(x,recordFor(x,{review:'pending-root-review'}));const result=inspect(x,r);assert.equal(result.candidateValid,true);assert.equal(result.scopedAccountReleaseAllowed,false)}));
 for(const [name,mutate]of [
@@ -36,3 +37,4 @@ test('post-candidate source changes fail even inside an allowed account path',()
 test('old frontend approval bytes cannot be changed under new account authority',()=>withFixture(x=>{put(x.root,'development/root-reviewed-frontend-release.json','reused old authority');git(x.root,'add','.');git(x.root,'commit','-m','synthetic old-record mutation');const r=commitRecord(x,recordFor(x));assert.equal(inspect(x,r).scopedAccountReleaseAllowed,false)}));
 
 test('new tracked file cannot be hidden by refreshed inventory and declarations',()=>withFixture(x=>{put(x.root,'ui-rebuild/src/new-runtime.js','new unapproved runtime');git(x.root,'add','.');git(x.root,'commit','-m','synthetic new tracked file');const r=commitRecord(x,recordFor(x));const result=inspect(x,r);assert.equal(result.scopedAccountReleaseAllowed,false);assert.match(result.errors.join(' '),/scope/)}));
+
