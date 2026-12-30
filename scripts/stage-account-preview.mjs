@@ -8,6 +8,7 @@ await mkdir(output,{recursive:true});
 await import("./stage-rebuild.mjs").then(({stageRebuild})=>stageRebuild(output));
 const freshIndex=await readFile(new URL("rebuild/index.html",output),'utf8');
 await writeFile(new URL("index.html",output),freshIndex.replace('<head>','<head><base href="/rebuild/">'));
+for (const asset of ["manifest.webmanifest", "app-icon-192.png", "app-icon-512.png", "_headers"]) await copyFile(new URL("rebuild/"+asset,output),new URL(asset,output));
 for (const asset of ["product-account-ui.mjs", "product-account-ui.css"]) {
   await copyFile(new URL("cloudflare/" + asset, root), new URL(asset, output));
 }
