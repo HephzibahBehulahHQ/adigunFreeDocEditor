@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "kind": "freedoc-public-metadata-release-2026-12-30",
+  "product": "AdigunFreeDocEditor",
+  "repository": "HephzibahBehulahHQ/adigunFreeDocEditor",
+  "authorization": "owner-requested-public-search-chrome-install-2026-12-30",
+  "scope": "public-homepage-search-and-chrome-pwa",
+  "ownerInstruction": "finish all",
+  "baseCommit": "5e51793e95d3b401c08351a3d36dbe5dce6ce778",
+  "sourceHead": "9b6db9534e445bd713ce5d612c58797a1fbd55d3",
+  "sourceFiles": [
+    "scripts/stage-account-preview.mjs",
+    "ui-rebuild/index.html",
+    "ui-rebuild/public/app-icon-192.png",
+    "ui-rebuild/public/app-icon-512.png",
+    "ui-rebuild/public/manifest.webmanifest",
+    "ui-rebuild/public/robots.txt",
+    "ui-rebuild/public/sitemap.xml"
+  ],
+  "sourceBlobs": {
+    "scripts/stage-account-preview.mjs": "9f889034057077cb189b2de101a0bc70fe6174ae",
+    "ui-rebuild/index.html": "67ea3ac420f25858c957999bfe9a050f150a81cc",
+    "ui-rebuild/public/app-icon-192.png": "60cced4f6a31fb23eca64757d3fb875d6897af16",
+    "ui-rebuild/public/app-icon-512.png": "f2c14f5c8000f461b955c053ec9b28fd57953bd4",
+    "ui-rebuild/public/manifest.webmanifest": "d66c8ef9a5e82e9db8ef779c936fe40f8331ca9a",
+    "ui-rebuild/public/robots.txt": "32d8b25c5af0fb9cdfff175ce781b187fe7dda4a",
+    "ui-rebuild/public/sitemap.xml": "e955f9ac337a1a7eaa108dc88f8b1f242cdae270"
+  },
+  "changedPaths": [
+    "development/public-metadata-release.json",
+    "scripts/public-metadata-release.mjs",
+    "scripts/stage-account-preview.mjs",
+    "scripts/verify-product-release.mjs",
+    "tests/public-metadata-release.test.mjs",
+    "ui-rebuild/index.html",
+    "ui-rebuild/public/app-icon-192.png",
+    "ui-rebuild/public/app-icon-512.png",
+    "ui-rebuild/public/manifest.webmanifest",
+    "ui-rebuild/public/robots.txt",
+    "ui-rebuild/public/sitemap.xml"
+  ],
+  "canonicalReleaseGatePassed": false,
+  "pendingCanonicalGates": [
+    "backend-ownership",
+    "cinematic-clean",
+    "educational-product-truth",
+    "four-languages-themes",
+    "free-services",
+    "functional-controls",
+    "interactive-owner-review",
+    "licensed-media",
+    "native-learning",
+    "native-studio-data",
+    "privacy-auth",
+    "responsive-accessibility-motion",
+    "standalone-files-build"
+  ],
+  "allOriginalRequiredCIStillRequired": true
+}
