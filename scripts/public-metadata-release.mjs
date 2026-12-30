@@ -19,6 +19,7 @@ export const publicMetadataEvidencePaths = [
   "development/public-metadata-release.json",
   "scripts/public-metadata-release.mjs",
   "scripts/verify-product-release.mjs",
+  "tests/private-production-staging.test.mjs",
   "tests/public-metadata-release.test.mjs",
 ].sort();
 export const trustedPublicMetadataLineage = Object.freeze({
