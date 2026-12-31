@@ -13,6 +13,7 @@ test('fresh generated production staging retires stale editing files without tou
   await writeFile(path.join(root,'ui-rebuild/dist/assets/main.js'),capabilities);
   const html='<html><head><script src="./assets/main.js"></script></head><body><main id="adigun-suite-root">AdigunFreeDocEditor</main></body></html>';
   await writeFile(path.join(root,'ui-rebuild/dist/index.html'),html);await writeFile(path.join(root,'ui-rebuild/README.md'),'fresh');
+  for(const name of ['manifest.webmanifest','app-icon-192.png','app-icon-512.png','sitemap.xml','robots.txt'])await writeFile(path.join(root,'ui-rebuild/dist',name),'public metadata fixture');
   for(const name of ['product-account-ui.mjs','product-account-ui.css'])await writeFile(path.join(root,'cloudflare',name),'account preserved');
   for(const asset of ['.well-known/hb-product.json','assets/hb-official.jpg','company-footer.js','suite-preferences.js'])await writeFile(path.join(root,asset),'public identity');
   await writeFile(path.join(root,'app.js'),'historical source');await writeFile(path.join(root,'.wrangler/account-assets/app.js'),'stale unsafe output');await writeFile(path.join(root,'.wrangler/account-assets/slides.html'),'stale HTML');
